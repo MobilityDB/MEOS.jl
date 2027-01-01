@@ -28,25 +28,32 @@
 
 Return a JSON value from its string representation
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_in(const char *str)`
 """
 function json_in(str)
-    result = @ccall libmeos.json_in(str::Cstring)::Ptr{varlena}
+    answer = @ccall libmeos.json_in(str::Cstring)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    json_out(js, size_out)
+    json_out(js)
 
 Return the string representation of a JSON value
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *json_out(const text *js, size_t *size_out)`
 """
-function json_out(js, size_out)
-    result = @ccall libmeos.json_out(js::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function json_out(js)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.json_out(js::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -54,12 +61,15 @@ end
 
 Return a JSONB value from its text representation
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_from_text(const text *txt, bool unique_keys)`
 """
 function jsonb_from_text(txt, unique_keys)
-    result = @ccall libmeos.jsonb_from_text(txt::Ptr{varlena}, unique_keys::Bool)::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_from_text(txt::Ptr{varlena}, unique_keys::Bool)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -67,51 +77,65 @@ end
 
 Return a JSONB value from its string representation
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_in(const char *str)`
 """
 function jsonb_in(str)
-    result = @ccall libmeos.jsonb_in(str::Cstring)::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_in(str::Cstring)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_out(jb, size_out)
+    jsonb_out(jb)
 
 Return the string representation if a JSONB value
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *jsonb_out(const Jsonb *jb, size_t *size_out)`
 """
-function jsonb_out(jb, size_out)
-    result = @ccall libmeos.jsonb_out(jb::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function jsonb_out(jb)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.jsonb_out(jb::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    json_make(keys_vals, count)
+    json_make(keys_vals)
 
 Construct a JSON value from a text array of alternating keys and values
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_make(text **keys_vals, int count)`
 """
-function json_make(keys_vals, count)
-    result = @ccall libmeos.json_make(keys_vals::Ptr{Ptr{varlena}}, count::Cint)::Ptr{varlena}
+function json_make(keys_vals)
+    answer = @ccall libmeos.json_make(pointers(varlena, keys_vals, true)::Ptr{Ptr{varlena}}, count_of(keys_vals)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    json_make_two_arg(keys, values, count)
+    json_make_two_arg(keys, values)
 
 Construct a JSON value from separate key and value text arrays
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_make_two_arg(text **keys, text **values, int count)`
 """
-function json_make_two_arg(keys, values, count)
-    result = @ccall libmeos.json_make_two_arg(keys::Ptr{Ptr{varlena}}, values::Ptr{Ptr{varlena}}, count::Cint)::Ptr{varlena}
+function json_make_two_arg(keys, values)
+    same_length(keys, values)
+    answer = @ccall libmeos.json_make_two_arg(pointers(varlena, keys)::Ptr{Ptr{varlena}}, pointers(varlena, values, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -119,38 +143,48 @@ end
 
 Return a copy of a JSONB value
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_copy(const Jsonb *jb)`
 """
 function jsonb_copy(jb)
-    result = @ccall libmeos.jsonb_copy(jb::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_copy(jb::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_make(keys_vals, count)
+    jsonb_make(keys_vals)
 
 Return a JSONB value constructed from a text array of alternating keys and values
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_make(text **keys_vals, int count)`
 """
-function jsonb_make(keys_vals, count)
-    result = @ccall libmeos.jsonb_make(keys_vals::Ptr{Ptr{varlena}}, count::Cint)::Ptr{varlena}
+function jsonb_make(keys_vals)
+    answer = @ccall libmeos.jsonb_make(pointers(varlena, keys_vals, true)::Ptr{Ptr{varlena}}, count_of(keys_vals)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_make_two_arg(keys, values, count)
+    jsonb_make_two_arg(keys, values)
 
 Return a JSONB value constructed from separate key and value text arrays
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_make_two_arg(text **keys, text **values, int count)`
 """
-function jsonb_make_two_arg(keys, values, count)
-    result = @ccall libmeos.jsonb_make_two_arg(keys::Ptr{Ptr{varlena}}, values::Ptr{Ptr{varlena}}, count::Cint)::Ptr{varlena}
+function jsonb_make_two_arg(keys, values)
+    same_length(keys, values)
+    answer = @ccall libmeos.jsonb_make_two_arg(pointers(varlena, keys)::Ptr{Ptr{varlena}}, pointers(varlena, values, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -158,25 +192,31 @@ end
 
 Convert a JSONB value into a boolean
 
+Answers `Bool`.
+
 C: `bool jsonb_to_bool(const Jsonb *jb)`
 """
 function jsonb_to_bool(jb)
-    result = @ccall libmeos.jsonb_to_bool(jb::Ptr{varlena})::Bool
+    answer = @ccall libmeos.jsonb_to_bool(jb::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    jsonb_to_cstring(jb, size_out)
+    jsonb_to_cstring(jb)
 
 Convert a JSONB value into a C string
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *jsonb_to_cstring(const Jsonb *jb, size_t *size_out)`
 """
-function jsonb_to_cstring(jb, size_out)
-    result = @ccall libmeos.jsonb_to_cstring(jb::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function jsonb_to_cstring(jb)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.jsonb_to_cstring(jb::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -184,12 +224,14 @@ end
 
 Convert a JSONB value into a float4
 
+Answers `Cfloat`.
+
 C: `float4 jsonb_to_float4(const Jsonb *jb)`
 """
 function jsonb_to_float4(jb)
-    result = @ccall libmeos.jsonb_to_float4(jb::Ptr{varlena})::Cfloat
+    answer = @ccall libmeos.jsonb_to_float4(jb::Ptr{varlena})::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -197,12 +239,14 @@ end
 
 Convert a JSONB value into a float8
 
+Answers `Cdouble`.
+
 C: `float8 jsonb_to_float8(const Jsonb *jb)`
 """
 function jsonb_to_float8(jb)
-    result = @ccall libmeos.jsonb_to_float8(jb::Ptr{varlena})::Cdouble
+    answer = @ccall libmeos.jsonb_to_float8(jb::Ptr{varlena})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -210,12 +254,14 @@ end
 
 Convert a JSONB value into an int16
 
+Answers `Int16`.
+
 C: `int16 jsonb_to_int16(const Jsonb *jb)`
 """
 function jsonb_to_int16(jb)
-    result = @ccall libmeos.jsonb_to_int16(jb::Ptr{varlena})::Int16
+    answer = @ccall libmeos.jsonb_to_int16(jb::Ptr{varlena})::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -223,12 +269,14 @@ end
 
 Convert a JSONB value into an int32
 
+Answers `Int32`.
+
 C: `int32 jsonb_to_int32(const Jsonb *jb)`
 """
 function jsonb_to_int32(jb)
-    result = @ccall libmeos.jsonb_to_int32(jb::Ptr{varlena})::Int32
+    answer = @ccall libmeos.jsonb_to_int32(jb::Ptr{varlena})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -236,12 +284,14 @@ end
 
 Convert a JSONB value into an int64
 
+Answers `Int64`.
+
 C: `int64 jsonb_to_int64(const Jsonb *jb)`
 """
 function jsonb_to_int64(jb)
-    result = @ccall libmeos.jsonb_to_int64(jb::Ptr{varlena})::Int64
+    answer = @ccall libmeos.jsonb_to_int64(jb::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -252,9 +302,9 @@ Convert a JSONB value into a numeric
 C: `Numeric jsonb_to_numeric(const Jsonb *jb)`
 """
 function jsonb_to_numeric(jb)
-    result = @ccall libmeos.jsonb_to_numeric(jb::Ptr{varlena})::Ptr{NumericData}
+    answer = @ccall libmeos.jsonb_to_numeric(jb::Ptr{varlena})::Ptr{NumericData}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -262,12 +312,15 @@ end
 
 Return the text representation of a JSONB value
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *jsonb_to_text(const Jsonb *jb)`
 """
 function jsonb_to_text(jb)
-    result = @ccall libmeos.jsonb_to_text(jb::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_to_text(jb::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -275,12 +328,15 @@ end
 
 Return a JSON array element given by an index
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_array_element(const text *js, int element)`
 """
 function json_array_element(js, element)
-    result = @ccall libmeos.json_array_element(js::Ptr{varlena}, element::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.json_array_element(js::Ptr{varlena}, element::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -288,38 +344,49 @@ end
 
 Return a JSON array element given by an index as text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_array_element_text(const text *js, int element)`
 """
 function json_array_element_text(js, element)
-    result = @ccall libmeos.json_array_element_text(js::Ptr{varlena}, element::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.json_array_element_text(js::Ptr{varlena}, element::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    json_array_elements(js, count)
+    json_array_elements(js)
 
 Return the elements of a JSON array
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `text **json_array_elements(const text *js, int *count)`
 """
-function json_array_elements(js, count)
-    result = @ccall libmeos.json_array_elements(js::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function json_array_elements(js)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.json_array_elements(js::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    json_array_elements_text(js, count)
+    json_array_elements_text(js)
 
 Return the elements of a JSON array as text
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `text **json_array_elements_text(const text *js, int *count)`
 """
-function json_array_elements_text(js, count)
-    result = @ccall libmeos.json_array_elements_text(js::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function json_array_elements_text(js)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.json_array_elements_text(js::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -327,64 +394,82 @@ end
 
 Returns the length of a JSON array
 
+Answers `Cint`.
+
 C: `int json_array_length(const text *js)`
 """
 function json_array_length(js)
-    result = @ccall libmeos.json_array_length(js::Ptr{varlena})::Cint
+    answer = @ccall libmeos.json_array_length(js::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
-    json_each(js, values, count)
+    json_each(js)
 
 Return two arrays of keys and values of a JSON value
 
+Answers `(Vector{Owned{varlena}}, Vector{Owned{varlena}})`, or `nothing` for no answer.
+
 C: `text **json_each(const text *js, text ***values, int *count)`
 """
-function json_each(js, values, count)
-    result = @ccall libmeos.json_each(js::Ptr{varlena}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function json_each(js)
+    values = Ref{Ptr{Ptr{varlena}}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.json_each(js::Ptr{varlena}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
-    json_each_text(js, values, count)
+    json_each_text(js)
 
 Return two arrays of keys and values of a JSON value as text
 
+Answers `(Vector{Owned{varlena}}, Vector{Owned{varlena}})`, or `nothing` for no answer.
+
 C: `text **json_each_text(const text *js, text ***values, int *count)`
 """
-function json_each_text(js, values, count)
-    result = @ccall libmeos.json_each_text(js::Ptr{varlena}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function json_each_text(js)
+    values = Ref{Ptr{Ptr{varlena}}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.json_each_text(js::Ptr{varlena}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
-    json_extract_path(js, path_elems, path_len)
+    json_extract_path(js, path_elems)
 
 Return a JSON object given by a path
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_extract_path(const text *js, text **path_elems, int path_len)`
 """
-function json_extract_path(js, path_elems, path_len)
-    result = @ccall libmeos.json_extract_path(js::Ptr{varlena}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint)::Ptr{varlena}
+function json_extract_path(js, path_elems)
+    answer = @ccall libmeos.json_extract_path(js::Ptr{varlena}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    json_extract_path_text(js, path_elems, path_len)
+    json_extract_path_text(js, path_elems)
 
 Return a JSON object given by a path as text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_extract_path_text(const text *js, text **path_elems, int path_len)`
 """
-function json_extract_path_text(js, path_elems, path_len)
-    result = @ccall libmeos.json_extract_path_text(js::Ptr{varlena}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint)::Ptr{varlena}
+function json_extract_path_text(js, path_elems)
+    answer = @ccall libmeos.json_extract_path_text(js::Ptr{varlena}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -392,12 +477,15 @@ end
 
 Return a JSON object field given by a key
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_object_field(const text *js, const text *key)`
 """
 function json_object_field(js, key)
-    result = @ccall libmeos.json_object_field(js::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.json_object_field(js::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -405,25 +493,32 @@ end
 
 Return a JSON object field given by a key as text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_object_field_text(const text *js, const text *key)`
 """
 function json_object_field_text(js, key)
-    result = @ccall libmeos.json_object_field_text(js::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.json_object_field_text(js::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    json_object_keys(js, count)
+    json_object_keys(js)
 
 Return the set of keys of a JSON value
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `text **json_object_keys(const text *js, int *count)`
 """
-function json_object_keys(js, count)
-    result = @ccall libmeos.json_object_keys(js::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function json_object_keys(js)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.json_object_keys(js::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -431,12 +526,15 @@ end
 
 Returns the type of the outermost JSON value as text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_typeof(const text *js)`
 """
 function json_typeof(js)
-    result = @ccall libmeos.json_typeof(js::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.json_typeof(js::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -444,12 +542,14 @@ end
 
 Return true if the first JSON value is contained into the second one
 
+Answers `Bool`.
+
 C: `bool contained_jsonb_jsonb(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function contained_jsonb_jsonb(jb1, jb2)
-    result = @ccall libmeos.contained_jsonb_jsonb(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.contained_jsonb_jsonb(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -457,12 +557,14 @@ end
 
 Return true if the first JSON value contains the second one
 
+Answers `Bool`.
+
 C: `bool contains_jsonb_jsonb(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function contains_jsonb_jsonb(jb1, jb2)
-    result = @ccall libmeos.contains_jsonb_jsonb(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.contains_jsonb_jsonb(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -470,12 +572,15 @@ end
 
 Return a JSONB array element given by an index
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_array_element(const Jsonb *jb, int element)`
 """
 function jsonb_array_element(jb, element)
-    result = @ccall libmeos.jsonb_array_element(jb::Ptr{varlena}, element::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_array_element(jb::Ptr{varlena}, element::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -483,38 +588,49 @@ end
 
 Return a JSONB array element given by an index as text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *jsonb_array_element_text(const Jsonb *jb, int element)`
 """
 function jsonb_array_element_text(jb, element)
-    result = @ccall libmeos.jsonb_array_element_text(jb::Ptr{varlena}, element::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_array_element_text(jb::Ptr{varlena}, element::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_array_elements(jb, count)
+    jsonb_array_elements(jb)
 
 Return the elements of a JSONB array
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `Jsonb **jsonb_array_elements(const Jsonb *jb, int *count)`
 """
-function jsonb_array_elements(jb, count)
-    result = @ccall libmeos.jsonb_array_elements(jb::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function jsonb_array_elements(jb)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonb_array_elements(jb::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    jsonb_array_elements_text(jb, count)
+    jsonb_array_elements_text(jb)
 
 Return the elements of a JSONB array as text
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `text **jsonb_array_elements_text(const Jsonb *jb, int *count)`
 """
-function jsonb_array_elements_text(jb, count)
-    result = @ccall libmeos.jsonb_array_elements_text(jb::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function jsonb_array_elements_text(jb)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonb_array_elements_text(jb::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -522,38 +638,50 @@ end
 
 Returns the length of a JSONB array
 
+Answers `Cint`.
+
 C: `int jsonb_array_length(const Jsonb *jb)`
 """
 function jsonb_array_length(jb)
-    result = @ccall libmeos.jsonb_array_length(jb::Ptr{varlena})::Cint
+    answer = @ccall libmeos.jsonb_array_length(jb::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
-    jsonb_each(jb, values, count)
+    jsonb_each(jb)
 
 Return two arrays of keys and values of a JSONB value
 
+Answers `(Vector{Owned{varlena}}, Vector{Owned{varlena}})`, or `nothing` for no answer.
+
 C: `text **jsonb_each(const Jsonb *jb, Jsonb ***values, int *count)`
 """
-function jsonb_each(jb, values, count)
-    result = @ccall libmeos.jsonb_each(jb::Ptr{varlena}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function jsonb_each(jb)
+    values = Ref{Ptr{Ptr{varlena}}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonb_each(jb::Ptr{varlena}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
-    jsonb_each_text(jb, values, count)
+    jsonb_each_text(jb)
 
 Return two arrays of keys and values of a JSONB value as text
 
+Answers `(Vector{Owned{varlena}}, Vector{Owned{varlena}})`, or `nothing` for no answer.
+
 C: `text **jsonb_each_text(const Jsonb *jb, text ***values, int *count)`
 """
-function jsonb_each_text(jb, values, count)
-    result = @ccall libmeos.jsonb_each_text(jb::Ptr{varlena}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function jsonb_each_text(jb)
+    values = Ref{Ptr{Ptr{varlena}}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonb_each_text(jb::Ptr{varlena}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
@@ -561,51 +689,61 @@ end
 
 Return true if the text string exist as a top-level key or array element within the JSON value
 
+Answers `Bool`.
+
 C: `bool jsonb_exists(const Jsonb *jb, const text *key)`
 """
 function jsonb_exists(jb, key)
-    result = @ccall libmeos.jsonb_exists(jb::Ptr{varlena}, key::Ptr{varlena})::Bool
+    answer = @ccall libmeos.jsonb_exists(jb::Ptr{varlena}, key::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    jsonb_exists_array(jb, keys_elems, keys_len, any)
+    jsonb_exists_array(jb, keys_elems, any)
 
 Return true if the text string exists as a top-level key or array element within the JSONB value
 
+Answers `Bool`.
+
 C: `bool jsonb_exists_array(const Jsonb *jb, text **keys_elems, int keys_len, bool any)`
 """
-function jsonb_exists_array(jb, keys_elems, keys_len, any)
-    result = @ccall libmeos.jsonb_exists_array(jb::Ptr{varlena}, keys_elems::Ptr{Ptr{varlena}}, keys_len::Cint, any::Bool)::Bool
+function jsonb_exists_array(jb, keys_elems, any)
+    answer = @ccall libmeos.jsonb_exists_array(jb::Ptr{varlena}, pointers(varlena, keys_elems, true)::Ptr{Ptr{varlena}}, count_of(keys_elems)::Cint, any::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    jsonb_extract_path(jb, path_elems, path_len)
+    jsonb_extract_path(jb, path_elems)
 
 Return a JSONB object field given by a path
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_extract_path(const Jsonb *jb, text **path_elems, int path_len)`
 """
-function jsonb_extract_path(jb, path_elems, path_len)
-    result = @ccall libmeos.jsonb_extract_path(jb::Ptr{varlena}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint)::Ptr{varlena}
+function jsonb_extract_path(jb, path_elems)
+    answer = @ccall libmeos.jsonb_extract_path(jb::Ptr{varlena}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_extract_path_text(jb, path_elems, path_len)
+    jsonb_extract_path_text(jb, path_elems)
 
 Return a JSONB object field given by a path as text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *jsonb_extract_path_text(const Jsonb *jb, text **path_elems, int path_len)`
 """
-function jsonb_extract_path_text(jb, path_elems, path_len)
-    result = @ccall libmeos.jsonb_extract_path_text(jb::Ptr{varlena}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint)::Ptr{varlena}
+function jsonb_extract_path_text(jb, path_elems)
+    answer = @ccall libmeos.jsonb_extract_path_text(jb::Ptr{varlena}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -613,12 +751,14 @@ end
 
 Return the 32-bit hash value of a JSONB value
 
+Answers `UInt32`.
+
 C: `uint32 jsonb_hash(const Jsonb *jb)`
 """
 function jsonb_hash(jb)
-    result = @ccall libmeos.jsonb_hash(jb::Ptr{varlena})::UInt32
+    answer = @ccall libmeos.jsonb_hash(jb::Ptr{varlena})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -626,12 +766,14 @@ end
 
 Return the 64-bit hash of a JSONB value using a seed
 
+Answers `UInt64`.
+
 C: `uint64 jsonb_hash_extended(const Jsonb *jb, uint64 seed)`
 """
 function jsonb_hash_extended(jb, seed)
-    result = @ccall libmeos.jsonb_hash_extended(jb::Ptr{varlena}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.jsonb_hash_extended(jb::Ptr{varlena}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -639,12 +781,14 @@ end
 
 Return the size in bytes of a JSONB value
 
+Answers `Cint`.
+
 C: `int jsonb_mem_size(const Jsonb *jb)`
 """
 function jsonb_mem_size(jb)
-    result = @ccall libmeos.jsonb_mem_size(jb::Ptr{varlena})::Cint
+    answer = @ccall libmeos.jsonb_mem_size(jb::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -652,12 +796,15 @@ end
 
 Return a JSONB object field given by a key
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_object_field(const Jsonb *jb, const text *key)`
 """
 function jsonb_object_field(jb, key)
-    result = @ccall libmeos.jsonb_object_field(jb::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_object_field(jb::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -665,25 +812,32 @@ end
 
 Return a JSONB object field given by a key as text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *jsonb_object_field_text(const Jsonb *jb, const text *key)`
 """
 function jsonb_object_field_text(jb, key)
-    result = @ccall libmeos.jsonb_object_field_text(jb::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_object_field_text(jb::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_object_keys(jb, count)
+    jsonb_object_keys(jb)
 
 Return the set of keys of a JSONB object
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `text **jsonb_object_keys(const Jsonb *jb, int *count)`
 """
-function jsonb_object_keys(jb, count)
-    result = @ccall libmeos.jsonb_object_keys(jb::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function jsonb_object_keys(jb)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonb_object_keys(jb::Ptr{varlena}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -691,12 +845,15 @@ end
 
 Return a JSON value without nulls
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *json_strip_nulls(const text *js, bool strip_in_arrays)`
 """
 function json_strip_nulls(js, strip_in_arrays)
-    result = @ccall libmeos.json_strip_nulls(js::Ptr{varlena}, strip_in_arrays::Bool)::Ptr{varlena}
+    answer = @ccall libmeos.json_strip_nulls(js::Ptr{varlena}, strip_in_arrays::Bool)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -704,12 +861,15 @@ end
 
 Return the concatenation of two JSONB values (objects ou arrays)
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_concat(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function jsonb_concat(jb1, jb2)
-    result = @ccall libmeos.jsonb_concat(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_concat(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -717,25 +877,31 @@ end
 
 Return a copy of a JSONB value with an item removed
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_delete(const Jsonb *jb, const text *key)`
 """
 function jsonb_delete(jb, key)
-    result = @ccall libmeos.jsonb_delete(jb::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_delete(jb::Ptr{varlena}, key::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_delete_array(jb, keys_elems, keys_len)
+    jsonb_delete_array(jb, keys_elems)
 
 Return a copy of a JSONB value with an array of items removed
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_delete_array(const Jsonb *jb, text **keys_elems, int keys_len)`
 """
-function jsonb_delete_array(jb, keys_elems, keys_len)
-    result = @ccall libmeos.jsonb_delete_array(jb::Ptr{varlena}, keys_elems::Ptr{Ptr{varlena}}, keys_len::Cint)::Ptr{varlena}
+function jsonb_delete_array(jb, keys_elems)
+    answer = @ccall libmeos.jsonb_delete_array(jb::Ptr{varlena}, pointers(varlena, keys_elems, true)::Ptr{Ptr{varlena}}, count_of(keys_elems)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -743,38 +909,47 @@ end
 
 Return a copy of a JSONB array with an item removed
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_delete_index(const Jsonb *jb, int idx)`
 """
 function jsonb_delete_index(jb, idx)
-    result = @ccall libmeos.jsonb_delete_index(jb::Ptr{varlena}, idx::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_delete_index(jb::Ptr{varlena}, idx::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_delete_path(jb, path_elems, path_len)
+    jsonb_delete_path(jb, path_elems)
 
 Delete the field or array element at the specified path, where path elements can be either field keys or array indexes
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_delete_path(const Jsonb *jb, text **path_elems, int path_len)`
 """
-function jsonb_delete_path(jb, path_elems, path_len)
-    result = @ccall libmeos.jsonb_delete_path(jb::Ptr{varlena}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint)::Ptr{varlena}
+function jsonb_delete_path(jb, path_elems)
+    answer = @ccall libmeos.jsonb_delete_path(jb::Ptr{varlena}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_insert(jb, path_elems, path_len, newjb, after)
+    jsonb_insert(jb, path_elems, newjb, after)
 
 Replace a JSONB value specified by a path with a new value
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_insert(const Jsonb *jb, text **path_elems, int path_len, const Jsonb *newjb, bool after)`
 """
-function jsonb_insert(jb, path_elems, path_len, newjb, after)
-    result = @ccall libmeos.jsonb_insert(jb::Ptr{varlena}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, newjb::Ptr{varlena}, after::Bool)::Ptr{varlena}
+function jsonb_insert(jb, path_elems, newjb, after)
+    answer = @ccall libmeos.jsonb_insert(jb::Ptr{varlena}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint, newjb::Ptr{varlena}, after::Bool)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -782,38 +957,47 @@ end
 
 Return a pretty-printed text from a JSONB value
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *jsonb_pretty(const Jsonb *jb)`
 """
 function jsonb_pretty(jb)
-    result = @ccall libmeos.jsonb_pretty(jb::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_pretty(jb::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_set(jb, path_elems, path_len, newjb, create)
+    jsonb_set(jb, path_elems, newjb, create)
 
 Replace a JSONB value specified by a path with a new value
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_set(const Jsonb *jb, text **path_elems, int path_len, const Jsonb *newjb, bool create)`
 """
-function jsonb_set(jb, path_elems, path_len, newjb, create)
-    result = @ccall libmeos.jsonb_set(jb::Ptr{varlena}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, newjb::Ptr{varlena}, create::Bool)::Ptr{varlena}
+function jsonb_set(jb, path_elems, newjb, create)
+    answer = @ccall libmeos.jsonb_set(jb::Ptr{varlena}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint, newjb::Ptr{varlena}, create::Bool)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonb_set_lax(jb, path_elems, path_len, newjb, create, handle_null)
+    jsonb_set_lax(jb, path_elems, newjb, create, handle_null)
 
 Replace a JSONB value specified by a path with a new value elements can be either field keys or array indexes
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_set_lax(const Jsonb *jb, text **path_elems, int path_len, const Jsonb *newjb, bool create, const text *handle_null)`
 """
-function jsonb_set_lax(jb, path_elems, path_len, newjb, create, handle_null)
-    result = @ccall libmeos.jsonb_set_lax(jb::Ptr{varlena}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, newjb::Ptr{varlena}, create::Bool, handle_null::Ptr{varlena})::Ptr{varlena}
+function jsonb_set_lax(jb, path_elems, newjb, create, handle_null)
+    answer = @ccall libmeos.jsonb_set_lax(jb::Ptr{varlena}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint, something(newjb, C_NULL)::Ptr{varlena}, create::Bool, handle_null::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -821,12 +1005,15 @@ end
 
 Return a JSONB value without nulls
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_strip_nulls(const Jsonb *jb, bool strip_in_arrays)`
 """
 function jsonb_strip_nulls(jb, strip_in_arrays)
-    result = @ccall libmeos.jsonb_strip_nulls(jb::Ptr{varlena}, strip_in_arrays::Bool)::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_strip_nulls(jb::Ptr{varlena}, strip_in_arrays::Bool)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -834,12 +1021,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first JSONB value is less than, equal to, or greater than the second one
 
+Answers `Cint`.
+
 C: `int jsonb_cmp(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function jsonb_cmp(jb1, jb2)
-    result = @ccall libmeos.jsonb_cmp(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Cint
+    answer = @ccall libmeos.jsonb_cmp(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -847,12 +1036,14 @@ end
 
 Return true if two JSONB values are equal
 
+Answers `Bool`.
+
 C: `bool jsonb_eq(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function jsonb_eq(jb1, jb2)
-    result = @ccall libmeos.jsonb_eq(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.jsonb_eq(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -860,12 +1051,14 @@ end
 
 Return true if the first JSONB value is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool jsonb_ge(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function jsonb_ge(jb1, jb2)
-    result = @ccall libmeos.jsonb_ge(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.jsonb_ge(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -873,12 +1066,14 @@ end
 
 Return true if the first JSONB value is greater than the second one
 
+Answers `Bool`.
+
 C: `bool jsonb_gt(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function jsonb_gt(jb1, jb2)
-    result = @ccall libmeos.jsonb_gt(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.jsonb_gt(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -886,12 +1081,14 @@ end
 
 Return true if the first JSONB value is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool jsonb_le(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function jsonb_le(jb1, jb2)
-    result = @ccall libmeos.jsonb_le(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.jsonb_le(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -899,12 +1096,14 @@ end
 
 Return true if the first JSONB value is less than the second one
 
+Answers `Bool`.
+
 C: `bool jsonb_lt(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function jsonb_lt(jb1, jb2)
-    result = @ccall libmeos.jsonb_lt(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.jsonb_lt(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -912,12 +1111,14 @@ end
 
 Return true if two JSONB values are not equal
 
+Answers `Bool`.
+
 C: `bool jsonb_ne(const Jsonb *jb1, const Jsonb *jb2)`
 """
 function jsonb_ne(jb1, jb2)
-    result = @ccall libmeos.jsonb_ne(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.jsonb_ne(jb1::Ptr{varlena}, jb2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -925,12 +1126,15 @@ end
 
 Return true if a JSON path expression returns at least one item for a JSONB value
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int jsonb_path_exists(const Jsonb *jb, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function jsonb_path_exists(jb, jp, vars, silent, tz)
-    result = @ccall libmeos.jsonb_path_exists(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Cint
+    answer = @ccall libmeos.jsonb_path_exists(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -938,25 +1142,32 @@ end
 
 Return a JSON path expression result item for a JSONB value
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int jsonb_path_match(const Jsonb *jb, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function jsonb_path_match(jb, jp, vars, silent, tz)
-    result = @ccall libmeos.jsonb_path_match(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Cint
+    answer = @ccall libmeos.jsonb_path_match(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    jsonb_path_query_all(jb, jp, vars, silent, tz, count)
+    jsonb_path_query_all(jb, jp, vars, silent, tz)
 
 Execute a JSON path for a JSONB value and return all result items as a C array. If there are no items, return NULL.
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `Jsonb **jsonb_path_query_all(const Jsonb *jb, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz, int *count)`
 """
-function jsonb_path_query_all(jb, jp, vars, silent, tz, count)
-    result = @ccall libmeos.jsonb_path_query_all(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function jsonb_path_query_all(jb, jp, vars, silent, tz)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonb_path_query_all(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -964,12 +1175,15 @@ end
 
 Execute a JSON path for a JSONB value and return the result as a JSONB array
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_path_query_array(const Jsonb *jb, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function jsonb_path_query_array(jb, jp, vars, silent, tz)
-    result = @ccall libmeos.jsonb_path_query_array(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_path_query_array(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -977,12 +1191,15 @@ end
 
 Execute a JSON path for a JSONB value and return the first result item. If there are no items, return NULL.
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonb_path_query_first(const Jsonb *jb, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function jsonb_path_query_first(jb, jp, vars, silent, tz)
-    result = @ccall libmeos.jsonb_path_query_first(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{varlena}
+    answer = @ccall libmeos.jsonb_path_query_first(jb::Ptr{varlena}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -990,12 +1207,15 @@ end
 
 Return a JSON path from its string representation
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `JsonPath *jsonpath_in(const char *str)`
 """
 function jsonpath_in(str)
-    result = @ccall libmeos.jsonpath_in(str::Cstring)::Ptr{varlena}
+    answer = @ccall libmeos.jsonpath_in(str::Cstring)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1003,12 +1223,15 @@ end
 
 Return a copy of a JSON path
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `JsonPath *jsonpath_copy(const JsonPath *jp)`
 """
 function jsonpath_copy(jp)
-    result = @ccall libmeos.jsonpath_copy(jp::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.jsonpath_copy(jp::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1016,25 +1239,31 @@ end
 
 Return the size in bytes of a JSON path
 
+Answers `Cint`.
+
 C: `int jsonpath_mem_size(const JsonPath *jp)`
 """
 function jsonpath_mem_size(jp)
-    result = @ccall libmeos.jsonpath_mem_size(jp::Ptr{varlena})::Cint
+    answer = @ccall libmeos.jsonpath_mem_size(jp::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
-    jsonpath_out(jp, size_out)
+    jsonpath_out(jp)
 
 Return the string representation of a JSON path
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *jsonpath_out(const JsonPath *jp, size_t *size_out)`
 """
-function jsonpath_out(jp, size_out)
-    result = @ccall libmeos.jsonpath_out(jp::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function jsonpath_out(jp)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.jsonpath_out(jp::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -1042,25 +1271,31 @@ end
 
 Sets of JSONB type
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_in(const char *str)`
 """
 function jsonbset_in(str)
-    result = @ccall libmeos.jsonbset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_make(values, count)
+    jsonbset_make(values)
 
 Return a JSONB set from an array of values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_make(const Jsonb **values, int count)`
 """
-function jsonbset_make(values, count)
-    result = @ccall libmeos.jsonbset_make(values::Ptr{Ptr{varlena}}, count::Cint)::Ptr{Set}
+function jsonbset_make(values)
+    answer = @ccall libmeos.jsonbset_make(pointers(varlena, values)::Ptr{Ptr{varlena}}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1068,12 +1303,15 @@ end
 
 Convert a JSONB value into a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonb_to_set(const Jsonb *jb)`
 """
 function jsonb_to_set(jb)
-    result = @ccall libmeos.jsonb_to_set(jb::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.jsonb_to_set(jb::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1081,12 +1319,15 @@ end
 
 Convert a JSONB set into a text set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_to_textset(const Set *s)`
 """
 function jsonbset_to_textset(s)
-    result = @ccall libmeos.jsonbset_to_textset(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_to_textset(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1094,12 +1335,15 @@ end
 
 Convert a text set into a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *textset_to_jsonbset(const Set *s)`
 """
 function textset_to_jsonbset(s)
-    result = @ccall libmeos.textset_to_jsonbset(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.textset_to_jsonbset(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1107,12 +1351,15 @@ end
 
 Return a copy of the last value of a JSONB set
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonbset_end_value(const Set *s)`
 """
 function jsonbset_end_value(s)
-    result = @ccall libmeos.jsonbset_end_value(s::Ptr{Set})::Ptr{varlena}
+    answer = @ccall libmeos.jsonbset_end_value(s::Ptr{Set})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1120,38 +1367,49 @@ end
 
 Return a copy of the first value of a JSONB set
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *jsonbset_start_value(const Set *s)`
 """
 function jsonbset_start_value(s)
-    result = @ccall libmeos.jsonbset_start_value(s::Ptr{Set})::Ptr{varlena}
+    answer = @ccall libmeos.jsonbset_start_value(s::Ptr{Set})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_value_n(s, n, result)
+    jsonbset_value_n(s, n)
 
 Return in the last argument a copy of the n-th value of a JSONB set
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `bool jsonbset_value_n(const Set *s, int n, Jsonb **result)`
 """
-function jsonbset_value_n(s, n, result)
-    result = @ccall libmeos.jsonbset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Ptr{varlena}})::Bool
+function jsonbset_value_n(s, n)
+    result = Ref{Ptr{varlena}}(C_NULL)
+    answer = @ccall libmeos.jsonbset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Ptr{varlena}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
-    jsonbset_values(s, count)
+    jsonbset_values(s)
 
 Return an array of copies of the values of a JSONB set
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `Jsonb **jsonbset_values(const Set *s, int *count)`
 """
-function jsonbset_values(s, count)
-    result = @ccall libmeos.jsonbset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function jsonbset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonbset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -1159,12 +1417,15 @@ end
 
 Return the concatenation of a JSONB and a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *concat_jsonb_jsonbset(const Jsonb *jb, const Set *s)`
 """
 function concat_jsonb_jsonbset(jb, s)
-    result = @ccall libmeos.concat_jsonb_jsonbset(jb::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.concat_jsonb_jsonbset(jb::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1172,12 +1433,15 @@ end
 
 Return the concatenation of a JSONB set and a JSONB
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *concat_jsonbset_jsonb(const Set *s, const Jsonb *jb)`
 """
 function concat_jsonbset_jsonb(s, jb)
-    result = @ccall libmeos.concat_jsonbset_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.concat_jsonbset_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1185,12 +1449,15 @@ end
 
 Basic functions for JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_array_length(const Set *set)`
 """
 function jsonbset_array_length(set)
-    result = @ccall libmeos.jsonbset_array_length(set::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_array_length(set::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1198,12 +1465,15 @@ end
 
 Extract a JSONB object field with the given key from a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_object_field(const Set *set, const text *key, nullHandleType null_handle)`
 """
 function jsonbset_object_field(set, key, null_handle)
-    result = @ccall libmeos.jsonbset_object_field(set::Ptr{Set}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_object_field(set::Ptr{Set}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1211,12 +1481,15 @@ end
 
 Extract a JSONB object field with the given key from a JSONB set as a text set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_object_field_text(const Set *set, const text *key, nullHandleType null_handle)`
 """
 function jsonbset_object_field_text(set, key, null_handle)
-    result = @ccall libmeos.jsonbset_object_field_text(set::Ptr{Set}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_object_field_text(set::Ptr{Set}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1224,12 +1497,15 @@ end
 
 Extract an array element from a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_array_element(const Set *set, int idx, nullHandleType null_handle)`
 """
 function jsonbset_array_element(set, idx, null_handle)
-    result = @ccall libmeos.jsonbset_array_element(set::Ptr{Set}, idx::Cint, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_array_element(set::Ptr{Set}, idx::Cint, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1237,12 +1513,15 @@ end
 
 Extract an array element from a JSONB set as a text set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_array_element_text(const Set *set, int idx, nullHandleType null_handle)`
 """
 function jsonbset_array_element_text(set, idx, null_handle)
-    result = @ccall libmeos.jsonbset_array_element_text(set::Ptr{Set}, idx::Cint, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_array_element_text(set::Ptr{Set}, idx::Cint, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1250,12 +1529,15 @@ end
 
 Delete a key specified by an index from a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_delete_index(const Set *set, int idx)`
 """
 function jsonbset_delete_index(set, idx)
-    result = @ccall libmeos.jsonbset_delete_index(set::Ptr{Set}, idx::Cint)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_delete_index(set::Ptr{Set}, idx::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1263,77 +1545,97 @@ end
 
 Delete a key or an array element from a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_delete(const Set *set, const text *key)`
 """
 function jsonbset_delete(set, key)
-    result = @ccall libmeos.jsonbset_delete(set::Ptr{Set}, key::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_delete(set::Ptr{Set}, key::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_delete_array(set, keys, count)
+    jsonbset_delete_array(set, keys)
 
 Delete an array of keys from a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_delete_array(const Set *set, text **keys, int count)`
 """
-function jsonbset_delete_array(set, keys, count)
-    result = @ccall libmeos.jsonbset_delete_array(set::Ptr{Set}, keys::Ptr{Ptr{varlena}}, count::Cint)::Ptr{Set}
+function jsonbset_delete_array(set, keys)
+    answer = @ccall libmeos.jsonbset_delete_array(set::Ptr{Set}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_exists(set, key, count)
+    jsonbset_exists(set, key)
 
 Return for every value of a JSONB set whether it contains a key
 
+Answers `Vector{Bool}`, or `nothing` for no answer.
+
 C: `bool *jsonbset_exists(const Set *set, const text *key, int *count)`
 """
-function jsonbset_exists(set, key, count)
-    result = @ccall libmeos.jsonbset_exists(set::Ptr{Set}, key::Ptr{varlena}, count::Ptr{Cint})::Ptr{Bool}
+function jsonbset_exists(set, key)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonbset_exists(set::Ptr{Set}, key::Ptr{varlena}, count::Ptr{Cint})::Ptr{Bool}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    jsonbset_exists_array(set, keys, count, any, rescount)
+    jsonbset_exists_array(set, keys, any)
 
 Return for every value of a JSONB set whether it contains the keys of an array
 
+Answers `Vector{Bool}`, or `nothing` for no answer.
+
 C: `bool *jsonbset_exists_array(const Set *set, text **keys, int count, bool any, int *rescount)`
 """
-function jsonbset_exists_array(set, keys, count, any, rescount)
-    result = @ccall libmeos.jsonbset_exists_array(set::Ptr{Set}, keys::Ptr{Ptr{varlena}}, count::Cint, any::Bool, rescount::Ptr{Cint})::Ptr{Bool}
+function jsonbset_exists_array(set, keys, any)
+    rescount = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonbset_exists_array(set::Ptr{Set}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint, any::Bool, rescount::Ptr{Cint})::Ptr{Bool}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, rescount[])
 end
 
 """
-    jsonbset_set(set, keys, count, newjb, create)
+    jsonbset_set(set, keys, newjb, create)
 
 Replace a value specified by a path with a new value in a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_set(const Set *set, text **keys, int count, const Jsonb *newjb, bool create)`
 """
-function jsonbset_set(set, keys, count, newjb, create)
-    result = @ccall libmeos.jsonbset_set(set::Ptr{Set}, keys::Ptr{Ptr{varlena}}, count::Cint, newjb::Ptr{varlena}, create::Bool)::Ptr{Set}
+function jsonbset_set(set, keys, newjb, create)
+    answer = @ccall libmeos.jsonbset_set(set::Ptr{Set}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint, newjb::Ptr{varlena}, create::Bool)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_set_lax(set, keys, count, newjb, create, null_handle)
+    jsonbset_set_lax(set, keys, newjb, create, null_handle)
 
 Replace a value specified by a path with a new value in a JSONB set using the lax mode
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_set_lax(const Set *set, text **keys, int count, const Jsonb *newjb, bool create, const text *null_handle)`
 """
-function jsonbset_set_lax(set, keys, count, newjb, create, null_handle)
-    result = @ccall libmeos.jsonbset_set_lax(set::Ptr{Set}, keys::Ptr{Ptr{varlena}}, count::Cint, newjb::Ptr{varlena}, create::Bool, null_handle::Ptr{varlena})::Ptr{Set}
+function jsonbset_set_lax(set, keys, newjb, create, null_handle)
+    answer = @ccall libmeos.jsonbset_set_lax(set::Ptr{Set}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint, something(newjb, C_NULL)::Ptr{varlena}, create::Bool, null_handle::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1341,12 +1643,15 @@ end
 
 Convert a JSONB set into a alphanumeric set by extracting one key
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_to_alphanumset(const Set *set, const char *key, MeosType settype, nullHandleType null_handle)`
 """
 function jsonbset_to_alphanumset(set, key, settype, null_handle)
-    result = @ccall libmeos.jsonbset_to_alphanumset(set::Ptr{Set}, key::Cstring, settype::MeosType, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_to_alphanumset(set::Ptr{Set}, key::Cstring, settype::MeosType, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1354,12 +1659,15 @@ end
 
 Convert a JSONB set to a temporal integer by extracting one key
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_to_intset(const Set *set, const char *key, nullHandleType null_handle)`
 """
 function jsonbset_to_intset(set, key, null_handle)
-    result = @ccall libmeos.jsonbset_to_intset(set::Ptr{Set}, key::Cstring, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_to_intset(set::Ptr{Set}, key::Cstring, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1367,12 +1675,15 @@ end
 
 Convert a JSONB set to a temporal big integer by extracting one key
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_to_bigintset(const Set *set, const char *key, nullHandleType null_handle)`
 """
 function jsonbset_to_bigintset(set, key, null_handle)
-    result = @ccall libmeos.jsonbset_to_bigintset(set::Ptr{Set}, key::Cstring, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_to_bigintset(set::Ptr{Set}, key::Cstring, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1380,12 +1691,15 @@ end
 
 Convert a JSONB set to a float set by extracting one key
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_to_floatset(const Set *set, const char *key, nullHandleType null_handle)`
 """
 function jsonbset_to_floatset(set, key, null_handle)
-    result = @ccall libmeos.jsonbset_to_floatset(set::Ptr{Set}, key::Cstring, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_to_floatset(set::Ptr{Set}, key::Cstring, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1393,12 +1707,15 @@ end
 
 Convert a JSONB set to a text set by extracting one key
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_to_textset_key(const Set *set, const char *key, nullHandleType null_handle)`
 """
 function jsonbset_to_textset_key(set, key, null_handle)
-    result = @ccall libmeos.jsonbset_to_textset_key(set::Ptr{Set}, key::Cstring, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_to_textset_key(set::Ptr{Set}, key::Cstring, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1406,12 +1723,15 @@ end
 
 Return a JSONB set without nulls
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_strip_nulls(const Set *set, bool strip_in_arrays)`
 """
 function jsonbset_strip_nulls(set, strip_in_arrays)
-    result = @ccall libmeos.jsonbset_strip_nulls(set::Ptr{Set}, strip_in_arrays::Bool)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_strip_nulls(set::Ptr{Set}, strip_in_arrays::Bool)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1419,90 +1739,113 @@ end
 
 Convert a JSONB set to pretty-printed, indented text
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_pretty(const Set *set)`
 """
 function jsonbset_pretty(set)
-    result = @ccall libmeos.jsonbset_pretty(set::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_pretty(set::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_delete_path(set, path_elems, path_len)
+    jsonbset_delete_path(set, path_elems)
 
 Delete an item specified by a path from a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_delete_path(const Set *set, text **path_elems, int path_len)`
 """
-function jsonbset_delete_path(set, path_elems, path_len)
-    result = @ccall libmeos.jsonbset_delete_path(set::Ptr{Set}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint)::Ptr{Set}
+function jsonbset_delete_path(set, path_elems)
+    answer = @ccall libmeos.jsonbset_delete_path(set::Ptr{Set}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_extract_path(set, path_elems, path_len, null_handle)
+    jsonbset_extract_path(set, path_elems, null_handle)
 
 Extract a JSONB set specified by a path
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_extract_path(const Set *set, text **path_elems, int path_len, nullHandleType null_handle)`
 """
-function jsonbset_extract_path(set, path_elems, path_len, null_handle)
-    result = @ccall libmeos.jsonbset_extract_path(set::Ptr{Set}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, null_handle::nullHandleType)::Ptr{Set}
+function jsonbset_extract_path(set, path_elems, null_handle)
+    answer = @ccall libmeos.jsonbset_extract_path(set::Ptr{Set}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_extract_path_text(set, path_elems, path_len, null_handle)
+    jsonbset_extract_path_text(set, path_elems, null_handle)
 
 Extract a JSONB set specified by a path as a text set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_extract_path_text(const Set *set, text **path_elems, int path_len, nullHandleType null_handle)`
 """
-function jsonbset_extract_path_text(set, path_elems, path_len, null_handle)
-    result = @ccall libmeos.jsonbset_extract_path_text(set::Ptr{Set}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, null_handle::nullHandleType)::Ptr{Set}
+function jsonbset_extract_path_text(set, path_elems, null_handle)
+    answer = @ccall libmeos.jsonbset_extract_path_text(set::Ptr{Set}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_insert(set, path_elems, path_len, newjb, after)
+    jsonbset_insert(set, path_elems, newjb, after)
 
 Replace a JSONB set specified by a path with a new value
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_insert(const Set *set, text **path_elems, int path_len, const Jsonb *newjb, bool after)`
 """
-function jsonbset_insert(set, path_elems, path_len, newjb, after)
-    result = @ccall libmeos.jsonbset_insert(set::Ptr{Set}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, newjb::Ptr{varlena}, after::Bool)::Ptr{Set}
+function jsonbset_insert(set, path_elems, newjb, after)
+    answer = @ccall libmeos.jsonbset_insert(set::Ptr{Set}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint, newjb::Ptr{varlena}, after::Bool)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    jsonbset_path_exists(set, jp, vars, silent, tz, count)
+    jsonbset_path_exists(set, jp, vars, silent, tz)
 
 Return for every value of a JSONB set whether a JSON path expression returns at least one item for it
 
+Answers `Vector{Bool}`, or `nothing` for no answer.
+
 C: `bool *jsonbset_path_exists(const Set *set, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz, int *count)`
 """
-function jsonbset_path_exists(set, jp, vars, silent, tz, count)
-    result = @ccall libmeos.jsonbset_path_exists(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Bool}
+function jsonbset_path_exists(set, jp, vars, silent, tz)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonbset_path_exists(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Bool}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    jsonbset_path_match(set, jp, vars, silent, tz, count)
+    jsonbset_path_match(set, jp, vars, silent, tz)
 
 Return for every value of a JSONB set the result of a JSON path predicate check
 
+Answers `Vector{Bool}`, or `nothing` for no answer.
+
 C: `bool *jsonbset_path_match(const Set *set, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz, int *count)`
 """
-function jsonbset_path_match(set, jp, vars, silent, tz, count)
-    result = @ccall libmeos.jsonbset_path_match(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Bool}
+function jsonbset_path_match(set, jp, vars, silent, tz)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.jsonbset_path_match(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Bool}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -1510,12 +1853,15 @@ end
 
 Extract the items specified by a JSON path expression from a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_path_query_array(const Set *set, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function jsonbset_path_query_array(set, jp, vars, silent, tz)
-    result = @ccall libmeos.jsonbset_path_query_array(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_path_query_array(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1523,12 +1869,15 @@ end
 
 Extract the first item specified by a JSON path expression from a JSONB set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonbset_path_query_first(const Set *set, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function jsonbset_path_query_first(set, jp, vars, silent, tz)
-    result = @ccall libmeos.jsonbset_path_query_first(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_path_query_first(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1539,9 +1888,9 @@ Extract an array element from a JSONB set as a JSONB or a text set
 C: `Set *jsonbset_array_element_common(const Set *set, int idx, bool astext, nullHandleType null_handle)`
 """
 function jsonbset_array_element_common(set, idx, astext, null_handle)
-    result = @ccall libmeos.jsonbset_array_element_common(set::Ptr{Set}, idx::Cint, astext::Bool, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_array_element_common(set::Ptr{Set}, idx::Cint, astext::Bool, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1552,9 +1901,9 @@ Extract a JSONB set specified by a path as a JSONB or a text set
 C: `Set *jsonbset_extract_path_common(const Set *set, text **path_elems, int path_len, bool astext, nullHandleType null_handle)`
 """
 function jsonbset_extract_path_common(set, path_elems, path_len, astext, null_handle)
-    result = @ccall libmeos.jsonbset_extract_path_common(set::Ptr{Set}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, astext::Bool, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_extract_path_common(set::Ptr{Set}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, astext::Bool, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1565,9 +1914,9 @@ Extract a JSONB object field with the given key as a JSONB or a text set
 C: `Set *jsonbset_object_field_common(const Set *set, const text *key, bool astext, nullHandleType null_handle)`
 """
 function jsonbset_object_field_common(set, key, astext, null_handle)
-    result = @ccall libmeos.jsonbset_object_field_common(set::Ptr{Set}, key::Ptr{varlena}, astext::Bool, null_handle::nullHandleType)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_object_field_common(set::Ptr{Set}, key::Ptr{varlena}, astext::Bool, null_handle::nullHandleType)::Ptr{Set}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1578,9 +1927,9 @@ Return for every value of a JSONB set whether a JSON path expression returns at 
 C: `bool *jsonbset_path_exists_intl(const Set *set, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz, int *count)`
 """
 function jsonbset_path_exists_intl(set, jp, vars, silent, tz, count)
-    result = @ccall libmeos.jsonbset_path_exists_intl(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Bool}
+    answer = @ccall libmeos.jsonbset_path_exists_intl(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Bool}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1591,9 +1940,9 @@ Return for every value of a JSONB set the result of a JSON path predicate check
 C: `bool *jsonbset_path_match_intl(const Set *set, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz, int *count)`
 """
 function jsonbset_path_match_intl(set, jp, vars, silent, tz, count)
-    result = @ccall libmeos.jsonbset_path_match_intl(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Bool}
+    answer = @ccall libmeos.jsonbset_path_match_intl(set::Ptr{Set}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool, count::Ptr{Cint})::Ptr{Bool}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1604,9 +1953,9 @@ Replace a value specified by a path with a new value in a JSONB set, in the lax 
 C: `Set *jsonbset_set_intl(const Set *set, text **keys, int count, const Jsonb *newjb, bool create, const text *null_handle, bool lax)`
 """
 function jsonbset_set_intl(set, keys, count, newjb, create, null_handle, lax)
-    result = @ccall libmeos.jsonbset_set_intl(set::Ptr{Set}, keys::Ptr{Ptr{varlena}}, count::Cint, newjb::Ptr{varlena}, create::Bool, null_handle::Ptr{varlena}, lax::Bool)::Ptr{Set}
+    answer = @ccall libmeos.jsonbset_set_intl(set::Ptr{Set}, keys::Ptr{Ptr{varlena}}, count::Cint, newjb::Ptr{varlena}, create::Bool, null_handle::Ptr{varlena}, lax::Bool)::Ptr{Set}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1614,12 +1963,14 @@ end
 
 Return true if a JSONB value is contained in a set
 
+Answers `Bool`.
+
 C: `bool contained_jsonb_set(const Jsonb *jb, const Set *s)`
 """
 function contained_jsonb_set(jb, s)
-    result = @ccall libmeos.contained_jsonb_set(jb::Ptr{varlena}, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_jsonb_set(jb::Ptr{varlena}, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1627,12 +1978,14 @@ end
 
 Return true if a set contains a JSONB value
 
+Answers `Bool`.
+
 C: `bool contains_set_jsonb(const Set *s, Jsonb *jb)`
 """
 function contains_set_jsonb(s, jb)
-    result = @ccall libmeos.contains_set_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Bool
+    answer = @ccall libmeos.contains_set_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1640,12 +1993,15 @@ end
 
 Return the intersection of a JSONB value and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_jsonb_set(const Jsonb *jb, const Set *s)`
 """
 function intersection_jsonb_set(jb, s)
-    result = @ccall libmeos.intersection_jsonb_set(jb::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_jsonb_set(jb::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1653,12 +2009,15 @@ end
 
 Return the intersection of a set and a JSONB value
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_jsonb(const Set *s, const Jsonb *jb)`
 """
 function intersection_set_jsonb(s, jb)
-    result = @ccall libmeos.intersection_set_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1666,12 +2025,16 @@ end
 
 Transition function for set union aggregate of JSONB values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *jsonb_union_transfn(Set *state, const Jsonb *jb)`
 """
 function jsonb_union_transfn(state, jb)
-    result = @ccall libmeos.jsonb_union_transfn(state::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.jsonb_union_transfn(something(state, C_NULL)::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1679,12 +2042,15 @@ end
 
 Return the difference of a JSONB value and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_jsonb_set(const Jsonb *jb, const Set *s)`
 """
 function minus_jsonb_set(jb, s)
-    result = @ccall libmeos.minus_jsonb_set(jb::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_jsonb_set(jb::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1692,12 +2058,15 @@ end
 
 Return the difference of a set and a JSONB value
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_jsonb(const Set *s, const Jsonb *jb)`
 """
 function minus_set_jsonb(s, jb)
-    result = @ccall libmeos.minus_set_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.minus_set_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1705,12 +2074,15 @@ end
 
 Return the union of a JSONB value and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_jsonb_set(const Jsonb *jb, const Set *s)`
 """
 function union_jsonb_set(jb, s)
-    result = @ccall libmeos.union_jsonb_set(jb::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_jsonb_set(jb::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1718,12 +2090,15 @@ end
 
 Return the union of a set and a JSONB value
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_jsonb(const Set *s, const Jsonb *jb)`
 """
 function union_set_jsonb(s, jb)
-    result = @ccall libmeos.union_set_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.union_set_jsonb(s::Ptr{Set}, jb::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1731,12 +2106,15 @@ end
 
 Return a temporal JSONB from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_from_mfjson(const char *str)`
 """
 function tjsonb_from_mfjson(str)
-    result = @ccall libmeos.tjsonb_from_mfjson(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_from_mfjson(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1744,12 +2122,15 @@ end
 
 Basic functions for temporal JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_in(const char *str)`
 """
 function tjsonb_in(str)
-    result = @ccall libmeos.tjsonb_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1760,9 +2141,9 @@ Return a temporal JSONB instant from its Well-Known Text (WKT) representation
 C: `TInstant *tjsonbinst_in(const char *str)`
 """
 function tjsonbinst_in(str)
-    result = @ccall libmeos.tjsonbinst_in(str::Cstring)::Ptr{TInstant}
+    answer = @ccall libmeos.tjsonbinst_in(str::Cstring)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1773,9 +2154,9 @@ Return a temporal JSONB sequence from its Well-Known Text (WKT) representation
 C: `TSequence *tjsonbseq_in(const char *str, interpType interp)`
 """
 function tjsonbseq_in(str, interp)
-    result = @ccall libmeos.tjsonbseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tjsonbseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1786,9 +2167,9 @@ Return a temporal JSONB sequence set from its Well-Known Text (WKT) representati
 C: `TSequenceSet *tjsonbseqset_in(const char *str)`
 """
 function tjsonbseqset_in(str)
-    result = @ccall libmeos.tjsonbseqset_in(str::Cstring)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tjsonbseqset_in(str::Cstring)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1796,12 +2177,15 @@ end
 
 Return a temporal JSONB from a JSONB and the time frame of another temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_from_base_temp(const Jsonb *jsonb, const Temporal *temp)`
 """
 function tjsonb_from_base_temp(jsonb, temp)
-    result = @ccall libmeos.tjsonb_from_base_temp(jsonb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_from_base_temp(jsonb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1809,12 +2193,15 @@ end
 
 Return a temporal JSONB instant from a JSONB and a timestamptz
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *tjsonbinst_make(const Jsonb *jsonb, TimestampTz t)`
 """
 function tjsonbinst_make(jsonb, t)
-    result = @ccall libmeos.tjsonbinst_make(jsonb::Ptr{varlena}, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.tjsonbinst_make(jsonb::Ptr{varlena}, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1822,12 +2209,15 @@ end
 
 Return a temporal JSONB discrete sequence from a JSONB value and a timestamptz set
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tjsonbseq_from_base_tstzset(const Jsonb *jsonb, const Set *s)`
 """
 function tjsonbseq_from_base_tstzset(jsonb, s)
-    result = @ccall libmeos.tjsonbseq_from_base_tstzset(jsonb::Ptr{varlena}, s::Ptr{Set})::Ptr{TSequence}
+    answer = @ccall libmeos.tjsonbseq_from_base_tstzset(jsonb::Ptr{varlena}, s::Ptr{Set})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1835,12 +2225,15 @@ end
 
 Return a temporal JSONB sequence from a JSONB value and a timestamptz span
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tjsonbseq_from_base_tstzspan(const Jsonb *jsonb, const Span *sp)`
 """
 function tjsonbseq_from_base_tstzspan(jsonb, sp)
-    result = @ccall libmeos.tjsonbseq_from_base_tstzspan(jsonb::Ptr{varlena}, sp::Ptr{Span})::Ptr{TSequence}
+    answer = @ccall libmeos.tjsonbseq_from_base_tstzspan(jsonb::Ptr{varlena}, sp::Ptr{Span})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1848,12 +2241,15 @@ end
 
 Return a temporal JSONB sequence set from a JSONB value and a timestamptz span set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *tjsonbseqset_from_base_tstzspanset(const Jsonb *jsonb, const SpanSet *ss)`
 """
 function tjsonbseqset_from_base_tstzspanset(jsonb, ss)
-    result = @ccall libmeos.tjsonbseqset_from_base_tstzspanset(jsonb::Ptr{varlena}, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tjsonbseqset_from_base_tstzspanset(jsonb::Ptr{varlena}, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1861,12 +2257,15 @@ end
 
 Convert a temporal JSONB value into temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_ttext(const Temporal *temp)`
 """
 function tjsonb_to_ttext(temp)
-    result = @ccall libmeos.tjsonb_to_ttext(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_ttext(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1874,12 +2273,15 @@ end
 
 Convert a temporal text into a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttext_to_tjsonb(const Temporal *temp)`
 """
 function ttext_to_tjsonb(temp)
-    result = @ccall libmeos.ttext_to_tjsonb(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.ttext_to_tjsonb(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1887,12 +2289,15 @@ end
 
 Return the end value of a temporal JSONB
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *tjsonb_end_value(const Temporal *temp)`
 """
 function tjsonb_end_value(temp)
-    result = @ccall libmeos.tjsonb_end_value(temp::Ptr{Temporal})::Ptr{varlena}
+    answer = @ccall libmeos.tjsonb_end_value(temp::Ptr{Temporal})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1900,12 +2305,15 @@ end
 
 Return the start value of a temporal JSONB
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *tjsonb_start_value(const Temporal *temp)`
 """
 function tjsonb_start_value(temp)
-    result = @ccall libmeos.tjsonb_start_value(temp::Ptr{Temporal})::Ptr{varlena}
+    answer = @ccall libmeos.tjsonb_start_value(temp::Ptr{Temporal})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1913,64 +2321,84 @@ end
 
 Return a copy of the value of a temporal JSONB instant
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `Jsonb *tjsonb_value(const Temporal *temp)`
 """
 function tjsonb_value(temp)
-    result = @ccall libmeos.tjsonb_value(temp::Ptr{Temporal})::Ptr{varlena}
+    answer = @ccall libmeos.tjsonb_value(temp::Ptr{Temporal})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_value_at_timestamptz(temp, t, strict, value)
+    tjsonb_value_at_timestamptz(temp, t, strict)
 
 Return the value of a temporal JSONB at a timestamptz
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `bool tjsonb_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, Jsonb **value)`
 """
-function tjsonb_value_at_timestamptz(temp, t, strict, value)
-    result = @ccall libmeos.tjsonb_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Ptr{varlena}})::Bool
+function tjsonb_value_at_timestamptz(temp, t, strict)
+    value = Ref{Ptr{varlena}}(C_NULL)
+    answer = @ccall libmeos.tjsonb_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Ptr{varlena}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(value[], Val(:meos_free))
 end
 
 """
-    tjsonb_value_n(temp, n, result)
+    tjsonb_value_n(temp, n)
 
 Return the n-th value of a temporal JSONB
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `bool tjsonb_value_n(const Temporal *temp, int n, Jsonb **result)`
 """
-function tjsonb_value_n(temp, n, result)
-    result = @ccall libmeos.tjsonb_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{varlena}})::Bool
+function tjsonb_value_n(temp, n)
+    result = Ref{Ptr{varlena}}(C_NULL)
+    answer = @ccall libmeos.tjsonb_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{varlena}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
-    tjsonb_values(temp, count)
+    tjsonb_values(temp)
 
 Return an array of copies of base values of a temporal JSONB
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `Jsonb **tjsonb_values(const Temporal *temp, int *count)`
 """
-function tjsonb_values(temp, count)
-    result = @ccall libmeos.tjsonb_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function tjsonb_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tjsonb_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tjsonb_unnest(temp, values, count)
+    tjsonb_unnest(temp)
 
 Return the distinct values of a temporal JSONB, each with the span set on which it is taken
 
+Answers `(Vector{Owned{SpanSet}}, Vector{Owned{varlena}})`, or `nothing` for no answer.
+
 C: `SpanSet **tjsonb_unnest(const Temporal *temp, Jsonb ***values, int *count)`
 """
-function tjsonb_unnest(temp, values, count)
-    result = @ccall libmeos.tjsonb_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function tjsonb_unnest(temp)
+    values = Ref{Ptr{Ptr{varlena}}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tjsonb_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
@@ -1978,12 +2406,15 @@ end
 
 Return the concatenation of a JSONB and a temporal JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *concat_jsonb_tjsonb(const Jsonb *jb, const Temporal *temp)`
 """
 function concat_jsonb_tjsonb(jb, temp)
-    result = @ccall libmeos.concat_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.concat_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1991,12 +2422,15 @@ end
 
 Return the concatenation of a temporal JSONB and a JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *concat_tjsonb_jsonb(const Temporal *temp, const Jsonb *jb)`
 """
 function concat_tjsonb_jsonb(temp, jb)
-    result = @ccall libmeos.concat_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.concat_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2004,12 +2438,15 @@ end
 
 Return the concatenation of two temporal JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *concat_tjsonb_tjsonb(const Temporal *temp1, const Temporal *temp2)`
 """
 function concat_tjsonb_tjsonb(temp1, temp2)
-    result = @ccall libmeos.concat_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.concat_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2017,12 +2454,15 @@ end
 
 Return the temporal contained of a JSONB and the values of a temporal JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *contained_jsonb_tjsonb(const Jsonb *jb, const Temporal *temp)`
 """
 function contained_jsonb_tjsonb(jb, temp)
-    result = @ccall libmeos.contained_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.contained_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2030,12 +2470,15 @@ end
 
 Return the temporal contained of the values of a temporal JSONB and a JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *contained_tjsonb_jsonb(const Temporal *temp, const Jsonb *jb)`
 """
 function contained_tjsonb_jsonb(temp, jb)
-    result = @ccall libmeos.contained_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.contained_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2043,12 +2486,15 @@ end
 
 Return the temporal contained of two temporal JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *contained_tjsonb_tjsonb(const Temporal *temp1, const Temporal *temp2)`
 """
 function contained_tjsonb_tjsonb(temp1, temp2)
-    result = @ccall libmeos.contained_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.contained_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2056,12 +2502,15 @@ end
 
 Return the temporal contains of a JSONB and the values of a temporal JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *contains_jsonb_tjsonb(const Jsonb *jb, const Temporal *temp)`
 """
 function contains_jsonb_tjsonb(jb, temp)
-    result = @ccall libmeos.contains_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.contains_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2069,12 +2518,15 @@ end
 
 Return the temporal contains of the values of a temporal JSONB and a JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *contains_tjsonb_jsonb(const Temporal *temp, const Jsonb *jb)`
 """
 function contains_tjsonb_jsonb(temp, jb)
-    result = @ccall libmeos.contains_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.contains_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2082,12 +2534,15 @@ end
 
 Return the temporal contains of two temporal JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *contains_tjsonb_tjsonb(const Temporal *temp1, const Temporal *temp2)`
 """
 function contains_tjsonb_tjsonb(temp1, temp2)
-    result = @ccall libmeos.contains_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.contains_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2095,12 +2550,15 @@ end
 
 Basic functions for temporal JSONB
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *nullhandletype_name(nullHandleType handletype)`
 """
 function nullhandletype_name(handletype)
-    result = @ccall libmeos.nullhandletype_name(handletype::nullHandleType)::Ptr{Cchar}
+    answer = @ccall libmeos.nullhandletype_name(handletype::nullHandleType)::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -2108,12 +2566,14 @@ end
 
 Return the handling of a SQL NULL corresponding to its name
 
+Answers `nullHandleType`.
+
 C: `nullHandleType nullhandletype_from_string(const char *str)`
 """
 function nullhandletype_from_string(str)
-    result = @ccall libmeos.nullhandletype_from_string(str::Cstring)::nullHandleType
+    answer = @ccall libmeos.nullhandletype_from_string(str::Cstring)::nullHandleType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2121,12 +2581,15 @@ end
 
 Extract an array element from a temporal JSON value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjson_array_element(const Temporal *temp, int idx, nullHandleType null_handle)`
 """
 function tjson_array_element(temp, idx, null_handle)
-    result = @ccall libmeos.tjson_array_element(temp::Ptr{Temporal}, idx::Cint, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjson_array_element(temp::Ptr{Temporal}, idx::Cint, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2134,25 +2597,31 @@ end
 
 Return the length of a temporal JSON array
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjson_array_length(const Temporal *temp)`
 """
 function tjson_array_length(temp)
-    result = @ccall libmeos.tjson_array_length(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tjson_array_length(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjson_extract_path(temp, path_elems, path_len, null_handle)
+    tjson_extract_path(temp, path_elems, null_handle)
 
 Extract an item specified by a path from a temporal JSON value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjson_extract_path(const Temporal *temp, text **path_elems, int path_len, nullHandleType null_handle)`
 """
-function tjson_extract_path(temp, path_elems, path_len, null_handle)
-    result = @ccall libmeos.tjson_extract_path(temp::Ptr{Temporal}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, null_handle::nullHandleType)::Ptr{Temporal}
+function tjson_extract_path(temp, path_elems, null_handle)
+    answer = @ccall libmeos.tjson_extract_path(temp::Ptr{Temporal}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2160,12 +2629,15 @@ end
 
 Extract a JSON object field with the given key from a temporal JSON value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjson_object_field(const Temporal *temp, const text *key, nullHandleType null_handle)`
 """
 function tjson_object_field(temp, key, null_handle)
-    result = @ccall libmeos.tjson_object_field(temp::Ptr{Temporal}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjson_object_field(temp::Ptr{Temporal}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2173,12 +2645,15 @@ end
 
 Return a temporal JSON value without nulls
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjson_strip_nulls(const Temporal *temp, bool strip_in_arrays)`
 """
 function tjson_strip_nulls(temp, strip_in_arrays)
-    result = @ccall libmeos.tjson_strip_nulls(temp::Ptr{Temporal}, strip_in_arrays::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tjson_strip_nulls(temp::Ptr{Temporal}, strip_in_arrays::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2186,12 +2661,15 @@ end
 
 Extract an array element from a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_array_element(const Temporal *temp, int idx, nullHandleType null_handle)`
 """
 function tjsonb_array_element(temp, idx, null_handle)
-    result = @ccall libmeos.tjsonb_array_element(temp::Ptr{Temporal}, idx::Cint, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_array_element(temp::Ptr{Temporal}, idx::Cint, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2199,12 +2677,15 @@ end
 
 Extract an array element from a temporal JSONB value as a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_array_element_text(const Temporal *temp, int idx, nullHandleType null_handle)`
 """
 function tjsonb_array_element_text(temp, idx, null_handle)
-    result = @ccall libmeos.tjsonb_array_element_text(temp::Ptr{Temporal}, idx::Cint, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_array_element_text(temp::Ptr{Temporal}, idx::Cint, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2212,12 +2693,15 @@ end
 
 Return the length of a temporal JSONB array
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_array_length(const Temporal *temp)`
 """
 function tjsonb_array_length(temp)
-    result = @ccall libmeos.tjsonb_array_length(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_array_length(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2225,25 +2709,31 @@ end
 
 Delete a key or an array element from a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_delete(const Temporal *temp, const text *key)`
 """
 function tjsonb_delete(temp, key)
-    result = @ccall libmeos.tjsonb_delete(temp::Ptr{Temporal}, key::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_delete(temp::Ptr{Temporal}, key::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_delete_array(temp, keys, count)
+    tjsonb_delete_array(temp, keys)
 
 Delete an array of keys from a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_delete_array(const Temporal *temp, text **keys, int count)`
 """
-function tjsonb_delete_array(temp, keys, count)
-    result = @ccall libmeos.tjsonb_delete_array(temp::Ptr{Temporal}, keys::Ptr{Ptr{varlena}}, count::Cint)::Ptr{Temporal}
+function tjsonb_delete_array(temp, keys)
+    answer = @ccall libmeos.tjsonb_delete_array(temp::Ptr{Temporal}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2251,25 +2741,31 @@ end
 
 Delete a key specified by an index from a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_delete_index(const Temporal *temp, int idx)`
 """
 function tjsonb_delete_index(temp, idx)
-    result = @ccall libmeos.tjsonb_delete_index(temp::Ptr{Temporal}, idx::Cint)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_delete_index(temp::Ptr{Temporal}, idx::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_delete_path(temp, path_elems, path_len)
+    tjsonb_delete_path(temp, path_elems)
 
 Delete an item specified by a path from a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_delete_path(const Temporal *temp, text **path_elems, int path_len)`
 """
-function tjsonb_delete_path(temp, path_elems, path_len)
-    result = @ccall libmeos.tjsonb_delete_path(temp::Ptr{Temporal}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint)::Ptr{Temporal}
+function tjsonb_delete_path(temp, path_elems)
+    answer = @ccall libmeos.tjsonb_delete_path(temp::Ptr{Temporal}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2277,90 +2773,111 @@ end
 
 Return a temporal boolean that states if a key exists as a top-level key or array element within a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_exists(const Temporal *temp, const text *key)`
 """
 function tjsonb_exists(temp, key)
-    result = @ccall libmeos.tjsonb_exists(temp::Ptr{Temporal}, key::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_exists(temp::Ptr{Temporal}, key::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_exists_all(temp, keys, count)
+    tjsonb_exists_all(temp, keys)
 
 Return a temporal boolean that states if all of the keys in a text array exist within a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_exists_all(const Temporal *temp, text **keys, int count)`
 """
-function tjsonb_exists_all(temp, keys, count)
-    result = @ccall libmeos.tjsonb_exists_all(temp::Ptr{Temporal}, keys::Ptr{Ptr{varlena}}, count::Cint)::Ptr{Temporal}
+function tjsonb_exists_all(temp, keys)
+    answer = @ccall libmeos.tjsonb_exists_all(temp::Ptr{Temporal}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_exists_any(temp, keys, count)
+    tjsonb_exists_any(temp, keys)
 
 Return a temporal boolean that states if any of the keys in a text array exist in a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_exists_any(const Temporal *temp, text **keys, int count)`
 """
-function tjsonb_exists_any(temp, keys, count)
-    result = @ccall libmeos.tjsonb_exists_any(temp::Ptr{Temporal}, keys::Ptr{Ptr{varlena}}, count::Cint)::Ptr{Temporal}
+function tjsonb_exists_any(temp, keys)
+    answer = @ccall libmeos.tjsonb_exists_any(temp::Ptr{Temporal}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_exists_array(temp, keys, count, any)
+    tjsonb_exists_array(temp, keys, any)
 
 Return a temporal boolean that states if any or all of the keys in a text array exist within a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_exists_array(const Temporal *temp, text **keys, int count, bool any)`
 """
-function tjsonb_exists_array(temp, keys, count, any)
-    result = @ccall libmeos.tjsonb_exists_array(temp::Ptr{Temporal}, keys::Ptr{Ptr{varlena}}, count::Cint, any::Bool)::Ptr{Temporal}
+function tjsonb_exists_array(temp, keys, any)
+    answer = @ccall libmeos.tjsonb_exists_array(temp::Ptr{Temporal}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint, any::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_extract_path(temp, path_elems, path_len, null_handle)
+    tjsonb_extract_path(temp, path_elems, null_handle)
 
 Extract a temporal JSONB value specified by a path
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_extract_path(const Temporal *temp, text **path_elems, int path_len, nullHandleType null_handle)`
 """
-function tjsonb_extract_path(temp, path_elems, path_len, null_handle)
-    result = @ccall libmeos.tjsonb_extract_path(temp::Ptr{Temporal}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, null_handle::nullHandleType)::Ptr{Temporal}
+function tjsonb_extract_path(temp, path_elems, null_handle)
+    answer = @ccall libmeos.tjsonb_extract_path(temp::Ptr{Temporal}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_extract_path_text(temp, path_elems, path_len, null_handle)
+    tjsonb_extract_path_text(temp, path_elems, null_handle)
 
 Extract a temporal JSONB value specified by a path as a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_extract_path_text(const Temporal *temp, text **path_elems, int path_len, nullHandleType null_handle)`
 """
-function tjsonb_extract_path_text(temp, path_elems, path_len, null_handle)
-    result = @ccall libmeos.tjsonb_extract_path_text(temp::Ptr{Temporal}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, null_handle::nullHandleType)::Ptr{Temporal}
+function tjsonb_extract_path_text(temp, path_elems, null_handle)
+    answer = @ccall libmeos.tjsonb_extract_path_text(temp::Ptr{Temporal}, pointers(varlena, path_elems, true)::Ptr{Ptr{varlena}}, count_of(path_elems)::Cint, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_insert(temp, keys, count, newjb, after)
+    tjsonb_insert(temp, keys, newjb, after)
 
 Replace a temporal JSONB value specified by a path with a new value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_insert(const Temporal *temp, text **keys, int count, const Jsonb *newjb, bool after)`
 """
-function tjsonb_insert(temp, keys, count, newjb, after)
-    result = @ccall libmeos.tjsonb_insert(temp::Ptr{Temporal}, keys::Ptr{Ptr{varlena}}, count::Cint, newjb::Ptr{varlena}, after::Bool)::Ptr{Temporal}
+function tjsonb_insert(temp, keys, newjb, after)
+    answer = @ccall libmeos.tjsonb_insert(temp::Ptr{Temporal}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint, newjb::Ptr{varlena}, after::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2368,12 +2885,15 @@ end
 
 Extract a JSONB object field with the given key from a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_object_field(const Temporal *temp, const text *key, nullHandleType null_handle)`
 """
 function tjsonb_object_field(temp, key, null_handle)
-    result = @ccall libmeos.tjsonb_object_field(temp::Ptr{Temporal}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_object_field(temp::Ptr{Temporal}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2381,12 +2901,15 @@ end
 
 Extract a JSONB object field with the given key from a temporal JSONB value as a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_object_field_text(const Temporal *temp, const text *key, nullHandleType null_handle)`
 """
 function tjsonb_object_field_text(temp, key, null_handle)
-    result = @ccall libmeos.tjsonb_object_field_text(temp::Ptr{Temporal}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_object_field_text(temp::Ptr{Temporal}, key::Ptr{varlena}, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2394,12 +2917,15 @@ end
 
 Return true if a JSON path expression returns at least one item for a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_path_exists(const Temporal *temp, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function tjsonb_path_exists(temp, jp, vars, silent, tz)
-    result = @ccall libmeos.tjsonb_path_exists(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_path_exists(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2407,12 +2933,15 @@ end
 
 Return the result of a JSON path predicate check of a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_path_match(const Temporal *temp, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function tjsonb_path_match(temp, jp, vars, silent, tz)
-    result = @ccall libmeos.tjsonb_path_match(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_path_match(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2420,12 +2949,15 @@ end
 
 Extract the items specified by a JSON path expression from a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_path_query_array(const Temporal *temp, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function tjsonb_path_query_array(temp, jp, vars, silent, tz)
-    result = @ccall libmeos.tjsonb_path_query_array(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_path_query_array(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2433,12 +2965,15 @@ end
 
 Extract the first item specified by a JSON path expression from a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_path_query_first(const Temporal *temp, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function tjsonb_path_query_first(temp, jp, vars, silent, tz)
-    result = @ccall libmeos.tjsonb_path_query_first(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_path_query_first(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2446,38 +2981,47 @@ end
 
 Convert a temporal JSONB value to pretty-printed, indented text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_pretty(const Temporal *temp)`
 """
 function tjsonb_pretty(temp)
-    result = @ccall libmeos.tjsonb_pretty(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_pretty(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_set(temp, keys, count, newjb, create)
+    tjsonb_set(temp, keys, newjb, create)
 
 Replace a value specified by a path with a new value in a temporal JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_set(const Temporal *temp, text **keys, int count, const Jsonb *newjb, bool create)`
 """
-function tjsonb_set(temp, keys, count, newjb, create)
-    result = @ccall libmeos.tjsonb_set(temp::Ptr{Temporal}, keys::Ptr{Ptr{varlena}}, count::Cint, newjb::Ptr{varlena}, create::Bool)::Ptr{Temporal}
+function tjsonb_set(temp, keys, newjb, create)
+    answer = @ccall libmeos.tjsonb_set(temp::Ptr{Temporal}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint, newjb::Ptr{varlena}, create::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tjsonb_set_lax(temp, keys, count, newjb, create, null_handle)
+    tjsonb_set_lax(temp, keys, newjb, create, null_handle)
 
 Replace a value specified by a path with a new value in a temporal JSONB value using the lax mode
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_set_lax(const Temporal *temp, text **keys, int count, const Jsonb *newjb, bool create, const text *null_handle)`
 """
-function tjsonb_set_lax(temp, keys, count, newjb, create, null_handle)
-    result = @ccall libmeos.tjsonb_set_lax(temp::Ptr{Temporal}, keys::Ptr{Ptr{varlena}}, count::Cint, newjb::Ptr{varlena}, create::Bool, null_handle::Ptr{varlena})::Ptr{Temporal}
+function tjsonb_set_lax(temp, keys, newjb, create, null_handle)
+    answer = @ccall libmeos.tjsonb_set_lax(temp::Ptr{Temporal}, pointers(varlena, keys, true)::Ptr{Ptr{varlena}}, count_of(keys)::Cint, something(newjb, C_NULL)::Ptr{varlena}, create::Bool, null_handle::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2485,12 +3029,15 @@ end
 
 Return a temporal JSONB value without nulls
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_strip_nulls(const Temporal *temp, bool strip_in_arrays)`
 """
 function tjsonb_strip_nulls(temp, strip_in_arrays)
-    result = @ccall libmeos.tjsonb_strip_nulls(temp::Ptr{Temporal}, strip_in_arrays::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_strip_nulls(temp::Ptr{Temporal}, strip_in_arrays::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2498,12 +3045,15 @@ end
 
 Convert a temporal JSONB value to a temporal big integer by extracting one key
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_tbigint(const Temporal *temp, const char *key, nullHandleType null_handle)`
 """
 function tjsonb_to_tbigint(temp, key, null_handle)
-    result = @ccall libmeos.tjsonb_to_tbigint(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_tbigint(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2511,12 +3061,15 @@ end
 
 Convert a temporal JSONB value to a temporal boolean by extracting one key
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_tbool(const Temporal *temp, const char *key, nullHandleType null_handle)`
 """
 function tjsonb_to_tbool(temp, key, null_handle)
-    result = @ccall libmeos.tjsonb_to_tbool(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_tbool(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2524,12 +3077,15 @@ end
 
 Convert a temporal JSONB value to a temporal float by extracting one key
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_tfloat(const Temporal *temp, const char *key, interpType interp, nullHandleType null_handle)`
 """
 function tjsonb_to_tfloat(temp, key, interp, null_handle)
-    result = @ccall libmeos.tjsonb_to_tfloat(temp::Ptr{Temporal}, key::Cstring, interp::interpType, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_tfloat(temp::Ptr{Temporal}, key::Cstring, interp::interpType, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2537,12 +3093,15 @@ end
 
 Convert a temporal JSONB value to a temporal geography point by extracting one key whose value is a point in a text format
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_tgeogpoint(const Temporal *temp, const char *key, interpType interp, nullHandleType null_handle)`
 """
 function tjsonb_to_tgeogpoint(temp, key, interp, null_handle)
-    result = @ccall libmeos.tjsonb_to_tgeogpoint(temp::Ptr{Temporal}, key::Cstring, interp::interpType, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_tgeogpoint(temp::Ptr{Temporal}, key::Cstring, interp::interpType, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2550,12 +3109,15 @@ end
 
 Convert a temporal JSONB value to a temporal geography by extracting one key whose value is a geography in a text format
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_tgeography(const Temporal *temp, const char *key, nullHandleType null_handle)`
 """
 function tjsonb_to_tgeography(temp, key, null_handle)
-    result = @ccall libmeos.tjsonb_to_tgeography(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_tgeography(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2563,12 +3125,15 @@ end
 
 Convert a temporal JSONB value to a temporal geometry by extracting one key whose value is a geometry in a text format
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_tgeometry(const Temporal *temp, const char *key, nullHandleType null_handle)`
 """
 function tjsonb_to_tgeometry(temp, key, null_handle)
-    result = @ccall libmeos.tjsonb_to_tgeometry(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_tgeometry(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2576,12 +3141,15 @@ end
 
 Convert a temporal JSONB value to a temporal geometry point by extracting one key whose value is a point in a text format
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_tgeompoint(const Temporal *temp, const char *key, interpType interp, nullHandleType null_handle)`
 """
 function tjsonb_to_tgeompoint(temp, key, interp, null_handle)
-    result = @ccall libmeos.tjsonb_to_tgeompoint(temp::Ptr{Temporal}, key::Cstring, interp::interpType, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_tgeompoint(temp::Ptr{Temporal}, key::Cstring, interp::interpType, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2589,12 +3157,15 @@ end
 
 Convert a temporal JSONB value to a temporal integer by extracting one key
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_tint(const Temporal *temp, const char *key, nullHandleType null_handle)`
 """
 function tjsonb_to_tint(temp, key, null_handle)
-    result = @ccall libmeos.tjsonb_to_tint(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_tint(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2602,12 +3173,15 @@ end
 
 Convert a temporal JSONB value to a temporal text by extracting one key
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_to_ttext_key(const Temporal *temp, const char *key, nullHandleType null_handle)`
 """
 function tjsonb_to_ttext_key(temp, key, null_handle)
-    result = @ccall libmeos.tjsonb_to_ttext_key(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_to_ttext_key(temp::Ptr{Temporal}, key::Cstring, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2618,9 +3192,9 @@ Extract a JSON object field with the given key as a JSON or a text
 C: `Temporal *tjson_object_field_common(const Temporal *temp, const text *key, bool astext, nullHandleType null_handle)`
 """
 function tjson_object_field_common(temp, key, astext, null_handle)
-    result = @ccall libmeos.tjson_object_field_common(temp::Ptr{Temporal}, key::Ptr{varlena}, astext::Bool, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjson_object_field_common(temp::Ptr{Temporal}, key::Ptr{varlena}, astext::Bool, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2631,9 +3205,9 @@ Extract an array element from a temporal JSONB value as a JSONB or a text
 C: `Temporal *tjsonb_array_element_common(const Temporal *temp, int idx, bool astext, nullHandleType null_handle)`
 """
 function tjsonb_array_element_common(temp, idx, astext, null_handle)
-    result = @ccall libmeos.tjsonb_array_element_common(temp::Ptr{Temporal}, idx::Cint, astext::Bool, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_array_element_common(temp::Ptr{Temporal}, idx::Cint, astext::Bool, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2644,9 +3218,9 @@ Extract a temporal JSONB value specified by a path as a JSONB or a text
 C: `Temporal *tjsonb_extract_path_common(const Temporal *temp, text **path_elems, int path_len, bool astext, nullHandleType null_handle)`
 """
 function tjsonb_extract_path_common(temp, path_elems, path_len, astext, null_handle)
-    result = @ccall libmeos.tjsonb_extract_path_common(temp::Ptr{Temporal}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, astext::Bool, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_extract_path_common(temp::Ptr{Temporal}, path_elems::Ptr{Ptr{varlena}}, path_len::Cint, astext::Bool, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2657,9 +3231,9 @@ Extract a JSONB object field with the given key as a JSONB or a text
 C: `Temporal *tjsonb_object_field_common(const Temporal *temp, const text *key, bool astext, nullHandleType null_handle)`
 """
 function tjsonb_object_field_common(temp, key, astext, null_handle)
-    result = @ccall libmeos.tjsonb_object_field_common(temp::Ptr{Temporal}, key::Ptr{varlena}, astext::Bool, null_handle::nullHandleType)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_object_field_common(temp::Ptr{Temporal}, key::Ptr{varlena}, astext::Bool, null_handle::nullHandleType)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2670,9 +3244,9 @@ Return true if a JSON path expression returns at least one item for a temporal J
 C: `Temporal *tjsonb_path_exists_intl(const Temporal *temp, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function tjsonb_path_exists_intl(temp, jp, vars, silent, tz)
-    result = @ccall libmeos.tjsonb_path_exists_intl(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_path_exists_intl(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2683,9 +3257,9 @@ Return the result of a JSON path predicate check of a temporal JSONB value
 C: `Temporal *tjsonb_path_match_intl(const Temporal *temp, const JsonPath *jp, const Jsonb *vars, bool silent, bool tz)`
 """
 function tjsonb_path_match_intl(temp, jp, vars, silent, tz)
-    result = @ccall libmeos.tjsonb_path_match_intl(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_path_match_intl(temp::Ptr{Temporal}, jp::Ptr{varlena}, vars::Ptr{varlena}, silent::Bool, tz::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2696,9 +3270,9 @@ Replace a value specified by a path with a new value in a temporal JSONB value, 
 C: `Temporal *tjsonb_set_intl(const Temporal *temp, text **keys, int count, const Jsonb *newjb, bool create, const text *null_handle, bool lax)`
 """
 function tjsonb_set_intl(temp, keys, count, newjb, create, null_handle, lax)
-    result = @ccall libmeos.tjsonb_set_intl(temp::Ptr{Temporal}, keys::Ptr{Ptr{varlena}}, count::Cint, newjb::Ptr{varlena}, create::Bool, null_handle::Ptr{varlena}, lax::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_set_intl(temp::Ptr{Temporal}, keys::Ptr{Ptr{varlena}}, count::Cint, newjb::Ptr{varlena}, create::Bool, null_handle::Ptr{varlena}, lax::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2706,12 +3280,15 @@ end
 
 Return a temporal JSONB restricted to a specific JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_at_value(const Temporal *temp, const Jsonb *jsb)`
 """
 function tjsonb_at_value(temp, jsb)
-    result = @ccall libmeos.tjsonb_at_value(temp::Ptr{Temporal}, jsb::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_at_value(temp::Ptr{Temporal}, jsb::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2719,12 +3296,15 @@ end
 
 Return a temporal JSONB restricted to the complement of a specific JSONB value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tjsonb_minus_value(const Temporal *temp, const Jsonb *jsb)`
 """
 function tjsonb_minus_value(temp, jsb)
-    result = @ccall libmeos.tjsonb_minus_value(temp::Ptr{Temporal}, jsb::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tjsonb_minus_value(temp::Ptr{Temporal}, jsb::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2732,12 +3312,15 @@ end
 
 Return true if a JSONB is always equal to a temporal JSONB
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_jsonb_tjsonb(const Jsonb *jb, const Temporal *temp)`
 """
 function always_eq_jsonb_tjsonb(jb, temp)
-    result = @ccall libmeos.always_eq_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2745,12 +3328,15 @@ end
 
 Return true if a temporal JSONB is always equal to a JSONB
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_tjsonb_jsonb(const Temporal *temp, const Jsonb *jb)`
 """
 function always_eq_tjsonb_jsonb(temp, jb)
-    result = @ccall libmeos.always_eq_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Cint
+    answer = @ccall libmeos.always_eq_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2758,12 +3344,15 @@ end
 
 Return true if two temporal JSONB are always equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_tjsonb_tjsonb(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_eq_tjsonb_tjsonb(temp1, temp2)
-    result = @ccall libmeos.always_eq_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2771,12 +3360,15 @@ end
 
 Return true if a JSONB is always different from a temporal JSONB
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_jsonb_tjsonb(const Jsonb *jb, const Temporal *temp)`
 """
 function always_ne_jsonb_tjsonb(jb, temp)
-    result = @ccall libmeos.always_ne_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2784,12 +3376,15 @@ end
 
 Return true if a temporal JSONB is always different from a JSONB
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_tjsonb_jsonb(const Temporal *temp, const Jsonb *jb)`
 """
 function always_ne_tjsonb_jsonb(temp, jb)
-    result = @ccall libmeos.always_ne_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Cint
+    answer = @ccall libmeos.always_ne_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2797,12 +3392,15 @@ end
 
 Return true if two temporal JSONB are always different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_tjsonb_tjsonb(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_ne_tjsonb_tjsonb(temp1, temp2)
-    result = @ccall libmeos.always_ne_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2810,12 +3408,15 @@ end
 
 Ever, always and temporal comparisons for temporal JSONB
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_jsonb_tjsonb(const Jsonb *jb, const Temporal *temp)`
 """
 function ever_eq_jsonb_tjsonb(jb, temp)
-    result = @ccall libmeos.ever_eq_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2823,12 +3424,15 @@ end
 
 Return true if a temporal JSONB is ever equal to a JSONB
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_tjsonb_jsonb(const Temporal *temp, const Jsonb *jb)`
 """
 function ever_eq_tjsonb_jsonb(temp, jb)
-    result = @ccall libmeos.ever_eq_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Cint
+    answer = @ccall libmeos.ever_eq_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2836,12 +3440,15 @@ end
 
 Return true if two temporal JSONB are ever equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_tjsonb_tjsonb(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_eq_tjsonb_tjsonb(temp1, temp2)
-    result = @ccall libmeos.ever_eq_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2849,12 +3456,15 @@ end
 
 Return true if a JSONB is ever different from a temporal JSONB
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_jsonb_tjsonb(const Jsonb *jb, const Temporal *temp)`
 """
 function ever_ne_jsonb_tjsonb(jb, temp)
-    result = @ccall libmeos.ever_ne_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2862,12 +3472,15 @@ end
 
 Return true if a temporal JSONB is ever different from a JSONB
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_tjsonb_jsonb(const Temporal *temp, const Jsonb *jb)`
 """
 function ever_ne_tjsonb_jsonb(temp, jb)
-    result = @ccall libmeos.ever_ne_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Cint
+    answer = @ccall libmeos.ever_ne_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2875,12 +3488,15 @@ end
 
 Return true if two temporal JSONB are ever different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_tjsonb_tjsonb(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_ne_tjsonb_tjsonb(temp1, temp2)
-    result = @ccall libmeos.ever_ne_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_tjsonb_tjsonb(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -2888,12 +3504,15 @@ end
 
 Return the temporal equality of a JSONB and a temporal JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_jsonb_tjsonb(const Jsonb *jb, const Temporal *temp)`
 """
 function teq_jsonb_tjsonb(jb, temp)
-    result = @ccall libmeos.teq_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2901,12 +3520,15 @@ end
 
 Return the temporal equality of a temporal JSONB and a JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_tjsonb_jsonb(const Temporal *temp, const Jsonb *jb)`
 """
 function teq_tjsonb_jsonb(temp, jb)
-    result = @ccall libmeos.teq_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2914,12 +3536,15 @@ end
 
 Return the temporal difference of a JSONB and a temporal JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_jsonb_tjsonb(const Jsonb *jb, const Temporal *temp)`
 """
 function tne_jsonb_tjsonb(jb, temp)
-    result = @ccall libmeos.tne_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_jsonb_tjsonb(jb::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2927,10 +3552,13 @@ end
 
 Return the temporal difference of a temporal JSONB and a JSONB
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_tjsonb_jsonb(const Temporal *temp, const Jsonb *jb)`
 """
 function tne_tjsonb_jsonb(temp, jb)
-    result = @ccall libmeos.tne_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_tjsonb_jsonb(temp::Ptr{Temporal}, jb::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end

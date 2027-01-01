@@ -28,12 +28,15 @@
 
 Return the temporal resolution (tint) of a temporal cell index
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcellindex_get_resolution(const Temporal *temp)`
 """
 function tcellindex_get_resolution(temp)
-    result = @ccall libmeos.tcellindex_get_resolution(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tcellindex_get_resolution(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -41,12 +44,15 @@ end
 
 Return a tbool stating at each instant whether the value is a valid cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcellindex_is_valid_cell(const Temporal *temp)`
 """
 function tcellindex_is_valid_cell(temp)
-    result = @ccall libmeos.tcellindex_is_valid_cell(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tcellindex_is_valid_cell(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -54,12 +60,15 @@ end
 
 Return the temporal parent cell at the given resolution
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcellindex_cell_to_parent(const Temporal *temp, int32 resolution)`
 """
 function tcellindex_cell_to_parent(temp, resolution)
-    result = @ccall libmeos.tcellindex_cell_to_parent(temp::Ptr{Temporal}, resolution::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tcellindex_cell_to_parent(temp::Ptr{Temporal}, resolution::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -67,12 +76,15 @@ end
 
 Return the temporal cell centroid as a temporal point (geodetic for H3/S2, Web-Mercator for quadbin)
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcellindex_cell_to_point(const Temporal *temp)`
 """
 function tcellindex_cell_to_point(temp)
-    result = @ccall libmeos.tcellindex_cell_to_point(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tcellindex_cell_to_point(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -80,12 +92,15 @@ end
 
 Return the temporal cell boundary as a temporal (multi)polygon
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcellindex_cell_to_boundary(const Temporal *temp)`
 """
 function tcellindex_cell_to_boundary(temp)
-    result = @ccall libmeos.tcellindex_cell_to_boundary(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tcellindex_cell_to_boundary(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -93,12 +108,15 @@ end
 
 Return the temporal cell area in square meters (tfloat)
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcellindex_cell_area(const Temporal *temp)`
 """
 function tcellindex_cell_area(temp)
-    result = @ccall libmeos.tcellindex_cell_area(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tcellindex_cell_area(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -106,12 +124,15 @@ end
 
 Return a temporal cell restricted to a spatiotemporal box, the times at which its cell shares a point with the box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcellindex_at_stbox(const Temporal *temp, const STBox *bbox, bool border_inc)`
 """
 function tcellindex_at_stbox(temp, bbox, border_inc)
-    result = @ccall libmeos.tcellindex_at_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tcellindex_at_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -119,12 +140,15 @@ end
 
 Return a temporal cell restricted to the complement of a spatiotemporal box, the times at which its cell shares no point with the box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcellindex_minus_stbox(const Temporal *temp, const STBox *bbox, bool border_inc)`
 """
 function tcellindex_minus_stbox(temp, bbox, border_inc)
-    result = @ccall libmeos.tcellindex_minus_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tcellindex_minus_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -132,12 +156,15 @@ end
 
 Return 1 if a temporal cell ever lies in a spatiotemporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_tcellindex_stbox(const Temporal *temp, const STBox *bbox)`
 """
 function ever_overlaps_tcellindex_stbox(temp, bbox)
-    result = @ccall libmeos.ever_overlaps_tcellindex_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cint
+    answer = @ccall libmeos.ever_overlaps_tcellindex_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -145,12 +172,15 @@ end
 
 Return 1 if a temporal cell always lies in a spatiotemporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_tcellindex_stbox(const Temporal *temp, const STBox *bbox)`
 """
 function always_overlaps_tcellindex_stbox(temp, bbox)
-    result = @ccall libmeos.always_overlaps_tcellindex_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cint
+    answer = @ccall libmeos.always_overlaps_tcellindex_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -158,12 +188,15 @@ end
 
 Return 1 if a temporal cell ever lies in a spatiotemporal box, 0 if not, and -1 on error, as #ever_overlaps_stbox_tpose answers it for a temporal pose
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_stbox_tcellindex(const STBox *bbox, const Temporal *temp)`
 """
 function ever_overlaps_stbox_tcellindex(bbox, temp)
-    result = @ccall libmeos.ever_overlaps_stbox_tcellindex(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_overlaps_stbox_tcellindex(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -171,10 +204,13 @@ end
 
 Return 1 if a temporal cell always lies in a spatiotemporal box, 0 if not, and -1 on error, as #always_overlaps_stbox_tpose answers it for a temporal pose
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_stbox_tcellindex(const STBox *bbox, const Temporal *temp)`
 """
 function always_overlaps_stbox_tcellindex(bbox, temp)
-    result = @ccall libmeos.always_overlaps_stbox_tcellindex(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_overlaps_stbox_tcellindex(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end

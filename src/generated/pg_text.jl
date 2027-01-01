@@ -31,9 +31,9 @@ Return the 32-bit hash of a character
 C: `uint32 char_hash(char c)`
 """
 function char_hash(c)
-    result = @ccall libmeos.char_hash(c::Cchar)::UInt32
+    answer = @ccall libmeos.char_hash(c::Cchar)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -44,9 +44,9 @@ Return the 64-bit hash of a character using a seed
 C: `uint64 char_hash_extended(char c, uint64 seed)`
 """
 function char_hash_extended(c, seed)
-    result = @ccall libmeos.char_hash_extended(c::Cchar, seed::UInt64)::UInt64
+    answer = @ccall libmeos.char_hash_extended(c::Cchar, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -57,9 +57,9 @@ Returns version of Unicode used by ICU, if enabled; otherwise NULL
 C: `text *icu_unicode_version(void)`
 """
 function icu_unicode_version()
-    result = @ccall libmeos.icu_unicode_version()::Ptr{varlena}
+    answer = @ccall libmeos.icu_unicode_version()::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -70,9 +70,9 @@ Convert an int32 to a string containing a base-2 (binary) representation of the 
 C: `text *int32_to_bin(int32 num)`
 """
 function int32_to_bin(num)
-    result = @ccall libmeos.int32_to_bin(num::Int32)::Ptr{varlena}
+    answer = @ccall libmeos.int32_to_bin(num::Int32)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -83,9 +83,9 @@ Convert an int32 to a string containing a base-16 (hex) representation of the nu
 C: `text *int32_to_hex(int32 num)`
 """
 function int32_to_hex(num)
-    result = @ccall libmeos.int32_to_hex(num::Int32)::Ptr{varlena}
+    answer = @ccall libmeos.int32_to_hex(num::Int32)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -96,9 +96,9 @@ Convert an int32 to a string containing a base-8 (oct) representation of the num
 C: `text *int32_to_oct(int32 num)`
 """
 function int32_to_oct(num)
-    result = @ccall libmeos.int32_to_oct(num::Int32)::Ptr{varlena}
+    answer = @ccall libmeos.int32_to_oct(num::Int32)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -109,9 +109,9 @@ Convert an int64 to a string containing a base-2 (binary) representation of the 
 C: `text *int64_to_bin(int64 num)`
 """
 function int64_to_bin(num)
-    result = @ccall libmeos.int64_to_bin(num::Int64)::Ptr{varlena}
+    answer = @ccall libmeos.int64_to_bin(num::Int64)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -122,9 +122,9 @@ Convert an int64 to a string containing a base-16 (hex) representation of the nu
 C: `text *int64_to_hex(int64 num)`
 """
 function int64_to_hex(num)
-    result = @ccall libmeos.int64_to_hex(num::Int64)::Ptr{varlena}
+    answer = @ccall libmeos.int64_to_hex(num::Int64)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -135,9 +135,9 @@ Convert an int64 to a string containing a base-8 (oct) representation of the num
 C: `text *int64_to_oct(int64 num)`
 """
 function int64_to_oct(num)
-    result = @ccall libmeos.int64_to_oct(num::Int64)::Ptr{varlena}
+    answer = @ccall libmeos.int64_to_oct(num::Int64)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -148,9 +148,9 @@ Concatenate two text values
 C: `text *text_cat(const text *txt1, const text *txt2)`
 """
 function text_cat(txt1, txt2)
-    result = @ccall libmeos.text_cat(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_cat(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -161,9 +161,9 @@ Concatenate all arguments
 C: `text *text_concat(text **textarr, int count)`
 """
 function text_concat(textarr, count)
-    result = @ccall libmeos.text_concat(textarr::Ptr{Ptr{varlena}}, count::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.text_concat(textarr::Ptr{Ptr{varlena}}, count::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -174,9 +174,9 @@ Concatenate all but first argument value with separators. The first parameter is
 C: `text *text_concat_ws(text **textarr, int count, const text *sep)`
 """
 function text_concat_ws(textarr, count, sep)
-    result = @ccall libmeos.text_concat_ws(textarr::Ptr{Ptr{varlena}}, count::Cint, sep::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_concat_ws(textarr::Ptr{Ptr{varlena}}, count::Cint, sep::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -184,12 +184,14 @@ end
 
 Return true if two texts are equal
 
+Answers `Bool`.
+
 C: `bool text_eq(const text *txt1, const text *txt2)`
 """
 function text_eq(txt1, txt2)
-    result = @ccall libmeos.text_eq(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_eq(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -197,12 +199,14 @@ end
 
 Return true if the first text is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool text_ge(const text *txt1, const text *txt2)`
 """
 function text_ge(txt1, txt2)
-    result = @ccall libmeos.text_ge(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_ge(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -210,12 +214,14 @@ end
 
 Return true if the first text is greater than the second one
 
+Answers `Bool`.
+
 C: `bool text_gt(const text *txt1, const text *txt2)`
 """
 function text_gt(txt1, txt2)
-    result = @ccall libmeos.text_gt(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_gt(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -223,12 +229,14 @@ end
 
 Return the 32-bit hash of a text
 
+Answers `UInt32`.
+
 C: `uint32 text_hash(const text *txt, Oid collid)`
 """
 function text_hash(txt, collid)
-    result = @ccall libmeos.text_hash(txt::Ptr{varlena}, collid::Cuint)::UInt32
+    answer = @ccall libmeos.text_hash(txt::Ptr{varlena}, collid::Cuint)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -236,12 +244,14 @@ end
 
 Return true if two date values are equal
 
+Answers `UInt64`.
+
 C: `uint64 text_hash_extended(const text *txt, uint64 seed, Oid collid)`
 """
 function text_hash_extended(txt, seed, collid)
-    result = @ccall libmeos.text_hash_extended(txt::Ptr{varlena}, seed::UInt64, collid::Cuint)::UInt64
+    answer = @ccall libmeos.text_hash_extended(txt::Ptr{varlena}, seed::UInt64, collid::Cuint)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -252,9 +262,9 @@ Return the larger from two texts
 C: `text *text_larger(const text *txt1, const text *txt2)`
 """
 function text_larger(txt1, txt2)
-    result = @ccall libmeos.text_larger(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_larger(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -262,12 +272,14 @@ end
 
 Return true if the first text is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool text_le(const text *txt1, const text *txt2)`
 """
 function text_le(txt1, txt2)
-    result = @ccall libmeos.text_le(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_le(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -278,9 +290,9 @@ Return the first n characters in the string. When n is negative, return all but 
 C: `text *text_left(const text *txt, int n)`
 """
 function text_left(txt, n)
-    result = @ccall libmeos.text_left(txt::Ptr{varlena}, n::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.text_left(txt::Ptr{varlena}, n::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -291,9 +303,9 @@ Return the logical length of a text value (which is less than the VARSIZE of the
 C: `int32 text_len(const text *txt)`
 """
 function text_len(txt)
-    result = @ccall libmeos.text_len(txt::Ptr{varlena})::Int32
+    answer = @ccall libmeos.text_len(txt::Ptr{varlena})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -301,12 +313,14 @@ end
 
 Return true if the first text is less than the second one
 
+Answers `Bool`.
+
 C: `bool text_lt(const text *txt1, const text *txt2)`
 """
 function text_lt(txt1, txt2)
-    result = @ccall libmeos.text_lt(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_lt(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -314,12 +328,14 @@ end
 
 Return true if two texts are not equal
 
+Answers `Bool`.
+
 C: `bool text_ne(const text *txt1, const text *txt2)`
 """
 function text_ne(txt1, txt2)
-    result = @ccall libmeos.text_ne(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_ne(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -330,9 +346,9 @@ Return the logical length of a text value (which is less than the VARSIZE of the
 C: `int32 text_octetlen(const text *txt)`
 """
 function text_octetlen(txt)
-    result = @ccall libmeos.text_octetlen(txt::Ptr{varlena})::Int32
+    answer = @ccall libmeos.text_octetlen(txt::Ptr{varlena})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -343,9 +359,9 @@ Replace a specified substring of the first string with the second one
 C: `text *text_overlay(const text *txt1, const text *txt2, int from, int count)`
 """
 function text_overlay(txt1, txt2, from, count)
-    result = @ccall libmeos.text_overlay(txt1::Ptr{varlena}, txt2::Ptr{varlena}, from::Cint, count::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.text_overlay(txt1::Ptr{varlena}, txt2::Ptr{varlena}, from::Cint, count::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -356,9 +372,9 @@ Replace a specified substring of the first string with the second one
 C: `text *text_overlay_no_len(const text *txt1, const text *txt2, int from)`
 """
 function text_overlay_no_len(txt1, txt2, from)
-    result = @ccall libmeos.text_overlay_no_len(txt1::Ptr{varlena}, txt2::Ptr{varlena}, from::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.text_overlay_no_len(txt1::Ptr{varlena}, txt2::Ptr{varlena}, from::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -366,12 +382,14 @@ end
 
 Return true if first text text is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool text_pattern_ge(const text *txt1, const text *txt2)`
 """
 function text_pattern_ge(txt1, txt2)
-    result = @ccall libmeos.text_pattern_ge(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_pattern_ge(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -379,12 +397,14 @@ end
 
 Return true if first text text is greater than the second one
 
+Answers `Bool`.
+
 C: `bool text_pattern_gt(const text *txt1, const text *txt2)`
 """
 function text_pattern_gt(txt1, txt2)
-    result = @ccall libmeos.text_pattern_gt(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_pattern_gt(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -392,12 +412,14 @@ end
 
 Return true if first text text is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool text_pattern_le(const text *txt1, const text *txt2)`
 """
 function text_pattern_le(txt1, txt2)
-    result = @ccall libmeos.text_pattern_le(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_pattern_le(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -405,12 +427,14 @@ end
 
 Return true if the first text is less than the second one
 
+Answers `Bool`.
+
 C: `bool text_pattern_lt(const text *txt1, const text *txt2)`
 """
 function text_pattern_lt(txt1, txt2)
-    result = @ccall libmeos.text_pattern_lt(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_pattern_lt(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -421,9 +445,9 @@ Return the position of the specified substring
 C: `int32 text_pos(const text *txt, const text *search)`
 """
 function text_pos(txt, search)
-    result = @ccall libmeos.text_pos(txt::Ptr{varlena}, search::Ptr{varlena})::Int32
+    answer = @ccall libmeos.text_pos(txt::Ptr{varlena}, search::Ptr{varlena})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -434,9 +458,9 @@ Return all occurrences of 'old_sub_str' in 'orig_str' with 'new_sub_str' to form
 C: `text *text_replace(const text *txt, const text *from, const text *to)`
 """
 function text_replace(txt, from, to)
-    result = @ccall libmeos.text_replace(txt::Ptr{varlena}, from::Ptr{varlena}, to::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_replace(txt::Ptr{varlena}, from::Ptr{varlena}, to::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -447,9 +471,9 @@ Return a text reversed
 C: `text *text_reverse(const text *txt)`
 """
 function text_reverse(txt)
-    result = @ccall libmeos.text_reverse(txt::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_reverse(txt::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -460,9 +484,9 @@ Return the last n characters in the string. When n is negative, return all but f
 C: `text *text_right(const text *txt, int n)`
 """
 function text_right(txt, n)
-    result = @ccall libmeos.text_right(txt::Ptr{varlena}, n::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.text_right(txt::Ptr{varlena}, n::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -473,9 +497,9 @@ Return the smaller from two texts
 C: `text *text_smaller(const text *txt1, const text *txt2)`
 """
 function text_smaller(txt1, txt2)
-    result = @ccall libmeos.text_smaller(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_smaller(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -486,9 +510,9 @@ Split string on delimiter and return the n-th item (1-based), negative counts fr
 C: `text *text_split_part(const text *txt, const text *sep, int fldnum)`
 """
 function text_split_part(txt, sep, fldnum)
-    result = @ccall libmeos.text_split_part(txt::Ptr{varlena}, sep::Ptr{varlena}, fldnum::Cint)::Ptr{varlena}
+    answer = @ccall libmeos.text_split_part(txt::Ptr{varlena}, sep::Ptr{varlena}, fldnum::Cint)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -499,9 +523,9 @@ Return true if the first text starts with the second one
 C: `bool text_starts_with(const text *txt1, const text *txt2)`
 """
 function text_starts_with(txt1, txt2)
-    result = @ccall libmeos.text_starts_with(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
+    answer = @ccall libmeos.text_starts_with(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -512,9 +536,9 @@ Return a substring starting at the specified position
 C: `text *text_substr(const text *txt, int32 start, int32 length)`
 """
 function text_substr(txt, start, length)
-    result = @ccall libmeos.text_substr(txt::Ptr{varlena}, start::Int32, length::Int32)::Ptr{varlena}
+    answer = @ccall libmeos.text_substr(txt::Ptr{varlena}, start::Int32, length::Int32)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -525,9 +549,9 @@ Return a substring starting at the specified position
 C: `text *text_substr_no_len(const text *txt, int32 start)`
 """
 function text_substr_no_len(txt, start)
-    result = @ccall libmeos.text_substr_no_len(txt::Ptr{varlena}, start::Int32)::Ptr{varlena}
+    answer = @ccall libmeos.text_substr_no_len(txt::Ptr{varlena}, start::Int32)::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -538,9 +562,9 @@ Return true if a text contains only assigned Unicode code points
 C: `bool unicode_assigned(const text *txt)`
 """
 function unicode_assigned(txt)
-    result = @ccall libmeos.unicode_assigned(txt::Ptr{varlena})::Bool
+    answer = @ccall libmeos.unicode_assigned(txt::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -551,9 +575,9 @@ Return true if a text is in the specified Unicode normalization form
 C: `bool unicode_is_normalized(const text *txt, const text *fmt)`
 """
 function unicode_is_normalized(txt, fmt)
-    result = @ccall libmeos.unicode_is_normalized(txt::Ptr{varlena}, fmt::Ptr{varlena})::Bool
+    answer = @ccall libmeos.unicode_is_normalized(txt::Ptr{varlena}, fmt::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -564,9 +588,9 @@ Return a Unicode text normalized
 C: `text *unicode_normalize_func(const text *txt, const text *fmt)`
 """
 function unicode_normalize_func(txt, fmt)
-    result = @ccall libmeos.unicode_normalize_func(txt::Ptr{varlena}, fmt::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.unicode_normalize_func(txt::Ptr{varlena}, fmt::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -577,9 +601,9 @@ Returns version of Unicode used by Postgres in \"major.minor\" format (the same 
 C: `text *unicode_version(void)`
 """
 function unicode_version()
-    result = @ccall libmeos.unicode_version()::Ptr{varlena}
+    answer = @ccall libmeos.unicode_version()::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -590,7 +614,7 @@ Return a text where the Unicode escape sequences are replaced by Unicode charact
 C: `text *unistr(const text *txt)`
 """
 function unistr(txt)
-    result = @ccall libmeos.unistr(txt::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.unistr(txt::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end

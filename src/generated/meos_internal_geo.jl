@@ -31,9 +31,9 @@ Return the per-thread PROJ context
 C: `PJ_CONTEXT *meos_proj_get_context(void)`
 """
 function meos_proj_get_context()
-    result = @ccall libmeos.meos_proj_get_context()::Ptr{pj_ctx}
+    answer = @ccall libmeos.meos_proj_get_context()::Ptr{pj_ctx}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -44,9 +44,9 @@ Return a geometry with the precision of the coordinates set to a number of decim
 C: `Datum datum_geo_round(Datum value, Datum size)`
 """
 function datum_geo_round(value, size)
-    result = @ccall libmeos.datum_geo_round(value::UInt, size::UInt)::UInt
+    answer = @ccall libmeos.datum_geo_round(value::UInt, size::UInt)::UInt
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -57,9 +57,9 @@ Return a point with the coordinates set to a number of decimal places
 C: `GSERIALIZED *point_round(const GSERIALIZED *gs, int maxdd)`
 """
 function point_round(gs, maxdd)
-    result = @ccall libmeos.point_round(gs::Ptr{GSERIALIZED}, maxdd::Cint)::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.point_round(gs::Ptr{GSERIALIZED}, maxdd::Cint)::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -70,9 +70,9 @@ Return the centroid of a geometry
 C: `GSERIALIZED *geog_centroid(const GSERIALIZED *gs, bool use_spheroid)`
 """
 function geog_centroid(gs, use_spheroid)
-    result = @ccall libmeos.geog_centroid(gs::Ptr{GSERIALIZED}, use_spheroid::Bool)::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.geog_centroid(gs::Ptr{GSERIALIZED}, use_spheroid::Bool)::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -83,9 +83,9 @@ Return the line connecting the closest points of two geographies
 C: `GSERIALIZED *geog_shortestline(const GSERIALIZED *gs1, const GSERIALIZED *gs2, bool use_spheroid)`
 """
 function geog_shortestline(gs1, gs2, use_spheroid)
-    result = @ccall libmeos.geog_shortestline(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, use_spheroid::Bool)::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.geog_shortestline(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, use_spheroid::Bool)::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -96,9 +96,9 @@ Return the centroid of a geometry
 C: `GSERIALIZED *geom_centroid(const GSERIALIZED *gs)`
 """
 function geom_centroid(gs)
-    result = @ccall libmeos.geom_centroid(gs::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.geom_centroid(gs::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -109,9 +109,9 @@ Return the shortest line between two geometries
 C: `GSERIALIZED *geom_shortestline(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_shortestline(gs1, gs2)
-    result = @ccall libmeos.geom_shortestline(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.geom_shortestline(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -122,9 +122,9 @@ Return the shortest 2D line between two geometries
 C: `GSERIALIZED *geom_shortestline2d(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_shortestline2d(gs1, gs2)
-    result = @ccall libmeos.geom_shortestline2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.geom_shortestline2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -135,9 +135,9 @@ Return the shortest line between two 3D geometries
 C: `GSERIALIZED *geom_shortestline3d(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_shortestline3d(gs1, gs2)
-    result = @ccall libmeos.geom_shortestline3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.geom_shortestline3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -148,9 +148,9 @@ Return true if the first geography contains the second one
 C: `bool geog_contains(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geog_contains(gs1, gs2)
-    result = @ccall libmeos.geog_contains(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geog_contains(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -161,9 +161,9 @@ Return true if the first geography covers the second one
 C: `bool geog_covers(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geog_covers(gs1, gs2)
-    result = @ccall libmeos.geog_covers(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geog_covers(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -174,9 +174,9 @@ Return true if the geographies are disjoint
 C: `bool geog_disjoint(const GSERIALIZED *gs1, const GSERIALIZED *gs2, bool use_spheroid)`
 """
 function geog_disjoint(gs1, gs2, use_spheroid)
-    result = @ccall libmeos.geog_disjoint(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, use_spheroid::Bool)::Bool
+    answer = @ccall libmeos.geog_disjoint(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, use_spheroid::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -187,9 +187,9 @@ Return true if two geographies are within a distance
 C: `bool geog_dwithin(const GSERIALIZED *g1, const GSERIALIZED *g2, double tolerance, bool use_spheroid)`
 """
 function geog_dwithin(g1, g2, tolerance, use_spheroid)
-    result = @ccall libmeos.geog_dwithin(g1::Ptr{GSERIALIZED}, g2::Ptr{GSERIALIZED}, tolerance::Cdouble, use_spheroid::Bool)::Bool
+    answer = @ccall libmeos.geog_dwithin(g1::Ptr{GSERIALIZED}, g2::Ptr{GSERIALIZED}, tolerance::Cdouble, use_spheroid::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -200,9 +200,9 @@ Return true if the geographies intersect
 C: `bool geog_intersects(const GSERIALIZED *gs1, const GSERIALIZED *gs2, bool use_spheroid)`
 """
 function geog_intersects(gs1, gs2, use_spheroid)
-    result = @ccall libmeos.geog_intersects(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, use_spheroid::Bool)::Bool
+    answer = @ccall libmeos.geog_intersects(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, use_spheroid::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -213,9 +213,9 @@ Return true if two geographies touch, meeting on a boundary with no interior in 
 C: `bool geog_touches(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geog_touches(gs1, gs2)
-    result = @ccall libmeos.geog_touches(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geog_touches(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -226,9 +226,9 @@ Return true if the first geometry contains the second one
 C: `bool geom_contains(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_contains(gs1, gs2)
-    result = @ccall libmeos.geom_contains(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geom_contains(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -239,9 +239,9 @@ Return true if the first geometry covers the second one
 C: `bool geom_covers(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_covers(gs1, gs2)
-    result = @ccall libmeos.geom_covers(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geom_covers(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -252,9 +252,9 @@ Return true if two geometries are disjoint
 C: `bool geom_disjoint(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_disjoint(gs1, gs2)
-    result = @ccall libmeos.geom_disjoint(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geom_disjoint(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -265,9 +265,9 @@ Return true if two geometries are disjoint in 2D
 C: `bool geom_disjoint2d(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_disjoint2d(gs1, gs2)
-    result = @ccall libmeos.geom_disjoint2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geom_disjoint2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -278,9 +278,9 @@ Return true if two geometries are within a distance
 C: `bool geom_dwithin(const GSERIALIZED *gs1, const GSERIALIZED *gs2, double dist)`
 """
 function geom_dwithin(gs1, gs2, dist)
-    result = @ccall libmeos.geom_dwithin(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, dist::Cdouble)::Bool
+    answer = @ccall libmeos.geom_dwithin(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, dist::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -291,9 +291,9 @@ Return true if two geometries are within a distance
 C: `bool geom_dwithin2d(const GSERIALIZED *gs1, const GSERIALIZED *gs2, double dist)`
 """
 function geom_dwithin2d(gs1, gs2, dist)
-    result = @ccall libmeos.geom_dwithin2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, dist::Cdouble)::Bool
+    answer = @ccall libmeos.geom_dwithin2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, dist::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -304,9 +304,9 @@ Return true if two geometries are within a distance
 C: `bool geom_dwithin3d(const GSERIALIZED *gs1, const GSERIALIZED *gs2, double dist)`
 """
 function geom_dwithin3d(gs1, gs2, dist)
-    result = @ccall libmeos.geom_dwithin3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, dist::Cdouble)::Bool
+    answer = @ccall libmeos.geom_dwithin3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, dist::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -317,9 +317,9 @@ Return true if two geometries intersect
 C: `bool geom_intersects(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_intersects(gs1, gs2)
-    result = @ccall libmeos.geom_intersects(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geom_intersects(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -330,9 +330,9 @@ Return true if two geometries intersects
 C: `bool geom_intersects2d(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_intersects2d(gs1, gs2)
-    result = @ccall libmeos.geom_intersects2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geom_intersects2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -343,9 +343,9 @@ Return true if the 3D geometries intersect
 C: `bool geom_intersects3d(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_intersects3d(gs1, gs2)
-    result = @ccall libmeos.geom_intersects3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geom_intersects3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -356,9 +356,9 @@ Return the DE-9IM intersection matrix of two geometries
 C: `char *geom_relate(const GSERIALIZED *gs1, const GSERIALIZED *gs2, size_t *size_out)`
 """
 function geom_relate(gs1, gs2, size_out)
-    result = @ccall libmeos.geom_relate(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+    answer = @ccall libmeos.geom_relate(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -369,9 +369,9 @@ Return true if two geometries satisfy a spatial relationship given by a pattern
 C: `bool geom_relate_pattern(const GSERIALIZED *gs1, const GSERIALIZED *gs2, const char *patt)`
 """
 function geom_relate_pattern(gs1, gs2, patt)
-    result = @ccall libmeos.geom_relate_pattern(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, patt::Cstring)::Bool
+    answer = @ccall libmeos.geom_relate_pattern(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED}, patt::Cstring)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -382,9 +382,9 @@ Return true if the two geometries intersect on a border
 C: `bool geom_touches(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_touches(gs1, gs2)
-    result = @ccall libmeos.geom_touches(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geom_touches(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -395,9 +395,9 @@ Return the area of a geography in square meters
 C: `double geog_area(const GSERIALIZED *gs, bool use_spheroid)`
 """
 function geog_area(gs, use_spheroid)
-    result = @ccall libmeos.geog_area(gs::Ptr{GSERIALIZED}, use_spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.geog_area(gs::Ptr{GSERIALIZED}, use_spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -408,9 +408,9 @@ Return the distance between two geographies
 C: `double geog_distance(const GSERIALIZED *g1, const GSERIALIZED *g2, bool use_spheroid)`
 """
 function geog_distance(g1, g2, use_spheroid)
-    result = @ccall libmeos.geog_distance(g1::Ptr{GSERIALIZED}, g2::Ptr{GSERIALIZED}, use_spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.geog_distance(g1::Ptr{GSERIALIZED}, g2::Ptr{GSERIALIZED}, use_spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -421,9 +421,9 @@ Return double length in meters
 C: `double geog_length(const GSERIALIZED *gs, bool use_spheroid)`
 """
 function geog_length(gs, use_spheroid)
-    result = @ccall libmeos.geog_length(gs::Ptr{GSERIALIZED}, use_spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.geog_length(gs::Ptr{GSERIALIZED}, use_spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -434,9 +434,9 @@ Return the perimeter of a geography in meters
 C: `double geog_perimeter(const GSERIALIZED *gs, bool use_spheroid)`
 """
 function geog_perimeter(gs, use_spheroid)
-    result = @ccall libmeos.geog_perimeter(gs::Ptr{GSERIALIZED}, use_spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.geog_perimeter(gs::Ptr{GSERIALIZED}, use_spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -447,9 +447,9 @@ Return the area of a geometry
 C: `double geom_area(const GSERIALIZED *gs)`
 """
 function geom_area(gs)
-    result = @ccall libmeos.geom_area(gs::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.geom_area(gs::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -460,9 +460,9 @@ Return the distance between two geometries
 C: `double geom_distance(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_distance(gs1, gs2)
-    result = @ccall libmeos.geom_distance(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.geom_distance(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -473,9 +473,9 @@ Return the distance between two geometries
 C: `double geom_distance2d(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_distance2d(gs1, gs2)
-    result = @ccall libmeos.geom_distance2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.geom_distance2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -486,9 +486,9 @@ Return the 3D distance between two geometries
 C: `double geom_distance3d(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_distance3d(gs1, gs2)
-    result = @ccall libmeos.geom_distance3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.geom_distance3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -499,9 +499,9 @@ Return the length of a geometry
 C: `double geom_length(const GSERIALIZED *gs)`
 """
 function geom_length(gs)
-    result = @ccall libmeos.geom_length(gs::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.geom_length(gs::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -512,9 +512,9 @@ Return the maximum distance between two geometries
 C: `double geom_max_distance(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_max_distance(gs1, gs2)
-    result = @ccall libmeos.geom_max_distance(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.geom_max_distance(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -525,9 +525,9 @@ Return the maximum distance between two geometries
 C: `double geom_max_distance2d(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_max_distance2d(gs1, gs2)
-    result = @ccall libmeos.geom_max_distance2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.geom_max_distance2d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -538,9 +538,9 @@ Return the maximum distance between two geometries in 3D
 C: `double geom_max_distance3d(const GSERIALIZED *gs1, const GSERIALIZED *gs2)`
 """
 function geom_max_distance3d(gs1, gs2)
-    result = @ccall libmeos.geom_max_distance3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.geom_max_distance3d(gs1::Ptr{GSERIALIZED}, gs2::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -551,9 +551,9 @@ Return the perimeter of a geometry
 C: `double geom_perimeter(const GSERIALIZED *gs)`
 """
 function geom_perimeter(gs)
-    result = @ccall libmeos.geom_perimeter(gs::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.geom_perimeter(gs::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -564,9 +564,9 @@ Return a geometry scaled by the factors a point states, about an origin or none
 C: `GSERIALIZED *geo_scale_geo_intl(const GSERIALIZED *gs, const GSERIALIZED *scale, const GSERIALIZED *sorigin)`
 """
 function geo_scale_geo_intl(gs, scale, sorigin)
-    result = @ccall libmeos.geo_scale_geo_intl(gs::Ptr{GSERIALIZED}, scale::Ptr{GSERIALIZED}, sorigin::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.geo_scale_geo_intl(gs::Ptr{GSERIALIZED}, scale::Ptr{GSERIALIZED}, sorigin::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -577,9 +577,9 @@ Return in the last argument a spatiotemporal box constructed from the given argu
 C: `void stbox_set(bool hasx, bool hasz, bool geodetic, int32 srid, double xmin, double xmax, double ymin, double ymax, double zmin, double zmax, const Span *s, STBox *result)`
 """
 function stbox_set(hasx, hasz, geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, s, result)
-    result = @ccall libmeos.stbox_set(hasx::Bool, hasz::Bool, geodetic::Bool, srid::Int32, xmin::Cdouble, xmax::Cdouble, ymin::Cdouble, ymax::Cdouble, zmin::Cdouble, zmax::Cdouble, s::Ptr{Span}, result::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.stbox_set(hasx::Bool, hasz::Bool, geodetic::Bool, srid::Int32, xmin::Cdouble, xmax::Cdouble, ymin::Cdouble, ymax::Cdouble, zmin::Cdouble, zmax::Cdouble, s::Ptr{Span}, result::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -590,9 +590,9 @@ Set the a spatiotemporal box in the last argument from the `GBOX` and the SRID
 C: `void gbox_set_stbox(const GBOX *bbox, int32 srid, STBox *result)`
 """
 function gbox_set_stbox(bbox, srid, result)
-    result = @ccall libmeos.gbox_set_stbox(bbox::Ptr{GBOX}, srid::Int32, result::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.gbox_set_stbox(bbox::Ptr{GBOX}, srid::Int32, result::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -603,9 +603,9 @@ Return in the last argument the spatiotemporal box of a geometry/geography
 C: `bool geo_set_stbox(const GSERIALIZED *gs, STBox *result)`
 """
 function geo_set_stbox(gs, result)
-    result = @ccall libmeos.geo_set_stbox(gs::Ptr{GSERIALIZED}, result::Ptr{STBox})::Bool
+    answer = @ccall libmeos.geo_set_stbox(gs::Ptr{GSERIALIZED}, result::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -616,9 +616,9 @@ Return in the last argument a spatiotemporal box constructed from an array of ge
 C: `void geoarr_set_stbox(const Datum *values, int count, STBox *result)`
 """
 function geoarr_set_stbox(values, count, result)
-    result = @ccall libmeos.geoarr_set_stbox(values::Ptr{UInt}, count::Cint, result::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.geoarr_set_stbox(values::Ptr{UInt}, count::Cint, result::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -629,9 +629,9 @@ Return in the last argument a spatiotemporal box constructed from a spatial base
 C: `bool spatial_set_stbox(Datum d, MeosType basetype, STBox *result)`
 """
 function spatial_set_stbox(d, basetype, result)
-    result = @ccall libmeos.spatial_set_stbox(d::UInt, basetype::MeosType, result::Ptr{STBox})::Bool
+    answer = @ccall libmeos.spatial_set_stbox(d::UInt, basetype::MeosType, result::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -642,9 +642,9 @@ Return in the last argument the bounding box of a spatial set
 C: `void spatialset_set_stbox(const Set *set, STBox *result)`
 """
 function spatialset_set_stbox(set, result)
-    result = @ccall libmeos.spatialset_set_stbox(set::Ptr{Set}, result::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.spatialset_set_stbox(set::Ptr{Set}, result::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -655,9 +655,9 @@ Return the distance between a spatial set and a value
 C: `Datum distance_spatialset_value(const Set *s, Datum value, bool spheroid)`
 """
 function distance_spatialset_value(s, value, spheroid)
-    result = @ccall libmeos.distance_spatialset_value(s::Ptr{Set}, value::UInt, spheroid::Bool)::UInt
+    answer = @ccall libmeos.distance_spatialset_value(s::Ptr{Set}, value::UInt, spheroid::Bool)::UInt
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -668,9 +668,9 @@ Return the distance between two spatial sets
 C: `Datum distance_spatialset_spatialset(const Set *s1, const Set *s2, bool spheroid)`
 """
 function distance_spatialset_spatialset(s1, s2, spheroid)
-    result = @ccall libmeos.distance_spatialset_spatialset(s1::Ptr{Set}, s2::Ptr{Set}, spheroid::Bool)::UInt
+    answer = @ccall libmeos.distance_spatialset_spatialset(s1::Ptr{Set}, s2::Ptr{Set}, spheroid::Bool)::UInt
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -681,9 +681,9 @@ Return in the last argument a `BOX3D` constructed from a spatiotemporal box
 C: `void stbox_set_box3d(const STBox *bbox, BOX3D *result)`
 """
 function stbox_set_box3d(bbox, result)
-    result = @ccall libmeos.stbox_set_box3d(bbox::Ptr{STBox}, result::Ptr{BOX3D})::Cvoid
+    answer = @ccall libmeos.stbox_set_box3d(bbox::Ptr{STBox}, result::Ptr{BOX3D})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -694,9 +694,9 @@ Return in the last argument a `GBOX` constructed from a spatiotemporal box
 C: `void stbox_set_gbox(const STBox *bbox, GBOX *result)`
 """
 function stbox_set_gbox(bbox, result)
-    result = @ccall libmeos.stbox_set_gbox(bbox::Ptr{STBox}, result::Ptr{GBOX})::Cvoid
+    answer = @ccall libmeos.stbox_set_gbox(bbox::Ptr{STBox}, result::Ptr{GBOX})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -707,9 +707,9 @@ Return in the last argument a spatiotemporal box constructed from a timestamptz 
 C: `void tstzset_set_stbox(const Set *s, STBox *result)`
 """
 function tstzset_set_stbox(s, result)
-    result = @ccall libmeos.tstzset_set_stbox(s::Ptr{Set}, result::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.tstzset_set_stbox(s::Ptr{Set}, result::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -720,9 +720,9 @@ Return in the last argument a spatiotemporal box constructed from a timestamptz
 C: `void timestamptz_set_stbox(TimestampTz t, STBox *result)`
 """
 function timestamptz_set_stbox(t, result)
-    result = @ccall libmeos.timestamptz_set_stbox(t::Int64, result::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.timestamptz_set_stbox(t::Int64, result::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -733,9 +733,9 @@ Return in the last argument a spatiotemporal box constructed from a timestamptz 
 C: `void tstzspan_set_stbox(const Span *s, STBox *result)`
 """
 function tstzspan_set_stbox(s, result)
-    result = @ccall libmeos.tstzspan_set_stbox(s::Ptr{Span}, result::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.tstzspan_set_stbox(s::Ptr{Span}, result::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -746,9 +746,9 @@ Return in the last argument a spatiotemporal box constructed from a timestamptz 
 C: `void tstzspanset_set_stbox(const SpanSet *s, STBox *result)`
 """
 function tstzspanset_set_stbox(s, result)
-    result = @ccall libmeos.tstzspanset_set_stbox(s::Ptr{SpanSet}, result::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.tstzspanset_set_stbox(s::Ptr{SpanSet}, result::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -759,9 +759,9 @@ Functions for spatiotemporal bounding boxes
 C: `void stbox_expand(const STBox *box1, STBox *box2)`
 """
 function stbox_expand(box1, box2)
-    result = @ccall libmeos.stbox_expand(box1::Ptr{STBox}, box2::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.stbox_expand(box1::Ptr{STBox}, box2::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -772,9 +772,9 @@ Set a spatiotemporal box to another one with the space bounds expanded/decreased
 C: `bool stbox_expand_space_set(const STBox *bbox, double d, STBox *result)`
 """
 function stbox_expand_space_set(bbox, d, result)
-    result = @ccall libmeos.stbox_expand_space_set(bbox::Ptr{STBox}, d::Cdouble, result::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_expand_space_set(bbox::Ptr{STBox}, d::Cdouble, result::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -785,9 +785,9 @@ Return a spatiotemporal box with the time span shifted and/or scaled by two inte
 C: `STBox *stbox_shift_scale_time_intl(const STBox *bbox, const Interval *shift, const Interval *duration)`
 """
 function stbox_shift_scale_time_intl(bbox, shift, duration)
-    result = @ccall libmeos.stbox_shift_scale_time_intl(bbox::Ptr{STBox}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{STBox}
+    answer = @ccall libmeos.stbox_shift_scale_time_intl(bbox::Ptr{STBox}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -798,9 +798,9 @@ Return true if the first spatiotemporal box contains the second one
 C: `bool stbox_contains(const STBox *box1, const STBox *box2)`
 """
 function stbox_contains(box1, box2)
-    result = @ccall libmeos.stbox_contains(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_contains(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -811,9 +811,9 @@ Return true if the first spatiotemporal box is contained in the second one
 C: `bool stbox_contained(const STBox *box1, const STBox *box2)`
 """
 function stbox_contained(box1, box2)
-    result = @ccall libmeos.stbox_contained(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_contained(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -824,9 +824,9 @@ Return true if the spatiotemporal boxes overlap
 C: `bool stbox_overlaps(const STBox *box1, const STBox *box2)`
 """
 function stbox_overlaps(box1, box2)
-    result = @ccall libmeos.stbox_overlaps(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_overlaps(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -837,9 +837,9 @@ Return true if the spatiotemporal boxes are equal in the common dimensions
 C: `bool stbox_same(const STBox *box1, const STBox *box2)`
 """
 function stbox_same(box1, box2)
-    result = @ccall libmeos.stbox_same(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_same(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -850,9 +850,9 @@ Return true if the spatiotemporal boxes are adjacent
 C: `bool stbox_adjacent(const STBox *box1, const STBox *box2)`
 """
 function stbox_adjacent(box1, box2)
-    result = @ccall libmeos.stbox_adjacent(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_adjacent(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -863,9 +863,9 @@ Return true if the union of two spatiotemporal boxes is contiguous
 C: `bool stbox_contiguous(const STBox *box1, const STBox *box2)`
 """
 function stbox_contiguous(box1, box2)
-    result = @ccall libmeos.stbox_contiguous(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_contiguous(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -876,9 +876,9 @@ Return true if the first spatiotemporal box is to the left of the second one
 C: `bool stbox_left(const STBox *box1, const STBox *box2)`
 """
 function stbox_left(box1, box2)
-    result = @ccall libmeos.stbox_left(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_left(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -889,9 +889,9 @@ Return true if the first spatiotemporal box is to the right of the second one
 C: `bool stbox_right(const STBox *box1, const STBox *box2)`
 """
 function stbox_right(box1, box2)
-    result = @ccall libmeos.stbox_right(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_right(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -902,9 +902,9 @@ Return true if the first spatiotemporal box does not extend to the right of the 
 C: `bool stbox_overleft(const STBox *box1, const STBox *box2)`
 """
 function stbox_overleft(box1, box2)
-    result = @ccall libmeos.stbox_overleft(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_overleft(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -915,9 +915,9 @@ Return true if the first spatiotemporal box does not extend to the left of the s
 C: `bool stbox_overright(const STBox *box1, const STBox *box2)`
 """
 function stbox_overright(box1, box2)
-    result = @ccall libmeos.stbox_overright(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_overright(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -928,9 +928,9 @@ Return true if the first spatiotemporal box is below the second one
 C: `bool stbox_below(const STBox *box1, const STBox *box2)`
 """
 function stbox_below(box1, box2)
-    result = @ccall libmeos.stbox_below(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_below(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -941,9 +941,9 @@ Return true if the first spatiotemporal box is above the second one
 C: `bool stbox_above(const STBox *box1, const STBox *box2)`
 """
 function stbox_above(box1, box2)
-    result = @ccall libmeos.stbox_above(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_above(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -954,9 +954,9 @@ Return true if the first spatiotemporal box does not extend above the second one
 C: `bool stbox_overbelow(const STBox *box1, const STBox *box2)`
 """
 function stbox_overbelow(box1, box2)
-    result = @ccall libmeos.stbox_overbelow(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_overbelow(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -967,9 +967,9 @@ Return true if the first spatiotemporal box does not extend below the second one
 C: `bool stbox_overabove(const STBox *box1, const STBox *box2)`
 """
 function stbox_overabove(box1, box2)
-    result = @ccall libmeos.stbox_overabove(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_overabove(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -980,9 +980,9 @@ Return true if the first spatiotemporal box is in front of the the second one
 C: `bool stbox_front(const STBox *box1, const STBox *box2)`
 """
 function stbox_front(box1, box2)
-    result = @ccall libmeos.stbox_front(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_front(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -993,9 +993,9 @@ Return true if the first spatiotemporal box is at the back of the second one
 C: `bool stbox_back(const STBox *box1, const STBox *box2)`
 """
 function stbox_back(box1, box2)
-    result = @ccall libmeos.stbox_back(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_back(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1006,9 +1006,9 @@ Return true if the first spatiotemporal box does not extend to the back of the s
 C: `bool stbox_overfront(const STBox *box1, const STBox *box2)`
 """
 function stbox_overfront(box1, box2)
-    result = @ccall libmeos.stbox_overfront(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_overfront(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1019,9 +1019,9 @@ Return true if the first spatiotemporal box does not extend to the front of the 
 C: `bool stbox_overback(const STBox *box1, const STBox *box2)`
 """
 function stbox_overback(box1, box2)
-    result = @ccall libmeos.stbox_overback(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_overback(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1032,9 +1032,9 @@ Return true if the first spatiotemporal box is before the second one
 C: `bool stbox_before(const STBox *box1, const STBox *box2)`
 """
 function stbox_before(box1, box2)
-    result = @ccall libmeos.stbox_before(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_before(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1045,9 +1045,9 @@ Return true if the first spatiotemporal box is after the second one
 C: `bool stbox_after(const STBox *box1, const STBox *box2)`
 """
 function stbox_after(box1, box2)
-    result = @ccall libmeos.stbox_after(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_after(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1058,9 +1058,9 @@ Return true if the first spatiotemporal box is not after the second one
 C: `bool stbox_overbefore(const STBox *box1, const STBox *box2)`
 """
 function stbox_overbefore(box1, box2)
-    result = @ccall libmeos.stbox_overbefore(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_overbefore(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1071,9 +1071,9 @@ Return true if the first spatiotemporal box is not before the second one
 C: `bool stbox_overafter(const STBox *box1, const STBox *box2)`
 """
 function stbox_overafter(box1, box2)
-    result = @ccall libmeos.stbox_overafter(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
+    answer = @ccall libmeos.stbox_overafter(box1::Ptr{STBox}, box2::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1084,9 +1084,9 @@ Return in the last argument the intersection of two spatiotemporal boxes
 C: `bool inter_stbox_stbox(const STBox *box1, const STBox *box2, STBox *result)`
 """
 function inter_stbox_stbox(box1, box2, result)
-    result = @ccall libmeos.inter_stbox_stbox(box1::Ptr{STBox}, box2::Ptr{STBox}, result::Ptr{STBox})::Bool
+    answer = @ccall libmeos.inter_stbox_stbox(box1::Ptr{STBox}, box2::Ptr{STBox}, result::Ptr{STBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1097,9 +1097,9 @@ Return a spatiotemporal box converted as a geometry/geography
 C: `GSERIALIZED *stbox_geo(const STBox *bbox)`
 """
 function stbox_geo(bbox)
-    result = @ccall libmeos.stbox_geo(bbox::Ptr{STBox})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.stbox_geo(bbox::Ptr{STBox})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1110,9 +1110,9 @@ Return the sort key of a spatiotemporal box
 C: `uint8 *stbox_sortkey_intl(const STBox *bbox, size_t *size)`
 """
 function stbox_sortkey_intl(bbox, size)
-    result = @ccall libmeos.stbox_sortkey_intl(bbox::Ptr{STBox}, size::Ptr{Csize_t})::Ptr{UInt8}
+    answer = @ccall libmeos.stbox_sortkey_intl(bbox::Ptr{STBox}, size::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1123,9 +1123,9 @@ Return a temporal geography point instant from its MF-JSON representation
 C: `TInstant *tgeogpointinst_from_mfjson(json_object *mfjson, int32 srid)`
 """
 function tgeogpointinst_from_mfjson(mfjson, srid)
-    result = @ccall libmeos.tgeogpointinst_from_mfjson(mfjson::Ptr{json_object}, srid::Int32)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeogpointinst_from_mfjson(mfjson::Ptr{json_object}, srid::Int32)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1136,9 +1136,9 @@ Return a temporal instant geography point from its Well-Known Text (WKT) represe
 C: `TInstant *tgeogpointinst_in(const char *str)`
 """
 function tgeogpointinst_in(str)
-    result = @ccall libmeos.tgeogpointinst_in(str::Cstring)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeogpointinst_in(str::Cstring)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1149,9 +1149,9 @@ Return a temporal geography point sequence from its MF-JSON representation
 C: `TSequence *tgeogpointseq_from_mfjson(json_object *mfjson, int32 srid, interpType interp)`
 """
 function tgeogpointseq_from_mfjson(mfjson, srid, interp)
-    result = @ccall libmeos.tgeogpointseq_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tgeogpointseq_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1162,9 +1162,9 @@ Return a temporal geography point sequence from its Well-Known Text (WKT) repres
 C: `TSequence *tgeogpointseq_in(const char *str, interpType interp)`
 """
 function tgeogpointseq_in(str, interp)
-    result = @ccall libmeos.tgeogpointseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tgeogpointseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1175,9 +1175,9 @@ Return a temporal geography point sequence set from its MF-JSON representation
 C: `TSequenceSet *tgeogpointseqset_from_mfjson(json_object *mfjson, int32 srid, interpType interp)`
 """
 function tgeogpointseqset_from_mfjson(mfjson, srid, interp)
-    result = @ccall libmeos.tgeogpointseqset_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeogpointseqset_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1188,9 +1188,9 @@ Return a temporal geography point sequence set from its Well-Known Text (WKT) re
 C: `TSequenceSet *tgeogpointseqset_in(const char *str)`
 """
 function tgeogpointseqset_in(str)
-    result = @ccall libmeos.tgeogpointseqset_in(str::Cstring)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeogpointseqset_in(str::Cstring)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1201,9 +1201,9 @@ Return a temporal geometry point instant from its MF-JSON representation
 C: `TInstant *tgeompointinst_from_mfjson(json_object *mfjson, int32 srid)`
 """
 function tgeompointinst_from_mfjson(mfjson, srid)
-    result = @ccall libmeos.tgeompointinst_from_mfjson(mfjson::Ptr{json_object}, srid::Int32)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeompointinst_from_mfjson(mfjson::Ptr{json_object}, srid::Int32)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1214,9 +1214,9 @@ Functions for temporal geos
 C: `TInstant *tgeompointinst_in(const char *str)`
 """
 function tgeompointinst_in(str)
-    result = @ccall libmeos.tgeompointinst_in(str::Cstring)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeompointinst_in(str::Cstring)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1227,9 +1227,9 @@ Return a temporal geometry point sequence from its MF-JSON representation
 C: `TSequence *tgeompointseq_from_mfjson(json_object *mfjson, int32 srid, interpType interp)`
 """
 function tgeompointseq_from_mfjson(mfjson, srid, interp)
-    result = @ccall libmeos.tgeompointseq_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tgeompointseq_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1240,9 +1240,9 @@ Return a temporal geometry point sequence from its Well-Known Text (WKT) represe
 C: `TSequence *tgeompointseq_in(const char *str, interpType interp)`
 """
 function tgeompointseq_in(str, interp)
-    result = @ccall libmeos.tgeompointseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tgeompointseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1253,9 +1253,9 @@ Return a temporal geometry point sequence set from its MF-JSON representation
 C: `TSequenceSet *tgeompointseqset_from_mfjson(json_object *mfjson, int32 srid, interpType interp)`
 """
 function tgeompointseqset_from_mfjson(mfjson, srid, interp)
-    result = @ccall libmeos.tgeompointseqset_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeompointseqset_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1266,9 +1266,9 @@ Return a temporal geometry point sequence set from its Well-Known Text (WKT) rep
 C: `TSequenceSet *tgeompointseqset_in(const char *str)`
 """
 function tgeompointseqset_in(str)
-    result = @ccall libmeos.tgeompointseqset_in(str::Cstring)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeompointseqset_in(str::Cstring)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1279,9 +1279,9 @@ Return a temporal geography instant from its MF-JSON representation
 C: `TInstant *tgeographyinst_from_mfjson(json_object *mfjson, int32 srid)`
 """
 function tgeographyinst_from_mfjson(mfjson, srid)
-    result = @ccall libmeos.tgeographyinst_from_mfjson(mfjson::Ptr{json_object}, srid::Int32)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeographyinst_from_mfjson(mfjson::Ptr{json_object}, srid::Int32)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1292,9 +1292,9 @@ Return a temporal geography instant from its Well-Known Text (WKT) representatio
 C: `TInstant *tgeographyinst_in(const char *str)`
 """
 function tgeographyinst_in(str)
-    result = @ccall libmeos.tgeographyinst_in(str::Cstring)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeographyinst_in(str::Cstring)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1305,9 +1305,9 @@ Return a temporal geography sequence from its MF-JSON representation
 C: `TSequence *tgeographyseq_from_mfjson(json_object *mfjson, int32 srid, interpType interp)`
 """
 function tgeographyseq_from_mfjson(mfjson, srid, interp)
-    result = @ccall libmeos.tgeographyseq_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tgeographyseq_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1318,9 +1318,9 @@ Return a temporal geography sequence from its Well-Known Text (WKT) representati
 C: `TSequence *tgeographyseq_in(const char *str, interpType interp)`
 """
 function tgeographyseq_in(str, interp)
-    result = @ccall libmeos.tgeographyseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tgeographyseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1331,9 +1331,9 @@ Return a temporal geography sequence set from its MF-JSON representation
 C: `TSequenceSet *tgeographyseqset_from_mfjson(json_object *mfjson, int32 srid, interpType interp)`
 """
 function tgeographyseqset_from_mfjson(mfjson, srid, interp)
-    result = @ccall libmeos.tgeographyseqset_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeographyseqset_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1344,9 +1344,9 @@ Return a temporal geography sequence set from its Well-Known Text (WKT) represen
 C: `TSequenceSet *tgeographyseqset_in(const char *str)`
 """
 function tgeographyseqset_in(str)
-    result = @ccall libmeos.tgeographyseqset_in(str::Cstring)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeographyseqset_in(str::Cstring)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1357,9 +1357,9 @@ Return a temporal geometry instant from its MF-JSON representation
 C: `TInstant *tgeometryinst_from_mfjson(json_object *mfjson, int32 srid)`
 """
 function tgeometryinst_from_mfjson(mfjson, srid)
-    result = @ccall libmeos.tgeometryinst_from_mfjson(mfjson::Ptr{json_object}, srid::Int32)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeometryinst_from_mfjson(mfjson::Ptr{json_object}, srid::Int32)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1370,9 +1370,9 @@ Return a temporal geometry instant from its Well-Known Text (WKT) representation
 C: `TInstant *tgeometryinst_in(const char *str)`
 """
 function tgeometryinst_in(str)
-    result = @ccall libmeos.tgeometryinst_in(str::Cstring)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeometryinst_in(str::Cstring)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1383,9 +1383,9 @@ Return a temporal geometry sequence from its MF-JSON representation
 C: `TSequence *tgeometryseq_from_mfjson(json_object *mfjson, int32 srid, interpType interp)`
 """
 function tgeometryseq_from_mfjson(mfjson, srid, interp)
-    result = @ccall libmeos.tgeometryseq_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tgeometryseq_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1396,9 +1396,9 @@ Return a temporal geometry sequence from its Well-Known Text (WKT) representatio
 C: `TSequence *tgeometryseq_in(const char *str, interpType interp)`
 """
 function tgeometryseq_in(str, interp)
-    result = @ccall libmeos.tgeometryseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tgeometryseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1409,9 +1409,9 @@ Return a temporal geometry sequence set from its MF-JSON representation
 C: `TSequenceSet *tgeometryseqset_from_mfjson(json_object *mfjson, int32 srid, interpType interp)`
 """
 function tgeometryseqset_from_mfjson(mfjson, srid, interp)
-    result = @ccall libmeos.tgeometryseqset_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeometryseqset_from_mfjson(mfjson::Ptr{json_object}, srid::Int32, interp::interpType)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1422,9 +1422,9 @@ Return a temporal geometry sequence set from its Well-Known Text (WKT) represent
 C: `TSequenceSet *tgeometryseqset_in(const char *str)`
 """
 function tgeometryseqset_in(str)
-    result = @ccall libmeos.tgeometryseqset_in(str::Cstring)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeometryseqset_in(str::Cstring)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1435,9 +1435,9 @@ Return the geometry or the geography collecting the shape of a temporal spatial 
 C: `GSERIALIZED *tspatial_to_geomeas_intl(const Temporal *temp)`
 """
 function tspatial_to_geomeas_intl(temp)
-    result = @ccall libmeos.tspatial_to_geomeas_intl(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.tspatial_to_geomeas_intl(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1448,9 +1448,9 @@ Return a geometry/geography with M measure from a temporal point and optionally 
 C: `bool tpoint_tfloat_to_geomeas_intl(const Temporal *tpoint, const Temporal *meas, bool segmentize, GSERIALIZED **result)`
 """
 function tpoint_tfloat_to_geomeas_intl(tpoint, meas, segmentize, result)
-    result = @ccall libmeos.tpoint_tfloat_to_geomeas_intl(tpoint::Ptr{Temporal}, meas::Ptr{Temporal}, segmentize::Bool, result::Ptr{Ptr{GSERIALIZED}})::Bool
+    answer = @ccall libmeos.tpoint_tfloat_to_geomeas_intl(tpoint::Ptr{Temporal}, meas::Ptr{Temporal}, segmentize::Bool, result::Ptr{Ptr{GSERIALIZED}})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1461,9 +1461,9 @@ Return a temporal geo scaled by the factors a point states, about an origin or n
 C: `Temporal *tgeo_scale_geo_intl(const Temporal *temp, const GSERIALIZED *scale, const GSERIALIZED *sorigin)`
 """
 function tgeo_scale_geo_intl(temp, scale, sorigin)
-    result = @ccall libmeos.tgeo_scale_geo_intl(temp::Ptr{Temporal}, scale::Ptr{GSERIALIZED}, sorigin::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tgeo_scale_geo_intl(temp::Ptr{Temporal}, scale::Ptr{GSERIALIZED}, sorigin::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1474,9 +1474,9 @@ Return in the last argument the spatiotemporal box of a temporal spatial value
 C: `void tspatial_set_stbox(const Temporal *temp, STBox *result)`
 """
 function tspatial_set_stbox(temp, result)
-    result = @ccall libmeos.tspatial_set_stbox(temp::Ptr{Temporal}, result::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.tspatial_set_stbox(temp::Ptr{Temporal}, result::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1487,9 +1487,9 @@ Bounding box operators for temporal geos
 C: `void tgeoinst_set_stbox(const TInstant *inst, STBox *bbox)`
 """
 function tgeoinst_set_stbox(inst, bbox)
-    result = @ccall libmeos.tgeoinst_set_stbox(inst::Ptr{TInstant}, bbox::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.tgeoinst_set_stbox(inst::Ptr{TInstant}, bbox::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1500,9 +1500,9 @@ Return in the last argument the spatiotemporal box of a temporal spatial sequenc
 C: `void tspatialseq_set_stbox(const TSequence *seq, STBox *bbox)`
 """
 function tspatialseq_set_stbox(seq, bbox)
-    result = @ccall libmeos.tspatialseq_set_stbox(seq::Ptr{TSequence}, bbox::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.tspatialseq_set_stbox(seq::Ptr{TSequence}, bbox::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1513,9 +1513,9 @@ Return in the last argument the spatiotemporal box of a temporal spatial sequenc
 C: `void tspatialseqset_set_stbox(const TSequenceSet *ss, STBox *bbox)`
 """
 function tspatialseqset_set_stbox(ss, bbox)
-    result = @ccall libmeos.tspatialseqset_set_stbox(ss::Ptr{TSequenceSet}, bbox::Ptr{STBox})::Cvoid
+    answer = @ccall libmeos.tspatialseqset_set_stbox(ss::Ptr{TSequenceSet}, bbox::Ptr{STBox})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1526,9 +1526,9 @@ Return a temporal point restricted to (the complement of) an elevation span
 C: `Temporal *tgeo_restrict_elevation(const Temporal *temp, const Span *s, bool atfunc)`
 """
 function tgeo_restrict_elevation(temp, s, atfunc)
-    result = @ccall libmeos.tgeo_restrict_elevation(temp::Ptr{Temporal}, s::Ptr{Span}, atfunc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeo_restrict_elevation(temp::Ptr{Temporal}, s::Ptr{Span}, atfunc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1539,9 +1539,9 @@ Return a temporal point restricted to (the complement of) an elevation span, for
 C: `Temporal *tgeo_restrict_elevation_intl(const Temporal *temp, const Span *s, bool atfunc)`
 """
 function tgeo_restrict_elevation_intl(temp, s, atfunc)
-    result = @ccall libmeos.tgeo_restrict_elevation_intl(temp::Ptr{Temporal}, s::Ptr{Span}, atfunc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeo_restrict_elevation_intl(temp::Ptr{Temporal}, s::Ptr{Span}, atfunc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1552,9 +1552,9 @@ Return a temporal geo restricted to (the complement of) a geometry
 C: `Temporal *tgeo_restrict_geom(const Temporal *temp, const GSERIALIZED *gs, bool atfunc)`
 """
 function tgeo_restrict_geom(temp, gs, atfunc)
-    result = @ccall libmeos.tgeo_restrict_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeo_restrict_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1565,9 +1565,9 @@ Return a temporal geo restricted to (the complement of) a spatiotemporal box
 C: `Temporal *tgeo_restrict_stbox(const Temporal *temp, const STBox *bbox, bool border_inc, bool atfunc)`
 """
 function tgeo_restrict_stbox(temp, bbox, border_inc, atfunc)
-    result = @ccall libmeos.tgeo_restrict_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool, atfunc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeo_restrict_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool, atfunc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1578,9 +1578,9 @@ Return a temporal geo instant restricted to (the complement of) a geometry
 C: `TInstant *tgeoinst_restrict_geom(const TInstant *inst, const GSERIALIZED *gs, bool atfunc)`
 """
 function tgeoinst_restrict_geom(inst, gs, atfunc)
-    result = @ccall libmeos.tgeoinst_restrict_geom(inst::Ptr{TInstant}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeoinst_restrict_geom(inst::Ptr{TInstant}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1591,9 +1591,9 @@ Return a temporal geo instant restricted to (the complement of) a spatiotemporal
 C: `TInstant *tgeoinst_restrict_stbox(const TInstant *inst, const STBox *bbox, bool border_inc, bool atfunc)`
 """
 function tgeoinst_restrict_stbox(inst, bbox, border_inc, atfunc)
-    result = @ccall libmeos.tgeoinst_restrict_stbox(inst::Ptr{TInstant}, bbox::Ptr{STBox}, border_inc::Bool, atfunc::Bool)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeoinst_restrict_stbox(inst::Ptr{TInstant}, bbox::Ptr{STBox}, border_inc::Bool, atfunc::Bool)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1604,9 +1604,9 @@ Return a temporal geo sequence restricted to (the complement of) a geometry
 C: `Temporal *tgeoseq_restrict_geom(const TSequence *seq, const GSERIALIZED *gs, bool atfunc)`
 """
 function tgeoseq_restrict_geom(seq, gs, atfunc)
-    result = @ccall libmeos.tgeoseq_restrict_geom(seq::Ptr{TSequence}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeoseq_restrict_geom(seq::Ptr{TSequence}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1617,9 +1617,9 @@ Return a temporal geo sequence restricted to (the complement of) a spatiotempora
 C: `Temporal *tgeoseq_restrict_stbox(const TSequence *seq, const STBox *bbox, bool border_inc, bool atfunc)`
 """
 function tgeoseq_restrict_stbox(seq, bbox, border_inc, atfunc)
-    result = @ccall libmeos.tgeoseq_restrict_stbox(seq::Ptr{TSequence}, bbox::Ptr{STBox}, border_inc::Bool, atfunc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeoseq_restrict_stbox(seq::Ptr{TSequence}, bbox::Ptr{STBox}, border_inc::Bool, atfunc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1630,9 +1630,9 @@ Return a temporal geo sequence set restricted to (the complement of) a geometry
 C: `TSequenceSet *tgeoseqset_restrict_geom(const TSequenceSet *ss, const GSERIALIZED *gs, bool atfunc)`
 """
 function tgeoseqset_restrict_geom(ss, gs, atfunc)
-    result = @ccall libmeos.tgeoseqset_restrict_geom(ss::Ptr{TSequenceSet}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeoseqset_restrict_geom(ss::Ptr{TSequenceSet}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1643,9 +1643,9 @@ Return a temporal geo sequence set restricted to (the complement of) a spatiotem
 C: `TSequenceSet *tgeoseqset_restrict_stbox(const TSequenceSet *ss, const STBox *bbox, bool border_inc, bool atfunc)`
 """
 function tgeoseqset_restrict_stbox(ss, bbox, border_inc, atfunc)
-    result = @ccall libmeos.tgeoseqset_restrict_stbox(ss::Ptr{TSequenceSet}, bbox::Ptr{STBox}, border_inc::Bool, atfunc::Bool)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeoseqset_restrict_stbox(ss::Ptr{TSequenceSet}, bbox::Ptr{STBox}, border_inc::Bool, atfunc::Bool)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1656,9 +1656,9 @@ Return the edge context of a geometry, or NULL if the geometry is empty
 C: `void *geo_edge_ctx_make(const GSERIALIZED *gs)`
 """
 function geo_edge_ctx_make(gs)
-    result = @ccall libmeos.geo_edge_ctx_make(gs::Ptr{GSERIALIZED})::Ptr{Cvoid}
+    answer = @ccall libmeos.geo_edge_ctx_make(gs::Ptr{GSERIALIZED})::Ptr{Cvoid}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1669,9 +1669,9 @@ Return true if a geometry is a planar linear one, whose parts the segment kernel
 C: `bool geo_is_planar_linear(const GSERIALIZED *gs)`
 """
 function geo_is_planar_linear(gs)
-    result = @ccall libmeos.geo_is_planar_linear(gs::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geo_is_planar_linear(gs::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1682,9 +1682,9 @@ Return true if the clip walks a geometry as its subject
 C: `bool geo_clip_subject(const GSERIALIZED *gs)`
 """
 function geo_clip_subject(gs)
-    result = @ccall libmeos.geo_clip_subject(gs::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geo_clip_subject(gs::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1695,9 +1695,9 @@ Return true if a geometry draws AREA and nothing else
 C: `bool geo_is_planar_areal(const GSERIALIZED *gs)`
 """
 function geo_is_planar_areal(gs)
-    result = @ccall libmeos.geo_is_planar_areal(gs::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geo_is_planar_areal(gs::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1708,9 +1708,9 @@ Return true if every part of a geometry bounds a region
 C: `bool geo_every_part_bounds_area(const GSERIALIZED *gs)`
 """
 function geo_every_part_bounds_area(gs)
-    result = @ccall libmeos.geo_every_part_bounds_area(gs::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geo_every_part_bounds_area(gs::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1721,9 +1721,9 @@ Return true if a geometry draws points and nothing else
 C: `bool geo_is_point_set(const GSERIALIZED *gs)`
 """
 function geo_is_point_set(gs)
-    result = @ccall libmeos.geo_is_point_set(gs::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.geo_is_point_set(gs::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1734,9 +1734,9 @@ Return how far the segment kernels cover a geometry, read from its serialized fo
 C: `int geo_meos_coverage(const GSERIALIZED *gs)`
 """
 function geo_meos_coverage(gs)
-    result = @ccall libmeos.geo_meos_coverage(gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.geo_meos_coverage(gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1747,9 +1747,9 @@ Return the points of a point set that a geometry covers, or those it does not
 C: `GSERIALIZED *geo_points_covered(const GSERIALIZED *pts, const GSERIALIZED *gs, bool covered)`
 """
 function geo_points_covered(pts, gs, covered)
-    result = @ccall libmeos.geo_points_covered(pts::Ptr{GSERIALIZED}, gs::Ptr{GSERIALIZED}, covered::Bool)::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.geo_points_covered(pts::Ptr{GSERIALIZED}, gs::Ptr{GSERIALIZED}, covered::Bool)::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1760,9 +1760,9 @@ Return the part of a linear geometry lying inside, or outside, a geometry
 C: `GSERIALIZED *geo_clip_linear_geom(const GSERIALIZED *line, const GSERIALIZED *gs, bool inside)`
 """
 function geo_clip_linear_geom(line, gs, inside)
-    result = @ccall libmeos.geo_clip_linear_geom(line::Ptr{GSERIALIZED}, gs::Ptr{GSERIALIZED}, inside::Bool)::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.geo_clip_linear_geom(line::Ptr{GSERIALIZED}, gs::Ptr{GSERIALIZED}, inside::Bool)::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1773,9 +1773,9 @@ Free an edge context built by #geo_edge_ctx_make
 C: `void geo_edge_ctx_free(void *ctx)`
 """
 function geo_edge_ctx_free(ctx)
-    result = @ccall libmeos.geo_edge_ctx_free(ctx::Ptr{Cvoid})::Cvoid
+    answer = @ccall libmeos.geo_edge_ctx_free(ctx::Ptr{Cvoid})::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1786,9 +1786,9 @@ Return the temporal intersection/intersects of a temporal geometric point with l
 C: `Temporal *tpoint_linear_inter_geom(const Temporal *temp, const GSERIALIZED *gs, bool clip)`
 """
 function tpoint_linear_inter_geom(temp, gs, clip)
-    result = @ccall libmeos.tpoint_linear_inter_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, clip::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tpoint_linear_inter_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, clip::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1799,9 +1799,9 @@ Return a temporal Boolean that states whether a temporal geometric point with li
 C: `Temporal *tpoint_linear_union_boundary(const Temporal *temp, const GSERIALIZED *gs, const GSERIALIZED *flat)`
 """
 function tpoint_linear_union_boundary(temp, gs, flat)
-    result = @ccall libmeos.tpoint_linear_union_boundary(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, flat::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tpoint_linear_union_boundary(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, flat::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1812,9 +1812,9 @@ Return the temporal intersection/intersects of a temporal geometric point with l
 C: `Temporal *tpoint_linear_inter_geom_ctx(const Temporal *temp, const void *ctx, bool clip)`
 """
 function tpoint_linear_inter_geom_ctx(temp, ctx, clip)
-    result = @ccall libmeos.tpoint_linear_inter_geom_ctx(temp::Ptr{Temporal}, ctx::Ptr{Cvoid}, clip::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tpoint_linear_inter_geom_ctx(temp::Ptr{Temporal}, ctx::Ptr{Cvoid}, clip::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1825,9 +1825,9 @@ Return a temporal Boolean that states whether a temporal geometric point with li
 C: `Temporal *tpoint_linear_dwithin_geom(const Temporal *temp, const GSERIALIZED *gs, double dist)`
 """
 function tpoint_linear_dwithin_geom(temp, gs, dist)
-    result = @ccall libmeos.tpoint_linear_dwithin_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, dist::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tpoint_linear_dwithin_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, dist::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1838,9 +1838,9 @@ Return a temporal Boolean that states whether a temporal geometric point with li
 C: `Temporal *tpoint_linear_dwithin_geom_ctx(const Temporal *temp, const void *ctx, double dist)`
 """
 function tpoint_linear_dwithin_geom_ctx(temp, ctx, dist)
-    result = @ccall libmeos.tpoint_linear_dwithin_geom_ctx(temp::Ptr{Temporal}, ctx::Ptr{Cvoid}, dist::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tpoint_linear_dwithin_geom_ctx(temp::Ptr{Temporal}, ctx::Ptr{Cvoid}, dist::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1851,9 +1851,9 @@ Return the temporal float distance between a temporal geometric point with linea
 C: `Temporal *tpoint_linear_distance_geom(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function tpoint_linear_distance_geom(temp, gs)
-    result = @ccall libmeos.tpoint_linear_distance_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tpoint_linear_distance_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1864,9 +1864,9 @@ Return a temporal geometric point with linear interpolation restricted to a 2D g
 C: `Temporal *tpoint_linear_restrict_geom(const Temporal *temp, const GSERIALIZED *gs, bool atfunc)`
 """
 function tpoint_linear_restrict_geom(temp, gs, atfunc)
-    result = @ccall libmeos.tpoint_linear_restrict_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tpoint_linear_restrict_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1877,9 +1877,9 @@ Return how far the native implementations cover a geometry
 C: `int geom_meos_coverage(const LWGEOM *geom)`
 """
 function geom_meos_coverage(geom)
-    result = @ccall libmeos.geom_meos_coverage(geom::Ptr{LWGEOM})::Cint
+    answer = @ccall libmeos.geom_meos_coverage(geom::Ptr{LWGEOM})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1890,9 +1890,9 @@ Return the nearest approach distance between two spatiotemporal boxes
 C: `double stbox_nad(const STBox *box1, const STBox *box2, bool spheroid)`
 """
 function stbox_nad(box1, box2, spheroid)
-    result = @ccall libmeos.stbox_nad(box1::Ptr{STBox}, box2::Ptr{STBox}, spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.stbox_nad(box1::Ptr{STBox}, box2::Ptr{STBox}, spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1903,9 +1903,9 @@ SRID functions for spatial types
 C: `int32 spatial_srid(Datum d, MeosType basetype)`
 """
 function spatial_srid(d, basetype)
-    result = @ccall libmeos.spatial_srid(d::UInt, basetype::MeosType)::Int32
+    answer = @ccall libmeos.spatial_srid(d::UInt, basetype::MeosType)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1916,9 +1916,9 @@ Return true if the first argument has been successfully transformed to another S
 C: `bool spatial_set_srid(Datum d, MeosType basetype, int32 srid)`
 """
 function spatial_set_srid(d, basetype, srid)
-    result = @ccall libmeos.spatial_set_srid(d::UInt, basetype::MeosType, srid::Int32)::Bool
+    answer = @ccall libmeos.spatial_set_srid(d::UInt, basetype::MeosType, srid::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1929,9 +1929,9 @@ Return the SRID of a spatiotemporal instant
 C: `int tspatialinst_srid(const TInstant *inst)`
 """
 function tspatialinst_srid(inst)
-    result = @ccall libmeos.tspatialinst_srid(inst::Ptr{TInstant})::Cint
+    answer = @ccall libmeos.tspatialinst_srid(inst::Ptr{TInstant})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1942,9 +1942,9 @@ Return the temporal azimuth of a temporal geometry point sequence
 C: `TSequenceSet *tpointseq_azimuth(const TSequence *seq)`
 """
 function tpointseq_azimuth(seq)
-    result = @ccall libmeos.tpointseq_azimuth(seq::Ptr{TSequence})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tpointseq_azimuth(seq::Ptr{TSequence})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1955,9 +1955,9 @@ Return the cumulative length traversed by a temporal point sequence
 C: `TSequence *tpointseq_cumulative_length(const TSequence *seq, double prevlength, bool spheroid)`
 """
 function tpointseq_cumulative_length(seq, prevlength, spheroid)
-    result = @ccall libmeos.tpointseq_cumulative_length(seq::Ptr{TSequence}, prevlength::Cdouble, spheroid::Bool)::Ptr{TSequence}
+    answer = @ccall libmeos.tpointseq_cumulative_length(seq::Ptr{TSequence}, prevlength::Cdouble, spheroid::Bool)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1968,9 +1968,9 @@ Return true if a temporal point does not self-intersect
 C: `bool tpointseq_is_simple(const TSequence *seq)`
 """
 function tpointseq_is_simple(seq)
-    result = @ccall libmeos.tpointseq_is_simple(seq::Ptr{TSequence})::Bool
+    answer = @ccall libmeos.tpointseq_is_simple(seq::Ptr{TSequence})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1981,9 +1981,9 @@ Return the length traversed by a temporal point sequence
 C: `double tpointseq_length(const TSequence *seq, bool spheroid)`
 """
 function tpointseq_length(seq, spheroid)
-    result = @ccall libmeos.tpointseq_length(seq::Ptr{TSequence}, spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.tpointseq_length(seq::Ptr{TSequence}, spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1994,9 +1994,9 @@ Return the trajectory of a temporal point sequence
 C: `GSERIALIZED *tpointseq_linear_trajectory(const TSequence *seq, bool unary_union)`
 """
 function tpointseq_linear_trajectory(seq, unary_union)
-    result = @ccall libmeos.tpointseq_linear_trajectory(seq::Ptr{TSequence}, unary_union::Bool)::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.tpointseq_linear_trajectory(seq::Ptr{TSequence}, unary_union::Bool)::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2007,9 +2007,9 @@ Return a singleton array of spatiotemporal boxes from a temporal geo instant
 C: `STBox *tgeoinst_stboxes(const TInstant *inst)`
 """
 function tgeoinst_stboxes(inst)
-    result = @ccall libmeos.tgeoinst_stboxes(inst::Ptr{TInstant})::Ptr{STBox}
+    answer = @ccall libmeos.tgeoinst_stboxes(inst::Ptr{TInstant})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2020,9 +2020,9 @@ Return an array of spatiotemporal boxes from the instants or segments of a tempo
 C: `STBox *tgeoseq_stboxes(const TSequence *seq, int *count)`
 """
 function tgeoseq_stboxes(seq, count)
-    result = @ccall libmeos.tgeoseq_stboxes(seq::Ptr{TSequence}, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeoseq_stboxes(seq::Ptr{TSequence}, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2033,9 +2033,9 @@ Return an array of N spatiotemporal boxes from the instants or segments of a tem
 C: `STBox *tgeoseq_split_n_stboxes(const TSequence *seq, int max_count, int *count)`
 """
 function tgeoseq_split_n_stboxes(seq, max_count, count)
-    result = @ccall libmeos.tgeoseq_split_n_stboxes(seq::Ptr{TSequence}, max_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeoseq_split_n_stboxes(seq::Ptr{TSequence}, max_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2046,9 +2046,9 @@ Return an array of spatiotemporal boxes obtained by merging consecutive instants
 C: `STBox *tgeoseq_split_each_n_stboxes(const TSequence *seq, int elem_count, int *count)`
 """
 function tgeoseq_split_each_n_stboxes(seq, elem_count, count)
-    result = @ccall libmeos.tgeoseq_split_each_n_stboxes(seq::Ptr{TSequence}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeoseq_split_each_n_stboxes(seq::Ptr{TSequence}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2059,9 +2059,9 @@ Return the temporal azimuth of a temporal geometry point sequence set
 C: `TSequenceSet *tpointseqset_azimuth(const TSequenceSet *ss)`
 """
 function tpointseqset_azimuth(ss)
-    result = @ccall libmeos.tpointseqset_azimuth(ss::Ptr{TSequenceSet})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tpointseqset_azimuth(ss::Ptr{TSequenceSet})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2072,9 +2072,9 @@ Return the cumulative length traversed by a temporal point sequence set
 C: `TSequenceSet *tpointseqset_cumulative_length(const TSequenceSet *ss, bool spheroid)`
 """
 function tpointseqset_cumulative_length(ss, spheroid)
-    result = @ccall libmeos.tpointseqset_cumulative_length(ss::Ptr{TSequenceSet}, spheroid::Bool)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tpointseqset_cumulative_length(ss::Ptr{TSequenceSet}, spheroid::Bool)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2085,9 +2085,9 @@ Return true if a temporal point does not self-intersect
 C: `bool tpointseqset_is_simple(const TSequenceSet *ss)`
 """
 function tpointseqset_is_simple(ss)
-    result = @ccall libmeos.tpointseqset_is_simple(ss::Ptr{TSequenceSet})::Bool
+    answer = @ccall libmeos.tpointseqset_is_simple(ss::Ptr{TSequenceSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2098,9 +2098,9 @@ Return the length traversed by a temporal point sequence set
 C: `double tpointseqset_length(const TSequenceSet *ss, bool spheroid)`
 """
 function tpointseqset_length(ss, spheroid)
-    result = @ccall libmeos.tpointseqset_length(ss::Ptr{TSequenceSet}, spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.tpointseqset_length(ss::Ptr{TSequenceSet}, spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2111,9 +2111,9 @@ Return an array of spatiotemporal boxes from the segments of a temporal geo sequ
 C: `STBox *tgeoseqset_stboxes(const TSequenceSet *ss, int *count)`
 """
 function tgeoseqset_stboxes(ss, count)
-    result = @ccall libmeos.tgeoseqset_stboxes(ss::Ptr{TSequenceSet}, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeoseqset_stboxes(ss::Ptr{TSequenceSet}, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2124,9 +2124,9 @@ Return an array of N spatiotemporal boxes from the segments of a temporal geo se
 C: `STBox *tgeoseqset_split_n_stboxes(const TSequenceSet *ss, int max_count, int *count)`
 """
 function tgeoseqset_split_n_stboxes(ss, max_count, count)
-    result = @ccall libmeos.tgeoseqset_split_n_stboxes(ss::Ptr{TSequenceSet}, max_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeoseqset_split_n_stboxes(ss::Ptr{TSequenceSet}, max_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2137,9 +2137,9 @@ Return an array of spatiotemporal boxes obtained by merging consecutive segments
 C: `STBox *tgeoseqset_split_each_n_stboxes(const TSequenceSet *ss, int elem_count, int *count)`
 """
 function tgeoseqset_split_each_n_stboxes(ss, elem_count, count)
-    result = @ccall libmeos.tgeoseqset_split_each_n_stboxes(ss::Ptr{TSequenceSet}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeoseqset_split_each_n_stboxes(ss::Ptr{TSequenceSet}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2150,9 +2150,9 @@ Return an array of spatiotemporal boxes from the instants or segments of a tempo
 C: `STBox *tgeo_stboxes_intl(const Temporal *temp, int *count)`
 """
 function tgeo_stboxes_intl(temp, count)
-    result = @ccall libmeos.tgeo_stboxes_intl(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeo_stboxes_intl(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2163,9 +2163,9 @@ Return an array of N spatiotemporal boxes obtained by merging consecutive instan
 C: `STBox *tgeo_split_n_stboxes_intl(const Temporal *temp, int box_count, int *count)`
 """
 function tgeo_split_n_stboxes_intl(temp, box_count, count)
-    result = @ccall libmeos.tgeo_split_n_stboxes_intl(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeo_split_n_stboxes_intl(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2176,9 +2176,9 @@ Return an array of spatiotemporal boxes obtained by merging consecutive instants
 C: `STBox *tgeo_split_each_n_stboxes_intl(const Temporal *temp, int elem_count, int *count)`
 """
 function tgeo_split_each_n_stboxes_intl(temp, elem_count, count)
-    result = @ccall libmeos.tgeo_split_each_n_stboxes_intl(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeo_split_each_n_stboxes_intl(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2189,9 +2189,9 @@ Return an array of N spatiotemporal boxes obtained by merging the boxes of the c
 C: `STBox *tgeo_merge_n_stboxes_intl(const Temporal *temp, int box_count, int *count)`
 """
 function tgeo_merge_n_stboxes_intl(temp, box_count, count)
-    result = @ccall libmeos.tgeo_merge_n_stboxes_intl(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeo_merge_n_stboxes_intl(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2202,9 +2202,9 @@ Return an array of spatiotemporal boxes obtained by merging the boxes of the con
 C: `STBox *tgeo_merge_each_n_stboxes_intl(const Temporal *temp, int elem_count, int *count)`
 """
 function tgeo_merge_each_n_stboxes_intl(temp, elem_count, count)
-    result = @ccall libmeos.tgeo_merge_each_n_stboxes_intl(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeo_merge_each_n_stboxes_intl(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2215,9 +2215,9 @@ Return an array of spatiotemporal boxes obtained by merging the boxes of the con
 C: `STBox *tgeo_merge_query_stboxes_intl(const Temporal *temp, const STBox *query, int *count)`
 """
 function tgeo_merge_query_stboxes_intl(temp, query, count)
-    result = @ccall libmeos.tgeo_merge_query_stboxes_intl(temp::Ptr{Temporal}, query::Ptr{STBox}, count::Ptr{Cint})::Ptr{STBox}
+    answer = @ccall libmeos.tgeo_merge_query_stboxes_intl(temp::Ptr{Temporal}, query::Ptr{STBox}, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2228,9 +2228,9 @@ Return one of the coordinates of a temporal point as a temporal float
 C: `Temporal *tpoint_get_coord(const Temporal *temp, int coord)`
 """
 function tpoint_get_coord(temp, coord)
-    result = @ccall libmeos.tpoint_get_coord(temp::Ptr{Temporal}, coord::Cint)::Ptr{Temporal}
+    answer = @ccall libmeos.tpoint_get_coord(temp::Ptr{Temporal}, coord::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2241,9 +2241,9 @@ Return a temporal geometry/geography transformed from/to a temporal geometry/geo
 C: `TInstant *tgeominst_tgeoginst(const TInstant *inst, bool oper)`
 """
 function tgeominst_tgeoginst(inst, oper)
-    result = @ccall libmeos.tgeominst_tgeoginst(inst::Ptr{TInstant}, oper::Bool)::Ptr{TInstant}
+    answer = @ccall libmeos.tgeominst_tgeoginst(inst::Ptr{TInstant}, oper::Bool)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2254,9 +2254,9 @@ Return a temporal geometry/geography transformed from/to a temporal geometry/geo
 C: `TSequence *tgeomseq_tgeogseq(const TSequence *seq, bool oper)`
 """
 function tgeomseq_tgeogseq(seq, oper)
-    result = @ccall libmeos.tgeomseq_tgeogseq(seq::Ptr{TSequence}, oper::Bool)::Ptr{TSequence}
+    answer = @ccall libmeos.tgeomseq_tgeogseq(seq::Ptr{TSequence}, oper::Bool)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2267,9 +2267,9 @@ Return a temporal geometry/geography transformed from/to a temporal geometry/geo
 C: `TSequenceSet *tgeomseqset_tgeogseqset(const TSequenceSet *ss, bool oper)`
 """
 function tgeomseqset_tgeogseqset(ss, oper)
-    result = @ccall libmeos.tgeomseqset_tgeogseqset(ss::Ptr{TSequenceSet}, oper::Bool)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tgeomseqset_tgeogseqset(ss::Ptr{TSequenceSet}, oper::Bool)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2280,9 +2280,9 @@ Return a temporal geometry/geography transformed from/to a temporal geometry/geo
 C: `Temporal *tgeom_tgeog(const Temporal *temp, bool oper)`
 """
 function tgeom_tgeog(temp, oper)
-    result = @ccall libmeos.tgeom_tgeog(temp::Ptr{Temporal}, oper::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeom_tgeog(temp::Ptr{Temporal}, oper::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2293,9 +2293,9 @@ Return a temporal geo transformed from/to a temporal point
 C: `Temporal *tgeo_tpoint(const Temporal *temp, bool oper)`
 """
 function tgeo_tpoint(temp, oper)
-    result = @ccall libmeos.tgeo_tpoint(temp::Ptr{Temporal}, oper::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeo_tpoint(temp::Ptr{Temporal}, oper::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2306,9 +2306,9 @@ Set the coordinates of a spatiotemporal instant to an SRID
 C: `void tspatialinst_set_srid(TInstant *inst, int32 srid)`
 """
 function tspatialinst_set_srid(inst, srid)
-    result = @ccall libmeos.tspatialinst_set_srid(inst::Ptr{TInstant}, srid::Int32)::Cvoid
+    answer = @ccall libmeos.tspatialinst_set_srid(inst::Ptr{TInstant}, srid::Int32)::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2319,9 +2319,9 @@ Return a temporal point sequence split into an array of non self-intersecting fr
 C: `TSequence **tpointseq_make_simple(const TSequence *seq, int *count)`
 """
 function tpointseq_make_simple(seq, count)
-    result = @ccall libmeos.tpointseq_make_simple(seq::Ptr{TSequence}, count::Ptr{Cint})::Ptr{Ptr{TSequence}}
+    answer = @ccall libmeos.tpointseq_make_simple(seq::Ptr{TSequence}, count::Ptr{Cint})::Ptr{Ptr{TSequence}}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2332,9 +2332,9 @@ Set the coordinates of a spatiotemporal sequence to an SRID
 C: `void tspatialseq_set_srid(TSequence *seq, int32 srid)`
 """
 function tspatialseq_set_srid(seq, srid)
-    result = @ccall libmeos.tspatialseq_set_srid(seq::Ptr{TSequence}, srid::Int32)::Cvoid
+    answer = @ccall libmeos.tspatialseq_set_srid(seq::Ptr{TSequence}, srid::Int32)::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2345,9 +2345,9 @@ Return a temporal point sequence set split into an array of non self-intersectin
 C: `TSequence **tpointseqset_make_simple(const TSequenceSet *ss, int *count)`
 """
 function tpointseqset_make_simple(ss, count)
-    result = @ccall libmeos.tpointseqset_make_simple(ss::Ptr{TSequenceSet}, count::Ptr{Cint})::Ptr{Ptr{TSequence}}
+    answer = @ccall libmeos.tpointseqset_make_simple(ss::Ptr{TSequenceSet}, count::Ptr{Cint})::Ptr{Ptr{TSequence}}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2358,9 +2358,9 @@ Set the coordinates of a spatiotemporal sequence set to an SRID
 C: `void tspatialseqset_set_srid(TSequenceSet *ss, int32 srid)`
 """
 function tspatialseqset_set_srid(ss, srid)
-    result = @ccall libmeos.tspatialseqset_set_srid(ss::Ptr{TSequenceSet}, srid::Int32)::Cvoid
+    answer = @ccall libmeos.tspatialseqset_set_srid(ss::Ptr{TSequenceSet}, srid::Int32)::Cvoid
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2371,9 +2371,9 @@ Return the time-weighed centroid of a temporal point sequence
 C: `GSERIALIZED *tpointseq_twcentroid(const TSequence *seq)`
 """
 function tpointseq_twcentroid(seq)
-    result = @ccall libmeos.tpointseq_twcentroid(seq::Ptr{TSequence})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.tpointseq_twcentroid(seq::Ptr{TSequence})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2384,7 +2384,7 @@ Return the time-weighed centroid of a temporal point sequence set
 C: `GSERIALIZED *tpointseqset_twcentroid(const TSequenceSet *ss)`
 """
 function tpointseqset_twcentroid(ss)
-    result = @ccall libmeos.tpointseqset_twcentroid(ss::Ptr{TSequenceSet})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.tpointseqset_twcentroid(ss::Ptr{TSequenceSet})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    return answer
 end

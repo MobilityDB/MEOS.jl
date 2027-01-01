@@ -28,12 +28,14 @@
 
 Add a number of days to a date, giving a new date
 
+Answers `Int32`.
+
 C: `DateADT add_date_int(DateADT date, int32 days)`
 """
 function add_date_int(date, days)
-    result = @ccall libmeos.add_date_int(date::Int32, days::Int32)::Int32
+    answer = @ccall libmeos.add_date_int(date::Int32, days::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -41,12 +43,14 @@ end
 
 Add an interval to a date, giving a timestamp
 
+Answers `Int64`.
+
 C: `Timestamp add_date_interval(DateADT date, Interval *interv)`
 """
 function add_date_interval(date, interv)
-    result = @ccall libmeos.add_date_interval(date::Int32, interv::Ptr{Interval})::Int64
+    answer = @ccall libmeos.add_date_interval(date::Int32, interv::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -54,12 +58,14 @@ end
 
 Return -1, 0, or 1 depending on whether a date is less than, equal to, or greater than a timestamp
 
+Answers `Int32`.
+
 C: `int32 cmp_date_timestamp(DateADT date, Timestamp ts)`
 """
 function cmp_date_timestamp(date, ts)
-    result = @ccall libmeos.cmp_date_timestamp(date::Int32, ts::Int64)::Int32
+    answer = @ccall libmeos.cmp_date_timestamp(date::Int32, ts::Int64)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -67,12 +73,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first date is less than, equal to, or less than the second one
 
+Answers `Cint`.
+
 C: `int cmp_date_date(DateADT date1, DateADT date2)`
 """
 function cmp_date_date(date1, date2)
-    result = @ccall libmeos.cmp_date_date(date1::Int32, date2::Int32)::Cint
+    answer = @ccall libmeos.cmp_date_date(date1::Int32, date2::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -80,12 +88,14 @@ end
 
 Return -1, 0, or 1 depending on whether a date is less than, equal to, or greater than a timestamptz
 
+Answers `Int32`.
+
 C: `int32 cmp_date_timestamptz(DateADT date, TimestampTz tstz)`
 """
 function cmp_date_timestamptz(date, tstz)
-    result = @ccall libmeos.cmp_date_timestamptz(date::Int32, tstz::Int64)::Int32
+    answer = @ccall libmeos.cmp_date_timestamptz(date::Int32, tstz::Int64)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -93,12 +103,14 @@ end
 
 Return -1, 0, or 1 depending on whether a timestamp is less than, equal to, or greater than a date
 
+Answers `Int32`.
+
 C: `int32 cmp_timestamp_date(Timestamp ts, DateADT date)`
 """
 function cmp_timestamp_date(ts, date)
-    result = @ccall libmeos.cmp_timestamp_date(ts::Int64, date::Int32)::Int32
+    answer = @ccall libmeos.cmp_timestamp_date(ts::Int64, date::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -106,12 +118,14 @@ end
 
 Return -1, 0, or 1 depending on whether a timestamptz is less than, equal to, or greater than a date
 
+Answers `Int32`.
+
 C: `int32 cmp_timestamptz_date(TimestampTz tstz, DateADT date)`
 """
 function cmp_timestamptz_date(tstz, date)
-    result = @ccall libmeos.cmp_timestamptz_date(tstz::Int64, date::Int32)::Int32
+    answer = @ccall libmeos.cmp_timestamptz_date(tstz::Int64, date::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -122,9 +136,9 @@ Extract a field from a date
 C: `Numeric date_extract(DateADT date, const text *units)`
 """
 function date_extract(date, units)
-    result = @ccall libmeos.date_extract(date::Int32, units::Ptr{varlena})::Ptr{NumericData}
+    answer = @ccall libmeos.date_extract(date::Int32, units::Ptr{varlena})::Ptr{NumericData}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -132,12 +146,14 @@ end
 
 Return the 32-bit hash value of a span set
 
+Answers `UInt32`.
+
 C: `uint32 date_hash(DateADT date)`
 """
 function date_hash(date)
-    result = @ccall libmeos.date_hash(date::Int32)::UInt32
+    answer = @ccall libmeos.date_hash(date::Int32)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -145,12 +161,14 @@ end
 
 Return the 64-bit hash value of a span set using a seed
 
+Answers `UInt64`.
+
 C: `uint64 date_hash_extended(DateADT date, int64 seed)`
 """
 function date_hash_extended(date, seed)
-    result = @ccall libmeos.date_hash_extended(date::Int32, seed::Int64)::UInt64
+    answer = @ccall libmeos.date_hash_extended(date::Int32, seed::Int64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -158,12 +176,14 @@ end
 
 Return true if a date is finite
 
+Answers `Bool`.
+
 C: `bool date_is_finite(DateADT date)`
 """
 function date_is_finite(date)
-    result = @ccall libmeos.date_is_finite(date::Int32)::Bool
+    answer = @ccall libmeos.date_is_finite(date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -171,12 +191,14 @@ end
 
 Return the larger of two dates
 
+Answers `Int32`.
+
 C: `DateADT date_larger(DateADT date1, DateADT date2)`
 """
 function date_larger(date1, date2)
-    result = @ccall libmeos.date_larger(date1::Int32, date2::Int32)::Int32
+    answer = @ccall libmeos.date_larger(date1::Int32, date2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -184,12 +206,14 @@ end
 
 Return a date from a year, a month, and a day
 
+Answers `Int32`.
+
 C: `DateADT date_make(int year, int mon, int mday)`
 """
 function date_make(year, mon, mday)
-    result = @ccall libmeos.date_make(year::Cint, mon::Cint, mday::Cint)::Int32
+    answer = @ccall libmeos.date_make(year::Cint, mon::Cint, mday::Cint)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -197,12 +221,14 @@ end
 
 Return the smaller of two dates
 
+Answers `Int32`.
+
 C: `DateADT date_smaller(DateADT date1, DateADT date2)`
 """
 function date_smaller(date1, date2)
-    result = @ccall libmeos.date_smaller(date1::Int32, date2::Int32)::Int32
+    answer = @ccall libmeos.date_smaller(date1::Int32, date2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -210,12 +236,14 @@ end
 
 Convert a date and a time to a timestamp
 
+Answers `Int64`.
+
 C: `Timestamp date_time_to_timestamp(DateADT date, TimeADT time)`
 """
 function date_time_to_timestamp(date, time)
-    result = @ccall libmeos.date_time_to_timestamp(date::Int32, time::Int64)::Int64
+    answer = @ccall libmeos.date_time_to_timestamp(date::Int32, time::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -223,12 +251,14 @@ end
 
 Convert date to timestamp
 
+Answers `Int64`.
+
 C: `Timestamp date_to_timestamp(DateADT date)`
 """
 function date_to_timestamp(date)
-    result = @ccall libmeos.date_to_timestamp(date::Int32)::Int64
+    answer = @ccall libmeos.date_to_timestamp(date::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -236,12 +266,14 @@ end
 
 Convert a date to a timestamptz
 
+Answers `Int64`.
+
 C: `TimestampTz date_to_timestamptz(DateADT date)`
 """
 function date_to_timestamptz(date)
-    result = @ccall libmeos.date_to_timestamptz(date::Int32)::Int64
+    answer = @ccall libmeos.date_to_timestamptz(date::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -249,12 +281,14 @@ end
 
 Return true if two dates are equal
 
+Answers `Bool`.
+
 C: `bool eq_date_date(DateADT date1, DateADT date2)`
 """
 function eq_date_date(date1, date2)
-    result = @ccall libmeos.eq_date_date(date1::Int32, date2::Int32)::Bool
+    answer = @ccall libmeos.eq_date_date(date1::Int32, date2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -262,12 +296,14 @@ end
 
 Return true if a date and a timestamp are equal
 
+Answers `Bool`.
+
 C: `bool eq_date_timestamp(DateADT date, Timestamp ts)`
 """
 function eq_date_timestamp(date, ts)
-    result = @ccall libmeos.eq_date_timestamp(date::Int32, ts::Int64)::Bool
+    answer = @ccall libmeos.eq_date_timestamp(date::Int32, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -275,12 +311,14 @@ end
 
 Return true if a date is equal to a timestamptz
 
+Answers `Bool`.
+
 C: `bool eq_date_timestamptz(DateADT date, TimestampTz tstz)`
 """
 function eq_date_timestamptz(date, tstz)
-    result = @ccall libmeos.eq_date_timestamptz(date::Int32, tstz::Int64)::Bool
+    answer = @ccall libmeos.eq_date_timestamptz(date::Int32, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -288,12 +326,14 @@ end
 
 Return true if a timestamp is less than to a date
 
+Answers `Bool`.
+
 C: `bool eq_timestamp_date(Timestamp ts, DateADT date)`
 """
 function eq_timestamp_date(ts, date)
-    result = @ccall libmeos.eq_timestamp_date(ts::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.eq_timestamp_date(ts::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -301,12 +341,14 @@ end
 
 Return true if a timestamptz is equal to a date
 
+Answers `Bool`.
+
 C: `bool eq_timestamptz_date(TimestampTz tstz, DateADT date)`
 """
 function eq_timestamptz_date(tstz, date)
-    result = @ccall libmeos.eq_timestamptz_date(tstz::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.eq_timestamptz_date(tstz::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -314,12 +356,14 @@ end
 
 Return true if the first date is greater than or equal to second one
 
+Answers `Bool`.
+
 C: `bool ge_date_date(DateADT date1, DateADT date2)`
 """
 function ge_date_date(date1, date2)
-    result = @ccall libmeos.ge_date_date(date1::Int32, date2::Int32)::Bool
+    answer = @ccall libmeos.ge_date_date(date1::Int32, date2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -327,12 +371,14 @@ end
 
 Return true if a date is greater than or equal to a timestamp
 
+Answers `Bool`.
+
 C: `bool ge_date_timestamp(DateADT date, Timestamp ts)`
 """
 function ge_date_timestamp(date, ts)
-    result = @ccall libmeos.ge_date_timestamp(date::Int32, ts::Int64)::Bool
+    answer = @ccall libmeos.ge_date_timestamp(date::Int32, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -340,12 +386,14 @@ end
 
 Return true if a date is greater than or equal to a timestamptz
 
+Answers `Bool`.
+
 C: `bool ge_date_timestamptz(DateADT date, TimestampTz tstz)`
 """
 function ge_date_timestamptz(date, tstz)
-    result = @ccall libmeos.ge_date_timestamptz(date::Int32, tstz::Int64)::Bool
+    answer = @ccall libmeos.ge_date_timestamptz(date::Int32, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -353,12 +401,14 @@ end
 
 Return true if a timestamp is greater than or equal to a date
 
+Answers `Bool`.
+
 C: `bool ge_timestamp_date(Timestamp ts, DateADT date)`
 """
 function ge_timestamp_date(ts, date)
-    result = @ccall libmeos.ge_timestamp_date(ts::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.ge_timestamp_date(ts::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -366,12 +416,14 @@ end
 
 Return true if a timestamptz is greater than or equal to a date
 
+Answers `Bool`.
+
 C: `bool ge_timestamptz_date(TimestampTz tstz, DateADT date)`
 """
 function ge_timestamptz_date(tstz, date)
-    result = @ccall libmeos.ge_timestamptz_date(tstz::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.ge_timestamptz_date(tstz::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -379,12 +431,14 @@ end
 
 Return true if the first date is greater than the second one
 
+Answers `Bool`.
+
 C: `bool gt_date_date(DateADT date1, DateADT date2)`
 """
 function gt_date_date(date1, date2)
-    result = @ccall libmeos.gt_date_date(date1::Int32, date2::Int32)::Bool
+    answer = @ccall libmeos.gt_date_date(date1::Int32, date2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -392,12 +446,14 @@ end
 
 Return true if a date is greater than a timestamp
 
+Answers `Bool`.
+
 C: `bool gt_date_timestamp(DateADT date, Timestamp ts)`
 """
 function gt_date_timestamp(date, ts)
-    result = @ccall libmeos.gt_date_timestamp(date::Int32, ts::Int64)::Bool
+    answer = @ccall libmeos.gt_date_timestamp(date::Int32, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -405,12 +461,14 @@ end
 
 Return true if a date is greater than a timestamptz
 
+Answers `Bool`.
+
 C: `bool gt_date_timestamptz(DateADT date, TimestampTz tstz)`
 """
 function gt_date_timestamptz(date, tstz)
-    result = @ccall libmeos.gt_date_timestamptz(date::Int32, tstz::Int64)::Bool
+    answer = @ccall libmeos.gt_date_timestamptz(date::Int32, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -418,12 +476,14 @@ end
 
 Return true if a timestamp is greater than a date
 
+Answers `Bool`.
+
 C: `bool gt_timestamp_date(Timestamp ts, DateADT date)`
 """
 function gt_timestamp_date(ts, date)
-    result = @ccall libmeos.gt_timestamp_date(ts::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.gt_timestamp_date(ts::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -431,12 +491,14 @@ end
 
 Return true if a timestamptz is greater than a date
 
+Answers `Bool`.
+
 C: `bool gt_timestamptz_date(TimestampTz tstz, DateADT date)`
 """
 function gt_timestamptz_date(tstz, date)
-    result = @ccall libmeos.gt_timestamptz_date(tstz::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.gt_timestamptz_date(tstz::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -444,12 +506,14 @@ end
 
 Return true if the first date is less than or equal to second one
 
+Answers `Bool`.
+
 C: `bool le_date_date(DateADT date1, DateADT date2)`
 """
 function le_date_date(date1, date2)
-    result = @ccall libmeos.le_date_date(date1::Int32, date2::Int32)::Bool
+    answer = @ccall libmeos.le_date_date(date1::Int32, date2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -457,12 +521,14 @@ end
 
 Return true if a date is less than or equal to a timestamp
 
+Answers `Bool`.
+
 C: `bool le_date_timestamp(DateADT date, Timestamp ts)`
 """
 function le_date_timestamp(date, ts)
-    result = @ccall libmeos.le_date_timestamp(date::Int32, ts::Int64)::Bool
+    answer = @ccall libmeos.le_date_timestamp(date::Int32, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -470,12 +536,14 @@ end
 
 Return true if a date is less than or equal to a timestamptz
 
+Answers `Bool`.
+
 C: `bool le_date_timestamptz(DateADT date, TimestampTz tstz)`
 """
 function le_date_timestamptz(date, tstz)
-    result = @ccall libmeos.le_date_timestamptz(date::Int32, tstz::Int64)::Bool
+    answer = @ccall libmeos.le_date_timestamptz(date::Int32, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -483,12 +551,14 @@ end
 
 Return true if a timestamp is less than or equal to a date
 
+Answers `Bool`.
+
 C: `bool le_timestamp_date(Timestamp ts, DateADT date)`
 """
 function le_timestamp_date(ts, date)
-    result = @ccall libmeos.le_timestamp_date(ts::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.le_timestamp_date(ts::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -496,12 +566,14 @@ end
 
 Return true if a timestamptz is less than or equal to a date
 
+Answers `Bool`.
+
 C: `bool le_timestamptz_date(TimestampTz tstz, DateADT date)`
 """
 function le_timestamptz_date(tstz, date)
-    result = @ccall libmeos.le_timestamptz_date(tstz::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.le_timestamptz_date(tstz::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -509,12 +581,14 @@ end
 
 Return true if the first date is less than the second cone
 
+Answers `Bool`.
+
 C: `bool lt_date_date(DateADT date1, DateADT date2)`
 """
 function lt_date_date(date1, date2)
-    result = @ccall libmeos.lt_date_date(date1::Int32, date2::Int32)::Bool
+    answer = @ccall libmeos.lt_date_date(date1::Int32, date2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -522,12 +596,14 @@ end
 
 Return true if a date is less than a timestamp
 
+Answers `Bool`.
+
 C: `bool lt_date_timestamp(DateADT date, Timestamp ts)`
 """
 function lt_date_timestamp(date, ts)
-    result = @ccall libmeos.lt_date_timestamp(date::Int32, ts::Int64)::Bool
+    answer = @ccall libmeos.lt_date_timestamp(date::Int32, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -535,12 +611,14 @@ end
 
 Return true if a date is less than a timestamptz
 
+Answers `Bool`.
+
 C: `bool lt_date_timestamptz(DateADT date, TimestampTz tstz)`
 """
 function lt_date_timestamptz(date, tstz)
-    result = @ccall libmeos.lt_date_timestamptz(date::Int32, tstz::Int64)::Bool
+    answer = @ccall libmeos.lt_date_timestamptz(date::Int32, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -548,12 +626,14 @@ end
 
 Return true if a timestamp is less than a date
 
+Answers `Bool`.
+
 C: `bool lt_timestamp_date(Timestamp ts, DateADT date)`
 """
 function lt_timestamp_date(ts, date)
-    result = @ccall libmeos.lt_timestamp_date(ts::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.lt_timestamp_date(ts::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -561,12 +641,14 @@ end
 
 Return true if a timestamptz is less than a date
 
+Answers `Bool`.
+
 C: `bool lt_timestamptz_date(TimestampTz tstz, DateADT date)`
 """
 function lt_timestamptz_date(tstz, date)
-    result = @ccall libmeos.lt_timestamptz_date(tstz::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.lt_timestamptz_date(tstz::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -574,12 +656,14 @@ end
 
 Return the subtraction of two dates
 
+Answers `Int32`.
+
 C: `int32 minus_date_date(DateADT date1, DateADT date2)`
 """
 function minus_date_date(date1, date2)
-    result = @ccall libmeos.minus_date_date(date1::Int32, date2::Int32)::Int32
+    answer = @ccall libmeos.minus_date_date(date1::Int32, date2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -587,12 +671,14 @@ end
 
 Subtract a number of days from a date, giving a new date
 
+Answers `Int32`.
+
 C: `DateADT minus_date_int(DateADT date, int32 days)`
 """
 function minus_date_int(date, days)
-    result = @ccall libmeos.minus_date_int(date::Int32, days::Int32)::Int32
+    answer = @ccall libmeos.minus_date_int(date::Int32, days::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -600,12 +686,14 @@ end
 
 Subtract an interval from a date, giving a timestamp
 
+Answers `Int64`.
+
 C: `Timestamp minus_date_interval(DateADT date, Interval *span)`
 """
 function minus_date_interval(date, span)
-    result = @ccall libmeos.minus_date_interval(date::Int32, span::Ptr{Interval})::Int64
+    answer = @ccall libmeos.minus_date_interval(date::Int32, span::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -613,12 +701,14 @@ end
 
 Return true if two dates are not equal
 
+Answers `Bool`.
+
 C: `bool ne_date_date(DateADT date1, DateADT date2)`
 """
 function ne_date_date(date1, date2)
-    result = @ccall libmeos.ne_date_date(date1::Int32, date2::Int32)::Bool
+    answer = @ccall libmeos.ne_date_date(date1::Int32, date2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -626,12 +716,14 @@ end
 
 Return true if a date and a timestamp are not equal
 
+Answers `Bool`.
+
 C: `bool ne_date_timestamp(DateADT date, Timestamp ts)`
 """
 function ne_date_timestamp(date, ts)
-    result = @ccall libmeos.ne_date_timestamp(date::Int32, ts::Int64)::Bool
+    answer = @ccall libmeos.ne_date_timestamp(date::Int32, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -639,12 +731,14 @@ end
 
 Return true if a date is not equal to a timestamptz
 
+Answers `Bool`.
+
 C: `bool ne_date_timestamptz(DateADT date, TimestampTz tstz)`
 """
 function ne_date_timestamptz(date, tstz)
-    result = @ccall libmeos.ne_date_timestamptz(date::Int32, tstz::Int64)::Bool
+    answer = @ccall libmeos.ne_date_timestamptz(date::Int32, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -652,12 +746,14 @@ end
 
 Return true if a timestamp is not equal to a date
 
+Answers `Bool`.
+
 C: `bool ne_timestamp_date(Timestamp ts, DateADT date)`
 """
 function ne_timestamp_date(ts, date)
-    result = @ccall libmeos.ne_timestamp_date(ts::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.ne_timestamp_date(ts::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -665,12 +761,14 @@ end
 
 Return true if a timestamptz is not equal to a date
 
+Answers `Bool`.
+
 C: `bool ne_timestamptz_date(TimestampTz tstz, DateADT date)`
 """
 function ne_timestamptz_date(tstz, date)
-    result = @ccall libmeos.ne_timestamptz_date(tstz::Int64, date::Int32)::Bool
+    answer = @ccall libmeos.ne_timestamptz_date(tstz::Int64, date::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -678,12 +776,14 @@ end
 
 Convert a timestamp to a date
 
+Answers `Int32`.
+
 C: `DateADT timestamp_to_date(Timestamp ts)`
 """
 function timestamp_to_date(ts)
-    result = @ccall libmeos.timestamp_to_date(ts::Int64)::Int32
+    answer = @ccall libmeos.timestamp_to_date(ts::Int64)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -691,10 +791,12 @@ end
 
 Convert a timestamptz to date
 
+Answers `Int32`.
+
 C: `DateADT timestamptz_to_date(TimestampTz tstz)`
 """
 function timestamptz_to_date(tstz)
-    result = @ccall libmeos.timestamptz_to_date(tstz::Int64)::Int32
+    answer = @ccall libmeos.timestamptz_to_date(tstz::Int64)::Int32
     check_messages()
-    return result
+    return answer
 end

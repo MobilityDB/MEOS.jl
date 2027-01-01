@@ -762,3 +762,15 @@ struct SERIALIZED_PATCH
     bounds::PCBOUNDS
     data::NTuple{1, UInt8}
 end
+
+"""
+The structs of the subtypes of a temporal value.
+"""
+const Subtype = Union{TInstant, TSequence, TSequenceSet}
+
+"""
+The code of a subtype in the field `subtype` of a temporal value.
+"""
+subtype(::Type{TInstant}) = 1
+subtype(::Type{TSequence}) = 2
+subtype(::Type{TSequenceSet}) = 3

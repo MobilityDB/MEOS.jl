@@ -3,7 +3,7 @@
 MEOS.jl is a projection of the MEOS-API catalog (`meos-idl.json`), derived from MobilityDB
 master. This document states the rule every MobilityDB binding follows, as MobilityDB's
 `doc/contributing/generation/BINDINGS.md` writes it, and how MEOS.jl meets each part of it. The
-method is that of `doc/specs/meos-new-binding.md` of MobilityDB; its steps 1 to 3 are done.
+method is that of `doc/specs/meos-new-binding.md` of MobilityDB; its steps 1 to 4 are done.
 
 ## The generator
 
@@ -37,8 +37,9 @@ is not.
 
 ## What is written by hand
 
-`src/MEOS.jl` and `src/LibMEOS.jl`, which load the files and start MEOS, and `src/messages.jl`,
-which turns what MEOS reports into exceptions and log records.
+`src/MEOS.jl` and `src/LibMEOS.jl`, which load the files and start MEOS, `src/messages.jl`, which
+turns what MEOS reports into exceptions and log records, and `src/memory.jl`, which holds the values
+MEOS answers and releases them.
 
 ## What MEOS reports
 
@@ -51,5 +52,29 @@ per thread (MobilityDB's `doc/specs/meos-caches.md`, section 3).
 
 ## Who releases a value
 
-In the C layer the caller does, with the function the catalog states, `meos_free` for most
-values.
+Julia does, when it collects the value, and `finalize` does at once. The catalog states who owns
+what (`ownership`, `release`, `shape`), and `src/memory.jl` holds the value in an `Owned`, whose
+finalizer calls the release function the catalog names, one method each in
+`src/generated/releases.jl`. A text, a buffer of bytes or an array is copied into one of Julia and
+released; an array released with its elements stays one of MEOS, an `OwnedArray`. A value that a
+call frees or replaces is no longer the caller's, and using it again raises an `ArgumentError`.
+
+MEOS allocates with the counted allocator of Julia, `jl_malloc`, as GMP does in Julia itself
+(`LibMEOS.initialize`). Julia then counts the memory the values of MEOS take, and collects when it
+grows. Without it Julia sees only the small `Owned` that holds a value, and the memory grows between two
+collections.
+
+An internal function takes and answers its C arguments as they are: some free an array they are
+given, which must then be one of MEOS.
+
+## What answers nothing
+
+`nothing` is the answer where the catalog states that the function has none: a NULL pointer, a
+`false` beside a value written through a pointer, or a number that meets `shape.noAnswerTest`.
+It is an argument where `shape.nullable` says that MEOS takes NULL, and a `MethodError` elsewhere.
+
+## What is open
+
+Nine functions answer a pointer whose release the catalog does not state: `meos_array_create`,
+`index_result_create`, `meos_pc_schema_from_dims` and six on the states of the raster aggregates.
+They answer the pointer itself, which the caller releases: `meos_array_destroy` for the first two.

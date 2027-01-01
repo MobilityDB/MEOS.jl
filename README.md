@@ -46,13 +46,20 @@ using MEOS: LibMEOS
 
 temporal = LibMEOS.tint_in("[1@2001-01-01, 5@2001-01-03]")
 LibMEOS.temporal_num_instants(temporal)   # 2
-LibMEOS.meos_free(temporal)
+LibMEOS.temporal_out(temporal, 15)        # "[1@2001-01-01 00:00:00+00, 5@2001-01-03 00:00:00+00]"
+
+spans, values = LibMEOS.tint_unnest(temporal)
+values                                    # [1, 5]
+
+later = LibMEOS.timestamptz_in("2002-01-01", -1)
+LibMEOS.temporal_at_timestamptz(temporal, later)   # nothing: no value at that time
 
 LibMEOS.tint_in("abc")                    # raises a MeosTextInputException
 ```
 
-The names, arguments and ownership of the values are those of C: `?LibMEOS.tint_in` shows the
-documentation of a function.
+The functions have the names of C. A value is released when Julia collects it, or at once by
+`finalize`. An argument that C fills is answered, an array is a Julia array without its length, and
+`nothing` stands for no answer. `?LibMEOS.tint_in` shows the documentation of a function.
 
 ## Develop
 

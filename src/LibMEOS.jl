@@ -22,14 +22,17 @@
 #
 
 """
-The C layer of MEOS: one function per function of the library, under its C name and
-with its C arguments, and the structs, enums and constants they use. All of it is
-generated from the MEOS-API catalog by `tools/codegen.py`.
+The C layer of MEOS: one function per function of the library, under its C name, and
+the structs, enums and constants they use. All of it is generated from the MEOS-API
+catalog by `tools/codegen.py`.
 
-A value a function answers through a pointer belongs to the caller, who releases it
-with the function its C documentation names, `meos_free` for most. An error MEOS
-reports is raised as the `MeosException` of its code, and a warning or a notice is
-logged.
+A value a function answers is an [`Owned`](@ref), released when Julia collects it, and
+a text or an array is one of Julia. The parameters that C fills are answered, and the
+length of an array is read from the array. `nothing` is the answer of a function that
+has none, and the argument where MEOS takes NULL. An internal function of MEOS takes
+and answers its C arguments as they are, and its documentation states no answer. An
+error MEOS reports is raised as the `MeosException` of its code, and a warning or a
+notice is logged.
 """
 module LibMEOS
 
@@ -41,10 +44,15 @@ include("generated/enums.jl")
 include("generated/types.jl")
 include("generated/errors.jl")
 include("messages.jl")
+include("generated/releases.jl")
+include("memory.jl")
 include("generated/functions.jl")
 
 "Start MEOS for the process, its messages read by this module."
 function initialize()
+    # MEOS allocates with Julia's counted allocator, as GMP does in Base, so that
+    # Julia collects when the values of MEOS take memory and not only its own
+    meos_initialize_allocator(cglobal(:jl_malloc), cglobal(:jl_realloc), cglobal(:jl_free))
     handler = @cfunction(record_message, Cvoid, (Cint, Cint, Cstring))
     meos_initialize_error_handler(handler)
     meos_initialize()

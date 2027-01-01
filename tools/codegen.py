@@ -31,8 +31,10 @@ catalog, and no header is read. The files of src/generated/ are
 
   constants.jl   one constant per macro the catalog states a value for
   enums.jl       one @enum per enum
-  types.jl       one struct per C struct, its fields in the order of C
+  types.jl       one struct per C struct, its fields in the order of C, and the
+                 subtypes of a temporal value
   errors.jl      one exception per error code
+  releases.jl    one method per C function that releases a value
   <header>.jl    one function per C function, one file per header
   functions.jl   the list of the files of functions
 
@@ -41,8 +43,10 @@ which the tests compare the structs with.
 
 Its sibling is tools/codegen.py of MEOS.NET, in whose terms it reads the catalog:
 #projected chooses the functions, #C_TYPES, #TYPEDEFS and #resolve map the types,
-#UnmappedType stops the run, and #by_header names the files. In this repository the
-nearest routine is #generated of tools/license_banner.py, which opens every file.
+#UnmappedType stops the run, and #by_header names the files. Who releases a value
+and which arguments MEOS fills are read as build_pymeos_functions.py of PyMEOS-CFFI
+reads them (#result_release, #owned_arrays, #consumed_parameters). In this repository
+the nearest routine is #generated of tools/license_banner.py, which opens every file.
 
     python3 tools/codegen.py [--catalog tools/meos-idl.json]
 """
@@ -261,26 +265,238 @@ def gen_errors(catalog: dict) -> str:
     return "\n".join(out)
 
 
+class Answer:
+    """What a function answers in Julia: the lines that return `nothing` where it has
+    no answer, the values it returns, and the type of each."""
+
+    def __init__(self) -> None:
+        self.tests: list[str] = []
+        self.values: list[tuple[str, str]] = []
+
+    def lines(self) -> list[str]:
+        values = ", ".join(value for value, _ in self.values) or "nothing"
+        return [*self.tests, f"return {f'({values})' if len(self.values) > 1 else values}"]
+
+    def stated(self) -> str:
+        kinds = [kind for _, kind in self.values]
+        if not kinds:
+            return ""
+        kind = f"({', '.join(kinds)})" if len(kinds) > 1 else kinds[0]
+        return f"Answers `{kind}`" + (", or `nothing` for no answer." if self.tests else ".")
+
+
+def element_kind(julia: str) -> str:
+    """The Julia type of an element of an array the caller owns (#take_element)."""
+    if julia == "Ptr{Cchar}":
+        return "String"
+    return f"Owned{{{julia[4:-1]}}}" if julia.startswith("Ptr{") else julia
+
+
+def is_handle(param: dict) -> bool:
+    """Whether a parameter the function fills is a struct the public headers keep
+    opaque, which the catalog spells by its tag: MEOS makes it and the caller hands it
+    over, so it stays an argument (#_load_shape_pairs of PyMEOS-CFFI)."""
+    return re.fullmatch(r"struct \w+ \*", param["canonical"]) is not None
+
+
+def read_arguments(function: dict, types: Types) -> tuple[list[str], list[str], dict[str, str]]:
+    """The arguments of the Julia function, the lines before the call, and the
+    expression each C argument is given. The catalog states which parameters are an
+    array and its length, which take NULL, and which MEOS fills."""
+    name = function["name"]
+    shape = function.get("shape") or {}
+    params = {p["name"]: p for p in function["params"]}
+    given = {n: identifier(n) for n in params}
+    filled = {n for n in shape.get("outParams", []) if not is_handle(params[n])}
+    nullable = set(shape.get("nullable", [])) - filled
+    before: list[str] = []
+
+    for param in sorted(filled, key=list(params).index):
+        held = types.julia(params[param]["canonical"], name)[4:-1]
+        before.append(f"{given[param]} = Ref{{{held}}}({'C_NULL' if held.startswith('Ptr{') else 0})")
+
+    # The length of an array is read from the array, so it is no argument. Arrays of
+    # one length take it from the first that is never NULL
+    first: dict[str, str] = {}
+    for array in sorted(shape.get("inputArrays", []), key=lambda a: a["param"] in nullable):
+        param, length = array["param"], array["lengthFrom"]["name"]
+        value = identifier(param)
+        element = types.julia(array["element"]["canonical"], name)
+        if length in first:
+            check = f"same_length({first[length]}, {value})"
+            before.append(f"{value} === nothing || {check}" if param in nullable else check)
+        first.setdefault(length, value)
+        if params[param].get("ownership") == "freed":
+            # MEOS frees the array, which is then its own and no copy of Julia
+            read = f"({value}::OwnedArray)"
+        elif element.startswith("Ptr{"):
+            null = ", true" if params[param].get("nullableElements") else ""
+            read = f"pointers({element[4:-1]}, {value}{null})"
+        else:
+            read = f"elements({element}, {value})"
+        given[param] = f"({value} === nothing ? C_NULL : {read})" if param in nullable else read
+    for length, value in first.items():
+        given[length] = f"count_of({value})"
+
+    for param in params:
+        if param in nullable and param not in (a["param"] for a in shape.get("inputArrays", [])):
+            given[param] = f"something({given[param]}, C_NULL)"
+
+    arguments = [identifier(n) for n in params if n not in filled and n not in first]
+    return arguments, before, given
+
+
+def given_away(function: dict) -> list[str]:
+    """The lines after the call for the arguments MEOS freed in it or replaced by its
+    result, one of them only where a bool argument is true (#read_arguments writes the
+    lines before the call)."""
+    lines = []
+    for param in function["params"]:
+        if param.get("ownership") in ("freed", "replaced"):
+            when = param.get("ownershipWhen")
+            given = f"give({identifier(param['name'])})"
+            lines.append(f"{identifier(when)} && {given}" if when else given)
+    return lines
+
+
+def read_answer(function: dict, types: Types, given: dict[str, str]) -> Answer:
+    """What the function answers: its result, then the parameters it fills, in the
+    order of C. The length of an array is not one of them, the array states it."""
+    name = function["name"]
+    shape = function.get("shape") or {}
+    params = {p["name"]: p for p in function["params"]}
+    filled = [n for n in params if n in shape.get("outParams", []) and not is_handle(params[n])]
+    result = types.julia(function["returnType"]["canonical"], name)
+    owned = function.get("ownership") == "caller"
+    array = shape.get("arrayReturn")
+    answer = Answer()
+    lengths = set()
+
+    def length_of(stated: dict) -> str:
+        length = stated["lengthFrom"]["name"]
+        lengths.add(length)
+        return f"{identifier(length)}[]" if length in filled else given[length]
+
+    if result.startswith("Ptr{"):
+        answer.tests.append("answer == C_NULL && return nothing")
+        held = result[4:-1]
+        if array:
+            count = length_of(array)
+            pointer = "answer"
+            if array.get("groupSize"):
+                held = f"NTuple{{{array['groupSize']}, {held}}}"
+                pointer = f"Ptr{{{held}}}(answer)"
+            by = array.get("releasedBy")
+            if by:
+                answer.values.append((f"OwnedArray({pointer}, {count}, Val(:{by['function']}))",
+                                      f"OwnedArray{{{held}}}"))
+            elif owned:
+                answer.values.append((f"take_array({pointer}, {count})", f"Vector{{{element_kind(held)}}}"))
+            else:
+                answer.values.append((f"read_array({pointer}, {count})", f"Vector{{{held}}}"))
+        elif result in ("Ptr{Cchar}", "Ptr{UInt8}"):
+            # The size of a text or of a buffer is its own, and no second answer
+            sizes = [n for n in filled if params[n]["canonical"].replace(" ", "") == "size_t*"]
+            lengths.update(sizes)
+            if result == "Ptr{Cchar}":
+                answer.values.append((f"{'take' if owned else 'unsafe'}_string(answer)", "String"))
+            elif owned and len(sizes) == 1:
+                answer.values.append((f"take_array(answer, {identifier(sizes[0])}[])", "Vector{UInt8}"))
+            else:
+                raise SystemExit(f"codegen: {name}: the catalog states no size of the bytes it answers")
+        elif owned and function.get("release"):
+            kept = [n for n, p in params.items() if p.get("ownership") == "borrowed"]
+            keeping = f", ({', '.join(kept)},)" if kept else ""
+            answer.values.append((f"adopt(answer, Val(:{function['release']}){keeping})", f"Owned{{{held}}}"))
+        else:
+            answer.values.append(("answer", result))
+    elif result == "Bool" and filled:
+        # Whether the parameters are filled, which the answer says by being one
+        answer.tests.append("answer || return nothing")
+    elif result != "Cvoid":
+        test = shape.get("noAnswerTest")
+        if test:
+            answer.tests.append(f"answer {test['op']} {test['value']} && return nothing")
+        answer.values.append(("answer", result))
+
+    arrays = {a["param"]: a for a in shape.get("outputArrays", [])}
+    outputs = []
+    for param in filled:
+        if param in arrays:
+            count = length_of(arrays[param] if "lengthFrom" in arrays[param] else array)
+            held = types.julia(params[param]["canonical"], name)[8:-2]
+            outputs.append((param, f"take_array({identifier(param)}[], {count})",
+                            f"Vector{{{element_kind(held)}}}"))
+            continue
+        held = types.julia(params[param]["canonical"], name)[4:-1]
+        value = f"{identifier(param)}[]"
+        if params[param].get("ownership") == "caller":
+            value, held = f"adopt({value}, Val(:{params[param]['release']}))", f"Owned{{{held[4:-1]}}}"
+        elif held.startswith("Ptr{"):
+            raise SystemExit(f"codegen: {name}: the catalog states no owner of {param}")
+        outputs.append((param, value, held))
+    answer.values += [(value, kind) for param, value, kind in outputs if param not in lengths]
+    return answer
+
+
 def gen_function(function: dict, types: Types) -> str:
-    """One function: the call, and the reading of what MEOS reported in it."""
+    """One function: the call, the reading of what MEOS reported in it, and the answer.
+    An internal function takes and answers its C arguments as they are, since some
+    release an array they are given, which must then be one of MEOS."""
     name = function["name"]
     params = function["params"]
-    names = [identifier(p["name"]) for p in params]
-    typed = [f"{n}::{types.argument(p['canonical'], name)}" for n, p in zip(names, params)]
+    public = function.get("api") == "public"
+    if public:
+        arguments, before, given = read_arguments(function, types)
+        answer = read_answer(function, types, given)
+        after = [*given_away(function), "check_messages()", *answer.lines()]
+        stated = answer.stated()
+    else:
+        given = {p["name"]: identifier(p["name"]) for p in params}
+        arguments, before, stated = list(given.values()), [], ""
+        after = ["check_messages()", "return answer"]
+    typed = [f"{given[p['name']]}::{types.argument(p['canonical'], name)}" for p in params]
     if function.get("variadic"):
         # The last argument C names is a format, which reads a conversion in the
         # text given for it, so the text is the argument of a format of its own
-        typed[-1] = f'"%s"::Cstring; {names[-1]}::Cstring'
+        typed[-1] = f'"%s"::Cstring; {arguments[-1]}::Cstring'
     result = types.julia(function["returnType"]["canonical"], name)
     spelled = ", ".join(f"{p['cType']} {p['name']}" for p in params) or "void"
     c_signature = f"{function['returnType']['c']} {name}({spelled})".replace("* ", "*")
-    text = docstring(f"    {name}({', '.join(p['name'] for p in params)})",
-                     function.get("doc", ""), f"C: `{c_signature}`")
-    return (f"{text}function {name}({', '.join(names)})\n"
-            f"    result = @ccall libmeos.{name}({', '.join(typed)})::{result}\n"
-            "    check_messages()\n"
-            "    return result\n"
-            "end\n")
+    text = docstring(f"    {name}({', '.join(arguments)})",
+                     function.get("doc", ""), stated, f"C: `{c_signature}`")
+    lines = [*before, f"answer = @ccall libmeos.{name}({', '.join(typed)})::{result}", *after]
+    return (f"{text}function {name}({', '.join(arguments)})\n"
+            + "".join(f"    {line}\n" for line in lines) + "end\n")
+
+
+def gen_releases(functions: list[dict]) -> str:
+    """One method per C function that releases a result, a value written through a
+    pointer, or an array given its length (#gen_errors writes one type per code)."""
+    values, arrays = {"meos_free"}, set()
+    for function in functions:
+        if function.get("api") == "public":
+            values.update(p["release"] for p in [function, *function["params"]] if p.get("release"))
+            by = ((function.get("shape") or {}).get("arrayReturn") or {}).get("releasedBy")
+            arrays.update([by["function"]] if by else [])
+    return (docstring("Release a value of MEOS. Julia calls this while it collects, where no "
+                      "message may be logged, so it reads none.")
+            + "function release end\n\n"
+            + "".join(f"release(::Val{{:{name}}}, pointer::Ptr) =\n"
+                      f"    ccall((:{name}, libmeos), Cvoid, (Ptr{{Cvoid}},), pointer)\n"
+                      for name in sorted(values))
+            + "".join(f"release(::Val{{:{name}}}, pointer::Ptr, count::Cint) =\n"
+                      f"    ccall((:{name}, libmeos), Cvoid, (Ptr{{Cvoid}}, Cint), pointer, count)\n"
+                      for name in sorted(arrays)))
+
+
+def gen_subtypes(catalog: dict) -> str:
+    """The structs of the subtypes of a temporal value, each with its code."""
+    values = [v for v in catalog["objectModel"]["axes"]["subtype"]["values"] if v["class"]]
+    return (docstring("The structs of the subtypes of a temporal value.")
+            + f"const Subtype = Union{{{', '.join(v['class'] for v in values)}}}\n\n"
+            + docstring("The code of a subtype in the field `subtype` of a temporal value.")
+            + "".join(f"subtype(::Type{{{v['class']}}}) = {v['value']}\n" for v in values))
 
 
 def gen_layout(catalog: dict) -> str:
@@ -320,8 +536,9 @@ def main() -> None:
     write_files(SOURCES, {
         "constants": gen_constants(catalog),
         "enums": gen_enums(catalog),
-        "types": opaque + structs,
+        "types": opaque + structs + "\n" + gen_subtypes(catalog),
         "errors": gen_errors(catalog),
+        "releases": gen_releases(functions),
         "functions": "".join(f'include("{header}.jl")\n' for header in headers),
         **{header: "\n".join(texts) for header, texts in headers.items()},
     })

@@ -31,9 +31,9 @@ Ensure that the subtype of a temporal value is valid
 C: `bool temptype_subtype(tempSubtype subtype)`
 """
 function temptype_subtype(subtype)
-    result = @ccall libmeos.temptype_subtype(subtype::tempSubtype)::Bool
+    answer = @ccall libmeos.temptype_subtype(subtype::tempSubtype)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -44,9 +44,9 @@ Ensure that the subtype of a temporal value is valid
 C: `bool temptype_subtype_all(tempSubtype subtype)`
 """
 function temptype_subtype_all(subtype)
-    result = @ccall libmeos.temptype_subtype_all(subtype::tempSubtype)::Bool
+    answer = @ccall libmeos.temptype_subtype_all(subtype::tempSubtype)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -57,9 +57,9 @@ Return in the last argument the enum value corresponding to the string represent
 C: `bool tempsubtype_parse(const char *str, int16 *subtype)`
 """
 function tempsubtype_parse(str, subtype)
-    result = @ccall libmeos.tempsubtype_parse(str::Cstring, subtype::Ptr{Int16})::Bool
+    answer = @ccall libmeos.tempsubtype_parse(str::Cstring, subtype::Ptr{Int16})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -70,9 +70,9 @@ Return the string name from a MEOS operator number
 C: `const char *meosoper_name(MeosOper oper)`
 """
 function meosoper_name(oper)
-    result = @ccall libmeos.meosoper_name(oper::MeosOper)::Ptr{Cchar}
+    answer = @ccall libmeos.meosoper_name(oper::MeosOper)::Ptr{Cchar}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -83,9 +83,9 @@ Fetch the operator number from its name
 C: `MeosOper meosoper_from_string(const char *name)`
 """
 function meosoper_from_string(name)
-    result = @ccall libmeos.meosoper_from_string(name::Cstring)::MeosOper
+    answer = @ccall libmeos.meosoper_from_string(name::Cstring)::MeosOper
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -96,9 +96,9 @@ Return the MEOS type tag encoded in the header of a hex-encoded Well-Known Binar
 C: `MeosType meos_typeof_hexwkb(const char *hexwkb)`
 """
 function meos_typeof_hexwkb(hexwkb)
-    result = @ccall libmeos.meos_typeof_hexwkb(hexwkb::Cstring)::MeosType
+    answer = @ccall libmeos.meos_typeof_hexwkb(hexwkb::Cstring)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -109,9 +109,9 @@ Create a cache of metadata information about MEOS types in global constant array
 C: `const char *meostype_name(MeosType type)`
 """
 function meostype_name(type)
-    result = @ccall libmeos.meostype_name(type::MeosType)::Ptr{Cchar}
+    answer = @ccall libmeos.meostype_name(type::MeosType)::Ptr{Cchar}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -122,9 +122,9 @@ Return the CamelCase name of the MEOS type, the name that the bindings give its 
 C: `const char *meostype_camel_name(MeosType type)`
 """
 function meostype_camel_name(type)
-    result = @ccall libmeos.meostype_camel_name(type::MeosType)::Ptr{Cchar}
+    answer = @ccall libmeos.meostype_camel_name(type::MeosType)::Ptr{Cchar}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -135,9 +135,9 @@ Return the type whose name is a string, the inverse of #meostype_name
 C: `MeosType meostype_from_string(const char *name)`
 """
 function meostype_from_string(name)
-    result = @ccall libmeos.meostype_from_string(name::Cstring)::MeosType
+    answer = @ccall libmeos.meostype_from_string(name::Cstring)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -148,9 +148,9 @@ Return the base type from the temporal type
 C: `MeosType temptype_basetype(MeosType type)`
 """
 function temptype_basetype(type)
-    result = @ccall libmeos.temptype_basetype(type::MeosType)::MeosType
+    answer = @ccall libmeos.temptype_basetype(type::MeosType)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -161,9 +161,9 @@ Return the base type from a set type
 C: `MeosType settype_basetype(MeosType type)`
 """
 function settype_basetype(type)
-    result = @ccall libmeos.settype_basetype(type::MeosType)::MeosType
+    answer = @ccall libmeos.settype_basetype(type::MeosType)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -174,9 +174,9 @@ Return the base type from the span type
 C: `MeosType spantype_basetype(MeosType type)`
 """
 function spantype_basetype(type)
-    result = @ccall libmeos.spantype_basetype(type::MeosType)::MeosType
+    answer = @ccall libmeos.spantype_basetype(type::MeosType)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -187,9 +187,9 @@ Return the span type from the span set type
 C: `MeosType spantype_spansettype(MeosType type)`
 """
 function spantype_spansettype(type)
-    result = @ccall libmeos.spantype_spansettype(type::MeosType)::MeosType
+    answer = @ccall libmeos.spantype_spansettype(type::MeosType)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -200,9 +200,9 @@ Return the span type from the span set type
 C: `MeosType spansettype_spantype(MeosType type)`
 """
 function spansettype_spantype(type)
-    result = @ccall libmeos.spansettype_spantype(type::MeosType)::MeosType
+    answer = @ccall libmeos.spansettype_spantype(type::MeosType)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -213,9 +213,9 @@ Return the span type of a base type
 C: `MeosType basetype_spantype(MeosType type)`
 """
 function basetype_spantype(type)
-    result = @ccall libmeos.basetype_spantype(type::MeosType)::MeosType
+    answer = @ccall libmeos.basetype_spantype(type::MeosType)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -226,9 +226,9 @@ Return the base type from the set type
 C: `MeosType basetype_settype(MeosType type)`
 """
 function basetype_settype(type)
-    result = @ccall libmeos.basetype_settype(type::MeosType)::MeosType
+    answer = @ccall libmeos.basetype_settype(type::MeosType)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -239,9 +239,9 @@ Return true if the type is a temporal number base type
 C: `bool tnumber_basetype(MeosType type)`
 """
 function tnumber_basetype(type)
-    result = @ccall libmeos.tnumber_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.tnumber_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -252,9 +252,9 @@ Return true if the type is a geo base type
 C: `bool geo_basetype(MeosType type)`
 """
 function geo_basetype(type)
-    result = @ccall libmeos.geo_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.geo_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -265,9 +265,9 @@ Return true if the type is a base type of one of the template types, that is, @p
 C: `bool meos_basetype(MeosType type)`
 """
 function meos_basetype(type)
-    result = @ccall libmeos.meos_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.meos_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -278,9 +278,9 @@ Return true if the type is an alphanumeric base type
 C: `bool alphanum_basetype(MeosType type)`
 """
 function alphanum_basetype(type)
-    result = @ccall libmeos.alphanum_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.alphanum_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -291,9 +291,9 @@ Ensure that a type is an alphanumeric base type
 C: `bool ensure_alphanum_basetype(MeosType type)`
 """
 function ensure_alphanum_basetype(type)
-    result = @ccall libmeos.ensure_alphanum_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_alphanum_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -304,9 +304,9 @@ Return true if the type is an alphanumeric base type
 C: `bool alphanum_temptype(MeosType type)`
 """
 function alphanum_temptype(type)
-    result = @ccall libmeos.alphanum_temptype(type::MeosType)::Bool
+    answer = @ccall libmeos.alphanum_temptype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -317,9 +317,9 @@ Return true if the type is a time type
 C: `bool time_type(MeosType type)`
 """
 function time_type(type)
-    result = @ccall libmeos.time_type(type::MeosType)::Bool
+    answer = @ccall libmeos.time_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -330,9 +330,9 @@ Return true if the type is a base type of a set type
 C: `bool set_basetype(MeosType type)`
 """
 function set_basetype(type)
-    result = @ccall libmeos.set_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.set_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -343,9 +343,9 @@ Return true if the type is a set type
 C: `bool set_type(MeosType type)`
 """
 function set_type(type)
-    result = @ccall libmeos.set_type(type::MeosType)::Bool
+    answer = @ccall libmeos.set_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -356,9 +356,9 @@ Return true if the type is a number set type
 C: `bool numset_type(MeosType type)`
 """
 function numset_type(type)
-    result = @ccall libmeos.numset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.numset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -369,9 +369,9 @@ Ensure that the type is a number set type
 C: `bool ensure_numset_type(MeosType type)`
 """
 function ensure_numset_type(type)
-    result = @ccall libmeos.ensure_numset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_numset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -382,9 +382,9 @@ Return true if the type is a time set type
 C: `bool timeset_type(MeosType type)`
 """
 function timeset_type(type)
-    result = @ccall libmeos.timeset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.timeset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -395,9 +395,9 @@ Return true if the type is a set type with a span as a bounding box
 C: `bool set_spantype(MeosType type)`
 """
 function set_spantype(type)
-    result = @ccall libmeos.set_spantype(type::MeosType)::Bool
+    answer = @ccall libmeos.set_spantype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -408,9 +408,9 @@ Ensure that a set value is a set type with a span as a bounding box
 C: `bool ensure_set_spantype(MeosType type)`
 """
 function ensure_set_spantype(type)
-    result = @ccall libmeos.ensure_set_spantype(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_set_spantype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -421,9 +421,9 @@ Return true if the type is a set type
 C: `bool alphanumset_type(MeosType settype)`
 """
 function alphanumset_type(settype)
-    result = @ccall libmeos.alphanumset_type(settype::MeosType)::Bool
+    answer = @ccall libmeos.alphanumset_type(settype::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -434,9 +434,9 @@ Return true if the type is a geo set type
 C: `bool geoset_type(MeosType type)`
 """
 function geoset_type(type)
-    result = @ccall libmeos.geoset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.geoset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -447,9 +447,9 @@ Ensure that a set value is a geo set
 C: `bool ensure_geoset_type(MeosType type)`
 """
 function ensure_geoset_type(type)
-    result = @ccall libmeos.ensure_geoset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_geoset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -460,9 +460,9 @@ Return true if the type is a spatial set type
 C: `bool spatialset_type(MeosType type)`
 """
 function spatialset_type(type)
-    result = @ccall libmeos.spatialset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.spatialset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -473,9 +473,9 @@ Ensure that a temporal value is a temporal number
 C: `bool ensure_spatialset_type(MeosType type)`
 """
 function ensure_spatialset_type(type)
-    result = @ccall libmeos.ensure_spatialset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_spatialset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -486,9 +486,9 @@ Return true if the type is a pgpointcloud base type (pcpoint, pcpatch)
 C: `bool pointcloud_basetype(MeosType type)`
 """
 function pointcloud_basetype(type)
-    result = @ccall libmeos.pointcloud_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.pointcloud_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -499,9 +499,9 @@ Return true if the type is a pgpointcloud set type (pcpointset, pcpatchset)
 C: `bool pointcloudset_type(MeosType type)`
 """
 function pointcloudset_type(type)
-    result = @ccall libmeos.pointcloudset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.pointcloudset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -512,9 +512,9 @@ Return true if the type is a temporal pgpointcloud type (tpcpoint, tpcpatch) —
 C: `bool tpointcloud_temptype(MeosType type)`
 """
 function tpointcloud_temptype(type)
-    result = @ccall libmeos.tpointcloud_temptype(type::MeosType)::Bool
+    answer = @ccall libmeos.tpointcloud_temptype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -525,9 +525,9 @@ Ensure that a type is a temporal pgpointcloud type
 C: `bool ensure_tpointcloud_temptype(MeosType type)`
 """
 function ensure_tpointcloud_temptype(type)
-    result = @ccall libmeos.ensure_tpointcloud_temptype(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tpointcloud_temptype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -538,9 +538,9 @@ Return true if the type is a span base type
 C: `bool span_basetype(MeosType type)`
 """
 function span_basetype(type)
-    result = @ccall libmeos.span_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.span_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -551,9 +551,9 @@ Return true if the type is a canonical base type of a span type
 C: `bool span_canon_basetype(MeosType type)`
 """
 function span_canon_basetype(type)
-    result = @ccall libmeos.span_canon_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.span_canon_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -564,9 +564,9 @@ Return true if the type is a span type
 C: `bool span_type(MeosType type)`
 """
 function span_type(type)
-    result = @ccall libmeos.span_type(type::MeosType)::Bool
+    answer = @ccall libmeos.span_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -577,9 +577,9 @@ Return true if the type has a span type as bounding box
 C: `bool type_span_bbox(MeosType type)`
 """
 function type_span_bbox(type)
-    result = @ccall libmeos.type_span_bbox(type::MeosType)::Bool
+    answer = @ccall libmeos.type_span_bbox(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -590,9 +590,9 @@ Return the bounding box type of a type
 C: `MeosType type_bboxtype(MeosType type)`
 """
 function type_bboxtype(type)
-    result = @ccall libmeos.type_bboxtype(type::MeosType)::MeosType
+    answer = @ccall libmeos.type_bboxtype(type::MeosType)::MeosType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -603,9 +603,9 @@ Return true if the type can be converted to a temporal box
 C: `bool span_tbox_type(MeosType type)`
 """
 function span_tbox_type(type)
-    result = @ccall libmeos.span_tbox_type(type::MeosType)::Bool
+    answer = @ccall libmeos.span_tbox_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -616,9 +616,9 @@ Return true if the type can be converted to a temporal box
 C: `bool ensure_span_tbox_type(MeosType type)`
 """
 function ensure_span_tbox_type(type)
-    result = @ccall libmeos.ensure_span_tbox_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_span_tbox_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -629,9 +629,9 @@ Return true if the type is a number span type
 C: `bool numspan_basetype(MeosType type)`
 """
 function numspan_basetype(type)
-    result = @ccall libmeos.numspan_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.numspan_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -642,9 +642,9 @@ Return true if the type is a number span type
 C: `bool numspan_type(MeosType type)`
 """
 function numspan_type(type)
-    result = @ccall libmeos.numspan_type(type::MeosType)::Bool
+    answer = @ccall libmeos.numspan_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -655,9 +655,9 @@ Ensure that a span is a number span type
 C: `bool ensure_numspan_type(MeosType type)`
 """
 function ensure_numspan_type(type)
-    result = @ccall libmeos.ensure_numspan_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_numspan_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -668,9 +668,9 @@ Return true if the type is a time span type
 C: `bool timespan_basetype(MeosType type)`
 """
 function timespan_basetype(type)
-    result = @ccall libmeos.timespan_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.timespan_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -681,9 +681,9 @@ Return true if the type is a time span type
 C: `bool timespan_type(MeosType type)`
 """
 function timespan_type(type)
-    result = @ccall libmeos.timespan_type(type::MeosType)::Bool
+    answer = @ccall libmeos.timespan_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -694,9 +694,9 @@ Return true if the type is a span set type
 C: `bool spanset_type(MeosType type)`
 """
 function spanset_type(type)
-    result = @ccall libmeos.spanset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.spanset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -707,9 +707,9 @@ Return true if the type is a number span set type
 C: `bool numspanset_type(MeosType type)`
 """
 function numspanset_type(type)
-    result = @ccall libmeos.numspanset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.numspanset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -720,9 +720,9 @@ Ensure that a span set is a number span set type
 C: `bool ensure_numspanset_type(MeosType type)`
 """
 function ensure_numspanset_type(type)
-    result = @ccall libmeos.ensure_numspanset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_numspanset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -733,9 +733,9 @@ Return true if the type is a time span type
 C: `bool timespanset_type(MeosType type)`
 """
 function timespanset_type(type)
-    result = @ccall libmeos.timespanset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.timespanset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -746,9 +746,9 @@ Ensure that a span is a time span type
 C: `bool ensure_timespanset_type(MeosType type)`
 """
 function ensure_timespanset_type(type)
-    result = @ccall libmeos.ensure_timespanset_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_timespanset_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -759,9 +759,9 @@ Return true if the type is an @b external temporal type
 C: `bool temporal_type(MeosType type)`
 """
 function temporal_type(type)
-    result = @ccall libmeos.temporal_type(type::MeosType)::Bool
+    answer = @ccall libmeos.temporal_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -772,9 +772,9 @@ Return true if the type is a temporal base type
 C: `bool temporal_basetype(MeosType type)`
 """
 function temporal_basetype(type)
-    result = @ccall libmeos.temporal_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.temporal_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -785,9 +785,9 @@ Return true if the temporal type supports LINEAR interpolation between samples
 C: `bool temptype_supports_linear(MeosType type)`
 """
 function temptype_supports_linear(type)
-    result = @ccall libmeos.temptype_supports_linear(type::MeosType)::Bool
+    answer = @ccall libmeos.temptype_supports_linear(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -798,9 +798,9 @@ Return true if the values of the base type are passed by value
 C: `bool basetype_byvalue(MeosType type)`
 """
 function basetype_byvalue(type)
-    result = @ccall libmeos.basetype_byvalue(type::MeosType)::Bool
+    answer = @ccall libmeos.basetype_byvalue(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -811,9 +811,9 @@ Return true if the values of the base type are of variable length
 C: `bool basetype_varlength(MeosType type)`
 """
 function basetype_varlength(type)
-    result = @ccall libmeos.basetype_varlength(type::MeosType)::Bool
+    answer = @ccall libmeos.basetype_varlength(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -824,9 +824,9 @@ Return the length of a MEOS type
 C: `int16 meostype_length(MeosType type)`
 """
 function meostype_length(type)
-    result = @ccall libmeos.meostype_length(type::MeosType)::Int16
+    answer = @ccall libmeos.meostype_length(type::MeosType)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -837,9 +837,9 @@ Return true if the header of the WKB representation of a value of the type carri
 C: `bool wkb_header_states_type(MeosType type)`
 """
 function wkb_header_states_type(type)
-    result = @ccall libmeos.wkb_header_states_type(type::MeosType)::Bool
+    answer = @ccall libmeos.wkb_header_states_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -850,9 +850,9 @@ Return true if the type is a temporal alphanumeric type
 C: `bool talphanum_type(MeosType type)`
 """
 function talphanum_type(type)
-    result = @ccall libmeos.talphanum_type(type::MeosType)::Bool
+    answer = @ccall libmeos.talphanum_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -863,9 +863,9 @@ Return true if the type is a temporal alpha type (i.e., those whose bounding box
 C: `bool talpha_type(MeosType type)`
 """
 function talpha_type(type)
-    result = @ccall libmeos.talpha_type(type::MeosType)::Bool
+    answer = @ccall libmeos.talpha_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -876,9 +876,9 @@ Return true if the type is a temporal number type
 C: `bool tnumber_type(MeosType type)`
 """
 function tnumber_type(type)
-    result = @ccall libmeos.tnumber_type(type::MeosType)::Bool
+    answer = @ccall libmeos.tnumber_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -889,9 +889,9 @@ Ensure that a type is a temporal number
 C: `bool ensure_tnumber_type(MeosType type)`
 """
 function ensure_tnumber_type(type)
-    result = @ccall libmeos.ensure_tnumber_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tnumber_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -902,9 +902,9 @@ Return true if the type is a temporal type whose base type carries an order
 C: `bool torder_type(MeosType type)`
 """
 function torder_type(type)
-    result = @ccall libmeos.torder_type(type::MeosType)::Bool
+    answer = @ccall libmeos.torder_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -915,9 +915,9 @@ Ensure that a type is a temporal type whose base type carries an order
 C: `bool ensure_torder_type(MeosType type)`
 """
 function ensure_torder_type(type)
-    result = @ccall libmeos.ensure_torder_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_torder_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -928,9 +928,9 @@ Ensure that a type is a temporal number base type
 C: `bool ensure_tnumber_basetype(MeosType type)`
 """
 function ensure_tnumber_basetype(type)
-    result = @ccall libmeos.ensure_tnumber_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tnumber_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -941,9 +941,9 @@ Return true if the type is a span number type
 C: `bool tnumber_spantype(MeosType type)`
 """
 function tnumber_spantype(type)
-    result = @ccall libmeos.tnumber_spantype(type::MeosType)::Bool
+    answer = @ccall libmeos.tnumber_spantype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -954,9 +954,9 @@ Return true if the type is a spatial base type
 C: `bool spatial_basetype(MeosType type)`
 """
 function spatial_basetype(type)
-    result = @ccall libmeos.spatial_basetype(type::MeosType)::Bool
+    answer = @ccall libmeos.spatial_basetype(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -967,9 +967,9 @@ Return true if a type is a spatiotemporal type
 C: `bool tspatial_type(MeosType type)`
 """
 function tspatial_type(type)
-    result = @ccall libmeos.tspatial_type(type::MeosType)::Bool
+    answer = @ccall libmeos.tspatial_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -980,9 +980,9 @@ Ensure that attype is a spatiotemporal type
 C: `bool ensure_tspatial_type(MeosType type)`
 """
 function ensure_tspatial_type(type)
-    result = @ccall libmeos.ensure_tspatial_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tspatial_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -993,9 +993,9 @@ Return true if a type is a temporal point type
 C: `bool tpoint_type(MeosType type)`
 """
 function tpoint_type(type)
-    result = @ccall libmeos.tpoint_type(type::MeosType)::Bool
+    answer = @ccall libmeos.tpoint_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1006,9 +1006,9 @@ Ensure that a type is a temporal point type
 C: `bool ensure_tpoint_type(MeosType type)`
 """
 function ensure_tpoint_type(type)
-    result = @ccall libmeos.ensure_tpoint_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tpoint_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1019,9 +1019,9 @@ Return true if a type is a temporal geo type
 C: `bool tgeo_type(MeosType type)`
 """
 function tgeo_type(type)
-    result = @ccall libmeos.tgeo_type(type::MeosType)::Bool
+    answer = @ccall libmeos.tgeo_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1032,9 +1032,9 @@ Ensure that a type is a temporal geo type
 C: `bool ensure_tgeo_type(MeosType type)`
 """
 function ensure_tgeo_type(type)
-    result = @ccall libmeos.ensure_tgeo_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tgeo_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1045,9 +1045,9 @@ Return true if a type is a temporal spatial type whose values cover a region rat
 C: `bool tspatial_body_type(MeosType type)`
 """
 function tspatial_body_type(type)
-    result = @ccall libmeos.tspatial_body_type(type::MeosType)::Bool
+    answer = @ccall libmeos.tspatial_body_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1058,9 +1058,9 @@ Return true if a type is a temporal type with geometry/geography as base type
 C: `bool tgeo_type_all(MeosType type)`
 """
 function tgeo_type_all(type)
-    result = @ccall libmeos.tgeo_type_all(type::MeosType)::Bool
+    answer = @ccall libmeos.tgeo_type_all(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1071,9 +1071,9 @@ Ensure that a type is a temporal type with geometry/geography as base type
 C: `bool ensure_tgeo_type_all(MeosType type)`
 """
 function ensure_tgeo_type_all(type)
-    result = @ccall libmeos.ensure_tgeo_type_all(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tgeo_type_all(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1084,9 +1084,9 @@ Return true if a type is a temporal geometry type
 C: `bool tgeometry_type(MeosType type)`
 """
 function tgeometry_type(type)
-    result = @ccall libmeos.tgeometry_type(type::MeosType)::Bool
+    answer = @ccall libmeos.tgeometry_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1097,9 +1097,9 @@ Ensure that a type is a temporal geometry type
 C: `bool ensure_tgeometry_type(MeosType type)`
 """
 function ensure_tgeometry_type(type)
-    result = @ccall libmeos.ensure_tgeometry_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tgeometry_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1110,9 +1110,9 @@ Return true if a type is a temporal geodetic type
 C: `bool tgeodetic_type(MeosType type)`
 """
 function tgeodetic_type(type)
-    result = @ccall libmeos.tgeodetic_type(type::MeosType)::Bool
+    answer = @ccall libmeos.tgeodetic_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1123,9 +1123,9 @@ Ensure that a type is a temporal geodetic type
 C: `bool ensure_tgeodetic_type(MeosType type)`
 """
 function ensure_tgeodetic_type(type)
-    result = @ccall libmeos.ensure_tgeodetic_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tgeodetic_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1136,7 +1136,7 @@ Ensure that a type is a temporal number or a temporal point type
 C: `bool ensure_tnumber_tpoint_type(MeosType type)`
 """
 function ensure_tnumber_tpoint_type(type)
-    result = @ccall libmeos.ensure_tnumber_tpoint_type(type::MeosType)::Bool
+    answer = @ccall libmeos.ensure_tnumber_tpoint_type(type::MeosType)::Bool
     check_messages()
-    return result
+    return answer
 end

@@ -28,12 +28,14 @@
 
 Return the size in bytes of a single pixel of the given type
 
+Answers `Csize_t`.
+
 C: `size_t raquet_pixtype_size(MeosPixType pixtype)`
 """
 function raquet_pixtype_size(pixtype)
-    result = @ccall libmeos.raquet_pixtype_size(pixtype::MeosPixType)::Csize_t
+    answer = @ccall libmeos.raquet_pixtype_size(pixtype::MeosPixType)::Csize_t
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -41,12 +43,15 @@ end
 
 Return the name the RaQuet specification gives a pixel data type
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *meospixtype_name(MeosPixType pixtype)`
 """
 function meospixtype_name(pixtype)
-    result = @ccall libmeos.meospixtype_name(pixtype::MeosPixType)::Ptr{Cchar}
+    answer = @ccall libmeos.meospixtype_name(pixtype::MeosPixType)::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -54,12 +59,14 @@ end
 
 Return the pixel data type corresponding to a name
 
+Answers `MeosPixType`.
+
 C: `MeosPixType meospixtype_from_string(const char *str)`
 """
 function meospixtype_from_string(str)
-    result = @ccall libmeos.meospixtype_from_string(str::Cstring)::MeosPixType
+    answer = @ccall libmeos.meospixtype_from_string(str::Cstring)::MeosPixType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -67,38 +74,48 @@ end
 
 Return a Raquet tile from its ASCII hex-encoded Well-Known Binary (HexWKB) representation
 
+Answers `Owned{Raquet}`, or `nothing` for no answer.
+
 C: `Raquet *raquet_in(const char *str)`
 """
 function raquet_in(str)
-    result = @ccall libmeos.raquet_in(str::Cstring)::Ptr{Raquet}
+    answer = @ccall libmeos.raquet_in(str::Cstring)::Ptr{Raquet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raquet_out(rq, size_out)
+    raquet_out(rq)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a Raquet tile
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *raquet_out(const Raquet *rq, size_t *size_out)`
 """
-function raquet_out(rq, size_out)
-    result = @ccall libmeos.raquet_out(rq::Ptr{Raquet}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function raquet_out(rq)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raquet_out(rq::Ptr{Raquet}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    raquet_from_wkb(wkb, size)
+    raquet_from_wkb(wkb)
 
 Return a Raquet tile from its Well-Known Binary (WKB) representation
 
+Answers `Owned{Raquet}`, or `nothing` for no answer.
+
 C: `Raquet *raquet_from_wkb(const uint8 *wkb, size_t size)`
 """
-function raquet_from_wkb(wkb, size)
-    result = @ccall libmeos.raquet_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{Raquet}
+function raquet_from_wkb(wkb)
+    answer = @ccall libmeos.raquet_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{Raquet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -106,64 +123,82 @@ end
 
 Return a Raquet tile from its ASCII hex-encoded Well-Known Binary (HexWKB) representation
 
+Answers `Owned{Raquet}`, or `nothing` for no answer.
+
 C: `Raquet *raquet_from_hexwkb(const char *hexwkb)`
 """
 function raquet_from_hexwkb(hexwkb)
-    result = @ccall libmeos.raquet_from_hexwkb(hexwkb::Cstring)::Ptr{Raquet}
+    answer = @ccall libmeos.raquet_from_hexwkb(hexwkb::Cstring)::Ptr{Raquet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raquet_as_wkb(rq, variant, size_out)
+    raquet_as_wkb(rq, variant)
 
 Return the Well-Known Binary (WKB) representation of a Raquet tile
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *raquet_as_wkb(const Raquet *rq, uint8 variant, size_t *size_out)`
 """
-function raquet_as_wkb(rq, variant, size_out)
-    result = @ccall libmeos.raquet_as_wkb(rq::Ptr{Raquet}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function raquet_as_wkb(rq, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raquet_as_wkb(rq::Ptr{Raquet}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    raquet_as_hexwkb(rq, variant, size_out)
+    raquet_as_hexwkb(rq, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a Raquet tile
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *raquet_as_hexwkb(const Raquet *rq, uint8 variant, size_t *size_out)`
 """
-function raquet_as_hexwkb(rq, variant, size_out)
-    result = @ccall libmeos.raquet_as_hexwkb(rq::Ptr{Raquet}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function raquet_as_hexwkb(rq, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raquet_as_hexwkb(rq::Ptr{Raquet}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    raquet_as_coveragejson(rq, size_out)
+    raquet_as_coveragejson(rq)
 
 Return a Raquet tile as a CoverageJSON grid coverage
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *raquet_as_coveragejson(const Raquet *rq, size_t *size_out)`
 """
-function raquet_as_coveragejson(rq, size_out)
-    result = @ccall libmeos.raquet_as_coveragejson(rq::Ptr{Raquet}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function raquet_as_coveragejson(rq)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raquet_as_coveragejson(rq::Ptr{Raquet}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    raquet_make(quadbin, width, height, pixtype, nodata, has_nodata, pixels, pixels_size)
+    raquet_make(quadbin, width, height, pixtype, nodata, has_nodata, pixels)
 
 Construct a Raquet tile from a QUADBIN cell, its dimensions, a pixel type and a row-major packed pixel array
 
+Answers `Owned{Raquet}`, or `nothing` for no answer.
+
 C: `Raquet *raquet_make(uint64_t quadbin, int32 width, int32 height, MeosPixType pixtype, double nodata, bool has_nodata, const uint8 *pixels, size_t pixels_size)`
 """
-function raquet_make(quadbin, width, height, pixtype, nodata, has_nodata, pixels, pixels_size)
-    result = @ccall libmeos.raquet_make(quadbin::UInt64, width::Int32, height::Int32, pixtype::MeosPixType, nodata::Cdouble, has_nodata::Bool, pixels::Ptr{UInt8}, pixels_size::Csize_t)::Ptr{Raquet}
+function raquet_make(quadbin, width, height, pixtype, nodata, has_nodata, pixels)
+    answer = @ccall libmeos.raquet_make(quadbin::UInt64, width::Int32, height::Int32, pixtype::MeosPixType, nodata::Cdouble, has_nodata::Bool, elements(UInt8, pixels)::Ptr{UInt8}, count_of(pixels)::Csize_t)::Ptr{Raquet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -171,12 +206,15 @@ end
 
 Return a copy of a Raquet tile
 
+Answers `Owned{Raquet}`, or `nothing` for no answer.
+
 C: `Raquet *raquet_copy(const Raquet *rq)`
 """
 function raquet_copy(rq)
-    result = @ccall libmeos.raquet_copy(rq::Ptr{Raquet})::Ptr{Raquet}
+    answer = @ccall libmeos.raquet_copy(rq::Ptr{Raquet})::Ptr{Raquet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -184,38 +222,47 @@ end
 
 Return a Raquet tile read from a raster file via GDAL
 
+Answers `Owned{Raquet}`, or `nothing` for no answer.
+
 C: `Raquet *raquet_read(const char *path, uint64_t quadbin)`
 """
 function raquet_read(path, quadbin)
-    result = @ccall libmeos.raquet_read(path::Cstring, quadbin::UInt64)::Ptr{Raquet}
+    answer = @ccall libmeos.raquet_read(path::Cstring, quadbin::UInt64)::Ptr{Raquet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raquet_read_bytes(data, size, quadbin)
+    raquet_read_bytes(data, quadbin)
 
 Return a Raquet tile decoded from an in-memory raster file via GDAL
 
+Answers `Owned{Raquet}`, or `nothing` for no answer.
+
 C: `Raquet *raquet_read_bytes(const uint8 *data, size_t size, uint64_t quadbin)`
 """
-function raquet_read_bytes(data, size, quadbin)
-    result = @ccall libmeos.raquet_read_bytes(data::Ptr{UInt8}, size::Csize_t, quadbin::UInt64)::Ptr{Raquet}
+function raquet_read_bytes(data, quadbin)
+    answer = @ccall libmeos.raquet_read_bytes(elements(UInt8, data)::Ptr{UInt8}, count_of(data)::Csize_t, quadbin::UInt64)::Ptr{Raquet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raquet_from_row(block, data, size, metadata, band)
+    raquet_from_row(block, data, metadata, band)
 
 Return the tile of one band of a row of a Raquet file
 
+Answers `Owned{Raquet}`, or `nothing` for no answer.
+
 C: `Raquet *raquet_from_row(uint64_t block, const uint8 *data, size_t size, const char *metadata, int band)`
 """
-function raquet_from_row(block, data, size, metadata, band)
-    result = @ccall libmeos.raquet_from_row(block::UInt64, data::Ptr{UInt8}, size::Csize_t, metadata::Cstring, band::Cint)::Ptr{Raquet}
+function raquet_from_row(block, data, metadata, band)
+    answer = @ccall libmeos.raquet_from_row(block::UInt64, elements(UInt8, data)::Ptr{UInt8}, count_of(data)::Csize_t, metadata::Cstring, band::Cint)::Ptr{Raquet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -223,12 +270,14 @@ end
 
 Return the QUADBIN cell of a Raquet tile
 
+Answers `UInt64`.
+
 C: `uint64_t raquet_quadbin(const Raquet *rq)`
 """
 function raquet_quadbin(rq)
-    result = @ccall libmeos.raquet_quadbin(rq::Ptr{Raquet})::UInt64
+    answer = @ccall libmeos.raquet_quadbin(rq::Ptr{Raquet})::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -236,12 +285,14 @@ end
 
 Return the width in pixels of a Raquet tile
 
+Answers `Cint`.
+
 C: `int raquet_width(const Raquet *rq)`
 """
 function raquet_width(rq)
-    result = @ccall libmeos.raquet_width(rq::Ptr{Raquet})::Cint
+    answer = @ccall libmeos.raquet_width(rq::Ptr{Raquet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -249,25 +300,31 @@ end
 
 Return the height in pixels of a Raquet tile
 
+Answers `Cint`.
+
 C: `int raquet_height(const Raquet *rq)`
 """
 function raquet_height(rq)
-    result = @ccall libmeos.raquet_height(rq::Ptr{Raquet})::Cint
+    answer = @ccall libmeos.raquet_height(rq::Ptr{Raquet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
-    raquet_band_pixel_type(rq, size_out)
+    raquet_band_pixel_type(rq)
 
 Return the name of the pixel data type of the band of a Raquet tile
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *raquet_band_pixel_type(const Raquet *rq, size_t *size_out)`
 """
-function raquet_band_pixel_type(rq, size_out)
-    result = @ccall libmeos.raquet_band_pixel_type(rq::Ptr{Raquet}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function raquet_band_pixel_type(rq)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raquet_band_pixel_type(rq::Ptr{Raquet}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -275,38 +332,48 @@ end
 
 Return whether the band of a Raquet tile states a nodata value
 
+Answers `Bool`.
+
 C: `bool raquet_band_has_nodata_value(const Raquet *rq)`
 """
 function raquet_band_has_nodata_value(rq)
-    result = @ccall libmeos.raquet_band_has_nodata_value(rq::Ptr{Raquet})::Bool
+    answer = @ccall libmeos.raquet_band_has_nodata_value(rq::Ptr{Raquet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    raquet_band_nodata_value(rq, result)
+    raquet_band_nodata_value(rq)
 
 Return in the last argument the nodata value of the band of a Raquet tile
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool raquet_band_nodata_value(const Raquet *rq, double *result)`
 """
-function raquet_band_nodata_value(rq, result)
-    result = @ccall libmeos.raquet_band_nodata_value(rq::Ptr{Raquet}, result::Ptr{Cdouble})::Bool
+function raquet_band_nodata_value(rq)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.raquet_band_nodata_value(rq::Ptr{Raquet}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    raquet_pixels(rq, size_out)
+    raquet_pixels(rq)
 
 Return a copy of the pixel bytes of a Raquet tile
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *raquet_pixels(const Raquet *rq, size_t *size_out)`
 """
-function raquet_pixels(rq, size_out)
-    result = @ccall libmeos.raquet_pixels(rq::Ptr{Raquet}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function raquet_pixels(rq)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raquet_pixels(rq::Ptr{Raquet}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -314,12 +381,14 @@ end
 
 Return the 32-bit hash of a Raquet tile
 
+Answers `UInt32`.
+
 C: `uint32 raquet_hash(const Raquet *rq)`
 """
 function raquet_hash(rq)
-    result = @ccall libmeos.raquet_hash(rq::Ptr{Raquet})::UInt32
+    answer = @ccall libmeos.raquet_hash(rq::Ptr{Raquet})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -327,12 +396,14 @@ end
 
 Return the 64-bit hash of a Raquet tile using a seed
 
+Answers `UInt64`.
+
 C: `uint64 raquet_hash_extended(const Raquet *rq, uint64 seed)`
 """
 function raquet_hash_extended(rq, seed)
-    result = @ccall libmeos.raquet_hash_extended(rq::Ptr{Raquet}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.raquet_hash_extended(rq::Ptr{Raquet}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -340,103 +411,131 @@ end
 
 Return the size in bytes of a Raquet tile
 
+Answers `Cint`.
+
 C: `int raquet_mem_size(const Raquet *rq)`
 """
 function raquet_mem_size(rq)
-    result = @ccall libmeos.raquet_mem_size(rq::Ptr{Raquet})::Cint
+    answer = @ccall libmeos.raquet_mem_size(rq::Ptr{Raquet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
-    raster_from_wkb(wkb, size)
+    raster_from_wkb(wkb)
 
 Return a raster from its Well-Known Binary (WKB) representation
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_from_wkb(const uint8 *wkb, size_t size)`
 """
-function raster_from_wkb(wkb, size)
-    result = @ccall libmeos.raster_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{Raster}
+function raster_from_wkb(wkb)
+    answer = @ccall libmeos.raster_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_as_coveragejson(rast, size_out)
+    raster_as_coveragejson(rast)
 
 Return a raster as a CoverageJSON grid coverage
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *raster_as_coveragejson(const Raster *rast, size_t *size_out)`
 """
-function raster_as_coveragejson(rast, size_out)
-    result = @ccall libmeos.raster_as_coveragejson(rast::Ptr{Raster}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function raster_as_coveragejson(rast)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_as_coveragejson(rast::Ptr{Raster}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    raster_as_gdal(rast, format, options, count, srid, size_out)
+    raster_as_gdal(rast, format, options, srid)
 
 Return a raster written in a format of GDAL
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *raster_as_gdal(const Raster *rast, const char *format, text **options, int count, int32 srid, size_t *size_out)`
 """
-function raster_as_gdal(rast, format, options, count, srid, size_out)
-    result = @ccall libmeos.raster_as_gdal(rast::Ptr{Raster}, format::Cstring, options::Ptr{Ptr{varlena}}, count::Cint, srid::Int32, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function raster_as_gdal(rast, format, options, srid)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_as_gdal(rast::Ptr{Raster}, format::Cstring, (options === nothing ? C_NULL : pointers(varlena, options, true))::Ptr{Ptr{varlena}}, count_of(options)::Cint, srid::Int32, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    raster_as_tiff(rast, options, count, srid, size_out)
+    raster_as_tiff(rast, options, srid)
 
 Return a raster written as a GeoTIFF
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *raster_as_tiff(const Raster *rast, text **options, int count, int32 srid, size_t *size_out)`
 """
-function raster_as_tiff(rast, options, count, srid, size_out)
-    result = @ccall libmeos.raster_as_tiff(rast::Ptr{Raster}, options::Ptr{Ptr{varlena}}, count::Cint, srid::Int32, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function raster_as_tiff(rast, options, srid)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_as_tiff(rast::Ptr{Raster}, (options === nothing ? C_NULL : pointers(varlena, options, true))::Ptr{Ptr{varlena}}, count_of(options)::Cint, srid::Int32, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    raster_as_png(rast, options, count, size_out)
+    raster_as_png(rast, options)
 
 Return a raster written as a PNG image
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *raster_as_png(const Raster *rast, text **options, int count, size_t *size_out)`
 """
-function raster_as_png(rast, options, count, size_out)
-    result = @ccall libmeos.raster_as_png(rast::Ptr{Raster}, options::Ptr{Ptr{varlena}}, count::Cint, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function raster_as_png(rast, options)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_as_png(rast::Ptr{Raster}, (options === nothing ? C_NULL : pointers(varlena, options, true))::Ptr{Ptr{varlena}}, count_of(options)::Cint, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    raster_as_jpeg(rast, options, count, size_out)
+    raster_as_jpeg(rast, options)
 
 Return a raster written as a JPEG image
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *raster_as_jpeg(const Raster *rast, text **options, int count, size_t *size_out)`
 """
-function raster_as_jpeg(rast, options, count, size_out)
-    result = @ccall libmeos.raster_as_jpeg(rast::Ptr{Raster}, options::Ptr{Ptr{varlena}}, count::Cint, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function raster_as_jpeg(rast, options)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_as_jpeg(rast::Ptr{Raster}, (options === nothing ? C_NULL : pointers(varlena, options, true))::Ptr{Ptr{varlena}}, count_of(options)::Cint, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    raster_from_gdal(data, size, srid)
+    raster_from_gdal(data, srid)
 
 Return a raster read from the bytes of a file in a format of GDAL
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_from_gdal(const uint8 *data, size_t size, int32 srid)`
 """
-function raster_from_gdal(data, size, srid)
-    result = @ccall libmeos.raster_from_gdal(data::Ptr{UInt8}, size::Csize_t, srid::Int32)::Ptr{Raster}
+function raster_from_gdal(data, srid)
+    answer = @ccall libmeos.raster_from_gdal(elements(UInt8, data)::Ptr{UInt8}, count_of(data)::Csize_t, srid::Int32)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -444,38 +543,49 @@ end
 
 Return a raster from its ASCII hex-encoded Well-Known Binary (HexWKB) representation
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_from_hexwkb(const char *hexwkb)`
 """
 function raster_from_hexwkb(hexwkb)
-    result = @ccall libmeos.raster_from_hexwkb(hexwkb::Cstring)::Ptr{Raster}
+    answer = @ccall libmeos.raster_from_hexwkb(hexwkb::Cstring)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_as_wkb(rast, variant, size_out)
+    raster_as_wkb(rast, variant)
 
 Return the Well-Known Binary (WKB) representation of a raster
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *raster_as_wkb(const Raster *rast, uint8 variant, size_t *size_out)`
 """
-function raster_as_wkb(rast, variant, size_out)
-    result = @ccall libmeos.raster_as_wkb(rast::Ptr{Raster}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function raster_as_wkb(rast, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_as_wkb(rast::Ptr{Raster}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    raster_as_hexwkb(rast, variant, size_out)
+    raster_as_hexwkb(rast, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a raster
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *raster_as_hexwkb(const Raster *rast, uint8 variant, size_t *size_out)`
 """
-function raster_as_hexwkb(rast, variant, size_out)
-    result = @ccall libmeos.raster_as_hexwkb(rast::Ptr{Raster}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function raster_as_hexwkb(rast, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_as_hexwkb(rast::Ptr{Raster}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -483,25 +593,31 @@ end
 
 Return a copy of a raster
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_copy(const Raster *rast)`
 """
 function raster_copy(rast)
-    result = @ccall libmeos.raster_copy(rast::Ptr{Raster})::Ptr{Raster}
+    answer = @ccall libmeos.raster_copy(rast::Ptr{Raster})::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_make(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid, pixeltype, nodataval, has_nodata, pixels, size)
+    raster_make(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid, pixeltype, nodataval, has_nodata, pixels)
 
 Return a raster of one band from the bytes of its pixels and its georeferencing
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_make(int width, int height, double upperleftx, double upperlefty, double scalex, double scaley, double skewx, double skewy, int32 srid, const char *pixeltype, double nodataval, bool has_nodata, const uint8 *pixels, size_t size)`
 """
-function raster_make(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid, pixeltype, nodataval, has_nodata, pixels, size)
-    result = @ccall libmeos.raster_make(width::Cint, height::Cint, upperleftx::Cdouble, upperlefty::Cdouble, scalex::Cdouble, scaley::Cdouble, skewx::Cdouble, skewy::Cdouble, srid::Int32, pixeltype::Cstring, nodataval::Cdouble, has_nodata::Bool, pixels::Ptr{UInt8}, size::Csize_t)::Ptr{Raster}
+function raster_make(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid, pixeltype, nodataval, has_nodata, pixels)
+    answer = @ccall libmeos.raster_make(width::Cint, height::Cint, upperleftx::Cdouble, upperlefty::Cdouble, scalex::Cdouble, scaley::Cdouble, skewx::Cdouble, skewy::Cdouble, srid::Int32, pixeltype::Cstring, nodataval::Cdouble, has_nodata::Bool, elements(UInt8, pixels)::Ptr{UInt8}, count_of(pixels)::Csize_t)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -509,12 +625,15 @@ end
 
 Return a raster with no band, as PostGIS's `ST_MakeEmptyRaster`
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_make_empty(int width, int height, double upperleftx, double upperlefty, double scalex, double scaley, double skewx, double skewy, int32 srid)`
 """
 function raster_make_empty(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid)
-    result = @ccall libmeos.raster_make_empty(width::Cint, height::Cint, upperleftx::Cdouble, upperlefty::Cdouble, scalex::Cdouble, scaley::Cdouble, skewx::Cdouble, skewy::Cdouble, srid::Int32)::Ptr{Raster}
+    answer = @ccall libmeos.raster_make_empty(width::Cint, height::Cint, upperleftx::Cdouble, upperlefty::Cdouble, scalex::Cdouble, scaley::Cdouble, skewx::Cdouble, skewy::Cdouble, srid::Int32)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -522,12 +641,15 @@ end
 
 Return a raster with a band added, each of its pixels holding a value, as PostGIS's `ST_AddBand`
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_add_band(const Raster *rast, int index, const char *pixeltype, double initialvalue, double nodataval, bool has_nodata)`
 """
 function raster_add_band(rast, index, pixeltype, initialvalue, nodataval, has_nodata)
-    result = @ccall libmeos.raster_add_band(rast::Ptr{Raster}, index::Cint, pixeltype::Cstring, initialvalue::Cdouble, nodataval::Cdouble, has_nodata::Bool)::Ptr{Raster}
+    answer = @ccall libmeos.raster_add_band(rast::Ptr{Raster}, index::Cint, pixeltype::Cstring, initialvalue::Cdouble, nodataval::Cdouble, has_nodata::Bool)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -535,12 +657,15 @@ end
 
 Return a raster with a copy of the band of another raster added, as PostGIS's `ST_AddBand`
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_add_band_raster(const Raster *torast, const Raster *fromrast, int fromband, int toindex)`
 """
 function raster_add_band_raster(torast, fromrast, fromband, toindex)
-    result = @ccall libmeos.raster_add_band_raster(torast::Ptr{Raster}, fromrast::Ptr{Raster}, fromband::Cint, toindex::Cint)::Ptr{Raster}
+    answer = @ccall libmeos.raster_add_band_raster(torast::Ptr{Raster}, fromrast::Ptr{Raster}, fromband::Cint, toindex::Cint)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -548,12 +673,14 @@ end
 
 Return the size in bytes of a raster
 
+Answers `Cint`.
+
 C: `int raster_mem_size(const Raster *rast)`
 """
 function raster_mem_size(rast)
-    result = @ccall libmeos.raster_mem_size(rast::Ptr{Raster})::Cint
+    answer = @ccall libmeos.raster_mem_size(rast::Ptr{Raster})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -561,12 +688,14 @@ end
 
 Return the number of bands of a raster
 
+Answers `Cint`.
+
 C: `int raster_num_bands(const Raster *rast)`
 """
 function raster_num_bands(rast)
-    result = @ccall libmeos.raster_num_bands(rast::Ptr{Raster})::Cint
+    answer = @ccall libmeos.raster_num_bands(rast::Ptr{Raster})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -574,12 +703,14 @@ end
 
 Return the width in pixels of a raster
 
+Answers `Cint`.
+
 C: `int raster_width(const Raster *rast)`
 """
 function raster_width(rast)
-    result = @ccall libmeos.raster_width(rast::Ptr{Raster})::Cint
+    answer = @ccall libmeos.raster_width(rast::Ptr{Raster})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -587,12 +718,14 @@ end
 
 Return the height in pixels of a raster
 
+Answers `Cint`.
+
 C: `int raster_height(const Raster *rast)`
 """
 function raster_height(rast)
-    result = @ccall libmeos.raster_height(rast::Ptr{Raster})::Cint
+    answer = @ccall libmeos.raster_height(rast::Ptr{Raster})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -600,12 +733,14 @@ end
 
 Return the spatial reference system identifier of a raster
 
+Answers `Int32`.
+
 C: `int32 raster_srid(const Raster *rast)`
 """
 function raster_srid(rast)
-    result = @ccall libmeos.raster_srid(rast::Ptr{Raster})::Int32
+    answer = @ccall libmeos.raster_srid(rast::Ptr{Raster})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -613,12 +748,14 @@ end
 
 Return the X coordinate of the upper left corner of a raster
 
+Answers `Cdouble`.
+
 C: `double raster_upper_left_x(const Raster *rast)`
 """
 function raster_upper_left_x(rast)
-    result = @ccall libmeos.raster_upper_left_x(rast::Ptr{Raster})::Cdouble
+    answer = @ccall libmeos.raster_upper_left_x(rast::Ptr{Raster})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -626,12 +763,14 @@ end
 
 Return the Y coordinate of the upper left corner of a raster
 
+Answers `Cdouble`.
+
 C: `double raster_upper_left_y(const Raster *rast)`
 """
 function raster_upper_left_y(rast)
-    result = @ccall libmeos.raster_upper_left_y(rast::Ptr{Raster})::Cdouble
+    answer = @ccall libmeos.raster_upper_left_y(rast::Ptr{Raster})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -639,12 +778,14 @@ end
 
 Return the pixel width of a raster, that is, the X component of its scale
 
+Answers `Cdouble`.
+
 C: `double raster_scale_x(const Raster *rast)`
 """
 function raster_scale_x(rast)
-    result = @ccall libmeos.raster_scale_x(rast::Ptr{Raster})::Cdouble
+    answer = @ccall libmeos.raster_scale_x(rast::Ptr{Raster})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -652,12 +793,14 @@ end
 
 Return the pixel height of a raster, that is, the Y component of its scale
 
+Answers `Cdouble`.
+
 C: `double raster_scale_y(const Raster *rast)`
 """
 function raster_scale_y(rast)
-    result = @ccall libmeos.raster_scale_y(rast::Ptr{Raster})::Cdouble
+    answer = @ccall libmeos.raster_scale_y(rast::Ptr{Raster})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -665,12 +808,14 @@ end
 
 Return the X component of the skew of a raster
 
+Answers `Cdouble`.
+
 C: `double raster_skew_x(const Raster *rast)`
 """
 function raster_skew_x(rast)
-    result = @ccall libmeos.raster_skew_x(rast::Ptr{Raster})::Cdouble
+    answer = @ccall libmeos.raster_skew_x(rast::Ptr{Raster})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -678,25 +823,31 @@ end
 
 Return the Y component of the skew of a raster
 
+Answers `Cdouble`.
+
 C: `double raster_skew_y(const Raster *rast)`
 """
 function raster_skew_y(rast)
-    result = @ccall libmeos.raster_skew_y(rast::Ptr{Raster})::Cdouble
+    answer = @ccall libmeos.raster_skew_y(rast::Ptr{Raster})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    raster_band_pixel_type(rast, band, size_out)
+    raster_band_pixel_type(rast, band)
 
 Return the name of the pixel data type of a raster band
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *raster_band_pixel_type(const Raster *rast, int band, size_t *size_out)`
 """
-function raster_band_pixel_type(rast, band, size_out)
-    result = @ccall libmeos.raster_band_pixel_type(rast::Ptr{Raster}, band::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function raster_band_pixel_type(rast, band)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_band_pixel_type(rast::Ptr{Raster}, band::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -704,38 +855,48 @@ end
 
 Return whether a raster band states a nodata value
 
+Answers `Bool`.
+
 C: `bool raster_band_has_nodata_value(const Raster *rast, int band)`
 """
 function raster_band_has_nodata_value(rast, band)
-    result = @ccall libmeos.raster_band_has_nodata_value(rast::Ptr{Raster}, band::Cint)::Bool
+    answer = @ccall libmeos.raster_band_has_nodata_value(rast::Ptr{Raster}, band::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    raster_band_nodata_value(rast, band, result)
+    raster_band_nodata_value(rast, band)
 
 Return in the last argument the nodata value of a raster band
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool raster_band_nodata_value(const Raster *rast, int band, double *result)`
 """
-function raster_band_nodata_value(rast, band, result)
-    result = @ccall libmeos.raster_band_nodata_value(rast::Ptr{Raster}, band::Cint, result::Ptr{Cdouble})::Bool
+function raster_band_nodata_value(rast, band)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.raster_band_nodata_value(rast::Ptr{Raster}, band::Cint, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    raster_band_pixels(rast, band, size_out)
+    raster_band_pixels(rast, band)
 
 Return the bytes of the pixels of a raster band
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *raster_band_pixels(const Raster *rast, int band, size_t *size_out)`
 """
-function raster_band_pixels(rast, band, size_out)
-    result = @ccall libmeos.raster_band_pixels(rast::Ptr{Raster}, band::Cint, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function raster_band_pixels(rast, band)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_band_pixels(rast::Ptr{Raster}, band::Cint, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -743,77 +904,99 @@ end
 
 Return the number of pixels of raster band statistics
 
+Answers `Int64`.
+
 C: `int64 bandstats_count(const BandStats *stats)`
 """
 function bandstats_count(stats)
-    result = @ccall libmeos.bandstats_count(stats::Ptr{BandStats})::Int64
+    answer = @ccall libmeos.bandstats_count(stats::Ptr{BandStats})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    bandstats_sum(stats, result)
+    bandstats_sum(stats)
 
 Return in the last argument the sum of raster band statistics
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool bandstats_sum(const BandStats *stats, double *result)`
 """
-function bandstats_sum(stats, result)
-    result = @ccall libmeos.bandstats_sum(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
+function bandstats_sum(stats)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.bandstats_sum(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    bandstats_mean(stats, result)
+    bandstats_mean(stats)
 
 Return in the last argument the mean of raster band statistics
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool bandstats_mean(const BandStats *stats, double *result)`
 """
-function bandstats_mean(stats, result)
-    result = @ccall libmeos.bandstats_mean(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
+function bandstats_mean(stats)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.bandstats_mean(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    bandstats_stddev(stats, result)
+    bandstats_stddev(stats)
 
 Return in the last argument the standard deviation of band statistics
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool bandstats_stddev(const BandStats *stats, double *result)`
 """
-function bandstats_stddev(stats, result)
-    result = @ccall libmeos.bandstats_stddev(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
+function bandstats_stddev(stats)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.bandstats_stddev(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    bandstats_min(stats, result)
+    bandstats_min(stats)
 
 Return in the last argument the minimum of raster band statistics
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool bandstats_min(const BandStats *stats, double *result)`
 """
-function bandstats_min(stats, result)
-    result = @ccall libmeos.bandstats_min(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
+function bandstats_min(stats)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.bandstats_min(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    bandstats_max(stats, result)
+    bandstats_max(stats)
 
 Return in the last argument the maximum of raster band statistics
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool bandstats_max(const BandStats *stats, double *result)`
 """
-function bandstats_max(stats, result)
-    result = @ccall libmeos.bandstats_max(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
+function bandstats_max(stats)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.bandstats_max(stats::Ptr{BandStats}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
@@ -821,25 +1004,32 @@ end
 
 Return raster band statistics from the text of their summarystats record
 
+Answers `Owned{BandStats}`, or `nothing` for no answer.
+
 C: `BandStats *bandstats_in(const char *str)`
 """
 function bandstats_in(str)
-    result = @ccall libmeos.bandstats_in(str::Cstring)::Ptr{BandStats}
+    answer = @ccall libmeos.bandstats_in(str::Cstring)::Ptr{BandStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    bandstats_out(stats, size_out)
+    bandstats_out(stats)
 
 Return the text of the summarystats record of raster band statistics
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *bandstats_out(const BandStats *stats, size_t *size_out)`
 """
-function bandstats_out(stats, size_out)
-    result = @ccall libmeos.bandstats_out(stats::Ptr{BandStats}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function bandstats_out(stats)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.bandstats_out(stats::Ptr{BandStats}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -847,25 +1037,31 @@ end
 
 Return a copy of raster band statistics
 
+Answers `Owned{BandStats}`, or `nothing` for no answer.
+
 C: `BandStats *bandstats_copy(const BandStats *stats)`
 """
 function bandstats_copy(stats)
-    result = @ccall libmeos.bandstats_copy(stats::Ptr{BandStats})::Ptr{BandStats}
+    answer = @ccall libmeos.bandstats_copy(stats::Ptr{BandStats})::Ptr{BandStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_clip(rast, bands, nbands, gs, nodata, nnodata, crop, touched)
+    raster_clip(rast, bands, gs, nodata, crop, touched)
 
 Return a raster keeping the pixels of another that a geometry covers
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_clip(const Raster *rast, const int *bands, int nbands, const GSERIALIZED *gs, const double *nodata, int nnodata, bool crop, bool touched)`
 """
-function raster_clip(rast, bands, nbands, gs, nodata, nnodata, crop, touched)
-    result = @ccall libmeos.raster_clip(rast::Ptr{Raster}, bands::Ptr{Cint}, nbands::Cint, gs::Ptr{GSERIALIZED}, nodata::Ptr{Cdouble}, nnodata::Cint, crop::Bool, touched::Bool)::Ptr{Raster}
+function raster_clip(rast, bands, gs, nodata, crop, touched)
+    answer = @ccall libmeos.raster_clip(rast::Ptr{Raster}, (bands === nothing ? C_NULL : elements(Cint, bands))::Ptr{Cint}, count_of(bands)::Cint, gs::Ptr{GSERIALIZED}, (nodata === nothing ? C_NULL : elements(Cdouble, nodata))::Ptr{Cdouble}, count_of(nodata)::Cint, crop::Bool, touched::Bool)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -873,12 +1069,15 @@ end
 
 Return a raster stated in another spatial reference system
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_transform(const Raster *rast, int32 srid, const char *algorithm, double max_err, double scale_x, double scale_y)`
 """
 function raster_transform(rast, srid, algorithm, max_err, scale_x, scale_y)
-    result = @ccall libmeos.raster_transform(rast::Ptr{Raster}, srid::Int32, algorithm::Cstring, max_err::Cdouble, scale_x::Cdouble, scale_y::Cdouble)::Ptr{Raster}
+    answer = @ccall libmeos.raster_transform(rast::Ptr{Raster}, srid::Int32, algorithm::Cstring, max_err::Cdouble, scale_x::Cdouble, scale_y::Cdouble)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -886,12 +1085,15 @@ end
 
 Return a raster stated in another spatial reference system through a coordinate operation
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_transform_pipeline(const Raster *rast, const char *pipelinestr, int32 srid, bool is_forward, const char *algorithm, double max_err, double scale_x, double scale_y)`
 """
 function raster_transform_pipeline(rast, pipelinestr, srid, is_forward, algorithm, max_err, scale_x, scale_y)
-    result = @ccall libmeos.raster_transform_pipeline(rast::Ptr{Raster}, pipelinestr::Cstring, srid::Int32, is_forward::Bool, algorithm::Cstring, max_err::Cdouble, scale_x::Cdouble, scale_y::Cdouble)::Ptr{Raster}
+    answer = @ccall libmeos.raster_transform_pipeline(rast::Ptr{Raster}, pipelinestr::Cstring, srid::Int32, is_forward::Bool, algorithm::Cstring, max_err::Cdouble, scale_x::Cdouble, scale_y::Cdouble)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -899,12 +1101,15 @@ end
 
 Return a raster stated on the grid of another raster
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_transform_raster(const Raster *rast, const Raster *alignto, const char *algorithm, double max_err)`
 """
 function raster_transform_raster(rast, alignto, algorithm, max_err)
-    result = @ccall libmeos.raster_transform_raster(rast::Ptr{Raster}, alignto::Ptr{Raster}, algorithm::Cstring, max_err::Cdouble)::Ptr{Raster}
+    answer = @ccall libmeos.raster_transform_raster(rast::Ptr{Raster}, alignto::Ptr{Raster}, algorithm::Cstring, max_err::Cdouble)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -912,51 +1117,67 @@ end
 
 Return a raster resampled to another pixel size
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_rescale(const Raster *rast, double scale_x, double scale_y, const char *algorithm, double max_err)`
 """
 function raster_rescale(rast, scale_x, scale_y, algorithm, max_err)
-    result = @ccall libmeos.raster_rescale(rast::Ptr{Raster}, scale_x::Cdouble, scale_y::Cdouble, algorithm::Cstring, max_err::Cdouble)::Ptr{Raster}
+    answer = @ccall libmeos.raster_rescale(rast::Ptr{Raster}, scale_x::Cdouble, scale_y::Cdouble, algorithm::Cstring, max_err::Cdouble)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_dump_as_polygons(rast, band, exclude_nodata, count)
+    raster_dump_as_polygons(rast, band, exclude_nodata)
 
 Return the polygons of a raster band, one for each group of pixels carrying the same value
 
+Answers `OwnedArray{GeomVal}`, or `nothing` for no answer.
+
 C: `GeomVal *raster_dump_as_polygons(const Raster *rast, int band, bool exclude_nodata, int *count)`
 """
-function raster_dump_as_polygons(rast, band, exclude_nodata, count)
-    result = @ccall libmeos.raster_dump_as_polygons(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, count::Ptr{Cint})::Ptr{GeomVal}
+function raster_dump_as_polygons(rast, band, exclude_nodata)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.raster_dump_as_polygons(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, count::Ptr{Cint})::Ptr{GeomVal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return OwnedArray(answer, count[], Val(:geomval_arr_free))
 end
 
 """
-    raster_dump_values(rast, band, exclude_nodata, nodata, count)
+    raster_dump_values(rast, band, exclude_nodata)
 
 Return the values of a raster band
 
+Answers `(Vector{Cdouble}, Vector{Bool})`, or `nothing` for no answer.
+
 C: `double *raster_dump_values(const Raster *rast, int band, bool exclude_nodata, bool **nodata, int *count)`
 """
-function raster_dump_values(rast, band, exclude_nodata, nodata, count)
-    result = @ccall libmeos.raster_dump_values(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, nodata::Ptr{Ptr{Bool}}, count::Ptr{Cint})::Ptr{Cdouble}
+function raster_dump_values(rast, band, exclude_nodata)
+    nodata = Ref{Ptr{Bool}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.raster_dump_values(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, nodata::Ptr{Ptr{Bool}}, count::Ptr{Cint})::Ptr{Cdouble}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(nodata[], count[]))
 end
 
 """
-    raster_pixel_as_points(rast, band, exclude_nodata, count)
+    raster_pixel_as_points(rast, band, exclude_nodata)
 
 Return the pixels of a raster band as points
 
+Answers `OwnedArray{Pixel}`, or `nothing` for no answer.
+
 C: `Pixel *raster_pixel_as_points(const Raster *rast, int band, bool exclude_nodata, int *count)`
 """
-function raster_pixel_as_points(rast, band, exclude_nodata, count)
-    result = @ccall libmeos.raster_pixel_as_points(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, count::Ptr{Cint})::Ptr{Pixel}
+function raster_pixel_as_points(rast, band, exclude_nodata)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.raster_pixel_as_points(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, count::Ptr{Cint})::Ptr{Pixel}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return OwnedArray(answer, count[], Val(:pixel_arr_free))
 end
 
 """
@@ -964,25 +1185,32 @@ end
 
 Return what the pixels of a raster band amount to
 
+Answers `Owned{BandStats}`, or `nothing` for no answer.
+
 C: `BandStats *raster_summary_stats(const Raster *rast, int band, bool exclude_nodata)`
 """
 function raster_summary_stats(rast, band, exclude_nodata)
-    result = @ccall libmeos.raster_summary_stats(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool)::Ptr{BandStats}
+    answer = @ccall libmeos.raster_summary_stats(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool)::Ptr{BandStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_value_count(rast, band, exclude_nodata, searchvalues, nsearch, roundto, count)
+    raster_value_count(rast, band, exclude_nodata, searchvalues, roundto)
 
 Return the number of pixels of a raster band holding each value
 
+Answers `Vector{ValueCount}`, or `nothing` for no answer.
+
 C: `ValueCount *raster_value_count(const Raster *rast, int band, bool exclude_nodata, const double *searchvalues, int nsearch, double roundto, int *count)`
 """
-function raster_value_count(rast, band, exclude_nodata, searchvalues, nsearch, roundto, count)
-    result = @ccall libmeos.raster_value_count(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, searchvalues::Ptr{Cdouble}, nsearch::Cint, roundto::Cdouble, count::Ptr{Cint})::Ptr{ValueCount}
+function raster_value_count(rast, band, exclude_nodata, searchvalues, roundto)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.raster_value_count(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, (searchvalues === nothing ? C_NULL : elements(Cdouble, searchvalues))::Ptr{Cdouble}, count_of(searchvalues)::Cint, roundto::Cdouble, count::Ptr{Cint})::Ptr{ValueCount}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -990,12 +1218,14 @@ end
 
 Return the number of pixels of a raster band holding a value
 
+Answers `UInt32`.
+
 C: `uint32 raster_value_count_value(const Raster *rast, int band, bool exclude_nodata, double searchvalue, double roundto)`
 """
 function raster_value_count_value(rast, band, exclude_nodata, searchvalue, roundto)
-    result = @ccall libmeos.raster_value_count_value(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, searchvalue::Cdouble, roundto::Cdouble)::UInt32
+    answer = @ccall libmeos.raster_value_count_value(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, searchvalue::Cdouble, roundto::Cdouble)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1003,25 +1233,31 @@ end
 
 Return the share of the pixels of a raster band holding a value
 
+Answers `Cdouble`.
+
 C: `double raster_value_percent_value(const Raster *rast, int band, bool exclude_nodata, double searchvalue, double roundto)`
 """
 function raster_value_percent_value(rast, band, exclude_nodata, searchvalue, roundto)
-    result = @ccall libmeos.raster_value_percent_value(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, searchvalue::Cdouble, roundto::Cdouble)::Cdouble
+    answer = @ccall libmeos.raster_value_percent_value(rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, searchvalue::Cdouble, roundto::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    raster_set_values(rast, band, x, y, width, height, values, nodata, noset, nosetwidth, nosetheight, count, keepnodata)
+    raster_set_values(rast, band, x, y, width, height, values, nodata, noset, nosetwidth, nosetheight, keepnodata)
 
 Return a raster whose band takes the values of an array over a block of pixels, as PostGIS's `ST_SetValues`
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_set_values(const Raster *rast, int band, int x, int y, int width, int height, const double *values, const bool *nodata, const bool *noset, int nosetwidth, int nosetheight, int count, bool keepnodata)`
 """
-function raster_set_values(rast, band, x, y, width, height, values, nodata, noset, nosetwidth, nosetheight, count, keepnodata)
-    result = @ccall libmeos.raster_set_values(rast::Ptr{Raster}, band::Cint, x::Cint, y::Cint, width::Cint, height::Cint, values::Ptr{Cdouble}, nodata::Ptr{Bool}, noset::Ptr{Bool}, nosetwidth::Cint, nosetheight::Cint, count::Cint, keepnodata::Bool)::Ptr{Raster}
+function raster_set_values(rast, band, x, y, width, height, values, nodata, noset, nosetwidth, nosetheight, keepnodata)
+    nodata === nothing || same_length(values, nodata)
+    answer = @ccall libmeos.raster_set_values(rast::Ptr{Raster}, band::Cint, x::Cint, y::Cint, width::Cint, height::Cint, elements(Cdouble, values)::Ptr{Cdouble}, (nodata === nothing ? C_NULL : elements(Bool, nodata))::Ptr{Bool}, something(noset, C_NULL)::Ptr{Bool}, nosetwidth::Cint, nosetheight::Cint, count_of(values)::Cint, keepnodata::Bool)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1029,12 +1265,15 @@ end
 
 Return a raster whose band states the classes an expression maps its values onto
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_reclass(const Raster *rast, int band, const char *expr, const char *pixeltype, bool has_nodata, double nodataval)`
 """
 function raster_reclass(rast, band, expr, pixeltype, has_nodata, nodataval)
-    result = @ccall libmeos.raster_reclass(rast::Ptr{Raster}, band::Cint, expr::Cstring, pixeltype::Cstring, has_nodata::Bool, nodataval::Cdouble)::Ptr{Raster}
+    answer = @ccall libmeos.raster_reclass(rast::Ptr{Raster}, band::Cint, expr::Cstring, pixeltype::Cstring, has_nodata::Bool, nodataval::Cdouble)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1042,12 +1281,15 @@ end
 
 Return the slope of a raster band, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_slope(const Raster *rast, int band, const Raster *customextent, const char *pixeltype, const char *units, double scale, bool interpolate_nodata)`
 """
 function raster_slope(rast, band, customextent, pixeltype, units, scale, interpolate_nodata)
-    result = @ccall libmeos.raster_slope(rast::Ptr{Raster}, band::Cint, customextent::Ptr{Raster}, pixeltype::Cstring, units::Cstring, scale::Cdouble, interpolate_nodata::Bool)::Ptr{Raster}
+    answer = @ccall libmeos.raster_slope(rast::Ptr{Raster}, band::Cint, something(customextent, C_NULL)::Ptr{Raster}, pixeltype::Cstring, units::Cstring, scale::Cdouble, interpolate_nodata::Bool)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1055,12 +1297,15 @@ end
 
 Return the topographic position index of a raster band
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_tpi(const Raster *rast, int band, const Raster *customextent, const char *pixeltype, bool interpolate_nodata)`
 """
 function raster_tpi(rast, band, customextent, pixeltype, interpolate_nodata)
-    result = @ccall libmeos.raster_tpi(rast::Ptr{Raster}, band::Cint, customextent::Ptr{Raster}, pixeltype::Cstring, interpolate_nodata::Bool)::Ptr{Raster}
+    answer = @ccall libmeos.raster_tpi(rast::Ptr{Raster}, band::Cint, something(customextent, C_NULL)::Ptr{Raster}, pixeltype::Cstring, interpolate_nodata::Bool)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1068,12 +1313,15 @@ end
 
 Return the terrain ruggedness index of a raster band, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_tri(const Raster *rast, int band, const Raster *customextent, const char *pixeltype, bool interpolate_nodata)`
 """
 function raster_tri(rast, band, customextent, pixeltype, interpolate_nodata)
-    result = @ccall libmeos.raster_tri(rast::Ptr{Raster}, band::Cint, customextent::Ptr{Raster}, pixeltype::Cstring, interpolate_nodata::Bool)::Ptr{Raster}
+    answer = @ccall libmeos.raster_tri(rast::Ptr{Raster}, band::Cint, something(customextent, C_NULL)::Ptr{Raster}, pixeltype::Cstring, interpolate_nodata::Bool)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1081,38 +1329,43 @@ end
 
 Return a statistic of the neighbourhood of each pixel of a band
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_map_algebra(const Raster *rast, int band, const char *stat, const char *pixeltype, const char *extenttype, const Raster *customextent, int32 distancex, int32 distancey)`
 """
 function raster_map_algebra(rast, band, stat, pixeltype, extenttype, customextent, distancex, distancey)
-    result = @ccall libmeos.raster_map_algebra(rast::Ptr{Raster}, band::Cint, stat::Cstring, pixeltype::Cstring, extenttype::Cstring, customextent::Ptr{Raster}, distancex::Int32, distancey::Int32)::Ptr{Raster}
+    answer = @ccall libmeos.raster_map_algebra(rast::Ptr{Raster}, band::Cint, stat::Cstring, something(pixeltype, C_NULL)::Cstring, something(extenttype, C_NULL)::Cstring, something(customextent, C_NULL)::Ptr{Raster}, distancex::Int32, distancey::Int32)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    geomval_arr_free(gvarr, count)
+    geomval_arr_free(gvarr)
 
 Release an array of polygons and the values they carry
 
 C: `void geomval_arr_free(GeomVal *gvarr, int count)`
 """
-function geomval_arr_free(gvarr, count)
-    result = @ccall libmeos.geomval_arr_free(gvarr::Ptr{GeomVal}, count::Cint)::Cvoid
+function geomval_arr_free(gvarr)
+    answer = @ccall libmeos.geomval_arr_free((gvarr === nothing ? C_NULL : (gvarr::OwnedArray))::Ptr{GeomVal}, count_of(gvarr)::Cint)::Cvoid
+    give(gvarr)
     check_messages()
-    return result
+    return nothing
 end
 
 """
-    pixel_arr_free(pixarr, count)
+    pixel_arr_free(pixarr)
 
 Release an array of pixels and the points they carry
 
 C: `void pixel_arr_free(Pixel *pixarr, int count)`
 """
-function pixel_arr_free(pixarr, count)
-    result = @ccall libmeos.pixel_arr_free(pixarr::Ptr{Pixel}, count::Cint)::Cvoid
+function pixel_arr_free(pixarr)
+    answer = @ccall libmeos.pixel_arr_free((pixarr === nothing ? C_NULL : (pixarr::OwnedArray))::Ptr{Pixel}, count_of(pixarr)::Cint)::Cvoid
+    give(pixarr)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1120,12 +1373,15 @@ end
 
 Return the addition of a float and a raster, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *add_float_raster(double d, const Raster *rast)`
 """
 function add_float_raster(d, rast)
-    result = @ccall libmeos.add_float_raster(d::Cdouble, rast::Ptr{Raster})::Ptr{Raster}
+    answer = @ccall libmeos.add_float_raster(d::Cdouble, rast::Ptr{Raster})::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1133,12 +1389,15 @@ end
 
 Return the addition of a raster and a float, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *add_raster_float(const Raster *rast, double d)`
 """
 function add_raster_float(rast, d)
-    result = @ccall libmeos.add_raster_float(rast::Ptr{Raster}, d::Cdouble)::Ptr{Raster}
+    answer = @ccall libmeos.add_raster_float(rast::Ptr{Raster}, d::Cdouble)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1146,12 +1405,15 @@ end
 
 Return the addition of two rasters, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *add_raster_raster(const Raster *rast1, const Raster *rast2)`
 """
 function add_raster_raster(rast1, rast2)
-    result = @ccall libmeos.add_raster_raster(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Ptr{Raster}
+    answer = @ccall libmeos.add_raster_raster(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1159,12 +1421,15 @@ end
 
 Return the division of a float and a raster, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *div_float_raster(double d, const Raster *rast)`
 """
 function div_float_raster(d, rast)
-    result = @ccall libmeos.div_float_raster(d::Cdouble, rast::Ptr{Raster})::Ptr{Raster}
+    answer = @ccall libmeos.div_float_raster(d::Cdouble, rast::Ptr{Raster})::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1172,12 +1437,15 @@ end
 
 Return the division of a raster and a float, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *div_raster_float(const Raster *rast, double d)`
 """
 function div_raster_float(rast, d)
-    result = @ccall libmeos.div_raster_float(rast::Ptr{Raster}, d::Cdouble)::Ptr{Raster}
+    answer = @ccall libmeos.div_raster_float(rast::Ptr{Raster}, d::Cdouble)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1185,12 +1453,15 @@ end
 
 Return the division of two rasters, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *div_raster_raster(const Raster *rast1, const Raster *rast2)`
 """
 function div_raster_raster(rast1, rast2)
-    result = @ccall libmeos.div_raster_raster(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Ptr{Raster}
+    answer = @ccall libmeos.div_raster_raster(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1198,12 +1469,15 @@ end
 
 Return the multiplication of a float and a raster, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *mul_float_raster(double d, const Raster *rast)`
 """
 function mul_float_raster(d, rast)
-    result = @ccall libmeos.mul_float_raster(d::Cdouble, rast::Ptr{Raster})::Ptr{Raster}
+    answer = @ccall libmeos.mul_float_raster(d::Cdouble, rast::Ptr{Raster})::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1211,12 +1485,15 @@ end
 
 Return the multiplication of a raster and a float, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *mul_raster_float(const Raster *rast, double d)`
 """
 function mul_raster_float(rast, d)
-    result = @ccall libmeos.mul_raster_float(rast::Ptr{Raster}, d::Cdouble)::Ptr{Raster}
+    answer = @ccall libmeos.mul_raster_float(rast::Ptr{Raster}, d::Cdouble)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1224,12 +1501,15 @@ end
 
 Return the multiplication of two rasters, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *mul_raster_raster(const Raster *rast1, const Raster *rast2)`
 """
 function mul_raster_raster(rast1, rast2)
-    result = @ccall libmeos.mul_raster_raster(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Ptr{Raster}
+    answer = @ccall libmeos.mul_raster_raster(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1237,12 +1517,15 @@ end
 
 Return the subtraction of a float and a raster, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *sub_float_raster(double d, const Raster *rast)`
 """
 function sub_float_raster(d, rast)
-    result = @ccall libmeos.sub_float_raster(d::Cdouble, rast::Ptr{Raster})::Ptr{Raster}
+    answer = @ccall libmeos.sub_float_raster(d::Cdouble, rast::Ptr{Raster})::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1250,12 +1533,15 @@ end
 
 Return the subtraction of a raster and a float, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *sub_raster_float(const Raster *rast, double d)`
 """
 function sub_raster_float(rast, d)
-    result = @ccall libmeos.sub_raster_float(rast::Ptr{Raster}, d::Cdouble)::Ptr{Raster}
+    answer = @ccall libmeos.sub_raster_float(rast::Ptr{Raster}, d::Cdouble)::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1263,12 +1549,15 @@ end
 
 Return the subtraction of two rasters, pixel by pixel
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *sub_raster_raster(const Raster *rast1, const Raster *rast2)`
 """
 function sub_raster_raster(rast1, rast2)
-    result = @ccall libmeos.sub_raster_raster(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Ptr{Raster}
+    answer = @ccall libmeos.sub_raster_raster(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Ptr{Raster}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1276,25 +1565,31 @@ end
 
 Return true if two rasters lie on the same grid
 
+Answers `Bool`.
+
 C: `bool raster_same_alignment(const Raster *rast1, const Raster *rast2)`
 """
 function raster_same_alignment(rast1, rast2)
-    result = @ccall libmeos.raster_same_alignment(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Bool
+    answer = @ccall libmeos.raster_same_alignment(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    raster_not_same_alignment_reason(rast1, rast2, size_out)
+    raster_not_same_alignment_reason(rast1, rast2)
 
 Return why two rasters do not lie on the same grid
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *raster_not_same_alignment_reason(const Raster *rast1, const Raster *rast2, size_t *size_out)`
 """
-function raster_not_same_alignment_reason(rast1, rast2, size_out)
-    result = @ccall libmeos.raster_not_same_alignment_reason(rast1::Ptr{Raster}, rast2::Ptr{Raster}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function raster_not_same_alignment_reason(rast1, rast2)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raster_not_same_alignment_reason(rast1::Ptr{Raster}, rast2::Ptr{Raster}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -1302,12 +1597,16 @@ end
 
 Combine function of the aggregate testing whether rasters lie on the same grid
 
+Answers `Ptr{RasterAlignState}`, or `nothing` for no answer.
+
 C: `RasterAlignState *raster_same_alignment_combinefn(RasterAlignState *state1, const RasterAlignState *state2)`
 """
 function raster_same_alignment_combinefn(state1, state2)
-    result = @ccall libmeos.raster_same_alignment_combinefn(state1::Ptr{RasterAlignState}, state2::Ptr{RasterAlignState})::Ptr{RasterAlignState}
+    answer = @ccall libmeos.raster_same_alignment_combinefn(something(state1, C_NULL)::Ptr{RasterAlignState}, something(state2, C_NULL)::Ptr{RasterAlignState})::Ptr{RasterAlignState}
+    give(state1)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
@@ -1315,12 +1614,15 @@ end
 
 Final function of the aggregate testing whether rasters lie on the same grid
 
+Answers `Bool`.
+
 C: `bool raster_same_alignment_finalfn(RasterAlignState *state)`
 """
 function raster_same_alignment_finalfn(state)
-    result = @ccall libmeos.raster_same_alignment_finalfn(state::Ptr{RasterAlignState})::Bool
+    answer = @ccall libmeos.raster_same_alignment_finalfn(something(state, C_NULL)::Ptr{RasterAlignState})::Bool
+    give(state)
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1328,12 +1630,16 @@ end
 
 Transition function of the aggregate testing whether rasters lie on the same grid
 
+Answers `Ptr{RasterAlignState}`, or `nothing` for no answer.
+
 C: `RasterAlignState *raster_same_alignment_transfn(RasterAlignState *state, const Raster *rast)`
 """
 function raster_same_alignment_transfn(state, rast)
-    result = @ccall libmeos.raster_same_alignment_transfn(state::Ptr{RasterAlignState}, rast::Ptr{Raster})::Ptr{RasterAlignState}
+    answer = @ccall libmeos.raster_same_alignment_transfn(something(state, C_NULL)::Ptr{RasterAlignState}, something(rast, C_NULL)::Ptr{Raster})::Ptr{RasterAlignState}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
@@ -1341,12 +1647,16 @@ end
 
 Combine function of the aggregate summarizing the pixels of rasters
 
+Answers `Owned{RasterStatsState}`, or `nothing` for no answer.
+
 C: `RasterStatsState *raster_summary_stats_combinefn(RasterStatsState *state1, const RasterStatsState *state2)`
 """
 function raster_summary_stats_combinefn(state1, state2)
-    result = @ccall libmeos.raster_summary_stats_combinefn(state1::Ptr{RasterStatsState}, state2::Ptr{RasterStatsState})::Ptr{RasterStatsState}
+    answer = @ccall libmeos.raster_summary_stats_combinefn(something(state1, C_NULL)::Ptr{RasterStatsState}, something(state2, C_NULL)::Ptr{RasterStatsState})::Ptr{RasterStatsState}
+    give(state1)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1354,12 +1664,16 @@ end
 
 Final function of the aggregate summarizing the pixels of rasters
 
+Answers `Owned{BandStats}`, or `nothing` for no answer.
+
 C: `BandStats *raster_summary_stats_finalfn(RasterStatsState *state)`
 """
 function raster_summary_stats_finalfn(state)
-    result = @ccall libmeos.raster_summary_stats_finalfn(state::Ptr{RasterStatsState})::Ptr{BandStats}
+    answer = @ccall libmeos.raster_summary_stats_finalfn(something(state, C_NULL)::Ptr{RasterStatsState})::Ptr{BandStats}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1367,12 +1681,16 @@ end
 
 Transition function of the aggregate summarizing the pixels of rasters
 
+Answers `Owned{RasterStatsState}`, or `nothing` for no answer.
+
 C: `RasterStatsState *raster_summary_stats_transfn(RasterStatsState *state, const Raster *rast, int band, bool exclude_nodata)`
 """
 function raster_summary_stats_transfn(state, rast, band, exclude_nodata)
-    result = @ccall libmeos.raster_summary_stats_transfn(state::Ptr{RasterStatsState}, rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool)::Ptr{RasterStatsState}
+    answer = @ccall libmeos.raster_summary_stats_transfn(something(state, C_NULL)::Ptr{RasterStatsState}, something(rast, C_NULL)::Ptr{Raster}, band::Cint, exclude_nodata::Bool)::Ptr{RasterStatsState}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1380,12 +1698,16 @@ end
 
 Combine function of the aggregate uniting rasters
 
+Answers `Ptr{RasterUnionState}`, or `nothing` for no answer.
+
 C: `RasterUnionState *raster_union_combinefn(RasterUnionState *state1, const RasterUnionState *state2)`
 """
 function raster_union_combinefn(state1, state2)
-    result = @ccall libmeos.raster_union_combinefn(state1::Ptr{RasterUnionState}, state2::Ptr{RasterUnionState})::Ptr{RasterUnionState}
+    answer = @ccall libmeos.raster_union_combinefn(something(state1, C_NULL)::Ptr{RasterUnionState}, something(state2, C_NULL)::Ptr{RasterUnionState})::Ptr{RasterUnionState}
+    give(state1)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
@@ -1393,12 +1715,16 @@ end
 
 Final function of the aggregate uniting rasters
 
+Answers `Owned{Raster}`, or `nothing` for no answer.
+
 C: `Raster *raster_union_finalfn(RasterUnionState *state)`
 """
 function raster_union_finalfn(state)
-    result = @ccall libmeos.raster_union_finalfn(state::Ptr{RasterUnionState})::Ptr{Raster}
+    answer = @ccall libmeos.raster_union_finalfn(something(state, C_NULL)::Ptr{RasterUnionState})::Ptr{Raster}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1406,90 +1732,115 @@ end
 
 Transition function of the aggregate uniting rasters
 
+Answers `Ptr{RasterUnionState}`, or `nothing` for no answer.
+
 C: `RasterUnionState *raster_union_transfn(RasterUnionState *state, const Raster *rast, int band, const char *uniontype)`
 """
 function raster_union_transfn(state, rast, band, uniontype)
-    result = @ccall libmeos.raster_union_transfn(state::Ptr{RasterUnionState}, rast::Ptr{Raster}, band::Cint, uniontype::Cstring)::Ptr{RasterUnionState}
+    answer = @ccall libmeos.raster_union_transfn(something(state, C_NULL)::Ptr{RasterUnionState}, something(rast, C_NULL)::Ptr{Raster}, band::Cint, something(uniontype, C_NULL)::Cstring)::Ptr{RasterUnionState}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
-    rasteralignstate_deserialize(bytes, size)
+    rasteralignstate_deserialize(bytes)
 
 Return the state of the aggregate testing whether rasters lie on the same grid, written by #rasteralignstate_serialize
 
+Answers `Ptr{RasterAlignState}`, or `nothing` for no answer.
+
 C: `RasterAlignState *rasteralignstate_deserialize(const uint8 *bytes, size_t size)`
 """
-function rasteralignstate_deserialize(bytes, size)
-    result = @ccall libmeos.rasteralignstate_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{RasterAlignState}
+function rasteralignstate_deserialize(bytes)
+    answer = @ccall libmeos.rasteralignstate_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{RasterAlignState}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
-    rasteralignstate_serialize(state, size_out)
+    rasteralignstate_serialize(state)
 
 Return the bytes of the state of the aggregate testing whether rasters lie on the same grid, read back by #rasteralignstate_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *rasteralignstate_serialize(const RasterAlignState *state, size_t *size_out)`
 """
-function rasteralignstate_serialize(state, size_out)
-    result = @ccall libmeos.rasteralignstate_serialize(state::Ptr{RasterAlignState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function rasteralignstate_serialize(state)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.rasteralignstate_serialize(state::Ptr{RasterAlignState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    rasterstatsstate_deserialize(bytes, size)
+    rasterstatsstate_deserialize(bytes)
 
 Return the state of the aggregate summarizing the pixels of rasters, written by #rasterstatsstate_serialize
 
+Answers `Owned{RasterStatsState}`, or `nothing` for no answer.
+
 C: `RasterStatsState *rasterstatsstate_deserialize(const uint8 *bytes, size_t size)`
 """
-function rasterstatsstate_deserialize(bytes, size)
-    result = @ccall libmeos.rasterstatsstate_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{RasterStatsState}
+function rasterstatsstate_deserialize(bytes)
+    answer = @ccall libmeos.rasterstatsstate_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{RasterStatsState}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    rasterstatsstate_serialize(state, size_out)
+    rasterstatsstate_serialize(state)
 
 Return the bytes of the state of the aggregate summarizing the pixels of rasters, read back by #rasterstatsstate_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *rasterstatsstate_serialize(const RasterStatsState *state, size_t *size_out)`
 """
-function rasterstatsstate_serialize(state, size_out)
-    result = @ccall libmeos.rasterstatsstate_serialize(state::Ptr{RasterStatsState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function rasterstatsstate_serialize(state)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.rasterstatsstate_serialize(state::Ptr{RasterStatsState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    rasterunionstate_deserialize(bytes, size)
+    rasterunionstate_deserialize(bytes)
 
 Return the state of the aggregate uniting rasters, written by #rasterunionstate_serialize
 
+Answers `Ptr{RasterUnionState}`, or `nothing` for no answer.
+
 C: `RasterUnionState *rasterunionstate_deserialize(const uint8 *bytes, size_t size)`
 """
-function rasterunionstate_deserialize(bytes, size)
-    result = @ccall libmeos.rasterunionstate_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{RasterUnionState}
+function rasterunionstate_deserialize(bytes)
+    answer = @ccall libmeos.rasterunionstate_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{RasterUnionState}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
-    rasterunionstate_serialize(state, size_out)
+    rasterunionstate_serialize(state)
 
 Return the bytes of the state of the aggregate uniting rasters, read back by #rasterunionstate_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *rasterunionstate_serialize(const RasterUnionState *state, size_t *size_out)`
 """
-function rasterunionstate_serialize(state, size_out)
-    result = @ccall libmeos.rasterunionstate_serialize(state::Ptr{RasterUnionState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function rasterunionstate_serialize(state)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.rasterunionstate_serialize(state::Ptr{RasterUnionState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -1497,12 +1848,15 @@ end
 
 Convert a Raquet tile into a spatiotemporal box
 
+Answers `Owned{STBox}`, or `nothing` for no answer.
+
 C: `STBox *raquet_to_stbox(const Raquet *rq)`
 """
 function raquet_to_stbox(rq)
-    result = @ccall libmeos.raquet_to_stbox(rq::Ptr{Raquet})::Ptr{STBox}
+    answer = @ccall libmeos.raquet_to_stbox(rq::Ptr{Raquet})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1510,12 +1864,15 @@ end
 
 Convert a raster into a spatiotemporal box
 
+Answers `Owned{STBox}`, or `nothing` for no answer.
+
 C: `STBox *raster_to_stbox(const Raster *rast)`
 """
 function raster_to_stbox(rast)
-    result = @ccall libmeos.raster_to_stbox(rast::Ptr{Raster})::Ptr{STBox}
+    answer = @ccall libmeos.raster_to_stbox(rast::Ptr{Raster})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1523,12 +1880,14 @@ end
 
 Return true if two rasters are equal
 
+Answers `Bool`.
+
 C: `bool raster_eq(const Raster *rast1, const Raster *rast2)`
 """
 function raster_eq(rast1, rast2)
-    result = @ccall libmeos.raster_eq(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Bool
+    answer = @ccall libmeos.raster_eq(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1536,12 +1895,14 @@ end
 
 Return true if two rasters are different
 
+Answers `Bool`.
+
 C: `bool raster_ne(const Raster *rast1, const Raster *rast2)`
 """
 function raster_ne(rast1, rast2)
-    result = @ccall libmeos.raster_ne(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Bool
+    answer = @ccall libmeos.raster_ne(rast1::Ptr{Raster}, rast2::Ptr{Raster})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1549,12 +1910,14 @@ end
 
 Return the 32-bit hash of a raster
 
+Answers `UInt32`.
+
 C: `uint32 raster_hash(const Raster *rast)`
 """
 function raster_hash(rast)
-    result = @ccall libmeos.raster_hash(rast::Ptr{Raster})::UInt32
+    answer = @ccall libmeos.raster_hash(rast::Ptr{Raster})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1562,12 +1925,14 @@ end
 
 Return the 64-bit hash of a raster using a seed
 
+Answers `UInt64`.
+
 C: `uint64 raster_hash_extended(const Raster *rast, uint64 seed)`
 """
 function raster_hash_extended(rast, seed)
-    result = @ccall libmeos.raster_hash_extended(rast::Ptr{Raster}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.raster_hash_extended(rast::Ptr{Raster}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1575,12 +1940,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first Raquet tile is less than, equal to, or greater than the second one
 
+Answers `Cint`.
+
 C: `int raquet_cmp(const Raquet *rq1, const Raquet *rq2)`
 """
 function raquet_cmp(rq1, rq2)
-    result = @ccall libmeos.raquet_cmp(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Cint
+    answer = @ccall libmeos.raquet_cmp(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1588,12 +1955,14 @@ end
 
 Return true if two Raquet tiles are equal
 
+Answers `Bool`.
+
 C: `bool raquet_eq(const Raquet *rq1, const Raquet *rq2)`
 """
 function raquet_eq(rq1, rq2)
-    result = @ccall libmeos.raquet_eq(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
+    answer = @ccall libmeos.raquet_eq(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1601,12 +1970,14 @@ end
 
 Return true if two Raquet tiles are different
 
+Answers `Bool`.
+
 C: `bool raquet_ne(const Raquet *rq1, const Raquet *rq2)`
 """
 function raquet_ne(rq1, rq2)
-    result = @ccall libmeos.raquet_ne(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
+    answer = @ccall libmeos.raquet_ne(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1614,12 +1985,14 @@ end
 
 Return true if the first Raquet tile is less than the second one
 
+Answers `Bool`.
+
 C: `bool raquet_lt(const Raquet *rq1, const Raquet *rq2)`
 """
 function raquet_lt(rq1, rq2)
-    result = @ccall libmeos.raquet_lt(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
+    answer = @ccall libmeos.raquet_lt(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1627,12 +2000,14 @@ end
 
 Return true if the first Raquet tile is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool raquet_le(const Raquet *rq1, const Raquet *rq2)`
 """
 function raquet_le(rq1, rq2)
-    result = @ccall libmeos.raquet_le(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
+    answer = @ccall libmeos.raquet_le(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1640,12 +2015,14 @@ end
 
 Return true if the first Raquet tile is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool raquet_ge(const Raquet *rq1, const Raquet *rq2)`
 """
 function raquet_ge(rq1, rq2)
-    result = @ccall libmeos.raquet_ge(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
+    answer = @ccall libmeos.raquet_ge(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1653,25 +2030,31 @@ end
 
 Return true if the first Raquet tile is greater than the second one
 
+Answers `Bool`.
+
 C: `bool raquet_gt(const Raquet *rq1, const Raquet *rq2)`
 """
 function raquet_gt(rq1, rq2)
-    result = @ccall libmeos.raquet_gt(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
+    answer = @ccall libmeos.raquet_gt(rq1::Ptr{Raquet}, rq2::Ptr{Raquet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    raquet_sortkey(rq, size)
+    raquet_sortkey(rq)
 
 Return the sort key of a Raquet tile, the bytes whose unsigned byte order is the order of #raquet_cmp and whose byte equality is #raquet_eq
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *raquet_sortkey(const Raquet *rq, size_t *size)`
 """
-function raquet_sortkey(rq, size)
-    result = @ccall libmeos.raquet_sortkey(rq::Ptr{Raquet}, size::Ptr{Csize_t})::Ptr{UInt8}
+function raquet_sortkey(rq)
+    size = Ref{Csize_t}(0)
+    answer = @ccall libmeos.raquet_sortkey(rq::Ptr{Raquet}, size::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size[])
 end
 
 """
@@ -1679,12 +2062,15 @@ end
 
 Return the values of a raster band read along a trajectory
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_value(const Temporal *traj, const Raster *rast, int band, bool exclude_nodata, const char *resample)`
 """
 function raster_value(traj, rast, band, exclude_nodata, resample)
-    result = @ccall libmeos.raster_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, resample::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.raster_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, exclude_nodata::Bool, resample::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1692,12 +2078,15 @@ end
 
 Return the instants of a trajectory where the sampled raster pixel value falls inside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_at_value(const Temporal *traj, const Raster *rast, int band, const Span *vspan)`
 """
 function raster_at_value(traj, rast, band, vspan)
-    result = @ccall libmeos.raster_at_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.raster_at_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1705,12 +2094,15 @@ end
 
 Return the instants of a trajectory where the sampled raster pixel value falls outside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_minus_value(const Temporal *traj, const Raster *rast, int band, const Span *vspan)`
 """
 function raster_minus_value(traj, rast, band, vspan)
-    result = @ccall libmeos.raster_minus_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.raster_minus_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1718,12 +2110,15 @@ end
 
 Return true if a trajectory ever samples a raster pixel value inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int eraster_value(const Temporal *traj, const Raster *rast, int band, const Span *vspan)`
 """
 function eraster_value(traj, rast, band, vspan)
-    result = @ccall libmeos.eraster_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, vspan::Ptr{Span})::Cint
+    answer = @ccall libmeos.eraster_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1731,12 +2126,15 @@ end
 
 Return true if every instant of a trajectory that falls inside a raster samples a pixel value inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int araster_value(const Temporal *traj, const Raster *rast, int band, const Span *vspan)`
 """
 function araster_value(traj, rast, band, vspan)
-    result = @ccall libmeos.araster_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, vspan::Ptr{Span})::Cint
+    answer = @ccall libmeos.araster_value(traj::Ptr{Temporal}, rast::Ptr{Raster}, band::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1744,12 +2142,15 @@ end
 
 Return the values of a raster band read along a trajectory, reading the raster through GDAL
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_value_gdal(const Temporal *traj, const char *path, int band)`
 """
 function raster_value_gdal(traj, path, band)
-    result = @ccall libmeos.raster_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint)::Ptr{Temporal}
+    answer = @ccall libmeos.raster_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1757,12 +2158,15 @@ end
 
 Return the instants of a trajectory where the raster pixel value, read through GDAL, falls inside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_at_value_gdal(const Temporal *traj, const char *path, int band, const Span *vspan)`
 """
 function raster_at_value_gdal(traj, path, band, vspan)
-    result = @ccall libmeos.raster_at_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.raster_at_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1770,12 +2174,15 @@ end
 
 Return the instants of a trajectory where the raster pixel value, read through GDAL, falls outside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_minus_value_gdal(const Temporal *traj, const char *path, int band, const Span *vspan)`
 """
 function raster_minus_value_gdal(traj, path, band, vspan)
-    result = @ccall libmeos.raster_minus_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.raster_minus_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1783,12 +2190,15 @@ end
 
 Return true if a trajectory ever samples a raster pixel value, read through GDAL, inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int eraster_value_gdal(const Temporal *traj, const char *path, int band, const Span *vspan)`
 """
 function eraster_value_gdal(traj, path, band, vspan)
-    result = @ccall libmeos.eraster_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint, vspan::Ptr{Span})::Cint
+    answer = @ccall libmeos.eraster_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1796,38 +2206,48 @@ end
 
 Return true if every in-raster-extent instant of a trajectory samples a raster pixel value, read through GDAL, inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int araster_value_gdal(const Temporal *traj, const char *path, int band, const Span *vspan)`
 """
 function araster_value_gdal(traj, path, band, vspan)
-    result = @ccall libmeos.araster_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint, vspan::Ptr{Span})::Cint
+    answer = @ccall libmeos.araster_value_gdal(traj::Ptr{Temporal}, path::Cstring, band::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    raster_tile_value_quadbin(traj, pixels, pixels_size, width, height, quadbin, pixtype, nodata, has_nodata)
+    raster_tile_value_quadbin(traj, pixels, width, height, quadbin, pixtype, nodata, has_nodata)
 
 Sample a Raquet raster chip along a tgeompoint trajectory
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_value_quadbin(const Temporal *traj, const uint8 *pixels, size_t pixels_size, int32 width, int32 height, uint64_t quadbin, MeosPixType pixtype, double nodata, bool has_nodata)`
 """
-function raster_tile_value_quadbin(traj, pixels, pixels_size, width, height, quadbin, pixtype, nodata, has_nodata)
-    result = @ccall libmeos.raster_tile_value_quadbin(traj::Ptr{Temporal}, pixels::Ptr{UInt8}, pixels_size::Csize_t, width::Int32, height::Int32, quadbin::UInt64, pixtype::MeosPixType, nodata::Cdouble, has_nodata::Bool)::Ptr{Temporal}
+function raster_tile_value_quadbin(traj, pixels, width, height, quadbin, pixtype, nodata, has_nodata)
+    answer = @ccall libmeos.raster_tile_value_quadbin(traj::Ptr{Temporal}, elements(UInt8, pixels)::Ptr{UInt8}, count_of(pixels)::Csize_t, width::Int32, height::Int32, quadbin::UInt64, pixtype::MeosPixType, nodata::Cdouble, has_nodata::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tfloat_as_coveragejson(temp, traj, size_out)
+    tfloat_as_coveragejson(temp, traj)
 
 Return the values a trajectory reads as a CoverageJSON coverage
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *tfloat_as_coveragejson(const Temporal *temp, const Temporal *traj, size_t *size_out)`
 """
-function tfloat_as_coveragejson(temp, traj, size_out)
-    result = @ccall libmeos.tfloat_as_coveragejson(temp::Ptr{Temporal}, traj::Ptr{Temporal}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function tfloat_as_coveragejson(temp, traj)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tfloat_as_coveragejson(temp::Ptr{Temporal}, traj::Ptr{Temporal}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -1835,25 +2255,31 @@ end
 
 Return the values of a Raquet tile read along a trajectory
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_value(const Temporal *traj, const Raquet *rq)`
 """
 function raster_tile_value(traj, rq)
-    result = @ccall libmeos.raster_tile_value(traj::Ptr{Temporal}, rq::Ptr{Raquet})::Ptr{Temporal}
+    answer = @ccall libmeos.raster_tile_value(traj::Ptr{Temporal}, rq::Ptr{Raquet})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_tile_value_array(traj, rqarr, count)
+    raster_tile_value_array(traj, rqarr)
 
 Return the values of an array of Raquet tiles read along a trajectory
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_value_array(const Temporal *traj, const Raquet **rqarr, int count)`
 """
-function raster_tile_value_array(traj, rqarr, count)
-    result = @ccall libmeos.raster_tile_value_array(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, count::Cint)::Ptr{Temporal}
+function raster_tile_value_array(traj, rqarr)
+    answer = @ccall libmeos.raster_tile_value_array(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, count_of(rqarr)::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1861,12 +2287,15 @@ end
 
 Return a trajectory restricted to the times where the value it reads from a Raquet tile falls inside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_at_value(const Temporal *traj, const Raquet *rq, const Span *vspan)`
 """
 function raster_tile_at_value(traj, rq, vspan)
-    result = @ccall libmeos.raster_tile_at_value(traj::Ptr{Temporal}, rq::Ptr{Raquet}, vspan::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.raster_tile_at_value(traj::Ptr{Temporal}, rq::Ptr{Raquet}, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1874,12 +2303,15 @@ end
 
 Return a trajectory restricted to the times where the value it reads from a Raquet tile falls outside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_minus_value(const Temporal *traj, const Raquet *rq, const Span *vspan)`
 """
 function raster_tile_minus_value(traj, rq, vspan)
-    result = @ccall libmeos.raster_tile_minus_value(traj::Ptr{Temporal}, rq::Ptr{Raquet}, vspan::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.raster_tile_minus_value(traj::Ptr{Temporal}, rq::Ptr{Raquet}, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1887,12 +2319,15 @@ end
 
 Return true if a trajectory ever reads a value inside a float span from a Raquet tile
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int eraster_tile_value(const Temporal *traj, const Raquet *rq, const Span *vspan)`
 """
 function eraster_tile_value(traj, rq, vspan)
-    result = @ccall libmeos.eraster_tile_value(traj::Ptr{Temporal}, rq::Ptr{Raquet}, vspan::Ptr{Span})::Cint
+    answer = @ccall libmeos.eraster_tile_value(traj::Ptr{Temporal}, rq::Ptr{Raquet}, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1900,192 +2335,247 @@ end
 
 Return true if every value a trajectory reads from a Raquet tile falls inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int araster_tile_value(const Temporal *traj, const Raquet *rq, const Span *vspan)`
 """
 function araster_tile_value(traj, rq, vspan)
-    result = @ccall libmeos.araster_tile_value(traj::Ptr{Temporal}, rq::Ptr{Raquet}, vspan::Ptr{Span})::Cint
+    answer = @ccall libmeos.araster_tile_value(traj::Ptr{Temporal}, rq::Ptr{Raquet}, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    raster_tile_at_value_array(traj, rqarr, count, vspan)
+    raster_tile_at_value_array(traj, rqarr, vspan)
 
 Return a trajectory restricted to the times where the value it reads from an array of Raquet tiles falls inside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_at_value_array(const Temporal *traj, const Raquet **rqarr, int count, const Span *vspan)`
 """
-function raster_tile_at_value_array(traj, rqarr, count, vspan)
-    result = @ccall libmeos.raster_tile_at_value_array(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, count::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+function raster_tile_at_value_array(traj, rqarr, vspan)
+    answer = @ccall libmeos.raster_tile_at_value_array(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, count_of(rqarr)::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_tile_minus_value_array(traj, rqarr, count, vspan)
+    raster_tile_minus_value_array(traj, rqarr, vspan)
 
 Return a trajectory restricted to the times where the value it reads from an array of Raquet tiles falls outside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_minus_value_array(const Temporal *traj, const Raquet **rqarr, int count, const Span *vspan)`
 """
-function raster_tile_minus_value_array(traj, rqarr, count, vspan)
-    result = @ccall libmeos.raster_tile_minus_value_array(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, count::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+function raster_tile_minus_value_array(traj, rqarr, vspan)
+    answer = @ccall libmeos.raster_tile_minus_value_array(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, count_of(rqarr)::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    eraster_tile_value_array(traj, rqarr, count, vspan)
+    eraster_tile_value_array(traj, rqarr, vspan)
 
 Return true if a trajectory ever reads a value inside a float span from an array of Raquet tiles
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int eraster_tile_value_array(const Temporal *traj, const Raquet **rqarr, int count, const Span *vspan)`
 """
-function eraster_tile_value_array(traj, rqarr, count, vspan)
-    result = @ccall libmeos.eraster_tile_value_array(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, count::Cint, vspan::Ptr{Span})::Cint
+function eraster_tile_value_array(traj, rqarr, vspan)
+    answer = @ccall libmeos.eraster_tile_value_array(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, count_of(rqarr)::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    araster_tile_value_array(traj, rqarr, count, vspan)
+    araster_tile_value_array(traj, rqarr, vspan)
 
 Return true if every value a trajectory reads from an array of Raquet tiles falls inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int araster_tile_value_array(const Temporal *traj, const Raquet **rqarr, int count, const Span *vspan)`
 """
-function araster_tile_value_array(traj, rqarr, count, vspan)
-    result = @ccall libmeos.araster_tile_value_array(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, count::Cint, vspan::Ptr{Span})::Cint
+function araster_tile_value_array(traj, rqarr, vspan)
+    answer = @ccall libmeos.araster_tile_value_array(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, count_of(rqarr)::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    raster_value_series(traj, rasts, spans, count, band)
+    raster_value_series(traj, rasts, spans, band)
 
 Return the values a trajectory reads from a raster series
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_value_series(const Temporal *traj, const Raster **rasts, const Span *spans, int count, int band)`
 """
-function raster_value_series(traj, rasts, spans, count, band)
-    result = @ccall libmeos.raster_value_series(traj::Ptr{Temporal}, rasts::Ptr{Ptr{Raster}}, spans::Ptr{Span}, count::Cint, band::Cint)::Ptr{Temporal}
+function raster_value_series(traj, rasts, spans, band)
+    same_length(rasts, spans)
+    answer = @ccall libmeos.raster_value_series(traj::Ptr{Temporal}, pointers(Raster, rasts)::Ptr{Ptr{Raster}}, elements(Span, spans)::Ptr{Span}, count_of(rasts)::Cint, band::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_at_value_series(traj, rasts, spans, count, band, vspan)
+    raster_at_value_series(traj, rasts, spans, band, vspan)
 
 Return a trajectory restricted to the times where the value it reads from a raster series falls inside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_at_value_series(const Temporal *traj, const Raster **rasts, const Span *spans, int count, int band, const Span *vspan)`
 """
-function raster_at_value_series(traj, rasts, spans, count, band, vspan)
-    result = @ccall libmeos.raster_at_value_series(traj::Ptr{Temporal}, rasts::Ptr{Ptr{Raster}}, spans::Ptr{Span}, count::Cint, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+function raster_at_value_series(traj, rasts, spans, band, vspan)
+    same_length(rasts, spans)
+    answer = @ccall libmeos.raster_at_value_series(traj::Ptr{Temporal}, pointers(Raster, rasts)::Ptr{Ptr{Raster}}, elements(Span, spans)::Ptr{Span}, count_of(rasts)::Cint, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_minus_value_series(traj, rasts, spans, count, band, vspan)
+    raster_minus_value_series(traj, rasts, spans, band, vspan)
 
 Return a trajectory restricted to the times where the value it reads from a raster series falls outside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_minus_value_series(const Temporal *traj, const Raster **rasts, const Span *spans, int count, int band, const Span *vspan)`
 """
-function raster_minus_value_series(traj, rasts, spans, count, band, vspan)
-    result = @ccall libmeos.raster_minus_value_series(traj::Ptr{Temporal}, rasts::Ptr{Ptr{Raster}}, spans::Ptr{Span}, count::Cint, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+function raster_minus_value_series(traj, rasts, spans, band, vspan)
+    same_length(rasts, spans)
+    answer = @ccall libmeos.raster_minus_value_series(traj::Ptr{Temporal}, pointers(Raster, rasts)::Ptr{Ptr{Raster}}, elements(Span, spans)::Ptr{Span}, count_of(rasts)::Cint, band::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    eraster_value_series(traj, rasts, spans, count, band, vspan)
+    eraster_value_series(traj, rasts, spans, band, vspan)
 
 Return true if the value a trajectory reads from a raster series ever falls inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int eraster_value_series(const Temporal *traj, const Raster **rasts, const Span *spans, int count, int band, const Span *vspan)`
 """
-function eraster_value_series(traj, rasts, spans, count, band, vspan)
-    result = @ccall libmeos.eraster_value_series(traj::Ptr{Temporal}, rasts::Ptr{Ptr{Raster}}, spans::Ptr{Span}, count::Cint, band::Cint, vspan::Ptr{Span})::Cint
+function eraster_value_series(traj, rasts, spans, band, vspan)
+    same_length(rasts, spans)
+    answer = @ccall libmeos.eraster_value_series(traj::Ptr{Temporal}, pointers(Raster, rasts)::Ptr{Ptr{Raster}}, elements(Span, spans)::Ptr{Span}, count_of(rasts)::Cint, band::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    araster_value_series(traj, rasts, spans, count, band, vspan)
+    araster_value_series(traj, rasts, spans, band, vspan)
 
 Return true if every value a trajectory reads from a raster series falls inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int araster_value_series(const Temporal *traj, const Raster **rasts, const Span *spans, int count, int band, const Span *vspan)`
 """
-function araster_value_series(traj, rasts, spans, count, band, vspan)
-    result = @ccall libmeos.araster_value_series(traj::Ptr{Temporal}, rasts::Ptr{Ptr{Raster}}, spans::Ptr{Span}, count::Cint, band::Cint, vspan::Ptr{Span})::Cint
+function araster_value_series(traj, rasts, spans, band, vspan)
+    same_length(rasts, spans)
+    answer = @ccall libmeos.araster_value_series(traj::Ptr{Temporal}, pointers(Raster, rasts)::Ptr{Ptr{Raster}}, elements(Span, spans)::Ptr{Span}, count_of(rasts)::Cint, band::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    raster_tile_value_series(traj, rqarr, spans, count)
+    raster_tile_value_series(traj, rqarr, spans)
 
 Return the values a trajectory reads from a series of Raquet tiles
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_value_series(const Temporal *traj, const Raquet **rqarr, const Span *spans, int count)`
 """
-function raster_tile_value_series(traj, rqarr, spans, count)
-    result = @ccall libmeos.raster_tile_value_series(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, spans::Ptr{Span}, count::Cint)::Ptr{Temporal}
+function raster_tile_value_series(traj, rqarr, spans)
+    same_length(rqarr, spans)
+    answer = @ccall libmeos.raster_tile_value_series(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, elements(Span, spans)::Ptr{Span}, count_of(rqarr)::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_tile_at_value_series(traj, rqarr, spans, count, vspan)
+    raster_tile_at_value_series(traj, rqarr, spans, vspan)
 
 Return a trajectory restricted to the times where the value it reads from a series of Raquet tiles falls inside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_at_value_series(const Temporal *traj, const Raquet **rqarr, const Span *spans, int count, const Span *vspan)`
 """
-function raster_tile_at_value_series(traj, rqarr, spans, count, vspan)
-    result = @ccall libmeos.raster_tile_at_value_series(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, spans::Ptr{Span}, count::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+function raster_tile_at_value_series(traj, rqarr, spans, vspan)
+    same_length(rqarr, spans)
+    answer = @ccall libmeos.raster_tile_at_value_series(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, elements(Span, spans)::Ptr{Span}, count_of(rqarr)::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    raster_tile_minus_value_series(traj, rqarr, spans, count, vspan)
+    raster_tile_minus_value_series(traj, rqarr, spans, vspan)
 
 Return a trajectory restricted to the times where the value it reads from a series of Raquet tiles falls outside a float span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *raster_tile_minus_value_series(const Temporal *traj, const Raquet **rqarr, const Span *spans, int count, const Span *vspan)`
 """
-function raster_tile_minus_value_series(traj, rqarr, spans, count, vspan)
-    result = @ccall libmeos.raster_tile_minus_value_series(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, spans::Ptr{Span}, count::Cint, vspan::Ptr{Span})::Ptr{Temporal}
+function raster_tile_minus_value_series(traj, rqarr, spans, vspan)
+    same_length(rqarr, spans)
+    answer = @ccall libmeos.raster_tile_minus_value_series(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, elements(Span, spans)::Ptr{Span}, count_of(rqarr)::Cint, vspan::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    eraster_tile_value_series(traj, rqarr, spans, count, vspan)
+    eraster_tile_value_series(traj, rqarr, spans, vspan)
 
 Return true if the value a trajectory reads from a series of Raquet tiles ever falls inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int eraster_tile_value_series(const Temporal *traj, const Raquet **rqarr, const Span *spans, int count, const Span *vspan)`
 """
-function eraster_tile_value_series(traj, rqarr, spans, count, vspan)
-    result = @ccall libmeos.eraster_tile_value_series(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, spans::Ptr{Span}, count::Cint, vspan::Ptr{Span})::Cint
+function eraster_tile_value_series(traj, rqarr, spans, vspan)
+    same_length(rqarr, spans)
+    answer = @ccall libmeos.eraster_tile_value_series(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, elements(Span, spans)::Ptr{Span}, count_of(rqarr)::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    araster_tile_value_series(traj, rqarr, spans, count, vspan)
+    araster_tile_value_series(traj, rqarr, spans, vspan)
 
 Return true if every value a trajectory reads from a series of Raquet tiles falls inside a float span
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int araster_tile_value_series(const Temporal *traj, const Raquet **rqarr, const Span *spans, int count, const Span *vspan)`
 """
-function araster_tile_value_series(traj, rqarr, spans, count, vspan)
-    result = @ccall libmeos.araster_tile_value_series(traj::Ptr{Temporal}, rqarr::Ptr{Ptr{Raquet}}, spans::Ptr{Span}, count::Cint, vspan::Ptr{Span})::Cint
+function araster_tile_value_series(traj, rqarr, spans, vspan)
+    same_length(rqarr, spans)
+    answer = @ccall libmeos.araster_tile_value_series(traj::Ptr{Temporal}, pointers(Raquet, rqarr)::Ptr{Ptr{Raquet}}, elements(Span, spans)::Ptr{Span}, count_of(rqarr)::Cint, vspan::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
