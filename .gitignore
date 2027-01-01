@@ -1,0 +1,10 @@
+# The manifest of an environment: a library states its dependencies in Project.toml
+Manifest*.toml
+# The catalog and the work directory of a refresh, derived from MobilityDB master
+/tools/meos-idl.json
+/.meos-chain/
+__pycache__/
+*.jl.*.cov
+*.jl.cov
+*.jl.mem
+/docs/build/
