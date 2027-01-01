@@ -1,0 +1,87 @@
+name: build
+
+# Derive the MEOS catalog and the all-families libmeos from one MobilityDB commit
+# with the shared provision-meos action, regenerate the C layer from that catalog,
+# require the committed files to be the regenerated ones, and run the tests against
+# that libmeos. The catalog is never committed.
+
+on:
+  push:
+  pull_request:
+  # The refresh-binding action dispatches this workflow on its refresh branch (CHECKS
+  # of tools/refresh.conf) when it opens the pull request with GITHUB_TOKEN.
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Julia ${{ matrix.julia }} on Linux, all families
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        julia: ["lts", "1"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Every source file carries the licence banner
+        run: python3 tools/license_banner.py --check
+
+      - name: The tree holds no build output, no skipped test and no pin
+        uses: MobilityDB/MEOS-API/.github/actions/check-tree-hygiene@master
+
+      - name: Provision MEOS (catalog and all-families libmeos)
+        id: provision
+        uses: MobilityDB/MEOS-API/.github/actions/provision-meos@master
+        with:
+          mobilitydb-ref: master
+          build-libmeos: "true"
+
+      - name: Setup Julia
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.julia }}
+
+      - name: Regenerate the C layer from the catalog
+        run: python3 tools/codegen.py --catalog "${{ steps.provision.outputs.catalog-path }}"
+
+      # meos-surface-refresh.yml opens the pull request that brings the committed
+      # files to MobilityDB master, so a difference fails here.
+      - name: The committed files are what the catalog declares
+        run: |
+          if [ -n "$(git status --porcelain -- src/generated test/generated)" ]; then
+            echo "::error::src/generated and test/generated are not what the catalog of MobilityDB master declares. Regenerate them: tools/refresh-from-master.sh"
+            git status --short -- src/generated test/generated
+            git --no-pager diff --stat -- src/generated test/generated
+            exit 1
+          fi
+
+      # Pkg.test fails on a failed test and on a broken one. pipefail keeps its status
+      # through the tee, whose log the last step reads.
+      - name: Run the tests against libmeos
+        env:
+          LD_LIBRARY_PATH: /usr/local/lib
+          # Julia 1.10 carries a libcurl and a libssh2 that the PROJ of the system cannot
+          # use, so those of the system are loaded first, the two together.
+          LD_PRELOAD: ${{ matrix.julia == 'lts' && '/usr/lib/x86_64-linux-gnu/libssh2.so.1 /usr/lib/x86_64-linux-gnu/libcurl.so.4' || '' }}
+          JULIA_NUM_THREADS: "4"
+          TZ: UTC
+        shell: bash
+        run: |
+          set -o pipefail
+          julia --project=. --color=no -e 'import Pkg; Pkg.test()' 2>&1 | tee test.log
+
+      # Julia counts a skipped test as broken, in a column of its own of the summary.
+      - name: Refuse a skipped test, and hold the number of tests
+        run: |
+          if grep -q '^Test Summary:.*Broken' test.log; then
+            echo "::error::a test is skipped or broken"
+            exit 1
+          fi
+          passed=$(awk '$1 == "MEOS.jl" && $2 == "|" { print $3 }' test.log)
+          echo "${passed:-0} tests passed"
+          [ "${passed:-0}" -ge 185 ]
