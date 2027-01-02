@@ -644,32 +644,32 @@ function pose_copy(pose)
 end
 
 """
-    pose_make_2d(x, y, theta, geodetic, srid)
+    pose_make2d(x, y, theta, geodetic, srid)
 
 Construct a 2D pose value from the arguments
 
 Answers `Owned{Pose}`, or `nothing` for no answer.
 
-C: `Pose *pose_make_2d(double x, double y, double theta, bool geodetic, int32 srid)`
+C: `Pose *pose_make2d(double x, double y, double theta, bool geodetic, int32 srid)`
 """
-function pose_make_2d(x, y, theta, geodetic, srid)
-    answer = @ccall libmeos.pose_make_2d(x::Cdouble, y::Cdouble, theta::Cdouble, geodetic::Bool, srid::Int32)::Ptr{Pose}
+function pose_make2d(x, y, theta, geodetic, srid)
+    answer = @ccall libmeos.pose_make2d(x::Cdouble, y::Cdouble, theta::Cdouble, geodetic::Bool, srid::Int32)::Ptr{Pose}
     check_messages()
     answer == C_NULL && return nothing
     return adopt(answer, Val(:meos_free))
 end
 
 """
-    pose_make_3d(x, y, z, W, X, Y, Z, geodetic, srid)
+    pose_make3d(x, y, z, W, X, Y, Z, geodetic, srid)
 
 Construct a 3D pose value from the arguments
 
 Answers `Owned{Pose}`, or `nothing` for no answer.
 
-C: `Pose *pose_make_3d(double x, double y, double z, double W, double X, double Y, double Z, bool geodetic, int32 srid)`
+C: `Pose *pose_make3d(double x, double y, double z, double W, double X, double Y, double Z, bool geodetic, int32 srid)`
 """
-function pose_make_3d(x, y, z, W, X, Y, Z, geodetic, srid)
-    answer = @ccall libmeos.pose_make_3d(x::Cdouble, y::Cdouble, z::Cdouble, W::Cdouble, X::Cdouble, Y::Cdouble, Z::Cdouble, geodetic::Bool, srid::Int32)::Ptr{Pose}
+function pose_make3d(x, y, z, W, X, Y, Z, geodetic, srid)
+    answer = @ccall libmeos.pose_make3d(x::Cdouble, y::Cdouble, z::Cdouble, W::Cdouble, X::Cdouble, Y::Cdouble, Z::Cdouble, geodetic::Bool, srid::Int32)::Ptr{Pose}
     check_messages()
     answer == C_NULL && return nothing
     return adopt(answer, Val(:meos_free))

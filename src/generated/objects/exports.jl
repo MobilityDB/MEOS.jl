@@ -653,7 +653,6 @@ const EXPORTS = [
     :make_point2d,
     :make_point3d,
     :make_point3d_ypr,
-    :make_point3dz,
     :make_simple,
     :make_two_arg,
     :makeline_garray,

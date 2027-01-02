@@ -104,14 +104,14 @@ make_point2d(srid::Integer, x::Real, y::Real) =
     answered(wrap, LibMEOS.geompoint_make2d(srid, x, y))
 
 """
-    make_point3dz(srid, x, y, z)
+    make_point3d(srid, x, y, z)
 
-Return a 3DZ geometry point constructed from the arguments
+Return a 3D geometry point constructed from the arguments
 
-SQL: `makePoint`; C: `geompoint_make3dz`
+SQL: `makePoint`; C: `geompoint_make3d`
 """
-make_point3dz(srid::Integer, x::Real, y::Real, z::Real) =
-    answered(wrap, LibMEOS.geompoint_make3dz(srid, x, y, z))
+make_point3d(srid::Integer, x::Real, y::Real, z::Real) =
+    answered(wrap, LibMEOS.geompoint_make3d(srid, x, y, z))
 
 """
     srid_srs(srid, short_crs)

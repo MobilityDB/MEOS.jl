@@ -453,7 +453,6 @@ function make_geo end
 function make_point2d end
 function make_point3d end
 function make_point3d_ypr end
-function make_point3dz end
 function make_simple end
 function make_two_arg end
 function makeline_garray end
