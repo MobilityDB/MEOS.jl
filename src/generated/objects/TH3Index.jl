@@ -602,14 +602,14 @@ a_equal(th3idx::TH3Index, cells::H3IndexSet) =
     answered(truth, LibMEOS.always_eq_th3index_h3indexset(th3idx, cells))
 
 """
-    as_ewkb(temp, variant)
+    as_ewkb(temp, endian)
 
 Return the Extended Well-Known Binary (EWKB) representation of a spatiotemporal value
 
 SQL: `asEWKB`; C: `tspatial_as_ewkb`
 """
-as_ewkb(temp::TH3Index, variant::Integer) =
-    LibMEOS.tspatial_as_ewkb(temp, variant)
+as_ewkb(temp::TH3Index, endian::AbstractString="") =
+    LibMEOS.tspatial_as_ewkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_ewkb(TH3Index, wkb)
@@ -642,14 +642,14 @@ from_ewkt(::Type{TH3Index}, str::AbstractString) =
     answered(wrap, LibMEOS.th3index_in(str))
 
 """
-    as_hexewkb(temp, variant)
+    as_hexewkb(temp, endian)
 
 Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatiotemporal value
 
 SQL: `asHexEWKB`; C: `tspatial_as_hexewkb`
 """
-as_hexewkb(temp::TH3Index, variant::Integer) =
-    LibMEOS.tspatial_as_hexewkb(temp, variant)
+as_hexewkb(temp::TH3Index, endian::AbstractString="") =
+    LibMEOS.tspatial_as_hexewkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexewkb(TH3Index, hexwkb)
@@ -662,14 +662,14 @@ from_hexewkb(::Type{TH3Index}, hexwkb::AbstractString) =
     answered(wrap, LibMEOS.temporal_from_hexwkb(hexwkb))
 
 """
-    as_hexwkb(temp, variant)
+    as_hexwkb(temp, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal value
 
 SQL: `asHexWKB`; C: `temporal_as_hexwkb`
 """
-as_hexwkb(temp::TH3Index, variant::Integer=0) =
-    LibMEOS.temporal_as_hexwkb(temp, variant)
+as_hexwkb(temp::TH3Index, endian::AbstractString="") =
+    LibMEOS.temporal_as_hexwkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(TH3Index, hexwkb)
@@ -712,14 +712,14 @@ from_text(::Type{TH3Index}, str::AbstractString) =
     answered(wrap, LibMEOS.th3index_in(str))
 
 """
-    as_binary(temp, variant)
+    as_binary(temp, endian)
 
 Return the Well-Known Binary (WKB) representation of a temporal value
 
 SQL: `asBinary`, `temporal_send`, `trgeometry_send`; C: `temporal_as_wkb`
 """
-as_binary(temp::TH3Index, variant::Integer=0) =
-    LibMEOS.temporal_as_wkb(temp, variant)
+as_binary(temp::TH3Index, endian::AbstractString="") =
+    LibMEOS.temporal_as_wkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(TH3Index, wkb)

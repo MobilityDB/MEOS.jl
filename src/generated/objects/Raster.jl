@@ -104,24 +104,24 @@ from_hexwkb(::Type{Raster}, hexwkb::AbstractString) =
     answered(wrap, LibMEOS.raster_from_hexwkb(hexwkb))
 
 """
-    as_binary(rast, variant)
+    as_binary(rast, endian)
 
 Return the Well-Known Binary (WKB) representation of a raster
 
 SQL: `asBinary`; C: `raster_as_wkb`
 """
-as_binary(rast::Raster, variant::Integer=0) =
-    LibMEOS.raster_as_wkb(rast, variant)
+as_binary(rast::Raster, endian::AbstractString="") =
+    LibMEOS.raster_as_wkb(rast, LibMEOS.wkb_variant_from_endian(endian))
 
 """
-    as_hexwkb(rast, variant)
+    as_hexwkb(rast, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a raster
 
 SQL: `asHexWKB`; C: `raster_as_hexwkb`
 """
-as_hexwkb(rast::Raster, variant::Integer=0) =
-    LibMEOS.raster_as_hexwkb(rast, variant)
+as_hexwkb(rast::Raster, endian::AbstractString="") =
+    LibMEOS.raster_as_hexwkb(rast, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     copy(rast)

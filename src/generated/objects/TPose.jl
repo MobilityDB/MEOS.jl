@@ -794,14 +794,14 @@ t_not_equal(temp::TPose, pose::Pose) =
     answered(wrap, LibMEOS.tne_tpose_pose(temp, pose))
 
 """
-    as_ewkb(temp, variant)
+    as_ewkb(temp, endian)
 
 Return the Extended Well-Known Binary (EWKB) representation of a spatiotemporal value
 
 SQL: `asEWKB`; C: `tspatial_as_ewkb`
 """
-as_ewkb(temp::TPose, variant::Integer) =
-    LibMEOS.tspatial_as_ewkb(temp, variant)
+as_ewkb(temp::TPose, endian::AbstractString="") =
+    LibMEOS.tspatial_as_ewkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_ewkb(TPose, wkb)
@@ -834,14 +834,14 @@ from_ewkt(::Type{TPose}, str::AbstractString) =
     answered(wrap, LibMEOS.tpose_in(str))
 
 """
-    as_hexewkb(temp, variant)
+    as_hexewkb(temp, endian)
 
 Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatiotemporal value
 
 SQL: `asHexEWKB`; C: `tspatial_as_hexewkb`
 """
-as_hexewkb(temp::TPose, variant::Integer) =
-    LibMEOS.tspatial_as_hexewkb(temp, variant)
+as_hexewkb(temp::TPose, endian::AbstractString="") =
+    LibMEOS.tspatial_as_hexewkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexewkb(TPose, hexwkb)
@@ -854,14 +854,14 @@ from_hexewkb(::Type{TPose}, hexwkb::AbstractString) =
     answered(wrap, LibMEOS.temporal_from_hexwkb(hexwkb))
 
 """
-    as_hexwkb(temp, variant)
+    as_hexwkb(temp, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal value
 
 SQL: `asHexWKB`; C: `temporal_as_hexwkb`
 """
-as_hexwkb(temp::TPose, variant::Integer=0) =
-    LibMEOS.temporal_as_hexwkb(temp, variant)
+as_hexwkb(temp::TPose, endian::AbstractString="") =
+    LibMEOS.temporal_as_hexwkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(TPose, hexwkb)
@@ -904,14 +904,14 @@ from_text(::Type{TPose}, str::AbstractString) =
     answered(wrap, LibMEOS.tpose_in(str))
 
 """
-    as_binary(temp, variant)
+    as_binary(temp, endian)
 
 Return the Well-Known Binary (WKB) representation of a temporal value
 
 SQL: `asBinary`, `temporal_send`, `trgeometry_send`; C: `temporal_as_wkb`
 """
-as_binary(temp::TPose, variant::Integer=0) =
-    LibMEOS.temporal_as_wkb(temp, variant)
+as_binary(temp::TPose, endian::AbstractString="") =
+    LibMEOS.temporal_as_wkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(TPose, wkb)

@@ -832,14 +832,14 @@ nad(temp1::TInt, temp2::TInt) =
     LibMEOS.nad_tint_tint(temp1, temp2)
 
 """
-    as_hexwkb(temp, variant)
+    as_hexwkb(temp, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal value
 
 SQL: `asHexWKB`; C: `temporal_as_hexwkb`
 """
-as_hexwkb(temp::TInt, variant::Integer=0) =
-    LibMEOS.temporal_as_hexwkb(temp, variant)
+as_hexwkb(temp::TInt, endian::AbstractString="") =
+    LibMEOS.temporal_as_hexwkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(TInt, hexwkb)
@@ -882,14 +882,14 @@ from_text(::Type{TInt}, str::AbstractString) =
     answered(wrap, LibMEOS.tint_in(str))
 
 """
-    as_binary(temp, variant)
+    as_binary(temp, endian)
 
 Return the Well-Known Binary (WKB) representation of a temporal value
 
 SQL: `asBinary`, `temporal_send`, `trgeometry_send`; C: `temporal_as_wkb`
 """
-as_binary(temp::TInt, variant::Integer=0) =
-    LibMEOS.temporal_as_wkb(temp, variant)
+as_binary(temp::TInt, endian::AbstractString="") =
+    LibMEOS.temporal_as_wkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(TInt, wkb)

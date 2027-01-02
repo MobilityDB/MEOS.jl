@@ -84,14 +84,14 @@ array_union(::Type{Geography}, gsarr::AbstractVector) =
     answered(wrap, LibMEOS.geog_array_union(gsarr))
 
 """
-    as_ewkb(gs, variant)
+    as_ewkb(gs, endian)
 
 Return the Extended Well-Known Binary (EWKB) representation of a geometry/geography
 
 SQL: `asEWKB`; C: `geo_as_ewkb`
 """
-as_ewkb(gs::Geography, variant::Integer=0) =
-    LibMEOS.geo_as_ewkb(gs, variant)
+as_ewkb(gs::Geography, endian::AbstractString="") =
+    LibMEOS.geo_as_ewkb(gs, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     as_ewkt(gs, maxdd)
@@ -104,24 +104,24 @@ as_ewkt(gs::Geography, maxdd::Integer=15) =
     LibMEOS.geo_as_ewkt(gs, maxdd)
 
 """
-    as_hexewkb(gs, variant)
+    as_hexewkb(gs, endian)
 
 Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a geometry/geography
 
 SQL: `asHexEWKB`; C: `geo_as_hexewkb`
 """
-as_hexewkb(gs::Geography, variant::Integer=0) =
-    LibMEOS.geo_as_hexewkb(gs, variant)
+as_hexewkb(gs::Geography, endian::AbstractString="") =
+    LibMEOS.geo_as_hexewkb(gs, LibMEOS.wkb_variant_from_endian(endian))
 
 """
-    as_hexwkb(gs, variant)
+    as_hexwkb(gs, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a geometry/geography
 
 SQL: `asHexWKB`; C: `geo_as_hexwkb`
 """
-as_hexwkb(gs::Geography, variant::Integer=0) =
-    LibMEOS.geo_as_hexwkb(gs, variant)
+as_hexwkb(gs::Geography, endian::AbstractString="") =
+    LibMEOS.geo_as_hexwkb(gs, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(Geography, hexwkb)
@@ -174,14 +174,14 @@ from_text(::Type{Geography}, ewkt::AbstractString) =
     answered(wrap, LibMEOS.geog_from_ewkt(ewkt))
 
 """
-    as_binary(gs, variant)
+    as_binary(gs, endian)
 
 Return the Well-Known Binary (WKB) representation of a geometry/geography
 
 SQL: `asBinary`; C: `geo_as_wkb`
 """
-as_binary(gs::Geography, variant::Integer=0) =
-    LibMEOS.geo_as_wkb(gs, variant)
+as_binary(gs::Geography, endian::AbstractString="") =
+    LibMEOS.geo_as_wkb(gs, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(Geography, wkb)

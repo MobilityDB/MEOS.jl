@@ -354,14 +354,14 @@ same_rid(s::BigIntSet, temp::TNPoint) =
     LibMEOS.same_rid_bigintset_tnpoint(s, temp)
 
 """
-    as_hexwkb(s, variant)
+    as_hexwkb(s, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a set
 
 SQL: `asHexWKB`; C: `set_as_hexwkb`
 """
-as_hexwkb(s::BigIntSet, variant::Integer=0) =
-    LibMEOS.set_as_hexwkb(s, variant)
+as_hexwkb(s::BigIntSet, endian::AbstractString="") =
+    LibMEOS.set_as_hexwkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(BigIntSet, hexwkb)
@@ -394,14 +394,14 @@ from_text(::Type{BigIntSet}, str::AbstractString) =
     answered(wrap, LibMEOS.bigintset_in(str))
 
 """
-    as_binary(s, variant)
+    as_binary(s, endian)
 
 Return the Well-Known Binary (WKB) representation of a set
 
 SQL: `asBinary`, `bigintset_send`, `cbufferset_send`, `dateset_send`, `floatset_send`, `geogset_send`, `geomset_send`, `h3indexset_send`, `intset_send`, `jsonbset_send`, `npointset_send`, `pcpatchset_send`, `pcpointset_send`, `posechainset_send`, `poseset_send`, `quadbinset_send`, `s2cellset_send`, `textset_send`, `tstzset_send`; C: `set_as_wkb`
 """
-as_binary(s::BigIntSet, variant::Integer=0) =
-    LibMEOS.set_as_wkb(s, variant)
+as_binary(s::BigIntSet, endian::AbstractString="") =
+    LibMEOS.set_as_wkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(BigIntSet, wkb)

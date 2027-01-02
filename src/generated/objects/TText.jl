@@ -432,14 +432,14 @@ t_concat(temp1::TText, temp2::TText) =
     answered(wrap, LibMEOS.textcat_ttext_ttext(temp1, temp2))
 
 """
-    as_hexwkb(temp, variant)
+    as_hexwkb(temp, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal value
 
 SQL: `asHexWKB`; C: `temporal_as_hexwkb`
 """
-as_hexwkb(temp::TText, variant::Integer=0) =
-    LibMEOS.temporal_as_hexwkb(temp, variant)
+as_hexwkb(temp::TText, endian::AbstractString="") =
+    LibMEOS.temporal_as_hexwkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(TText, hexwkb)
@@ -482,14 +482,14 @@ from_text(::Type{TText}, str::AbstractString) =
     answered(wrap, LibMEOS.ttext_in(str))
 
 """
-    as_binary(temp, variant)
+    as_binary(temp, endian)
 
 Return the Well-Known Binary (WKB) representation of a temporal value
 
 SQL: `asBinary`, `temporal_send`, `trgeometry_send`; C: `temporal_as_wkb`
 """
-as_binary(temp::TText, variant::Integer=0) =
-    LibMEOS.temporal_as_wkb(temp, variant)
+as_binary(temp::TText, endian::AbstractString="") =
+    LibMEOS.temporal_as_wkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(TText, wkb)

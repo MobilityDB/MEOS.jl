@@ -656,14 +656,14 @@ a_covers(gs::Geometry, temp::TRGeometry) =
     answered(truth, LibMEOS.acovers_geo_trgeometry(gs, temp))
 
 """
-    as_ewkb(gs, variant)
+    as_ewkb(gs, endian)
 
 Return the Extended Well-Known Binary (EWKB) representation of a geometry/geography
 
 SQL: `asEWKB`; C: `geo_as_ewkb`
 """
-as_ewkb(gs::Geometry, variant::Integer=0) =
-    LibMEOS.geo_as_ewkb(gs, variant)
+as_ewkb(gs::Geometry, endian::AbstractString="") =
+    LibMEOS.geo_as_ewkb(gs, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_ewkb(Geometry, wkb, srid)
@@ -686,24 +686,24 @@ as_ewkt(gs::Geometry, maxdd::Integer=15) =
     LibMEOS.geo_as_ewkt(gs, maxdd)
 
 """
-    as_hexewkb(gs, variant)
+    as_hexewkb(gs, endian)
 
 Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a geometry/geography
 
 SQL: `asHexEWKB`; C: `geo_as_hexewkb`
 """
-as_hexewkb(gs::Geometry, variant::Integer=0) =
-    LibMEOS.geo_as_hexewkb(gs, variant)
+as_hexewkb(gs::Geometry, endian::AbstractString="") =
+    LibMEOS.geo_as_hexewkb(gs, LibMEOS.wkb_variant_from_endian(endian))
 
 """
-    as_hexwkb(gs, variant)
+    as_hexwkb(gs, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a geometry/geography
 
 SQL: `asHexWKB`; C: `geo_as_hexwkb`
 """
-as_hexwkb(gs::Geometry, variant::Integer=0) =
-    LibMEOS.geo_as_hexwkb(gs, variant)
+as_hexwkb(gs::Geometry, endian::AbstractString="") =
+    LibMEOS.geo_as_hexwkb(gs, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(Geometry, hexwkb)
@@ -756,14 +756,14 @@ from_text(::Type{Geometry}, ewkt::AbstractString) =
     answered(wrap, LibMEOS.geom_from_ewkt(ewkt))
 
 """
-    as_binary(gs, variant)
+    as_binary(gs, endian)
 
 Return the Well-Known Binary (WKB) representation of a geometry/geography
 
 SQL: `asBinary`; C: `geo_as_wkb`
 """
-as_binary(gs::Geometry, variant::Integer=0) =
-    LibMEOS.geo_as_wkb(gs, variant)
+as_binary(gs::Geometry, endian::AbstractString="") =
+    LibMEOS.geo_as_wkb(gs, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(Geometry, wkb, srid)

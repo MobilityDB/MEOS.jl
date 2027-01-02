@@ -324,14 +324,14 @@ distance(ss::IntSpanSet, i::Integer) =
     LibMEOS.distance_spanset_int(ss, i)
 
 """
-    as_hexwkb(ss, variant)
+    as_hexwkb(ss, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span set
 
 SQL: `asHexWKB`; C: `spanset_as_hexwkb`
 """
-as_hexwkb(ss::IntSpanSet, variant::Integer=0) =
-    LibMEOS.spanset_as_hexwkb(ss, variant)
+as_hexwkb(ss::IntSpanSet, endian::AbstractString="") =
+    LibMEOS.spanset_as_hexwkb(ss, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(IntSpanSet, hexwkb)
@@ -364,14 +364,14 @@ from_text(::Type{IntSpanSet}, str::AbstractString) =
     answered(wrap, LibMEOS.intspanset_in(str))
 
 """
-    as_binary(ss, variant)
+    as_binary(ss, endian)
 
 Return the Well-Known Binary (WKB) representation of a span set
 
 SQL: `asBinary`, `bigintspanset_send`, `datespanset_send`, `floatspanset_send`, `intspanset_send`, `tstzspanset_send`; C: `spanset_as_wkb`
 """
-as_binary(ss::IntSpanSet, variant::Integer=0) =
-    LibMEOS.spanset_as_wkb(ss, variant)
+as_binary(ss::IntSpanSet, endian::AbstractString="") =
+    LibMEOS.spanset_as_wkb(ss, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(IntSpanSet, wkb)
