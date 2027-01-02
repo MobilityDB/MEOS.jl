@@ -108,6 +108,7 @@ given, which must then be one of MEOS.
 
 `nothing` is the answer where the catalog states that the function has none: a NULL pointer, a
 `false` beside a value written through a pointer, or a number that meets `shape.noAnswerTest`.
+In an array it is the number `arrayShape.nullElement` states.
 It is an argument where `shape.nullable` says that MEOS takes NULL, and a `MethodError` elsewhere.
 
 ## What is open

@@ -701,7 +701,7 @@ Return an array of integers specifying the cluster number assigned to the input 
 SQL: `clusterDBSCAN`; C: `geo_cluster_dbscan`
 """
 cluster_dbscan(::Type{Geo}, geoms::AbstractVector, tolerance::Real, minpoints::Integer) =
-    LibMEOS.geo_cluster_dbscan(geoms, tolerance, minpoints)
+    numbers(LibMEOS.geo_cluster_dbscan(geoms, tolerance, minpoints), 4294967295)
 
 """
     cluster_intersecting(Geo, geoms)

@@ -273,6 +273,11 @@ read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
         @test as_text(parts[3].tpose) == "{[Pose(POINT(4 4),0)@2001-01-05 00:00:00+00]}"
     end
 
+    @testset "The number that stands for NULL in an array answers nothing" begin
+        points = [parse(Geometry, text) for text in ("Point(0 0)", "Point(0 1)", "Point(9 9)")]
+        @test cluster_dbscan(Geo, points, 2, 2) == [0, 0, nothing]
+    end
+
     @testset "An array whose elements are the columns is one row" begin
         @test quaternion(parse(Pose, "Pose(Point Z(1 1 1), 0, 0, 0, 1)")) == (w = 0.0, x = 0.0, y = 0.0, z = 1.0)
         @test ypr(parse(Pose, "Pose(Point(1 1), 0.5)")) == (yaw = 0.5, pitch = 0.0, roll = 0.0)

@@ -97,6 +97,10 @@ answered(read, answers::AbstractVector) = [answered(read, answer) for answer in 
 answered(read::Tuple, answers::Tuple) = Base.map(answered, read, answers)
 answered(read::Tuple, ::Nothing) = nothing
 
+"The numbers of an array, `nothing` for the one that stands for NULL in SQL."
+numbers(answers::AbstractVector, null) = [number == null ? nothing : number for number in answers]
+numbers(::Nothing, null) = nothing
+
 "The answer of a predicate of MEOS, which is negative where it has none."
 truth(answer::Integer) = answer < 0 ? nothing : answer != 0
 
