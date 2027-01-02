@@ -66,14 +66,16 @@ jobs:
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           # Julia 1.10 carries a libcurl and a libssh2 that the PROJ of the system cannot
-          # use, so those of the system are loaded first, the two together.
-          LD_PRELOAD: ${{ matrix.julia == 'lts' && '/usr/lib/x86_64-linux-gnu/libssh2.so.1 /usr/lib/x86_64-linux-gnu/libcurl.so.4' || '' }}
+          # use, so those of the system are loaded first, the two together. The process of
+          # the tests alone loads them: Pkg downloads with the libcurl Julia is compiled for,
+          # and aborts with another one.
+          TEST_PRELOAD: ${{ matrix.julia == 'lts' && '/usr/lib/x86_64-linux-gnu/libssh2.so.1 /usr/lib/x86_64-linux-gnu/libcurl.so.4' || '' }}
           JULIA_NUM_THREADS: "4"
           TZ: UTC
         shell: bash
         run: |
           set -o pipefail
-          julia --project=. --color=no -e 'import Pkg; Pkg.test()' 2>&1 | tee test.log
+          julia --project=. --color=no -e 'import Pkg; ENV["LD_PRELOAD"] = ENV["TEST_PRELOAD"]; Pkg.test()' 2>&1 | tee test.log
 
       # Julia counts a skipped test as broken, in a column of its own of the summary.
       - name: Refuse a skipped test, and hold the number of tests

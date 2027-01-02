@@ -37,7 +37,8 @@ cannot use. Where loading MEOS fails with ``version `CURL_OPENSSL_4' not found``
 LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libssh2.so.1 /usr/lib/x86_64-linux-gnu/libcurl.so.4" julia
 ```
 
-Ubuntu 22.04 has no `libssh2` and needs `libcurl` alone. Julia 1.13 needs neither.
+Ubuntu 22.04 has no `libssh2` and needs `libcurl` alone. Julia 1.13 needs neither. Install packages in
+a session without `LD_PRELOAD`: the package manager of Julia 1.10 may abort with another `libcurl`.
 
 ## Use
 
