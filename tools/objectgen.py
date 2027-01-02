@@ -91,6 +91,10 @@ PREFIXES = {"ever": "`e_`: whether it holds at some time.", "always": "`a_`: whe
             "temporal": "`t_`: the answer at each time, a temporal Boolean."}
 
 
+# The file of the functions of the module, which no class has
+MODULE = "Module"
+
+
 class Method:
     """One method: its name, the type and the default of each argument, and its body."""
 
@@ -291,6 +295,11 @@ class ObjectLayer:
             if entry.get("otherClass") and len(names) > 1 - at:
                 kinds[names[1 - at]] = self.spelled(entry["otherClass"])
             static = None
+        elif entry.get("scope") == "module":
+            at = static = None
+            for n, types in self.stated_types(function, owner, snake(entry["ooName"]), kinds).items():
+                if len(types) == 1 and n not in arrays:
+                    kinds[n] = self.spelled(self.sql_class[next(iter(types))])
         else:
             # A C type is the one of many classes, so the SQL types tell which argument is
             # the value of the class: a constructor of it takes values of other ones
@@ -306,7 +315,7 @@ class ObjectLayer:
             for n in names[:at]:
                 if len(stated.get(n, ())) == 1:
                     kinds[n] = self.spelled(self.sql_class[next(iter(stated[n]))])
-        own = None if static else names[at]
+        own = None if at is None else names[at]
         for n in names:
             if n in shape.get("nullable", []) and n != own:
                 kinds[n] = f"Union{{{kinds[n]}, Nothing}}"
@@ -549,6 +558,11 @@ class ObjectLayer:
         nulls = {(s.get("arrayShape") or {}).get("nullElement") for s in self.signatures_of(function, owner, name)}
         if len(nulls) == 1 and None not in nulls and len(readers) == 1 and not any(readers):
             read = f"numbers({read}, {nulls.pop()})"
+        laid = [s.get("arrayShape") or {} for s in self.signatures_of(function, owner, name)]
+        if laid and all(lay.get("rowLength") and lay.get("nulls") and lay == laid[0] for lay in laid):
+            length = laid[0]["rowLength"]
+            arguments = ", ".join(identifier(n) for n in length["args"])
+            read = f"block({read}, LibMEOS.{length['call']}({arguments}))"
         if columns is None:
             columns = next((s["columns"] for s in self.signatures_of(function, owner, name) if s.get("columns")), None)
         if columns:
@@ -574,7 +588,9 @@ class ObjectLayer:
                 value += f".{identifier(column['field'])}"
                 struct = self.types.structs[bare(answer.values[at][2]["canonical"].replace("*", " "))]
                 held = next(f["canonical"] for f in struct["fields"] if f["name"] == column["field"])
-                if "*" in held:
+                if bare(held.replace("*", " ")) == "char":
+                    value = f"unsafe_string({value})"
+                elif "*" in held:
                     # The array releases the values its elements point to, so a row has a copy
                     value = f"wrap(LibMEOS.{self.copier(held)}({value}))"
             elif "element" in column:
@@ -1004,6 +1020,9 @@ class ObjectLayer:
         for owner in order:
             for entry in self.portable(owner):
                 self.add(owner, entry)
+        # A function whose first argument is no value of a class has the module for its place
+        for entry in self.model.get("functions") or []:
+            self.add(MODULE, entry)
         # The other order of an operator, where no function of its own answers it
         for owner, method, entry in self.second:
             if not any((method.name, s) in self.taken for s in method.signatures()):
@@ -1026,7 +1045,7 @@ class ObjectLayer:
         for methods in self.methods.values():
             for method in methods:
                 method.prefix = prefixes.get(method.name, "")
-        written = [owner for owner in order if self.methods.get(owner)]
+        written = [owner for owner in [*order, MODULE] if self.methods.get(owner)]
         return {
             "names": "".join(f"function {n} end\n" for n in names),
             "classes": self.gen_types(),

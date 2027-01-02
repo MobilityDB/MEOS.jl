@@ -94,6 +94,26 @@ cover_cells(cells::H3IndexSet, resolution::Integer) =
     answered(wrap, LibMEOS.h3indexset_cover_cells(cells, resolution))
 
 """
+    compact_cells(cells)
+
+Return the compacted representation of a set of H3 cells
+
+SQL: `compactCells`; C: `h3_compact_cells`
+"""
+compact_cells(cells::H3IndexSet) =
+    answered(wrap, LibMEOS.h3_compact_cells(cells))
+
+"""
+    uncompact_cells(cells, resolution)
+
+Return the uncompacted set of a set of H3 cells at a given resolution
+
+SQL: `uncompactCells`; C: `h3_uncompact_cells`
+"""
+uncompact_cells(cells::H3IndexSet, resolution::Integer) =
+    answered(wrap, LibMEOS.h3_uncompact_cells(cells, resolution))
+
+"""
     contained(cell, s)
 
 Return true if an H3 cell is contained in an H3 cell set

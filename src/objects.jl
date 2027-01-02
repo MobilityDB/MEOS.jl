@@ -134,6 +134,11 @@ by_rows(::Nothing, null) = nothing
 
 null_elements(block::AbstractMatrix) = [value === nothing for value in Base.vec(Base.permutedims(block))]
 
+"The block of rows that MEOS answers row by row, `nothing` where an element is NULL."
+block((values, nulls), columns) =
+    Base.permutedims(Base.reshape([null ? nothing : value for (value, null) in zip(values, nulls)], Int(columns), :))
+block(::Nothing, columns) = nothing
+
 side(block::AbstractMatrix, dimension) = Base.size(block, dimension)
 side(::Nothing, dimension) = 0
 

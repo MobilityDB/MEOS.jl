@@ -33,6 +33,7 @@ written(value::Bool, srid) = value ? "t" : "f"
 written(value::AbstractFloat, srid) = isinteger(value) && abs(value) < 1e15 ? string(Int(value)) : string(value)
 written(value::AbstractVector{UInt8}, srid) = "\\x" * bytes2hex(value)
 written(value::AbstractVector, srid) = "{" * join(written.(value, srid), ",") * "}"
+written(value::AbstractMatrix, srid) = "{" * join(written.(collect.(eachrow(value)), srid), ",") * "}"
 written(value::AbstractVector{<:NamedTuple}, srid) = join(written.(value, srid), " ")
 written(value::NamedTuple, srid) = "(" * join(written.(collect(value), srid), ",") * ")"
 written(box::LibMEOS.GBOX, srid) =
@@ -66,6 +67,11 @@ function same_text(answer, text)
     return left == right && all(isapprox.(x, y; rtol=BOUND))
 end
 
+# An answer that lists the versions of the libraries tells of the machine, so that their
+# names are compared
+const VERSIONS = r"^[\w-]+ \d+(\.\d+)+(, [\w-]+ \d+(\.\d+)+)+$"
+libraries(text) = [first(split(library)) for library in split(text, ", ")]
+
 "Whether a value is the answer of the manual."
 function answers(answer, value)
     answer = strip(replace(answer, "\n" => " ", r"^\(empty string\)$" => ""))
@@ -74,6 +80,8 @@ function answers(answer, value)
         number = tryparse(Float64, answer)
         return number !== nothing && isapprox(number, value; rtol=BOUND)
     end
+    value isa AbstractString && occursin(VERSIONS, answer) &&
+        return occursin(VERSIONS, value) && libraries(answer) == libraries(value)
     srid = occursin("SRID=", answer)
     same_text(answer, written(value, srid)) && return true
     # The rows of a function that answers several

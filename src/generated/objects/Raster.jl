@@ -393,7 +393,7 @@ Return the values of a raster band
 SQL: `dumpValues`; C: `raster_dump_values`
 """
 dump_values(rast::Raster, band::Integer, exclude_nodata::Bool=true) =
-    LibMEOS.raster_dump_values(rast, band, exclude_nodata)
+    block(LibMEOS.raster_dump_values(rast, band, exclude_nodata), LibMEOS.raster_width(rast))
 
 """
     pixel_as_points(rast, band, exclude_nodata)

@@ -239,6 +239,7 @@ read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
         path = dyn_time_warp_path(parse(TFloat, "{1@2001-01-01, 2@2001-01-02}"), parse(TFloat, "{1@2001-01-01, 2@2001-01-02}"))
         @test (path[1].i, path[1].j) isa Tuple{Integer, Integer}
         @test MEOS.by_rows([1 nothing; 3 4], 0) == [1, 0, 3, 4] && MEOS.null_elements([1 nothing; 3 4]) == [0, 1, 0, 0]
+        @test isequal(MEOS.block(([1, 2, 3, 4, 5, 6], Bool[0, 1, 0, 0, 0, 0]), Int32(3)), [1 nothing 3; 4 5 6])
     end
 
     @testset "An argument takes the type SQL states" begin

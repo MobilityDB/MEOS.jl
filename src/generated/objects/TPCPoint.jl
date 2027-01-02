@@ -226,6 +226,76 @@ pcid(temp::TPCPoint) =
     LibMEOS.tpcpoint_pcid(temp)
 
 """
+    transform(temp, pcid)
+
+Return a temporal point cloud value transformed into the schema of another pcid, which states the target SRID
+
+SQL: `transform`; C: `tpointcloud_transform`
+"""
+transform(temp::TPCPoint, pcid::Integer) =
+    answered(wrap, LibMEOS.tpointcloud_transform(temp, pcid))
+
+"""
+    tpcboxes(temp)
+
+Return an array of point cloud boxes from the instants or segments of a temporal point cloud value
+
+SQL: `tpcboxes`; C: `tpointcloud_tpcboxes`
+"""
+tpcboxes(temp::TPCPoint) =
+    answered(wrap, LibMEOS.tpointcloud_tpcboxes(temp))
+
+"""
+    split_n_tpcboxes(temp, box_count)
+
+Return an array of N point cloud boxes obtained by merging consecutive instants or segments of a temporal point cloud value
+
+SQL: `splitNTpcboxes`; C: `tpointcloud_split_n_tpcboxes`
+"""
+split_n_tpcboxes(temp::TPCPoint, box_count::Integer) =
+    answered(wrap, LibMEOS.tpointcloud_split_n_tpcboxes(temp, box_count))
+
+"""
+    split_each_n_tpcboxes(temp, elem_count)
+
+Return an array of point cloud boxes obtained by merging consecutive instants or segments of a temporal point cloud value
+
+SQL: `splitEachNTpcboxes`; C: `tpointcloud_split_each_n_tpcboxes`
+"""
+split_each_n_tpcboxes(temp::TPCPoint, elem_count::Integer) =
+    answered(wrap, LibMEOS.tpointcloud_split_each_n_tpcboxes(temp, elem_count))
+
+"""
+    merge_n_tpcboxes(temp, box_count)
+
+Return an array of N point cloud boxes obtained by merging the boxes of the consecutive instants or segments of a temporal point cloud value, each time the consecutive pair whose union adds the least size to theirs
+
+SQL: `mergeNTpcboxes`; C: `tpointcloud_merge_n_tpcboxes`
+"""
+merge_n_tpcboxes(temp::TPCPoint, box_count::Integer) =
+    answered(wrap, LibMEOS.tpointcloud_merge_n_tpcboxes(temp, box_count))
+
+"""
+    merge_query_tpcboxes(temp, query)
+
+Return an array of point cloud boxes obtained by merging the boxes of the consecutive instants or segments of a temporal point cloud value into those a query of the extents of a query box is expected to read least
+
+SQL: `mergeQueryTpcboxes`; C: `tpointcloud_merge_query_tpcboxes`
+"""
+merge_query_tpcboxes(temp::TPCPoint, query::TPCBox) =
+    answered(wrap, LibMEOS.tpointcloud_merge_query_tpcboxes(temp, query))
+
+"""
+    merge_each_n_tpcboxes(temp, elem_count)
+
+Return an array of point cloud boxes obtained by merging the boxes of the consecutive instants or segments of a temporal point cloud value, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them
+
+SQL: `mergeEachNTpcboxes`; C: `tpointcloud_merge_each_n_tpcboxes`
+"""
+merge_each_n_tpcboxes(temp::TPCPoint, elem_count::Integer) =
+    answered(wrap, LibMEOS.tpointcloud_merge_each_n_tpcboxes(temp, elem_count))
+
+"""
     e_equal(temp, pt)
 
 Return true if a temporal pgpointcloud point is ever equal to a pcpoint
@@ -392,6 +462,446 @@ nad(temp::TPCPoint, gs::Geometry) =
     LibMEOS.nad_tpcpoint_geo(temp, gs)
 
 """
+    adjacent(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is adjacent to a point cloud box
+
+SQL: `tpcboxAdjacent`; C: `adjacent_tpointcloud_tpcbox`
+"""
+adjacent(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.adjacent_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    adjacent(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is adjacent to the point cloud box of another one
+
+SQL: `tpcboxAdjacent`; C: `adjacent_tpointcloud_tpointcloud`
+"""
+adjacent(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.adjacent_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    contained(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is contained in a point cloud box
+
+SQL: `tpcboxContained`; C: `contained_tpointcloud_tpcbox`
+"""
+contained(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.contained_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    contained(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is contained in the point cloud box of another one
+
+SQL: `tpcboxContained`; C: `contained_tpointcloud_tpointcloud`
+"""
+contained(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.contained_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    contains(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud contains a point cloud box
+
+SQL: `tpcboxContains`; C: `contains_tpointcloud_tpcbox`
+"""
+contains(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.contains_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    contains(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud contains the point cloud box of another one
+
+SQL: `tpcboxContains`; C: `contains_tpointcloud_tpointcloud`
+"""
+contains(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.contains_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    overlaps(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud overlaps a point cloud box
+
+SQL: `tpcboxOverlaps`; C: `overlaps_tpointcloud_tpcbox`
+"""
+overlaps(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.overlaps_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    overlaps(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud overlaps the point cloud box of another one
+
+SQL: `tpcboxOverlaps`; C: `overlaps_tpointcloud_tpointcloud`
+"""
+overlaps(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.overlaps_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    same(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is equal in the common dimensions to a point cloud box
+
+SQL: `tpcboxSame`; C: `same_tpointcloud_tpcbox`
+"""
+same(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.same_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    same(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is equal in the common dimensions to the point cloud box of another one
+
+SQL: `tpcboxSame`; C: `same_tpointcloud_tpointcloud`
+"""
+same(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.same_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    left(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is to the left of a point cloud box
+
+SQL: `tpcboxLeft`; C: `left_tpointcloud_tpcbox`
+"""
+left(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.left_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    left(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is to the left of the one of another temporal point cloud
+
+SQL: `tpcboxLeft`; C: `left_tpointcloud_tpointcloud`
+"""
+left(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.left_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    overleft(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud does not extend to the right of a point cloud box
+
+SQL: `tpcboxOverleft`; C: `overleft_tpointcloud_tpcbox`
+"""
+overleft(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.overleft_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    overleft(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud does not extend to the right of the one of another temporal point cloud
+
+SQL: `tpcboxOverleft`; C: `overleft_tpointcloud_tpointcloud`
+"""
+overleft(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.overleft_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    right(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is to the right of a point cloud box
+
+SQL: `tpcboxRight`; C: `right_tpointcloud_tpcbox`
+"""
+right(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.right_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    right(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is to the right of the one of another temporal point cloud
+
+SQL: `tpcboxRight`; C: `right_tpointcloud_tpointcloud`
+"""
+right(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.right_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    overright(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud does not extend to the left of a point cloud box
+
+SQL: `tpcboxOverright`; C: `overright_tpointcloud_tpcbox`
+"""
+overright(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.overright_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    overright(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud does not extend to the left of the one of another temporal point cloud
+
+SQL: `tpcboxOverright`; C: `overright_tpointcloud_tpointcloud`
+"""
+overright(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.overright_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    below(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is below a point cloud box
+
+SQL: `tpcboxBelow`; C: `below_tpointcloud_tpcbox`
+"""
+below(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.below_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    below(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is below the one of another temporal point cloud
+
+SQL: `tpcboxBelow`; C: `below_tpointcloud_tpointcloud`
+"""
+below(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.below_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    overbelow(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud does not extend above a point cloud box
+
+SQL: `tpcboxOverbelow`; C: `overbelow_tpointcloud_tpcbox`
+"""
+overbelow(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.overbelow_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    overbelow(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud does not extend above the one of another temporal point cloud
+
+SQL: `tpcboxOverbelow`; C: `overbelow_tpointcloud_tpointcloud`
+"""
+overbelow(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.overbelow_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    above(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is above a point cloud box
+
+SQL: `tpcboxAbove`; C: `above_tpointcloud_tpcbox`
+"""
+above(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.above_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    above(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is above the one of another temporal point cloud
+
+SQL: `tpcboxAbove`; C: `above_tpointcloud_tpointcloud`
+"""
+above(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.above_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    overabove(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud does not extend below a point cloud box
+
+SQL: `tpcboxOverabove`; C: `overabove_tpointcloud_tpcbox`
+"""
+overabove(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.overabove_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    overabove(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud does not extend below the one of another temporal point cloud
+
+SQL: `tpcboxOverabove`; C: `overabove_tpointcloud_tpointcloud`
+"""
+overabove(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.overabove_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    front(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is in front of a point cloud box
+
+SQL: `tpcboxFront`; C: `front_tpointcloud_tpcbox`
+"""
+front(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.front_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    front(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is in front of the one of another temporal point cloud
+
+SQL: `tpcboxFront`; C: `front_tpointcloud_tpointcloud`
+"""
+front(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.front_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    overfront(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud does not extend to the back of a point cloud box
+
+SQL: `tpcboxOverfront`; C: `overfront_tpointcloud_tpcbox`
+"""
+overfront(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.overfront_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    overfront(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud does not extend to the back of the one of another temporal point cloud
+
+SQL: `tpcboxOverfront`; C: `overfront_tpointcloud_tpointcloud`
+"""
+overfront(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.overfront_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    back(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is at the back of a point cloud box
+
+SQL: `tpcboxBack`; C: `back_tpointcloud_tpcbox`
+"""
+back(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.back_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    back(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is at the back of the one of another temporal point cloud
+
+SQL: `tpcboxBack`; C: `back_tpointcloud_tpointcloud`
+"""
+back(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.back_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    overback(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud does not extend to the front of a point cloud box
+
+SQL: `tpcboxOverback`; C: `overback_tpointcloud_tpcbox`
+"""
+overback(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.overback_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    overback(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud does not extend to the front of the one of another temporal point cloud
+
+SQL: `tpcboxOverback`; C: `overback_tpointcloud_tpointcloud`
+"""
+overback(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.overback_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    before(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is before a point cloud box
+
+SQL: `tpcboxBefore`; C: `before_tpointcloud_tpcbox`
+"""
+before(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.before_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    before(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is before the one of another temporal point cloud
+
+SQL: `tpcboxBefore`; C: `before_tpointcloud_tpointcloud`
+"""
+before(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.before_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    overbefore(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is not after a point cloud box
+
+SQL: `tpcboxOverbefore`; C: `overbefore_tpointcloud_tpcbox`
+"""
+overbefore(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.overbefore_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    overbefore(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is not after the one of another temporal point cloud
+
+SQL: `tpcboxOverbefore`; C: `overbefore_tpointcloud_tpointcloud`
+"""
+overbefore(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.overbefore_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    after(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is after a point cloud box
+
+SQL: `tpcboxAfter`; C: `after_tpointcloud_tpcbox`
+"""
+after(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.after_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    after(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is after the one of another temporal point cloud
+
+SQL: `tpcboxAfter`; C: `after_tpointcloud_tpointcloud`
+"""
+after(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.after_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    overafter(temp, bbox)
+
+Return true if the point cloud box of a temporal point cloud is not before a point cloud box
+
+SQL: `tpcboxOverafter`; C: `overafter_tpointcloud_tpcbox`
+"""
+overafter(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.overafter_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    overafter(temp1, temp2)
+
+Return true if the point cloud box of a temporal point cloud is not before the one of another temporal point cloud
+
+SQL: `tpcboxOverafter`; C: `overafter_tpointcloud_tpointcloud`
+"""
+overafter(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.overafter_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
+    nad(temp, bbox)
+
+Return the nearest-approach distance between a temporal pointcloud value and a TPCBox
+
+SQL: `nearestApproachDistance`; C: `nad_tpointcloud_tpcbox`
+"""
+nad(temp::TPCPoint, bbox::TPCBox) =
+    LibMEOS.nad_tpointcloud_tpcbox(temp, bbox)
+
+"""
+    nad(temp1, temp2)
+
+Return the nearest-approach distance between two temporal pointcloud values
+
+SQL: `nearestApproachDistance`; C: `nad_tpointcloud_tpointcloud`
+"""
+nad(temp1::TPCPoint, temp2::TPCPoint) =
+    LibMEOS.nad_tpointcloud_tpointcloud(temp1, temp2)
+
+"""
     as_ewkb(temp, endian)
 
 Return the Extended Well-Known Binary (EWKB) representation of a spatiotemporal value
@@ -530,6 +1040,16 @@ SQL: `nearestApproachDistance`; C: `nad_tpcpoint_geo`
 """
 nad(gs::Geometry, temp::TPCPoint) =
     LibMEOS.nad_tpcpoint_geo(temp, gs)
+
+"""
+    nad(bbox, temp)
+
+Return the nearest-approach distance between a temporal pointcloud value and a TPCBox
+
+SQL: `nearestApproachDistance`; C: `nad_tpointcloud_tpcbox`
+"""
+nad(bbox::TPCBox, temp::TPCPoint) =
+    LibMEOS.nad_tpointcloud_tpcbox(temp, bbox)
 
 """
     a_contains(gs, temp)

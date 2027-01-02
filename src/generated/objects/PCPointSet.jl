@@ -74,6 +74,16 @@ values(s::PCPointSet) =
     answered(wrap, LibMEOS.pcpointset_values(s))
 
 """
+    transform(s, pcid)
+
+Return a point cloud set transformed into the schema of another pcid, which states the target SRID
+
+SQL: `transform`; C: `pointcloudset_transform`
+"""
+transform(s::PCPointSet, pcid::Integer) =
+    answered(wrap, LibMEOS.pointcloudset_transform(s, pcid))
+
+"""
     contains(s, pt)
 
 Return @p true if a set contains a pcpoint
