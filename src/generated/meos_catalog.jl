@@ -76,14 +76,27 @@ function meosoper_name(oper)
 end
 
 """
-    meosoper_from_string(name)
+    meosoper_find(str)
 
-Fetch the operator number from its name
+Return the operator whose name is a string, `UNKNOWN_OP` where MEOS has none of that name
 
-C: `MeosOper meosoper_from_string(const char *name)`
+C: `MeosOper meosoper_find(const char *str)`
 """
-function meosoper_from_string(name)
-    answer = @ccall libmeos.meosoper_from_string(name::Cstring)::MeosOper
+function meosoper_find(str)
+    answer = @ccall libmeos.meosoper_find(str::Cstring)::MeosOper
+    check_messages()
+    return answer
+end
+
+"""
+    meosoper_from_string(str)
+
+Return the operator whose name is a string, the inverse of #meosoper_name
+
+C: `MeosOper meosoper_from_string(const char *str)`
+"""
+function meosoper_from_string(str)
+    answer = @ccall libmeos.meosoper_from_string(str::Cstring)::MeosOper
     check_messages()
     return answer
 end
