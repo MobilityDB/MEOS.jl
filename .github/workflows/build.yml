@@ -83,13 +83,10 @@ jobs:
           set -o pipefail
           julia --project=. --color=no -e 'import Pkg; ENV["LD_PRELOAD"] = ENV["TEST_PRELOAD"]; Pkg.test()' 2>&1 | tee test.log
 
-      # Julia counts a skipped test as broken, in a column of its own of the summary.
+      # Julia counts a skipped test as broken. Raise the floor when the suite grows;
+      # lowering it belongs to the commit that removes the tests.
       - name: Refuse a skipped test, and hold the number of tests
-        run: |
-          if grep -q '^Test Summary:.*Broken' test.log; then
-            echo "::error::a test is skipped or broken"
-            exit 1
-          fi
-          passed=$(awk '$1 == "MEOS.jl" && $2 == "|" { print $3 }' test.log)
-          echo "${passed:-0} tests passed"
-          [ "${passed:-0}" -ge 2900 ]
+        uses: MobilityDB/MEOS-API/.github/actions/check-test-outcome@master
+        with:
+          log: test.log
+          min-tests: "2900"
