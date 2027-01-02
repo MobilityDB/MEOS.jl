@@ -270,6 +270,100 @@ from_binary(::Type{TGeomPoint}, wkb::AbstractVector) =
     answered(value_of(TGeomPoint), LibMEOS.temporal_from_wkb(wkb))
 
 """
+    expand_space(temp, d)
+
+Return a spatiotemporal box with the space bounds expanded/decreased by a double
+
+SQL: `expandSpace`; C: `tspatial_to_stbox`, `stbox_expand_space`
+"""
+expand_space(temp::TGeomPoint, d::Real) =
+    answered(wrap, LibMEOS.stbox_expand_space(LibMEOS.tspatial_to_stbox(temp), d))
+
+"""
+    space_tiles(temp, xsize, ysize, zsize, sorigin, border_inc)
+
+Return the spatial grid of a spatiotemporal box
+
+SQL: `spaceTiles`; C: `tspatial_to_stbox`, `stbox_space_tiles`
+"""
+space_tiles(temp::TGeomPoint, xsize::Real, ysize::Real, zsize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), border_inc::Bool=true) =
+    rows(LibMEOS.stbox_space_tiles(LibMEOS.tspatial_to_stbox(temp), xsize, ysize, zsize, sorigin, border_inc)) do i, item
+        (index = i, tile = answered(wrap, item))
+    end
+
+"""
+    space_tiles(temp, xsize, sorigin, border_inc)
+
+Return the spatial grid of a spatiotemporal box
+
+SQL: `spaceTiles`; C: `tspatial_to_stbox`, `stbox_space_tiles`
+"""
+space_tiles(temp::TGeomPoint, xsize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), border_inc::Bool=true) =
+    rows(LibMEOS.stbox_space_tiles(LibMEOS.tspatial_to_stbox(temp), xsize, 0, 0, sorigin, border_inc)) do i, item
+        (index = i, tile = answered(wrap, item))
+    end
+
+"""
+    space_tiles(temp, xsize, ysize, sorigin, border_inc)
+
+Return the spatial grid of a spatiotemporal box
+
+SQL: `spaceTiles`; C: `tspatial_to_stbox`, `stbox_space_tiles`
+"""
+space_tiles(temp::TGeomPoint, xsize::Real, ysize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), border_inc::Bool=true) =
+    rows(LibMEOS.stbox_space_tiles(LibMEOS.tspatial_to_stbox(temp), xsize, ysize, 0, sorigin, border_inc)) do i, item
+        (index = i, tile = answered(wrap, item))
+    end
+
+"""
+    space_time_tiles(temp, xsize, ysize, zsize, duration, sorigin, torigin, border_inc, zone)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `tspatial_to_stbox`, `stbox_space_time_tiles`
+"""
+space_time_tiles(temp::TGeomPoint, xsize::Real, ysize::Real, zsize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), border_inc::Bool=true, zone::AbstractString="UTC") =
+    rows(LibMEOS.stbox_space_time_tiles(LibMEOS.tspatial_to_stbox(temp), xsize, ysize, zsize, duration, sorigin, torigin, border_inc, texts(zone))) do i, item
+        (index = i, tile = answered(wrap, item))
+    end
+
+"""
+    space_time_tiles(temp, xsize, duration, sorigin, torigin, border_inc, zone)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `tspatial_to_stbox`, `stbox_space_time_tiles`
+"""
+space_time_tiles(temp::TGeomPoint, xsize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), border_inc::Bool=true, zone::AbstractString="UTC") =
+    rows(LibMEOS.stbox_space_time_tiles(LibMEOS.tspatial_to_stbox(temp), xsize, 0, 0, duration, sorigin, torigin, border_inc, texts(zone))) do i, item
+        (index = i, tile = answered(wrap, item))
+    end
+
+"""
+    space_time_tiles(temp, xsize, ysize, duration, sorigin, torigin, border_inc, zone)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `tspatial_to_stbox`, `stbox_space_time_tiles`
+"""
+space_time_tiles(temp::TGeomPoint, xsize::Real, ysize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), border_inc::Bool=true, zone::AbstractString="UTC") =
+    rows(LibMEOS.stbox_space_time_tiles(LibMEOS.tspatial_to_stbox(temp), xsize, ysize, 0, duration, sorigin, torigin, border_inc, texts(zone))) do i, item
+        (index = i, tile = answered(wrap, item))
+    end
+
+"""
+    time_tiles(temp, duration, torigin, border_inc, zone)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `timeTiles`; C: `tspatial_to_stbox`, `stbox_time_tiles`
+"""
+time_tiles(temp::TGeomPoint, duration::Interval, torigin::TimestampTz=from_text(TimestampTz, "-infinity"), border_inc::Bool=true, zone::AbstractString="UTC") =
+    rows(LibMEOS.stbox_time_tiles(LibMEOS.tspatial_to_stbox(temp), duration, torigin, border_inc, texts(zone))) do i, item
+        (index = i, tile = answered(wrap, item))
+    end
+
+"""
     extent(TGeomPoint, values)
 
 Transition function for temporal extent aggregation of spatiotemporal values

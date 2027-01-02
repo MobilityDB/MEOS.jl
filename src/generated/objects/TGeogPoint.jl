@@ -260,6 +260,28 @@ from_binary(::Type{TGeogPoint}, wkb::AbstractVector) =
     answered(value_of(TGeogPoint), LibMEOS.temporal_from_wkb(wkb))
 
 """
+    expand_space(temp, d)
+
+Return a spatiotemporal box with the space bounds expanded/decreased by a double
+
+SQL: `expandSpace`; C: `tspatial_to_stbox`, `stbox_expand_space`
+"""
+expand_space(temp::TGeogPoint, d::Real) =
+    answered(wrap, LibMEOS.stbox_expand_space(LibMEOS.tspatial_to_stbox(temp), d))
+
+"""
+    time_tiles(temp, duration, torigin, border_inc, zone)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `timeTiles`; C: `tspatial_to_stbox`, `stbox_time_tiles`
+"""
+time_tiles(temp::TGeogPoint, duration::Interval, torigin::TimestampTz=from_text(TimestampTz, "-infinity"), border_inc::Bool=true, zone::AbstractString="UTC") =
+    rows(LibMEOS.stbox_time_tiles(LibMEOS.tspatial_to_stbox(temp), duration, torigin, border_inc, texts(zone))) do i, item
+        (index = i, tile = answered(wrap, item))
+    end
+
+"""
     extent(TGeogPoint, values)
 
 Transition function for temporal extent aggregation of spatiotemporal values

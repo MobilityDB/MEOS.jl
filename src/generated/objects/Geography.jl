@@ -194,6 +194,16 @@ from_binary(::Type{Geography}, wkb::AbstractVector) =
     answered(value_of(Geography), LibMEOS.geog_from_ewkb(wkb))
 
 """
+    expand_space(gs, d)
+
+Return a spatiotemporal box with the space bounds expanded/decreased by a double
+
+SQL: `expandSpace`; C: `geo_to_stbox`, `stbox_expand_space`
+"""
+expand_space(gs::Geography, d::Real) =
+    answered(wrap, LibMEOS.stbox_expand_space(LibMEOS.geo_to_stbox(gs), d))
+
+"""
     set_union_agg(Geography, values)
 
 Transition function for set union aggregate of geometries/geographies

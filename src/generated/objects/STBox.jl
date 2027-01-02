@@ -3698,6 +3698,46 @@ from_text(::Type{STBox}, str::AbstractString) =
     answered(wrap, LibMEOS.stbox_in(str))
 
 """
+    stbox_t(STBox, t)
+
+Return a spatiotemporal box from the arguments
+
+SQL: `stboxT`; C: `timestamptz_to_span`, `stbox_make`
+"""
+stbox_t(::Type{STBox}, t::TimestampTz) =
+    answered(wrap, LibMEOS.stbox_make(false, false, false, 0, 0, 0, 0, 0, 0, 0, LibMEOS.timestamptz_to_span(t)))
+
+"""
+    stbox_xt(STBox, xmin, ymin, xmax, ymax, t, srid)
+
+Return a spatiotemporal box from the arguments
+
+SQL: `stboxXT`; C: `timestamptz_to_span`, `stbox_make`
+"""
+stbox_xt(::Type{STBox}, xmin::Real, ymin::Real, xmax::Real, ymax::Real, t::TimestampTz, srid::Integer=0) =
+    answered(wrap, LibMEOS.stbox_make(true, false, false, srid, xmin, xmax, ymin, ymax, 0, 0, LibMEOS.timestamptz_to_span(t)))
+
+"""
+    stbox_zt(STBox, xmin, ymin, zmin, xmax, ymax, zmax, t, srid)
+
+Return a spatiotemporal box from the arguments
+
+SQL: `stboxZT`; C: `timestamptz_to_span`, `stbox_make`
+"""
+stbox_zt(::Type{STBox}, xmin::Real, ymin::Real, zmin::Real, xmax::Real, ymax::Real, zmax::Real, t::TimestampTz, srid::Integer=0) =
+    answered(wrap, LibMEOS.stbox_make(true, true, false, srid, xmin, xmax, ymin, ymax, zmin, zmax, LibMEOS.timestamptz_to_span(t)))
+
+"""
+    geodstbox_zt(STBox, xmin, ymin, zmin, xmax, ymax, zmax, t, srid)
+
+Return a spatiotemporal box from the arguments
+
+SQL: `geodstboxZT`; C: `timestamptz_to_span`, `stbox_make`
+"""
+geodstbox_zt(::Type{STBox}, xmin::Real, ymin::Real, zmin::Real, xmax::Real, ymax::Real, zmax::Real, t::TimestampTz, srid::Integer=4326) =
+    answered(wrap, LibMEOS.stbox_make(true, true, true, srid, xmin, xmax, ymin, ymax, zmin, zmax, LibMEOS.timestamptz_to_span(t)))
+
+"""
     extent(STBox, values)
 
 Transition function for temporal extent aggregate of spatiotemporal boxes

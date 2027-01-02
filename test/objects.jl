@@ -253,6 +253,26 @@ read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
         @test string(cell) == "881fa44a81fffff@2001-01-01 00:00:00+00"
     end
 
+    @testset "A function composed of others" begin
+        pose = parse(TPose, "[Pose(Point(0 0),0)@2001-01-01, Pose(Point(4 4),0)@2001-01-05]")
+        area = parse(Geometry, "Polygon((1 1,1 2,2 2,2 1,1 1))")
+        # The cast of an argument, where the function called refuses the type itself
+        @test e_intersects(pose, area) && e_intersects(area, pose) && !a_intersects(pose, area)
+        @test e_dwithin(pose, area, 1.0) && !e_intersects(pose, parse(Geometry, "Point(9 9)"))
+        cell = parse(TQuadbin, "48a6227affffffff@2001-01-01")
+        @test e_intersects(cell, cell)
+        @test as_text(convex_hull(pose)) == "LINESTRING(0 0,4 4)"
+        # A value the composition states, and arguments gathered into an array
+        @test string(stbox_t(STBox, parse(TimestampTz, "2001-01-01"))) ==
+              "STBOX T([2001-01-01 00:00:00+00, 2001-01-01 00:00:00+00])"
+        @test hasmethod(make, Tuple{Type{PCPoint}, Int, Float64, Float64})
+        # The type of the argument is restored in the answer, in a row too
+        parts = space_split(pose, 2.0)
+        @test [as_text(row.point) for row in parts] == ["POINT(0 0)", "POINT(2 2)", "POINT(4 4)"]
+        @test all(row.tpose isa TPose for row in parts)
+        @test as_text(parts[3].tpose) == "{[Pose(POINT(4 4),0)@2001-01-05 00:00:00+00]}"
+    end
+
     @testset "An array whose elements are the columns is one row" begin
         @test quaternion(parse(Pose, "Pose(Point Z(1 1 1), 0, 0, 0, 1)")) == (w = 0.0, x = 0.0, y = 0.0, z = 1.0)
         @test ypr(parse(Pose, "Pose(Point(1 1), 0.5)")) == (yaw = 0.5, pitch = 0.0, roll = 0.0)

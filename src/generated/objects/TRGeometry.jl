@@ -1544,6 +1544,16 @@ shortest_line(temp2::TGeomPoint, temp1::TRGeometry) =
     answered(wrap, LibMEOS.shortestline_trgeometry_tpoint(temp1, temp2))
 
 """
+    expand_space(temp, d)
+
+Return a spatiotemporal box with the space bounds expanded/decreased by a double
+
+SQL: `expandSpace`; C: `tspatial_to_stbox`, `stbox_expand_space`
+"""
+expand_space(temp::TRGeometry, d::Real) =
+    answered(wrap, LibMEOS.stbox_expand_space(LibMEOS.tspatial_to_stbox(temp), d))
+
+"""
     t_count(TRGeometry, values)
 
 Transition function for temporal count aggregation
