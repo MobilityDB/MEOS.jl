@@ -44,6 +44,26 @@ make_gaps(::Type{TSequenceSet}, instants::AbstractVector, interp::Union{Abstract
     answered(wrap, LibMEOS.tsequenceset_make_gaps(instants, interp, maxt, maxdist))
 
 """
+    make_gaps(TSequenceSet, instants)
+
+Return a temporal sequence set from an array of temporal instants introducing gaps
+
+SQL: `tbigintSeqSetGaps`, `tboolSeqSetGaps`, `tcbufferSeqSetGaps`, `tfloatSeqSetGaps`, `tgeogpointSeqSetGaps`, `tgeographySeqSetGaps`, `tgeometrySeqSetGaps`, `tgeompointSeqSetGaps`, `th3indexSeqSetGaps`, `tintSeqSetGaps`, `tjsonbSeqSetGaps`, `tnpointSeqSetGaps`, `tposeSeqSetGaps`, `tposechainSeqSetGaps`, `tquadbinSeqSetGaps`, `trgeometrySeqSetGaps`, `ts2cellSeqSetGaps`, `ttextSeqSetGaps`; C: `tsequenceset_make_gaps`
+"""
+make_gaps(::Type{TSequenceSet}, instants::AbstractVector) =
+    make_gaps(TSequenceSet, instants, LibMEOS.STEP, nothing, -1.0)
+
+"""
+    make_gaps(TSequenceSet, instants, maxt)
+
+Return a temporal sequence set from an array of temporal instants introducing gaps
+
+SQL: `tbigintSeqSetGaps`, `tboolSeqSetGaps`, `tcbufferSeqSetGaps`, `tfloatSeqSetGaps`, `tgeogpointSeqSetGaps`, `tgeographySeqSetGaps`, `tgeometrySeqSetGaps`, `tgeompointSeqSetGaps`, `th3indexSeqSetGaps`, `tintSeqSetGaps`, `tjsonbSeqSetGaps`, `tnpointSeqSetGaps`, `tposeSeqSetGaps`, `tposechainSeqSetGaps`, `tquadbinSeqSetGaps`, `trgeometrySeqSetGaps`, `ts2cellSeqSetGaps`, `ttextSeqSetGaps`; C: `tsequenceset_make_gaps`
+"""
+make_gaps(::Type{TSequenceSet}, instants::AbstractVector, maxt::Union{Interval, Nothing}) =
+    make_gaps(TSequenceSet, instants, LibMEOS.STEP, maxt, -1.0)
+
+"""
     make_gaps(TSequenceSet, instants, maxt, maxdist)
 
 Return a temporal sequence set from an array of temporal instants introducing gaps
@@ -132,6 +152,26 @@ SQL: `tbigintSeqSetGaps`, `tboolSeqSetGaps`, `tcbufferSeqSetGaps`, `tfloatSeqSet
 """
 make_gaps(::Type{TSequenceSet}, instants::AbstractVector{<:TRGeometry}, maxt::Union{Interval, Nothing}, maxdist::Real) =
     make_gaps(TSequenceSet, instants, "linear", maxt, maxdist)
+
+"""
+    make_gaps(TSequenceSet, instants, maxt, maxdist)
+
+Return a temporal sequence set from an array of temporal instants introducing gaps
+
+SQL: `tbigintSeqSetGaps`, `tboolSeqSetGaps`, `tcbufferSeqSetGaps`, `tfloatSeqSetGaps`, `tgeogpointSeqSetGaps`, `tgeographySeqSetGaps`, `tgeometrySeqSetGaps`, `tgeompointSeqSetGaps`, `th3indexSeqSetGaps`, `tintSeqSetGaps`, `tjsonbSeqSetGaps`, `tnpointSeqSetGaps`, `tposeSeqSetGaps`, `tposechainSeqSetGaps`, `tquadbinSeqSetGaps`, `trgeometrySeqSetGaps`, `ts2cellSeqSetGaps`, `ttextSeqSetGaps`; C: `tsequenceset_make_gaps`
+"""
+make_gaps(::Type{TSequenceSet}, instants::AbstractVector{<:TInt}, maxt::Union{Interval, Nothing}, maxdist::Real) =
+    make_gaps(TSequenceSet, instants, LibMEOS.STEP, maxt, maxdist)
+
+"""
+    make_gaps(TSequenceSet, instants, maxt, maxdist)
+
+Return a temporal sequence set from an array of temporal instants introducing gaps
+
+SQL: `tbigintSeqSetGaps`, `tboolSeqSetGaps`, `tcbufferSeqSetGaps`, `tfloatSeqSetGaps`, `tgeogpointSeqSetGaps`, `tgeographySeqSetGaps`, `tgeometrySeqSetGaps`, `tgeompointSeqSetGaps`, `th3indexSeqSetGaps`, `tintSeqSetGaps`, `tjsonbSeqSetGaps`, `tnpointSeqSetGaps`, `tposeSeqSetGaps`, `tposechainSeqSetGaps`, `tquadbinSeqSetGaps`, `trgeometrySeqSetGaps`, `ts2cellSeqSetGaps`, `ttextSeqSetGaps`; C: `tsequenceset_make_gaps`
+"""
+make_gaps(::Type{TSequenceSet}, instants::AbstractVector{<:TBigInt}, maxt::Union{Interval, Nothing}, maxdist::Real) =
+    make_gaps(TSequenceSet, instants, LibMEOS.STEP, maxt, maxdist)
 
 """
     make_gaps(TSequenceSet, instants, maxt, maxdist)

@@ -400,7 +400,9 @@ class ObjectLayer:
                 return {}
             for n, sql_type in zip(order, signature["args"]):
                 out[n].add(sql_type)
-        return {n: types for n, types in out.items() if types <= set(self.sql_class)}
+        # SQL writes an enum as text, where the method takes its value as well (#kind)
+        enums = {p["name"] for p in function["params"] if p["canonical"] in self.enums}
+        return {n: types for n, types in out.items() if types <= set(self.sql_class) and n not in enums}
 
     def literal(self, text: str, sql_type: str, kind: str) -> str | None:
         """The default a SQL signature states for an argument, in Julia."""

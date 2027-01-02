@@ -40,5 +40,5 @@ Return a temporal float sequence from a float and a timestamptz span
 
 SQL: `tfloat`; C: `tfloatseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TFloatSeq}, d::Real, s::TsTzSpan, interp::AbstractString="linear") =
+from_base_tstzspan(::Type{TFloatSeq}, d::Real, s::TsTzSpan, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
     answered(wrap, LibMEOS.tfloatseq_from_base_tstzspan(d, s, interp))
