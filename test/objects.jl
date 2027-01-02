@@ -273,6 +273,26 @@ read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
         @test as_text(parts[3].tpose) == "{[Pose(POINT(4 4),0)@2001-01-05 00:00:00+00]}"
     end
 
+    @testset "Each SQL signature is a call" begin
+        point = parse(TGeomPoint, "[Point(0 0)@2001-01-01, Point(4 0)@2001-01-05]")
+        @test [as_text(row.point) for row in space_split(point, 2.0)] == ["POINT(0 0)", "POINT(2 0)", "POINT(4 0)"]
+        @test space_boxes(point, 2.0) == space_boxes(point, 2.0, 0, 0)
+        @test as_text(scale(parse(Geometry, "Point(1 2)"), 2, 3)) == "POINT(2 6)"
+        @test string(make(STBox, 1, 2, 3, 4)) == "STBOX X((1,3),(2,4))"
+        # The value of the others depends on the type
+        crs(value) = occursin("\"crs\"", as_geo_json(value))
+        @test crs(parse(Geometry, "SRID=3812;Point(1 2)")) && !crs(parse(Geography, "Point(1 2)"))
+        float, int = parse(TFloat, "2@2001-01-02"), parse(TInt, "2@2001-01-02")
+        @test string(append_tinstant(parse(TFloat, "1@2001-01-01"), float)) ==
+              "[1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00]"
+        @test string(append_tinstant(parse(TInt, "1@2001-01-01"), int)) ==
+              "[1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00]"
+        @test as_tsequence(float) isa TFloatSeq
+        # The time at a place, and the place alone
+        halted = parse(TGeomPoint, "[Point(0 0)@2001-01-01, Point(0 0)@2001-01-03, Point(9 9)@2001-01-04]")
+        @test stops(halted, from_text(Interval, "1 day")) == stops(halted, 0.0, from_text(Interval, "1 day"))
+    end
+
     @testset "The number that stands for NULL in an array answers nothing" begin
         points = [parse(Geometry, text) for text in ("Point(0 0)", "Point(0 1)", "Point(9 9)")]
         @test cluster_dbscan(Geo, points, 2, 2) == [0, 0, nothing]

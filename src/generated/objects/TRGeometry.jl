@@ -1544,6 +1544,226 @@ shortest_line(temp2::TGeomPoint, temp1::TRGeometry) =
     answered(wrap, LibMEOS.shortestline_trgeometry_tpoint(temp1, temp2))
 
 """
+    space_boxes(temp, xsize)
+
+Spatial and spatiotemporal grid tiling for temporal rigid geometries
+
+SQL: `spaceBoxes`; C: `trgeometry_space_boxes`
+"""
+space_boxes(temp::TRGeometry, xsize::Real) =
+    space_boxes(temp, xsize, 0, 0, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_boxes(temp, xsize, sorigin)
+
+Spatial and spatiotemporal grid tiling for temporal rigid geometries
+
+SQL: `spaceBoxes`; C: `trgeometry_space_boxes`
+"""
+space_boxes(temp::TRGeometry, xsize::Real, sorigin::Geo) =
+    space_boxes(temp, xsize, 0, 0, sorigin, true, true)
+
+"""
+    space_boxes(temp, xsize, sorigin, bitmatrix)
+
+Spatial and spatiotemporal grid tiling for temporal rigid geometries
+
+SQL: `spaceBoxes`; C: `trgeometry_space_boxes`
+"""
+space_boxes(temp::TRGeometry, xsize::Real, sorigin::Geo, bitmatrix::Bool) =
+    space_boxes(temp, xsize, 0, 0, sorigin, bitmatrix, true)
+
+"""
+    space_boxes(temp, xsize, sorigin, bitmatrix, border_inc)
+
+Spatial and spatiotemporal grid tiling for temporal rigid geometries
+
+SQL: `spaceBoxes`; C: `trgeometry_space_boxes`
+"""
+space_boxes(temp::TRGeometry, xsize::Real, sorigin::Geo, bitmatrix::Bool, border_inc::Bool) =
+    space_boxes(temp, xsize, 0, 0, sorigin, bitmatrix, border_inc)
+
+"""
+    space_boxes(temp, xsize, ysize)
+
+Spatial and spatiotemporal grid tiling for temporal rigid geometries
+
+SQL: `spaceBoxes`; C: `trgeometry_space_boxes`
+"""
+space_boxes(temp::TRGeometry, xsize::Real, ysize::Real) =
+    space_boxes(temp, xsize, ysize, 0, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_boxes(temp, xsize, ysize, sorigin)
+
+Spatial and spatiotemporal grid tiling for temporal rigid geometries
+
+SQL: `spaceBoxes`; C: `trgeometry_space_boxes`
+"""
+space_boxes(temp::TRGeometry, xsize::Real, ysize::Real, sorigin::Geo) =
+    space_boxes(temp, xsize, ysize, 0, sorigin, true, true)
+
+"""
+    space_boxes(temp, xsize, ysize, sorigin, bitmatrix)
+
+Spatial and spatiotemporal grid tiling for temporal rigid geometries
+
+SQL: `spaceBoxes`; C: `trgeometry_space_boxes`
+"""
+space_boxes(temp::TRGeometry, xsize::Real, ysize::Real, sorigin::Geo, bitmatrix::Bool) =
+    space_boxes(temp, xsize, ysize, 0, sorigin, bitmatrix, true)
+
+"""
+    space_boxes(temp, xsize, ysize, sorigin, bitmatrix, border_inc)
+
+Spatial and spatiotemporal grid tiling for temporal rigid geometries
+
+SQL: `spaceBoxes`; C: `trgeometry_space_boxes`
+"""
+space_boxes(temp::TRGeometry, xsize::Real, ysize::Real, sorigin::Geo, bitmatrix::Bool, border_inc::Bool) =
+    space_boxes(temp, xsize, ysize, 0, sorigin, bitmatrix, border_inc)
+
+"""
+    space_time_boxes(temp, xsize, duration)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, duration::Interval) =
+    space_time_boxes(temp, xsize, 0, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, duration::Interval, sorigin::Geo) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin, torigin)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, torigin, true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin, torigin, bitmatrix)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, torigin, bitmatrix, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin, torigin, bitmatrix, border_inc)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, torigin, bitmatrix, border_inc, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool, zone::AbstractString) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, ysize::Real, duration::Interval) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin, torigin)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, torigin, true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix, border_inc)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, border_inc, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
+
+SQL: `spaceTimeBoxes`; C: `trgeometry_space_time_boxes`
+"""
+space_time_boxes(temp::TRGeometry, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool, zone::AbstractString) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+"""
+    as_tsequence(temp)
+
+Return a temporal rigid geometry transformed to a temporal sequence
+
+SQL: `trgeometrySeq`; C: `trgeometry_as_tsequence`
+"""
+as_tsequence(temp::TRGeometry) =
+    as_tsequence(temp, LibMEOS.INTERP_NONE)
+
+"""
+    as_tsequenceset(temp)
+
+Return a temporal rigid geometry transformed to a temporal sequence set
+
+SQL: `trgeometrySeqSet`; C: `trgeometry_as_tsequenceset`
+"""
+as_tsequenceset(temp::TRGeometry) =
+    as_tsequenceset(temp, LibMEOS.INTERP_NONE)
+
+"""
     expand_space(temp, d)
 
 Return a spatiotemporal box with the space bounds expanded/decreased by a double

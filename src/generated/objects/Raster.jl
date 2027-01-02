@@ -1014,6 +1014,458 @@ sub(rast1::Raster, rast2::Raster) =
     answered(wrap, LibMEOS.sub_raster_raster(rast1, rast2))
 
 """
+    clip(rast, gs)
+
+Return a raster keeping the pixels of another that a geometry covers
+
+SQL: `clip`; C: `raster_clip`
+"""
+clip(rast::Raster, gs::Geo) =
+    clip(rast, nothing, gs, nothing, true, false)
+
+"""
+    clip(rast, gs, crop)
+
+Return a raster keeping the pixels of another that a geometry covers
+
+SQL: `clip`; C: `raster_clip`
+"""
+clip(rast::Raster, gs::Geo, crop::Bool) =
+    clip(rast, nothing, gs, nothing, crop, false)
+
+"""
+    clip(rast, gs, crop, touched)
+
+Return a raster keeping the pixels of another that a geometry covers
+
+SQL: `clip`; C: `raster_clip`
+"""
+clip(rast::Raster, gs::Geo, crop::Bool, touched::Bool) =
+    clip(rast, nothing, gs, nothing, crop, touched)
+
+"""
+    value_count(rast)
+
+Return the number of pixels of a raster band holding each value
+
+SQL: `valueCount`, `valuePercent`; C: `raster_value_count`
+"""
+value_count(rast::Raster) =
+    value_count(rast, 1, true, nothing, 0)
+
+"""
+    value_count(rast, band)
+
+Return the number of pixels of a raster band holding each value
+
+SQL: `valueCount`, `valuePercent`; C: `raster_value_count`
+"""
+value_count(rast::Raster, band::Integer) =
+    value_count(rast, band, true, nothing, 0)
+
+"""
+    value_count(rast, band, exclude_nodata)
+
+Return the number of pixels of a raster band holding each value
+
+SQL: `valueCount`, `valuePercent`; C: `raster_value_count`
+"""
+value_count(rast::Raster, band::Integer, exclude_nodata::Bool) =
+    value_count(rast, band, exclude_nodata, nothing, 0)
+
+"""
+    value_count(rast, band, searchvalues)
+
+Return the number of pixels of a raster band holding each value
+
+SQL: `valueCount`, `valuePercent`; C: `raster_value_count`
+"""
+value_count(rast::Raster, band::Integer, searchvalues::Union{AbstractVector, Nothing}) =
+    value_count(rast, band, true, searchvalues, 0)
+
+"""
+    value_count(rast, band, searchvalues, roundto)
+
+Return the number of pixels of a raster band holding each value
+
+SQL: `valueCount`, `valuePercent`; C: `raster_value_count`
+"""
+value_count(rast::Raster, band::Integer, searchvalues::Union{AbstractVector, Nothing}, roundto::Real) =
+    value_count(rast, band, true, searchvalues, roundto)
+
+"""
+    value_count(rast, searchvalues)
+
+Return the number of pixels of a raster band holding each value
+
+SQL: `valueCount`, `valuePercent`; C: `raster_value_count`
+"""
+value_count(rast::Raster, searchvalues::Union{AbstractVector, Nothing}) =
+    value_count(rast, 1, true, searchvalues, 0)
+
+"""
+    value_count(rast, searchvalues, roundto)
+
+Return the number of pixels of a raster band holding each value
+
+SQL: `valueCount`, `valuePercent`; C: `raster_value_count`
+"""
+value_count(rast::Raster, searchvalues::Union{AbstractVector, Nothing}, roundto::Real) =
+    value_count(rast, 1, true, searchvalues, roundto)
+
+"""
+    value_count_value(rast, band, searchvalue)
+
+Return the number of pixels of a raster band holding a value
+
+SQL: `valueCount`; C: `raster_value_count_value`
+"""
+value_count_value(rast::Raster, band::Integer, searchvalue::Real) =
+    value_count_value(rast, band, true, searchvalue, 0)
+
+"""
+    value_count_value(rast, band, searchvalue, roundto)
+
+Return the number of pixels of a raster band holding a value
+
+SQL: `valueCount`; C: `raster_value_count_value`
+"""
+value_count_value(rast::Raster, band::Integer, searchvalue::Real, roundto::Real) =
+    value_count_value(rast, band, true, searchvalue, roundto)
+
+"""
+    value_count_value(rast, searchvalue)
+
+Return the number of pixels of a raster band holding a value
+
+SQL: `valueCount`; C: `raster_value_count_value`
+"""
+value_count_value(rast::Raster, searchvalue::Real) =
+    value_count_value(rast, 1, true, searchvalue, 0)
+
+"""
+    value_count_value(rast, searchvalue, roundto)
+
+Return the number of pixels of a raster band holding a value
+
+SQL: `valueCount`; C: `raster_value_count_value`
+"""
+value_count_value(rast::Raster, searchvalue::Real, roundto::Real) =
+    value_count_value(rast, 1, true, searchvalue, roundto)
+
+"""
+    value_percent_value(rast, band, searchvalue)
+
+Return the share of the pixels of a raster band holding a value
+
+SQL: `valuePercent`; C: `raster_value_percent_value`
+"""
+value_percent_value(rast::Raster, band::Integer, searchvalue::Real) =
+    value_percent_value(rast, band, true, searchvalue, 0)
+
+"""
+    value_percent_value(rast, band, searchvalue, roundto)
+
+Return the share of the pixels of a raster band holding a value
+
+SQL: `valuePercent`; C: `raster_value_percent_value`
+"""
+value_percent_value(rast::Raster, band::Integer, searchvalue::Real, roundto::Real) =
+    value_percent_value(rast, band, true, searchvalue, roundto)
+
+"""
+    value_percent_value(rast, searchvalue)
+
+Return the share of the pixels of a raster band holding a value
+
+SQL: `valuePercent`; C: `raster_value_percent_value`
+"""
+value_percent_value(rast::Raster, searchvalue::Real) =
+    value_percent_value(rast, 1, true, searchvalue, 0)
+
+"""
+    value_percent_value(rast, searchvalue, roundto)
+
+Return the share of the pixels of a raster band holding a value
+
+SQL: `valuePercent`; C: `raster_value_percent_value`
+"""
+value_percent_value(rast::Raster, searchvalue::Real, roundto::Real) =
+    value_percent_value(rast, 1, true, searchvalue, roundto)
+
+"""
+    slope(rast)
+
+Return the slope of a raster band, pixel by pixel
+
+SQL: `slope`; C: `raster_slope`
+"""
+slope(rast::Raster) =
+    slope(rast, 1, nothing, "32BF", "DEGREES", 1.0, false)
+
+"""
+    slope(rast, band)
+
+Return the slope of a raster band, pixel by pixel
+
+SQL: `slope`; C: `raster_slope`
+"""
+slope(rast::Raster, band::Integer) =
+    slope(rast, band, nothing, "32BF", "DEGREES", 1.0, false)
+
+"""
+    slope(rast, band, pixeltype)
+
+Return the slope of a raster band, pixel by pixel
+
+SQL: `slope`; C: `raster_slope`
+"""
+slope(rast::Raster, band::Integer, pixeltype::AbstractString) =
+    slope(rast, band, nothing, pixeltype, "DEGREES", 1.0, false)
+
+"""
+    slope(rast, band, pixeltype, units)
+
+Return the slope of a raster band, pixel by pixel
+
+SQL: `slope`; C: `raster_slope`
+"""
+slope(rast::Raster, band::Integer, pixeltype::AbstractString, units::AbstractString) =
+    slope(rast, band, nothing, pixeltype, units, 1.0, false)
+
+"""
+    slope(rast, band, pixeltype, units, scale)
+
+Return the slope of a raster band, pixel by pixel
+
+SQL: `slope`; C: `raster_slope`
+"""
+slope(rast::Raster, band::Integer, pixeltype::AbstractString, units::AbstractString, scale::Real) =
+    slope(rast, band, nothing, pixeltype, units, scale, false)
+
+"""
+    slope(rast, band, pixeltype, units, scale, interpolate_nodata)
+
+Return the slope of a raster band, pixel by pixel
+
+SQL: `slope`; C: `raster_slope`
+"""
+slope(rast::Raster, band::Integer, pixeltype::AbstractString, units::AbstractString, scale::Real, interpolate_nodata::Bool) =
+    slope(rast, band, nothing, pixeltype, units, scale, interpolate_nodata)
+
+"""
+    tpi(rast)
+
+Return the topographic position index of a raster band
+
+SQL: `tpi`; C: `raster_tpi`
+"""
+tpi(rast::Raster) =
+    tpi(rast, 1, nothing, "32BF", false)
+
+"""
+    tpi(rast, band)
+
+Return the topographic position index of a raster band
+
+SQL: `tpi`; C: `raster_tpi`
+"""
+tpi(rast::Raster, band::Integer) =
+    tpi(rast, band, nothing, "32BF", false)
+
+"""
+    tpi(rast, band, pixeltype)
+
+Return the topographic position index of a raster band
+
+SQL: `tpi`; C: `raster_tpi`
+"""
+tpi(rast::Raster, band::Integer, pixeltype::AbstractString) =
+    tpi(rast, band, nothing, pixeltype, false)
+
+"""
+    tpi(rast, band, pixeltype, interpolate_nodata)
+
+Return the topographic position index of a raster band
+
+SQL: `tpi`; C: `raster_tpi`
+"""
+tpi(rast::Raster, band::Integer, pixeltype::AbstractString, interpolate_nodata::Bool) =
+    tpi(rast, band, nothing, pixeltype, interpolate_nodata)
+
+"""
+    tri(rast)
+
+Return the terrain ruggedness index of a raster band, pixel by pixel
+
+SQL: `tri`; C: `raster_tri`
+"""
+tri(rast::Raster) =
+    tri(rast, 1, nothing, "32BF", false)
+
+"""
+    tri(rast, band)
+
+Return the terrain ruggedness index of a raster band, pixel by pixel
+
+SQL: `tri`; C: `raster_tri`
+"""
+tri(rast::Raster, band::Integer) =
+    tri(rast, band, nothing, "32BF", false)
+
+"""
+    tri(rast, band, pixeltype)
+
+Return the terrain ruggedness index of a raster band, pixel by pixel
+
+SQL: `tri`; C: `raster_tri`
+"""
+tri(rast::Raster, band::Integer, pixeltype::AbstractString) =
+    tri(rast, band, nothing, pixeltype, false)
+
+"""
+    tri(rast, band, pixeltype, interpolate_nodata)
+
+Return the terrain ruggedness index of a raster band, pixel by pixel
+
+SQL: `tri`; C: `raster_tri`
+"""
+tri(rast::Raster, band::Integer, pixeltype::AbstractString, interpolate_nodata::Bool) =
+    tri(rast, band, nothing, pixeltype, interpolate_nodata)
+
+"""
+    at_value(traj, rast, vspan)
+
+Return the instants of a trajectory where the sampled raster pixel value falls inside a float span
+
+SQL: `atRasterValue`; C: `raster_at_value`
+"""
+at_value(traj::TGeomPoint, rast::Raster, vspan::Span) =
+    at_value(traj, rast, 1, vspan)
+
+"""
+    minus_value(traj, rast, vspan)
+
+Return the instants of a trajectory where the sampled raster pixel value falls outside a float span
+
+SQL: `minusRasterValue`; C: `raster_minus_value`
+"""
+minus_value(traj::TGeomPoint, rast::Raster, vspan::Span) =
+    minus_value(traj, rast, 1, vspan)
+
+"""
+    e_value(traj, rast, vspan)
+
+Return true if a trajectory ever samples a raster pixel value inside a float span
+
+`e_`: whether it holds at some time.
+
+SQL: `eRasterValue`; C: `eraster_value`
+"""
+e_value(traj::TGeomPoint, rast::Raster, vspan::Span) =
+    e_value(traj, rast, 1, vspan)
+
+"""
+    a_value(traj, rast, vspan)
+
+Return true if every instant of a trajectory that falls inside a raster samples a pixel value inside a float span
+
+`a_`: whether it holds at every time.
+
+SQL: `aRasterValue`; C: `araster_value`
+"""
+a_value(traj::TGeomPoint, rast::Raster, vspan::Span) =
+    a_value(traj, rast, 1, vspan)
+
+"""
+    at_value_gdal(Raster, traj, path, vspan)
+
+Return the instants of a trajectory where the raster pixel value, read through GDAL, falls inside a float span
+
+SQL: `atRasterValue`; C: `raster_at_value_gdal`
+"""
+at_value_gdal(::Type{Raster}, traj::TGeomPoint, path::AbstractString, vspan::FloatSpan) =
+    at_value_gdal(Raster, traj, path, 1, vspan)
+
+"""
+    minus_value_gdal(Raster, traj, path, vspan)
+
+Return the instants of a trajectory where the raster pixel value, read through GDAL, falls outside a float span
+
+SQL: `minusRasterValue`; C: `raster_minus_value_gdal`
+"""
+minus_value_gdal(::Type{Raster}, traj::TGeomPoint, path::AbstractString, vspan::FloatSpan) =
+    minus_value_gdal(Raster, traj, path, 1, vspan)
+
+"""
+    e_value_gdal(Raster, traj, path, vspan)
+
+Return true if a trajectory ever samples a raster pixel value, read through GDAL, inside a float span
+
+`e_`: whether it holds at some time.
+
+SQL: `eRasterValue`; C: `eraster_value_gdal`
+"""
+e_value_gdal(::Type{Raster}, traj::TGeomPoint, path::AbstractString, vspan::FloatSpan) =
+    e_value_gdal(Raster, traj, path, 1, vspan)
+
+"""
+    a_value_gdal(Raster, traj, path, vspan)
+
+Return true if every in-raster-extent instant of a trajectory samples a raster pixel value, read through GDAL, inside a float span
+
+`a_`: whether it holds at every time.
+
+SQL: `aRasterValue`; C: `araster_value_gdal`
+"""
+a_value_gdal(::Type{Raster}, traj::TGeomPoint, path::AbstractString, vspan::FloatSpan) =
+    a_value_gdal(Raster, traj, path, 1, vspan)
+
+"""
+    at_value_series(Raster, traj, rasts, spans, vspan)
+
+Return a trajectory restricted to the times where the value it reads from a raster series falls inside a float span
+
+SQL: `atRasterValue`; C: `raster_at_value_series`
+"""
+at_value_series(::Type{Raster}, traj::TGeomPoint, rasts::AbstractVector, spans::AbstractVector, vspan::FloatSpan) =
+    at_value_series(Raster, traj, rasts, spans, 1, vspan)
+
+"""
+    minus_value_series(Raster, traj, rasts, spans, vspan)
+
+Return a trajectory restricted to the times where the value it reads from a raster series falls outside a float span
+
+SQL: `minusRasterValue`; C: `raster_minus_value_series`
+"""
+minus_value_series(::Type{Raster}, traj::TGeomPoint, rasts::AbstractVector, spans::AbstractVector, vspan::FloatSpan) =
+    minus_value_series(Raster, traj, rasts, spans, 1, vspan)
+
+"""
+    e_value_series(Raster, traj, rasts, spans, vspan)
+
+Return true if the value a trajectory reads from a raster series ever falls inside a float span
+
+`e_`: whether it holds at some time.
+
+SQL: `eRasterValue`; C: `eraster_value_series`
+"""
+e_value_series(::Type{Raster}, traj::TGeomPoint, rasts::AbstractVector, spans::AbstractVector, vspan::FloatSpan) =
+    e_value_series(Raster, traj, rasts, spans, 1, vspan)
+
+"""
+    a_value_series(Raster, traj, rasts, spans, vspan)
+
+Return true if every value a trajectory reads from a raster series falls inside a float span
+
+`a_`: whether it holds at every time.
+
+SQL: `aRasterValue`; C: `araster_value_series`
+"""
+a_value_series(::Type{Raster}, traj::TGeomPoint, rasts::AbstractVector, spans::AbstractVector, vspan::FloatSpan) =
+    a_value_series(Raster, traj, rasts, spans, 1, vspan)
+
+"""
     same_alignment_agg(Raster, values)
 
 Transition function of the aggregate testing whether rasters lie on the same grid

@@ -3698,6 +3698,336 @@ from_text(::Type{STBox}, str::AbstractString) =
     answered(wrap, LibMEOS.stbox_in(str))
 
 """
+    make(STBox, s)
+
+Return a spatiotemporal box from the arguments
+
+SQL: `geodstboxZ`, `geodstboxZT`, `stboxT`, `stboxX`, `stboxXT`, `stboxZ`, `stboxZT`; C: `stbox_make`
+"""
+make(::Type{STBox}, s::Union{TsTzSpan, Nothing}) =
+    make(STBox, false, false, false, 0, 0, 0, 0, 0, 0, 0, s)
+
+"""
+    make(STBox, srid, xmin, xmax, ymin, ymax)
+
+Return a spatiotemporal box from the arguments
+
+SQL: `geodstboxZ`, `geodstboxZT`, `stboxT`, `stboxX`, `stboxXT`, `stboxZ`, `stboxZT`; C: `stbox_make`
+"""
+make(::Type{STBox}, srid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real) =
+    make(STBox, true, false, false, srid, xmin, xmax, ymin, ymax, 0, 0, nothing)
+
+"""
+    make(STBox, srid, xmin, xmax, ymin, ymax, s)
+
+Return a spatiotemporal box from the arguments
+
+SQL: `geodstboxZ`, `geodstboxZT`, `stboxT`, `stboxX`, `stboxXT`, `stboxZ`, `stboxZT`; C: `stbox_make`
+"""
+make(::Type{STBox}, srid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real, s::Union{TsTzSpan, Nothing}) =
+    make(STBox, true, false, false, srid, xmin, xmax, ymin, ymax, 0, 0, s)
+
+"""
+    make(STBox, xmin, xmax, ymin, ymax)
+
+Return a spatiotemporal box from the arguments
+
+SQL: `geodstboxZ`, `geodstboxZT`, `stboxT`, `stboxX`, `stboxXT`, `stboxZ`, `stboxZT`; C: `stbox_make`
+"""
+make(::Type{STBox}, xmin::Real, xmax::Real, ymin::Real, ymax::Real) =
+    make(STBox, true, false, false, 0, xmin, xmax, ymin, ymax, 0, 0, nothing)
+
+"""
+    make(STBox, xmin, xmax, ymin, ymax, s)
+
+Return a spatiotemporal box from the arguments
+
+SQL: `geodstboxZ`, `geodstboxZT`, `stboxT`, `stboxX`, `stboxXT`, `stboxZ`, `stboxZT`; C: `stbox_make`
+"""
+make(::Type{STBox}, xmin::Real, xmax::Real, ymin::Real, ymax::Real, s::Union{TsTzSpan, Nothing}) =
+    make(STBox, true, false, false, 0, xmin, xmax, ymin, ymax, 0, 0, s)
+
+"""
+    get_space_tile(STBox, point, xsize)
+
+Return a tile in the spatial grid of a spatiotemporal box
+
+SQL: `getSpaceTile`; C: `stbox_get_space_tile`
+"""
+get_space_tile(::Type{STBox}, point::Geometry, xsize::Real) =
+    get_space_tile(STBox, point, xsize, 0, 0, from_text(Geometry, "Point(0 0 0)"))
+
+"""
+    get_space_tile(STBox, point, xsize, sorigin)
+
+Return a tile in the spatial grid of a spatiotemporal box
+
+SQL: `getSpaceTile`; C: `stbox_get_space_tile`
+"""
+get_space_tile(::Type{STBox}, point::Geometry, xsize::Real, sorigin::Geometry) =
+    get_space_tile(STBox, point, xsize, 0, 0, sorigin)
+
+"""
+    get_space_tile(STBox, point, xsize, ysize)
+
+Return a tile in the spatial grid of a spatiotemporal box
+
+SQL: `getSpaceTile`; C: `stbox_get_space_tile`
+"""
+get_space_tile(::Type{STBox}, point::Geometry, xsize::Real, ysize::Real) =
+    get_space_tile(STBox, point, xsize, ysize, 0, from_text(Geometry, "Point(0 0 0)"))
+
+"""
+    get_space_tile(STBox, point, xsize, ysize, sorigin)
+
+Return a tile in the spatial grid of a spatiotemporal box
+
+SQL: `getSpaceTile`; C: `stbox_get_space_tile`
+"""
+get_space_tile(::Type{STBox}, point::Geometry, xsize::Real, ysize::Real, sorigin::Geometry) =
+    get_space_tile(STBox, point, xsize, ysize, 0, sorigin)
+
+"""
+    get_space_time_tile(STBox, point, t, xsize, duration)
+
+Return a tile in the spatiotemporal grid of a spatiotemporal box
+
+SQL: `getSpaceTimeTile`; C: `stbox_get_space_time_tile`
+"""
+get_space_time_tile(::Type{STBox}, point::Geometry, t::TimestampTz, xsize::Real, duration::Interval) =
+    get_space_time_tile(STBox, point, t, xsize, 0, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), "UTC")
+
+"""
+    get_space_time_tile(STBox, point, t, xsize, duration, sorigin)
+
+Return a tile in the spatiotemporal grid of a spatiotemporal box
+
+SQL: `getSpaceTimeTile`; C: `stbox_get_space_time_tile`
+"""
+get_space_time_tile(::Type{STBox}, point::Geometry, t::TimestampTz, xsize::Real, duration::Interval, sorigin::Geometry) =
+    get_space_time_tile(STBox, point, t, xsize, 0, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), "UTC")
+
+"""
+    get_space_time_tile(STBox, point, t, xsize, duration, sorigin, torigin)
+
+Return a tile in the spatiotemporal grid of a spatiotemporal box
+
+SQL: `getSpaceTimeTile`; C: `stbox_get_space_time_tile`
+"""
+get_space_time_tile(::Type{STBox}, point::Geometry, t::TimestampTz, xsize::Real, duration::Interval, sorigin::Geometry, torigin::TimestampTz) =
+    get_space_time_tile(STBox, point, t, xsize, 0, 0, duration, sorigin, torigin, "UTC")
+
+"""
+    get_space_time_tile(STBox, point, t, xsize, duration, sorigin, torigin, zone)
+
+Return a tile in the spatiotemporal grid of a spatiotemporal box
+
+SQL: `getSpaceTimeTile`; C: `stbox_get_space_time_tile`
+"""
+get_space_time_tile(::Type{STBox}, point::Geometry, t::TimestampTz, xsize::Real, duration::Interval, sorigin::Geometry, torigin::TimestampTz, zone::AbstractString) =
+    get_space_time_tile(STBox, point, t, xsize, 0, 0, duration, sorigin, torigin, zone)
+
+"""
+    get_space_time_tile(STBox, point, t, xsize, ysize, duration)
+
+Return a tile in the spatiotemporal grid of a spatiotemporal box
+
+SQL: `getSpaceTimeTile`; C: `stbox_get_space_time_tile`
+"""
+get_space_time_tile(::Type{STBox}, point::Geometry, t::TimestampTz, xsize::Real, ysize::Real, duration::Interval) =
+    get_space_time_tile(STBox, point, t, xsize, ysize, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), "UTC")
+
+"""
+    get_space_time_tile(STBox, point, t, xsize, ysize, duration, sorigin)
+
+Return a tile in the spatiotemporal grid of a spatiotemporal box
+
+SQL: `getSpaceTimeTile`; C: `stbox_get_space_time_tile`
+"""
+get_space_time_tile(::Type{STBox}, point::Geometry, t::TimestampTz, xsize::Real, ysize::Real, duration::Interval, sorigin::Geometry) =
+    get_space_time_tile(STBox, point, t, xsize, ysize, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), "UTC")
+
+"""
+    get_space_time_tile(STBox, point, t, xsize, ysize, duration, sorigin, torigin)
+
+Return a tile in the spatiotemporal grid of a spatiotemporal box
+
+SQL: `getSpaceTimeTile`; C: `stbox_get_space_time_tile`
+"""
+get_space_time_tile(::Type{STBox}, point::Geometry, t::TimestampTz, xsize::Real, ysize::Real, duration::Interval, sorigin::Geometry, torigin::TimestampTz) =
+    get_space_time_tile(STBox, point, t, xsize, ysize, 0, duration, sorigin, torigin, "UTC")
+
+"""
+    get_space_time_tile(STBox, point, t, xsize, ysize, duration, sorigin, torigin, zone)
+
+Return a tile in the spatiotemporal grid of a spatiotemporal box
+
+SQL: `getSpaceTimeTile`; C: `stbox_get_space_time_tile`
+"""
+get_space_time_tile(::Type{STBox}, point::Geometry, t::TimestampTz, xsize::Real, ysize::Real, duration::Interval, sorigin::Geometry, torigin::TimestampTz, zone::AbstractString) =
+    get_space_time_tile(STBox, point, t, xsize, ysize, 0, duration, sorigin, torigin, zone)
+
+"""
+    space_tiles(bounds, xsize)
+
+Return the spatial grid of a spatiotemporal box
+
+SQL: `spaceTiles`; C: `stbox_space_tiles`
+"""
+space_tiles(bounds::STBox, xsize::Real) =
+    space_tiles(bounds, xsize, 0, 0, from_text(Geometry, "Point(0 0 0)"), true)
+
+"""
+    space_tiles(bounds, xsize, sorigin)
+
+Return the spatial grid of a spatiotemporal box
+
+SQL: `spaceTiles`; C: `stbox_space_tiles`
+"""
+space_tiles(bounds::STBox, xsize::Real, sorigin::Geo) =
+    space_tiles(bounds, xsize, 0, 0, sorigin, true)
+
+"""
+    space_tiles(bounds, xsize, sorigin, border_inc)
+
+Return the spatial grid of a spatiotemporal box
+
+SQL: `spaceTiles`; C: `stbox_space_tiles`
+"""
+space_tiles(bounds::STBox, xsize::Real, sorigin::Geo, border_inc::Bool) =
+    space_tiles(bounds, xsize, 0, 0, sorigin, border_inc)
+
+"""
+    space_tiles(bounds, xsize, ysize)
+
+Return the spatial grid of a spatiotemporal box
+
+SQL: `spaceTiles`; C: `stbox_space_tiles`
+"""
+space_tiles(bounds::STBox, xsize::Real, ysize::Real) =
+    space_tiles(bounds, xsize, ysize, 0, from_text(Geometry, "Point(0 0 0)"), true)
+
+"""
+    space_tiles(bounds, xsize, ysize, sorigin)
+
+Return the spatial grid of a spatiotemporal box
+
+SQL: `spaceTiles`; C: `stbox_space_tiles`
+"""
+space_tiles(bounds::STBox, xsize::Real, ysize::Real, sorigin::Geo) =
+    space_tiles(bounds, xsize, ysize, 0, sorigin, true)
+
+"""
+    space_tiles(bounds, xsize, ysize, sorigin, border_inc)
+
+Return the spatial grid of a spatiotemporal box
+
+SQL: `spaceTiles`; C: `stbox_space_tiles`
+"""
+space_tiles(bounds::STBox, xsize::Real, ysize::Real, sorigin::Geo, border_inc::Bool) =
+    space_tiles(bounds, xsize, ysize, 0, sorigin, border_inc)
+
+"""
+    space_time_tiles(bounds, xsize, duration)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, duration::Interval) =
+    space_time_tiles(bounds, xsize, 0, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, "UTC")
+
+"""
+    space_time_tiles(bounds, xsize, duration, sorigin)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, duration::Interval, sorigin::Geo) =
+    space_time_tiles(bounds, xsize, 0, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), true, "UTC")
+
+"""
+    space_time_tiles(bounds, xsize, duration, sorigin, torigin)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz) =
+    space_time_tiles(bounds, xsize, 0, 0, duration, sorigin, torigin, true, "UTC")
+
+"""
+    space_time_tiles(bounds, xsize, duration, sorigin, torigin, border_inc)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, border_inc::Bool) =
+    space_time_tiles(bounds, xsize, 0, 0, duration, sorigin, torigin, border_inc, "UTC")
+
+"""
+    space_time_tiles(bounds, xsize, duration, sorigin, torigin, border_inc, zone)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, border_inc::Bool, zone::AbstractString) =
+    space_time_tiles(bounds, xsize, 0, 0, duration, sorigin, torigin, border_inc, zone)
+
+"""
+    space_time_tiles(bounds, xsize, ysize, duration)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, ysize::Real, duration::Interval) =
+    space_time_tiles(bounds, xsize, ysize, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, "UTC")
+
+"""
+    space_time_tiles(bounds, xsize, ysize, duration, sorigin)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo) =
+    space_time_tiles(bounds, xsize, ysize, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), true, "UTC")
+
+"""
+    space_time_tiles(bounds, xsize, ysize, duration, sorigin, torigin)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz) =
+    space_time_tiles(bounds, xsize, ysize, 0, duration, sorigin, torigin, true, "UTC")
+
+"""
+    space_time_tiles(bounds, xsize, ysize, duration, sorigin, torigin, border_inc)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, border_inc::Bool) =
+    space_time_tiles(bounds, xsize, ysize, 0, duration, sorigin, torigin, border_inc, "UTC")
+
+"""
+    space_time_tiles(bounds, xsize, ysize, duration, sorigin, torigin, border_inc, zone)
+
+Return the spatiotemporal grid of a spatiotemporal box
+
+SQL: `spaceTimeTiles`; C: `stbox_space_time_tiles`
+"""
+space_time_tiles(bounds::STBox, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, border_inc::Bool, zone::AbstractString) =
+    space_time_tiles(bounds, xsize, ysize, 0, duration, sorigin, torigin, border_inc, zone)
+
+"""
     stbox_t(STBox, t)
 
 Return a spatiotemporal box from the arguments

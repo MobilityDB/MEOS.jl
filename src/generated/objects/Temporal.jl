@@ -6180,3 +6180,253 @@ SQL: `spanOverbefore`, `stboxOverbefore`, `tboxOverbefore`, `tpcboxOverbefore`; 
 """
 overbefore(temp::TText, ss::TsTzSpanSet) =
     LibMEOS.overbefore_temporal_tstzspanset(temp, ss)
+
+"""
+    stops(temp)
+
+Return the subsequences where a temporal value stays within a given distance for at least a given duration
+
+SQL: `stops`; C: `temporal_stops`
+"""
+stops(temp::Temporal) =
+    stops(temp, 0.0, from_text(Interval, "0 minutes"))
+
+"""
+    stops(temp, maxdist)
+
+Return the subsequences where a temporal value stays within a given distance for at least a given duration
+
+SQL: `stops`; C: `temporal_stops`
+"""
+stops(temp::Temporal, maxdist::Real) =
+    stops(temp, maxdist, from_text(Interval, "0 minutes"))
+
+"""
+    stops(temp, minduration)
+
+Return the subsequences where a temporal value stays within a given distance for at least a given duration
+
+SQL: `stops`; C: `temporal_stops`
+"""
+stops(temp::Temporal, minduration::Interval) =
+    stops(temp, 0.0, minduration)
+
+"""
+    as_tsequence(temp)
+
+Return a temporal value transformed to a temporal sequence
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `ts2cellSeq`, `ttextSeq`; C: `temporal_as_tsequence`
+"""
+as_tsequence(temp::Temporal) =
+    as_tsequence(temp, LibMEOS.INTERP_NONE)
+
+"""
+    as_tsequenceset(temp)
+
+Return a temporal value transformed to a temporal sequence set
+
+SQL: `tbigintSeqSet`, `tboolSeqSet`, `tcbufferSeqSet`, `tfloatSeqSet`, `tgeogpointSeqSet`, `tgeographySeqSet`, `tgeometrySeqSet`, `tgeompointSeqSet`, `th3indexSeqSet`, `tintSeqSet`, `tjsonbSeqSet`, `tnpointSeqSet`, `tpcpatchSeqSet`, `tpcpointSeqSet`, `tposeSeqSet`, `tposechainSeqSet`, `tquadbinSeqSet`, `ts2cellSeqSet`, `ttextSeqSet`; C: `temporal_as_tsequenceset`
+"""
+as_tsequenceset(temp::Temporal) =
+    as_tsequenceset(temp, LibMEOS.INTERP_NONE)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TCBuffer, inst::TCBuffer) =
+    append_tinstant(temp, inst, LibMEOS.LINEAR, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TGeometry, inst::TGeometry) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TGeography, inst::TGeography) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TGeomPoint, inst::TGeomPoint) =
+    append_tinstant(temp, inst, LibMEOS.LINEAR, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TGeogPoint, inst::TGeogPoint) =
+    append_tinstant(temp, inst, LibMEOS.LINEAR, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TH3Index, inst::TH3Index) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TJsonb, inst::TJsonb) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TNPoint, inst::TNPoint) =
+    append_tinstant(temp, inst, LibMEOS.LINEAR, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TPCPoint, inst::TPCPoint) =
+    append_tinstant(temp, inst, LibMEOS.LINEAR, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TPCPatch, inst::TPCPatch) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TPose, inst::TPose) =
+    append_tinstant(temp, inst, LibMEOS.LINEAR, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TPoseChain, inst::TPoseChain) =
+    append_tinstant(temp, inst, LibMEOS.LINEAR, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TQuadbin, inst::TQuadbin) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TRGeometry, inst::TRGeometry) =
+    append_tinstant(temp, inst, LibMEOS.LINEAR, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TS2Cell, inst::TS2Cell) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TBool, inst::TBool) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TInt, inst::TInt) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TBigInt, inst::TBigInt) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TFloat, inst::TFloat) =
+    append_tinstant(temp, inst, LibMEOS.LINEAR, 0.0, nothing, false)
+
+"""
+    append_tinstant(temp, inst)
+
+Append an instant to a temporal value
+
+SQL: `appendInstant`; C: `temporal_append_tinstant`
+"""
+append_tinstant(temp::TText, inst::TText) =
+    append_tinstant(temp, inst, LibMEOS.STEP, 0.0, nothing, false)

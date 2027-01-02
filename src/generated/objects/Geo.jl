@@ -1942,3 +1942,73 @@ SQL: `tTouches`; C: `ttouches_geo_tgeo`
 """
 t_touches(gs::Geometry, temp::TGeometry) =
     answered(wrap, LibMEOS.ttouches_geo_tgeo(gs, temp))
+
+"""
+    as_geo_json(gs)
+
+Return the GeoJSON representation of a geometry/geography
+
+SQL: `asGeoJSON`; C: `geo_as_geojson`
+"""
+as_geo_json(gs::Geometry) =
+    as_geo_json(gs, 8, 9, nothing)
+
+"""
+    as_geo_json(gs)
+
+Return the GeoJSON representation of a geometry/geography
+
+SQL: `asGeoJSON`; C: `geo_as_geojson`
+"""
+as_geo_json(gs::Geography) =
+    as_geo_json(gs, 0, 9, nothing)
+
+"""
+    as_geo_json(gs, maxdd)
+
+Return the GeoJSON representation of a geometry/geography
+
+SQL: `asGeoJSON`; C: `geo_as_geojson`
+"""
+as_geo_json(gs::Geometry, maxdd::Integer) =
+    as_geo_json(gs, 8, maxdd, nothing)
+
+"""
+    as_geo_json(gs, maxdd)
+
+Return the GeoJSON representation of a geometry/geography
+
+SQL: `asGeoJSON`; C: `geo_as_geojson`
+"""
+as_geo_json(gs::Geography, maxdd::Integer) =
+    as_geo_json(gs, 0, maxdd, nothing)
+
+"""
+    affine(gs, a, b, d, e, xoff, yoff)
+
+Return the affine transformation of a geometry, which translates, rotates and scales it in one step
+
+SQL: `affine`; C: `geo_affine`
+"""
+affine(gs::Geo, a::Real, b::Real, d::Real, e::Real, xoff::Real, yoff::Real) =
+    affine(gs, a, b, 0, d, e, 0, 0, 0, 1, xoff, yoff, 0)
+
+"""
+    scale(gs, xfactor, yfactor)
+
+Scale a geometry by the given factors along the x, y, and z axes
+
+SQL: `scale`; C: `geo_scale`
+"""
+scale(gs::Geo, xfactor::Real, yfactor::Real) =
+    scale(gs, xfactor, yfactor, 1)
+
+"""
+    translate(gs, deltax, deltay)
+
+Return a geometry translated by the given offsets
+
+SQL: `translate`; C: `geo_translate`
+"""
+translate(gs::Geo, deltax::Real, deltay::Real) =
+    translate(gs, deltax, deltay, 0)
