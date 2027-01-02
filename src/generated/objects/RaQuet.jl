@@ -90,7 +90,7 @@ Construct a Raquet tile from a QUADBIN cell, its dimensions, a pixel type and a 
 
 SQL: `raquet`; C: `raquet_make`
 """
-make(::Type{RaQuet}, quadbin::Quadbin, width::Integer, height::Integer, pixtype::Union{AbstractString, LibMEOS.MeosPixType}, nodata::Real, has_nodata::Bool, pixels::AbstractVector) =
+make(::Type{RaQuet}, quadbin::Quadbin, width::Integer, height::Integer, pixtype::AbstractString, nodata::Real, has_nodata::Bool, pixels::AbstractVector) =
     answered(wrap, LibMEOS.raquet_make(quadbin, width, height, pixtype, nodata, has_nodata, pixels))
 
 """

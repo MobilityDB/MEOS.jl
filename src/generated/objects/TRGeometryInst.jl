@@ -30,5 +30,5 @@ Construct a temporal geometry instant value from the arguments
 
 SQL: `trgeometry`; C: `trgeometryinst_make`
 """
-make(::Type{TRGeometryInst}, geom::Geo, pose::Pose, t::TimestampTz) =
+make(::Type{TRGeometryInst}, geom::Geometry, pose::Pose, t::TimestampTz) =
     answered(wrap, LibMEOS.trgeometryinst_make(geom, pose, t))

@@ -30,7 +30,7 @@ Return a temporal boolean discrete sequence from a boolean and a timestamptz set
 
 SQL: `tbool`; C: `tboolseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TBoolSeq}, b::Bool, s::Set) =
+from_base_tstzset(::Type{TBoolSeq}, b::Bool, s::TsTzSet) =
     answered(wrap, LibMEOS.tboolseq_from_base_tstzset(b, s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal boolean sequence from a boolean and a timestamptz span
 
 SQL: `tbool`; C: `tboolseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TBoolSeq}, b::Bool, s::Span) =
+from_base_tstzspan(::Type{TBoolSeq}, b::Bool, s::TsTzSpan) =
     answered(wrap, LibMEOS.tboolseq_from_base_tstzspan(b, s))

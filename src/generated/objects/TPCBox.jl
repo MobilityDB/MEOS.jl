@@ -100,7 +100,7 @@ Return a fresh TPCBox from component values
 
 SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
 """
-make(::Type{TPCBox}, hasx::Bool, hasz::Bool, geodetic::Bool, pcid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real, zmin::Real, zmax::Real, period::Union{Span, Nothing}) =
+make(::Type{TPCBox}, hasx::Bool, hasz::Bool, geodetic::Bool, pcid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real, zmin::Real, zmax::Real, period::Union{TsTzSpan, Nothing}) =
     answered(wrap, LibMEOS.tpcbox_make(hasx, hasz, geodetic, pcid, xmin, xmax, ymin, ymax, zmin, zmax, period))
 
 """

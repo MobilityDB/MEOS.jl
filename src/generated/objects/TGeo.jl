@@ -50,7 +50,7 @@ Return a temporal geo discrete sequence from a geometry/geography and a timestam
 
 SQL: `tgeography`, `tgeometry`; C: `tgeoseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TGeo}, gs::Geo, s::Set) =
+from_base_tstzset(::Type{TGeo}, gs::Geo, s::TsTzSet) =
     answered(wrap, LibMEOS.tgeoseq_from_base_tstzset(gs, s))
 
 """
@@ -60,7 +60,7 @@ Return a temporal geo sequence from a geometry/geography and a timestamptz span
 
 SQL: `tgeography`, `tgeometry`; C: `tgeoseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TGeo}, gs::Geo, s::Span, interp::Union{AbstractString, LibMEOS.interpType}="step") =
+from_base_tstzspan(::Type{TGeo}, gs::Geo, s::TsTzSpan, interp::AbstractString="step") =
     answered(wrap, LibMEOS.tgeoseq_from_base_tstzspan(gs, s, interp))
 
 """
@@ -70,7 +70,7 @@ Return a temporal geo sequence set from a point and a timestamptz span set
 
 SQL: `tgeography`, `tgeometry`; C: `tgeoseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TGeo}, gs::Geo, ss::SpanSet, interp::Union{AbstractString, LibMEOS.interpType}="step") =
+from_base_tstzspanset(::Type{TGeo}, gs::Geo, ss::TsTzSpanSet, interp::AbstractString="step") =
     answered(wrap, LibMEOS.tgeoseqset_from_base_tstzspanset(gs, ss, interp))
 
 """

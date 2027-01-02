@@ -30,7 +30,7 @@ Return a temporal big integer discrete sequence from a big integer and a timesta
 
 SQL: `tbigint`; C: `tbigintseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TBigIntSeq}, i::Integer, s::Set) =
+from_base_tstzset(::Type{TBigIntSeq}, i::Integer, s::TsTzSet) =
     answered(wrap, LibMEOS.tbigintseq_from_base_tstzset(i, s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal big integer sequence from a big integer and a timestamptz span
 
 SQL: `tbigint`; C: `tbigintseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TBigIntSeq}, i::Integer, s::Span) =
+from_base_tstzspan(::Type{TBigIntSeq}, i::Integer, s::TsTzSpan) =
     answered(wrap, LibMEOS.tbigintseq_from_base_tstzspan(i, s))

@@ -30,7 +30,7 @@ Return a temporal integer discrete sequence from an integer and a timestamptz se
 
 SQL: `tint`; C: `tintseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TIntSeq}, i::Integer, s::Set) =
+from_base_tstzset(::Type{TIntSeq}, i::Integer, s::TsTzSet) =
     answered(wrap, LibMEOS.tintseq_from_base_tstzset(i, s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal integer sequence from an integer and a timestamptz span
 
 SQL: `tint`; C: `tintseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TIntSeq}, i::Integer, s::Span) =
+from_base_tstzspan(::Type{TIntSeq}, i::Integer, s::TsTzSpan) =
     answered(wrap, LibMEOS.tintseq_from_base_tstzspan(i, s))

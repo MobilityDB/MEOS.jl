@@ -30,5 +30,5 @@ Return a temporal pgpointcloud patch sequence set from a pgpointcloud patch valu
 
 SQL: `tpcpatch`; C: `tpcpatchseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TPCPatchSeqSet}, pa::PCPatch, ss::SpanSet) =
+from_base_tstzspanset(::Type{TPCPatchSeqSet}, pa::PCPatch, ss::TsTzSpanSet) =
     answered(wrap, LibMEOS.tpcpatchseqset_from_base_tstzspanset(pa, ss))

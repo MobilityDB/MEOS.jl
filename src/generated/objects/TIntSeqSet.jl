@@ -30,5 +30,5 @@ Return a temporal integer sequence set from an integer and a timestamptz span se
 
 SQL: `tint`; C: `tintseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TIntSeqSet}, i::Integer, ss::SpanSet) =
+from_base_tstzspanset(::Type{TIntSeqSet}, i::Integer, ss::TsTzSpanSet) =
     answered(wrap, LibMEOS.tintseqset_from_base_tstzspanset(i, ss))

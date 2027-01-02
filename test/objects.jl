@@ -241,6 +241,23 @@ read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
         @test MEOS.by_rows([1 nothing; 3 4], 0) == [1, 0, 3, 4] && MEOS.null_elements([1 nothing; 3 4]) == [0, 1, 0, 0]
     end
 
+    @testset "An argument takes the type SQL states" begin
+        point = parse(TGeomPoint, "[Point(1 1)@2001-01-01, Point(2 2)@2001-01-02]")
+        number = parse(TFloat, "[1@2001-01-01, 2@2001-01-02]")
+        @test as_text(make(TCBuffer, point, number)) ==
+              "[Cbuffer(POINT(1 1),1)@2001-01-01 00:00:00+00, Cbuffer(POINT(2 2),2)@2001-01-02 00:00:00+00]"
+        @test as_text(make(TPose, point, number)) ==
+              "[Pose(POINT(1 1),1)@2001-01-01 00:00:00+00, Pose(POINT(2 2),2)@2001-01-02 00:00:00+00]"
+        @test_throws MethodError make(TPose, number, point)
+        cell = child_pos_to_cell(parse(TBigInt, "0@2001-01-01"), parse(TH3Index, "871fa44a8ffffff@2001-01-01"), 8)
+        @test string(cell) == "881fa44a81fffff@2001-01-01 00:00:00+00"
+    end
+
+    @testset "An array whose elements are the columns is one row" begin
+        @test quaternion(parse(Pose, "Pose(Point Z(1 1 1), 0, 0, 0, 1)")) == (w = 0.0, x = 0.0, y = 0.0, z = 1.0)
+        @test ypr(parse(Pose, "Pose(Point(1 1), 0.5)")) == (yaw = 0.5, pitch = 0.0, roll = 0.0)
+    end
+
     @testset "An aggregate passes over nothing" begin
         number = parse(TInt, "[1@2001-01-01, 3@2001-01-03]")
         other = parse(TInt, "[5@2001-01-02, 5@2001-01-04]")

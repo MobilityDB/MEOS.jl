@@ -664,7 +664,7 @@ Return a temporal box from a float and a timestamptz span
 
 SQL: `tbox`; C: `float_tstzspan_to_tbox`
 """
-from_float_tstzspan(::Type{TBox}, d::Real, s::Span) =
+from_float_tstzspan(::Type{TBox}, d::Real, s::TsTzSpan) =
     answered(wrap, LibMEOS.float_tstzspan_to_tbox(d, s))
 
 """
@@ -694,7 +694,7 @@ Return a temporal box from an integer and a timestamptz span
 
 SQL: `tbox`; C: `int_tstzspan_to_tbox`
 """
-from_int_tstzspan(::Type{TBox}, i::Integer, s::Span) =
+from_int_tstzspan(::Type{TBox}, i::Integer, s::TsTzSpan) =
     answered(wrap, LibMEOS.int_tstzspan_to_tbox(i, s))
 
 """
@@ -704,7 +704,7 @@ Return a temporal box from a big integer and a timestamptz span
 
 SQL: `tbox`; C: `bigint_tstzspan_to_tbox`
 """
-from_bigint_tstzspan(::Type{TBox}, i::Integer, s::Span) =
+from_bigint_tstzspan(::Type{TBox}, i::Integer, s::TsTzSpan) =
     answered(wrap, LibMEOS.bigint_tstzspan_to_tbox(i, s))
 
 """
@@ -714,7 +714,7 @@ Return a temporal box from a number span and a timestamptz span
 
 SQL: `tbox`; C: `numspan_tstzspan_to_tbox`
 """
-from_numspan_tstzspan(::Type{TBox}, s::Span, p::Span) =
+from_numspan_tstzspan(::Type{TBox}, s::Span, p::TsTzSpan) =
     answered(wrap, LibMEOS.numspan_tstzspan_to_tbox(s, p))
 
 """

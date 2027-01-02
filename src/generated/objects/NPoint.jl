@@ -310,7 +310,7 @@ Transform a geometry into a network point located on the route that constructs i
 
 SQL: `npoint`; C: `geompoint_to_npoint`
 """
-from_geompoint(::Type{NPoint}, gs::Geo) =
+from_geompoint(::Type{NPoint}, gs::Geometry) =
     answered(wrap, LibMEOS.geompoint_to_npoint(gs))
 
 """
@@ -320,7 +320,7 @@ Transform a geometry into a network point located on the route nearest to it wit
 
 SQL: `npoint`; C: `geompoint_to_npoint_tolerance`
 """
-from_geompoint_tolerance(::Type{NPoint}, gs::Geo, tolerance::Real) =
+from_geompoint_tolerance(::Type{NPoint}, gs::Geometry, tolerance::Real) =
     answered(wrap, LibMEOS.geompoint_to_npoint_tolerance(gs, tolerance))
 
 """

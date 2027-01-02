@@ -30,7 +30,7 @@ Return a temporal circular buffer discrete sequence from a circular buffer and a
 
 SQL: `tcbuffer`; C: `tcbufferseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TCBufferSeq}, cb::CBuffer, s::Set) =
+from_base_tstzset(::Type{TCBufferSeq}, cb::CBuffer, s::TsTzSet) =
     answered(wrap, LibMEOS.tcbufferseq_from_base_tstzset(cb, s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal circular buffer sequence from a circular buffer and a timestam
 
 SQL: `tcbuffer`; C: `tcbufferseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TCBufferSeq}, cb::CBuffer, s::Span, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
+from_base_tstzspan(::Type{TCBufferSeq}, cb::CBuffer, s::TsTzSpan, interp::AbstractString="linear") =
     answered(wrap, LibMEOS.tcbufferseq_from_base_tstzspan(cb, s, interp))

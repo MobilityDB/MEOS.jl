@@ -34,13 +34,13 @@ from_mfjson(::Type{TCBuffer}, mfjson::AbstractString) =
     answered(wrap, LibMEOS.tcbuffer_from_mfjson(mfjson))
 
 """
-    make(tpoint, tfloat)
+    make(TCBuffer, tpoint, tfloat)
 
 Return a temporal circular buffer from a temporal point and a temporal float
 
 SQL: `tcbuffer`; C: `tcbuffer_make`
 """
-make(tpoint::TCBuffer, tfloat::Temporal) =
+make(::Type{TCBuffer}, tpoint::TGeomPoint, tfloat::TFloat) =
     answered(wrap, LibMEOS.tcbuffer_make(tpoint, tfloat))
 
 """

@@ -30,7 +30,7 @@ Return a temporal JSONB discrete sequence from a JSONB value and a timestamptz s
 
 SQL: `tjsonb`; C: `tjsonbseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TJsonbSeq}, jsonb::Jsonb, s::Set) =
+from_base_tstzset(::Type{TJsonbSeq}, jsonb::Jsonb, s::TsTzSet) =
     answered(wrap, LibMEOS.tjsonbseq_from_base_tstzset(jsonb, s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal JSONB sequence from a JSONB value and a timestamptz span
 
 SQL: `tjsonb`; C: `tjsonbseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TJsonbSeq}, jsonb::Jsonb, sp::Span) =
+from_base_tstzspan(::Type{TJsonbSeq}, jsonb::Jsonb, sp::TsTzSpan) =
     answered(wrap, LibMEOS.tjsonbseq_from_base_tstzspan(jsonb, sp))

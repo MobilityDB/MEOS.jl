@@ -30,7 +30,7 @@ Return a temporal pgpointcloud patch discrete sequence from a pgpointcloud patch
 
 SQL: `tpcpatch`; C: `tpcpatchseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TPCPatchSeq}, pa::PCPatch, s::Set) =
+from_base_tstzset(::Type{TPCPatchSeq}, pa::PCPatch, s::TsTzSet) =
     answered(wrap, LibMEOS.tpcpatchseq_from_base_tstzset(pa, s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal pgpointcloud patch sequence from a pgpointcloud patch value an
 
 SQL: `tpcpatch`; C: `tpcpatchseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TPCPatchSeq}, pa::PCPatch, sp::Span) =
+from_base_tstzspan(::Type{TPCPatchSeq}, pa::PCPatch, sp::TsTzSpan) =
     answered(wrap, LibMEOS.tpcpatchseq_from_base_tstzspan(pa, sp))

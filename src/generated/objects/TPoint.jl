@@ -50,7 +50,7 @@ Return a temporal geometry point discrete sequence from a point and a timestampt
 
 SQL: `tgeogpoint`, `tgeompoint`; C: `tpointseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TPoint}, gs::Geo, s::Set) =
+from_base_tstzset(::Type{TPoint}, gs::Geo, s::TsTzSet) =
     answered(wrap, LibMEOS.tpointseq_from_base_tstzset(gs, s))
 
 """
@@ -60,7 +60,7 @@ Return a temporal point sequence from a point and a timestamptz span
 
 SQL: `tgeogpoint`, `tgeompoint`; C: `tpointseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TPoint}, gs::Geo, s::Span, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
+from_base_tstzspan(::Type{TPoint}, gs::Geo, s::TsTzSpan, interp::AbstractString="linear") =
     answered(wrap, LibMEOS.tpointseq_from_base_tstzspan(gs, s, interp))
 
 """
@@ -80,7 +80,7 @@ Return a temporal point sequence set from a point and a timestamptz span set
 
 SQL: `tgeogpoint`, `tgeompoint`; C: `tpointseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TPoint}, gs::Geo, ss::SpanSet, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
+from_base_tstzspanset(::Type{TPoint}, gs::Geo, ss::TsTzSpanSet, interp::AbstractString="linear") =
     answered(wrap, LibMEOS.tpointseqset_from_base_tstzspanset(gs, ss, interp))
 
 """

@@ -30,5 +30,5 @@ Return a temporal boolean sequence set from a boolean and a timestamptz span set
 
 SQL: `tbool`; C: `tboolseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TBoolSeqSet}, b::Bool, ss::SpanSet) =
+from_base_tstzspanset(::Type{TBoolSeqSet}, b::Bool, ss::TsTzSpanSet) =
     answered(wrap, LibMEOS.tboolseqset_from_base_tstzspanset(b, ss))

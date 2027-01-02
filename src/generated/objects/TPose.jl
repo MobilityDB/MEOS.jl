@@ -194,13 +194,13 @@ from_base_temp(::Type{TPose}, pose::Pose, temp::Temporal) =
     answered(wrap, LibMEOS.tpose_from_base_temp(pose, temp))
 
 """
-    make(tpoint, ttheta)
+    make(TPose, tpoint, ttheta)
 
 Return a temporal pose from a temporal point and a temporal float
 
 SQL: `tpose`; C: `tpose_make`
 """
-make(tpoint::TPose, ttheta::Temporal) =
+make(::Type{TPose}, tpoint::TGeomPoint, ttheta::TFloat) =
     answered(wrap, LibMEOS.tpose_make(tpoint, ttheta))
 
 """
