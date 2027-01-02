@@ -1,0 +1,18 @@
+name = "MEOS"
+uuid = "89c4b24a-77de-47ba-965d-58f318685e6a"
+authors = ["Université libre de Bruxelles and MobilityDB contributors"]
+version = "1.4.0-DEV"
+
+[compat]
+Aqua = "0.8"
+Libdl = "1"
+Test = "1"
+julia = "1.10"
+
+[extras]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+Libdl = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Aqua", "Libdl", "Test"]

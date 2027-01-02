@@ -1,0 +1,35 @@
+name: Refresh the generated files from MobilityDB master
+
+# On a schedule and on demand, MEOS-API's refresh-binding action derives the MEOS
+# catalog at MobilityDB master, regenerates the C layer by GEN_CMD of
+# tools/refresh.conf, and opens a pull request when it changed.
+
+on:
+  schedule:
+    # Daily, after the MobilityDB master of the night.
+    - cron: '43 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: meos-surface-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # With MEOS_AUTOBUMP_TOKEN, a personal access token, the refresh pull request
+      # runs its CI as any other; with GITHUB_TOKEN its pull_request runs wait for
+      # approval, so the action dispatches CHECKS on the refresh branch.
+      - name: Refresh from MobilityDB master
+        uses: MobilityDB/MEOS-API/.github/actions/refresh-binding@master
+        with:
+          token: ${{ secrets.MEOS_AUTOBUMP_TOKEN || secrets.GITHUB_TOKEN }}
+          title: Regenerate the C layer from the catalog of MobilityDB master
