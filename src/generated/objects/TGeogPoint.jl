@@ -147,7 +147,7 @@ Return a temporal value from its Well-Known Binary (WKB) representation
 SQL: `tbigintFromBinary`, `tbigint_recv`, `tboolFromBinary`, `tbool_recv`, `tcbufferFromBinary`, `tcbufferFromEWKB`, `tcbuffer_recv`, `tfloatFromBinary`, `tfloat_recv`, `tgeogpointFromBinary`, `tgeogpointFromEWKB`, `tgeogpoint_recv`, `tgeographyFromBinary`, `tgeographyFromEWKB`, `tgeography_recv`, `tgeometryFromBinary`, `tgeometryFromEWKB`, `tgeometry_recv`, `tgeompointFromBinary`, `tgeompointFromEWKB`, `tgeompoint_recv`, `th3indexFromBinary`, `th3indexFromEWKB`, `th3index_recv`, `tintFromBinary`, `tint_recv`, `tjsonbFromBinary`, `tjsonb_recv`, `tnpointFromBinary`, `tnpointFromEWKB`, `tnpoint_recv`, `tpcpatchFromBinary`, `tpcpatchFromEWKB`, `tpcpatch_recv`, `tpcpointFromBinary`, `tpcpointFromEWKB`, `tpcpoint_recv`, `tposeFromBinary`, `tposeFromEWKB`, `tpose_recv`, `tposechainFromBinary`, `tposechainFromEWKB`, `tposechain_recv`, `tquadbinFromBinary`, `tquadbinFromEWKB`, `tquadbin_recv`, `trgeometryFromBinary`, `trgeometryFromEWKB`, `trgeometry_recv`, `ts2cellFromBinary`, `ts2cellFromEWKB`, `ts2cell_recv`, `ttextFromBinary`, `ttext_recv`; C: `temporal_from_wkb`
 """
 from_ewkb(::Type{TGeogPoint}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.temporal_from_wkb(wkb))
+    answered(value_of(TGeogPoint), LibMEOS.temporal_from_wkb(wkb))
 
 """
     as_ewkt(temp, maxdd)
@@ -187,7 +187,7 @@ Return a temporal value from its ASCII hex-encoded Extended Well-Known Binary (E
 SQL: `tbigintFromHexWKB`, `tboolFromHexWKB`, `tcbufferFromHexEWKB`, `tcbufferFromHexWKB`, `tfloatFromHexWKB`, `tgeogpointFromHexEWKB`, `tgeogpointFromHexWKB`, `tgeographyFromHexEWKB`, `tgeographyFromHexWKB`, `tgeometryFromHexEWKB`, `tgeometryFromHexWKB`, `tgeompointFromHexEWKB`, `tgeompointFromHexWKB`, `th3indexFromHexEWKB`, `th3indexFromHexWKB`, `tintFromHexWKB`, `tjsonbFromHexWKB`, `tnpointFromHexEWKB`, `tnpointFromHexWKB`, `tpcpatchFromHexEWKB`, `tpcpatchFromHexWKB`, `tpcpointFromHexEWKB`, `tpcpointFromHexWKB`, `tposeFromHexEWKB`, `tposeFromHexWKB`, `tposechainFromHexEWKB`, `tposechainFromHexWKB`, `tquadbinFromHexEWKB`, `tquadbinFromHexWKB`, `trgeometryFromHexEWKB`, `trgeometryFromHexWKB`, `ts2cellFromHexEWKB`, `ts2cellFromHexWKB`, `ttextFromHexWKB`; C: `temporal_from_hexwkb`
 """
 from_hexewkb(::Type{TGeogPoint}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.temporal_from_hexwkb(hexwkb))
+    answered(value_of(TGeogPoint), LibMEOS.temporal_from_hexwkb(hexwkb))
 
 """
     as_hexwkb(temp, endian)
@@ -207,7 +207,7 @@ Return a temporal value from its ASCII hex-encoded Extended Well-Known Binary (E
 SQL: `tbigintFromHexWKB`, `tboolFromHexWKB`, `tcbufferFromHexEWKB`, `tcbufferFromHexWKB`, `tfloatFromHexWKB`, `tgeogpointFromHexEWKB`, `tgeogpointFromHexWKB`, `tgeographyFromHexEWKB`, `tgeographyFromHexWKB`, `tgeometryFromHexEWKB`, `tgeometryFromHexWKB`, `tgeompointFromHexEWKB`, `tgeompointFromHexWKB`, `th3indexFromHexEWKB`, `th3indexFromHexWKB`, `tintFromHexWKB`, `tjsonbFromHexWKB`, `tnpointFromHexEWKB`, `tnpointFromHexWKB`, `tpcpatchFromHexEWKB`, `tpcpatchFromHexWKB`, `tpcpointFromHexEWKB`, `tpcpointFromHexWKB`, `tposeFromHexEWKB`, `tposeFromHexWKB`, `tposechainFromHexEWKB`, `tposechainFromHexWKB`, `tquadbinFromHexEWKB`, `tquadbinFromHexWKB`, `trgeometryFromHexEWKB`, `trgeometryFromHexWKB`, `ts2cellFromHexEWKB`, `ts2cellFromHexWKB`, `ttextFromHexWKB`; C: `temporal_from_hexwkb`
 """
 from_hexwkb(::Type{TGeogPoint}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.temporal_from_hexwkb(hexwkb))
+    answered(value_of(TGeogPoint), LibMEOS.temporal_from_hexwkb(hexwkb))
 
 """
     as_mfjson(temp, option, flags, maxdd, srs)
@@ -257,7 +257,7 @@ Return a temporal value from its Well-Known Binary (WKB) representation
 SQL: `tbigintFromBinary`, `tbigint_recv`, `tboolFromBinary`, `tbool_recv`, `tcbufferFromBinary`, `tcbufferFromEWKB`, `tcbuffer_recv`, `tfloatFromBinary`, `tfloat_recv`, `tgeogpointFromBinary`, `tgeogpointFromEWKB`, `tgeogpoint_recv`, `tgeographyFromBinary`, `tgeographyFromEWKB`, `tgeography_recv`, `tgeometryFromBinary`, `tgeometryFromEWKB`, `tgeometry_recv`, `tgeompointFromBinary`, `tgeompointFromEWKB`, `tgeompoint_recv`, `th3indexFromBinary`, `th3indexFromEWKB`, `th3index_recv`, `tintFromBinary`, `tint_recv`, `tjsonbFromBinary`, `tjsonb_recv`, `tnpointFromBinary`, `tnpointFromEWKB`, `tnpoint_recv`, `tpcpatchFromBinary`, `tpcpatchFromEWKB`, `tpcpatch_recv`, `tpcpointFromBinary`, `tpcpointFromEWKB`, `tpcpoint_recv`, `tposeFromBinary`, `tposeFromEWKB`, `tpose_recv`, `tposechainFromBinary`, `tposechainFromEWKB`, `tposechain_recv`, `tquadbinFromBinary`, `tquadbinFromEWKB`, `tquadbin_recv`, `trgeometryFromBinary`, `trgeometryFromEWKB`, `trgeometry_recv`, `ts2cellFromBinary`, `ts2cellFromEWKB`, `ts2cell_recv`, `ttextFromBinary`, `ttext_recv`; C: `temporal_from_wkb`
 """
 from_binary(::Type{TGeogPoint}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.temporal_from_wkb(wkb))
+    answered(value_of(TGeogPoint), LibMEOS.temporal_from_wkb(wkb))
 
 """
     extent(TGeogPoint, values)

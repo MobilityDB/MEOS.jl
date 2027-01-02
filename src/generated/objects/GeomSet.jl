@@ -51,7 +51,7 @@ Return a set from its Well-Known Binary (WKB) representation
 SQL: `bigintsetFromBinary`, `bigintset_recv`, `cbuffersetFromBinary`, `cbuffersetFromEWKB`, `cbufferset_recv`, `datesetFromBinary`, `dateset_recv`, `floatsetFromBinary`, `floatset_recv`, `geogsetFromBinary`, `geogsetFromEWKB`, `geogset_recv`, `geomsetFromBinary`, `geomsetFromEWKB`, `geomset_recv`, `h3indexsetFromBinary`, `h3indexsetFromEWKB`, `h3indexset_recv`, `intsetFromBinary`, `intset_recv`, `jsonbsetFromBinary`, `jsonbset_recv`, `npointsetFromBinary`, `npointsetFromEWKB`, `npointset_recv`, `pcpatchsetFromBinary`, `pcpatchsetFromEWKB`, `pcpatchset_recv`, `pcpointsetFromBinary`, `pcpointsetFromEWKB`, `pcpointset_recv`, `posechainsetFromBinary`, `posechainsetFromEWKB`, `posechainset_recv`, `posesetFromBinary`, `posesetFromEWKB`, `poseset_recv`, `quadbinsetFromBinary`, `quadbinsetFromEWKB`, `quadbinset_recv`, `s2cellsetFromBinary`, `s2cellsetFromEWKB`, `s2cellset_recv`, `textsetFromBinary`, `textset_recv`, `tstzsetFromBinary`, `tstzset_recv`; C: `set_from_wkb`
 """
 from_ewkb(::Type{GeomSet}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.set_from_wkb(wkb))
+    answered(value_of(GeomSet), LibMEOS.set_from_wkb(wkb))
 
 """
     as_ewkt(set, maxdd)
@@ -91,7 +91,7 @@ Return a set from its ASCII hex-encoded Well-Known Binary (WKB) representation
 SQL: `bigintsetFromHexWKB`, `cbuffersetFromHexEWKB`, `cbuffersetFromHexWKB`, `datesetFromHexWKB`, `floatsetFromHexWKB`, `geogsetFromHexEWKB`, `geogsetFromHexWKB`, `geomsetFromHexEWKB`, `geomsetFromHexWKB`, `h3indexsetFromHexEWKB`, `h3indexsetFromHexWKB`, `intsetFromHexWKB`, `jsonbsetFromHexWKB`, `npointsetFromHexEWKB`, `npointsetFromHexWKB`, `pcpatchsetFromHexEWKB`, `pcpatchsetFromHexWKB`, `pcpointsetFromHexEWKB`, `pcpointsetFromHexWKB`, `posechainsetFromHexEWKB`, `posechainsetFromHexWKB`, `posesetFromHexEWKB`, `posesetFromHexWKB`, `quadbinsetFromHexEWKB`, `quadbinsetFromHexWKB`, `s2cellsetFromHexEWKB`, `s2cellsetFromHexWKB`, `textsetFromHexWKB`, `tstzsetFromHexWKB`; C: `set_from_hexwkb`
 """
 from_hexewkb(::Type{GeomSet}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.set_from_hexwkb(hexwkb))
+    answered(value_of(GeomSet), LibMEOS.set_from_hexwkb(hexwkb))
 
 """
     as_hexwkb(s, endian)
@@ -111,7 +111,7 @@ Return a set from its ASCII hex-encoded Well-Known Binary (WKB) representation
 SQL: `bigintsetFromHexWKB`, `cbuffersetFromHexEWKB`, `cbuffersetFromHexWKB`, `datesetFromHexWKB`, `floatsetFromHexWKB`, `geogsetFromHexEWKB`, `geogsetFromHexWKB`, `geomsetFromHexEWKB`, `geomsetFromHexWKB`, `h3indexsetFromHexEWKB`, `h3indexsetFromHexWKB`, `intsetFromHexWKB`, `jsonbsetFromHexWKB`, `npointsetFromHexEWKB`, `npointsetFromHexWKB`, `pcpatchsetFromHexEWKB`, `pcpatchsetFromHexWKB`, `pcpointsetFromHexEWKB`, `pcpointsetFromHexWKB`, `posechainsetFromHexEWKB`, `posechainsetFromHexWKB`, `posesetFromHexEWKB`, `posesetFromHexWKB`, `quadbinsetFromHexEWKB`, `quadbinsetFromHexWKB`, `s2cellsetFromHexEWKB`, `s2cellsetFromHexWKB`, `textsetFromHexWKB`, `tstzsetFromHexWKB`; C: `set_from_hexwkb`
 """
 from_hexwkb(::Type{GeomSet}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.set_from_hexwkb(hexwkb))
+    answered(value_of(GeomSet), LibMEOS.set_from_hexwkb(hexwkb))
 
 """
     as_text(set, maxdd)
@@ -151,7 +151,7 @@ Return a set from its Well-Known Binary (WKB) representation
 SQL: `bigintsetFromBinary`, `bigintset_recv`, `cbuffersetFromBinary`, `cbuffersetFromEWKB`, `cbufferset_recv`, `datesetFromBinary`, `dateset_recv`, `floatsetFromBinary`, `floatset_recv`, `geogsetFromBinary`, `geogsetFromEWKB`, `geogset_recv`, `geomsetFromBinary`, `geomsetFromEWKB`, `geomset_recv`, `h3indexsetFromBinary`, `h3indexsetFromEWKB`, `h3indexset_recv`, `intsetFromBinary`, `intset_recv`, `jsonbsetFromBinary`, `jsonbset_recv`, `npointsetFromBinary`, `npointsetFromEWKB`, `npointset_recv`, `pcpatchsetFromBinary`, `pcpatchsetFromEWKB`, `pcpatchset_recv`, `pcpointsetFromBinary`, `pcpointsetFromEWKB`, `pcpointset_recv`, `posechainsetFromBinary`, `posechainsetFromEWKB`, `posechainset_recv`, `posesetFromBinary`, `posesetFromEWKB`, `poseset_recv`, `quadbinsetFromBinary`, `quadbinsetFromEWKB`, `quadbinset_recv`, `s2cellsetFromBinary`, `s2cellsetFromEWKB`, `s2cellset_recv`, `textsetFromBinary`, `textset_recv`, `tstzsetFromBinary`, `tstzset_recv`; C: `set_from_wkb`
 """
 from_binary(::Type{GeomSet}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.set_from_wkb(wkb))
+    answered(value_of(GeomSet), LibMEOS.set_from_wkb(wkb))
 
 """
     set_union_agg(GeomSet, values)

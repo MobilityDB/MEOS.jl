@@ -41,7 +41,7 @@ Return a geometry from its ASCII hex-encoded Well-Known Binary (HexWKB) or Exten
 SQL: `geometryFromHexEWKB`, `geometryFromHexWKB`; C: `geom_from_hexewkb`
 """
 from_hexewkb(::Type{Geometry}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.geom_from_hexewkb(hexwkb))
+    answered(value_of(Geometry), LibMEOS.geom_from_hexewkb(hexwkb))
 
 """
     to_geog(geom)
@@ -673,7 +673,7 @@ Return a geometry/geography from its EWKB representation
 SQL: `geometryFromBinary`, `geometryFromEWKB`; C: `geo_from_ewkb`
 """
 from_ewkb(::Type{Geometry}, wkb::AbstractVector, srid::Integer=0) =
-    answered(wrap, LibMEOS.geo_from_ewkb(wkb, srid))
+    answered(value_of(Geometry), LibMEOS.geo_from_ewkb(wkb, srid))
 
 """
     as_ewkt(gs, maxdd)
@@ -713,7 +713,7 @@ Return a geometry from its ASCII hex-encoded Well-Known Binary (HexWKB) or Exten
 SQL: `geometryFromHexEWKB`, `geometryFromHexWKB`; C: `geom_from_hexewkb`
 """
 from_hexwkb(::Type{Geometry}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.geom_from_hexewkb(hexwkb))
+    answered(value_of(Geometry), LibMEOS.geom_from_hexewkb(hexwkb))
 
 """
     as_mfjson(gs, option, maxdd, srs)
@@ -773,7 +773,7 @@ Return a geometry/geography from its EWKB representation
 SQL: `geometryFromBinary`, `geometryFromEWKB`; C: `geo_from_ewkb`
 """
 from_binary(::Type{Geometry}, wkb::AbstractVector, srid::Integer=0) =
-    answered(wrap, LibMEOS.geo_from_ewkb(wkb, srid))
+    answered(value_of(Geometry), LibMEOS.geo_from_ewkb(wkb, srid))
 
 """
     set_union_agg(Geometry, values)

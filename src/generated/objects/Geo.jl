@@ -111,7 +111,7 @@ Return a geometry/geography from its EWKB representation
 SQL: `geometryFromBinary`, `geometryFromEWKB`; C: `geo_from_ewkb`
 """
 from_ewkb(::Type{Geo}, wkb::AbstractVector, srid::Integer=0) =
-    answered(wrap, LibMEOS.geo_from_ewkb(wkb, srid))
+    answered(value_of(Geo), LibMEOS.geo_from_ewkb(wkb, srid))
 
 """
     from_geo_json(Geo, geojson)

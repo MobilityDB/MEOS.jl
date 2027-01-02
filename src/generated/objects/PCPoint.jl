@@ -51,7 +51,7 @@ Return a pcpoint from its ASCII hex-encoded Well-Known Binary (HexWKB) represent
 SQL: `pcpointFromHexWKB`; C: `pcpoint_from_hexwkb`
 """
 from_hexwkb(::Type{PCPoint}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.pcpoint_from_hexwkb(hexwkb))
+    answered(value_of(PCPoint), LibMEOS.pcpoint_from_hexwkb(hexwkb))
 
 """
     from_binary(PCPoint, wkb)
@@ -61,7 +61,7 @@ Return a pcpoint from its Well-Known Binary (WKB) representation
 SQL: `pcpointFromBinary`; C: `pcpoint_from_wkb`
 """
 from_binary(::Type{PCPoint}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.pcpoint_from_wkb(wkb))
+    answered(value_of(PCPoint), LibMEOS.pcpoint_from_wkb(wkb))
 
 """
     make(PCPoint, pcid, values)

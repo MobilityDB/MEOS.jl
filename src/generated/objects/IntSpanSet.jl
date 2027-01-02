@@ -341,7 +341,7 @@ Return a span set from its ASCII hex-encoded Well-Known Binary (WKB) representat
 SQL: `bigintspansetFromHexWKB`, `datespansetFromHexWKB`, `floatspansetFromHexWKB`, `intspansetFromHexWKB`, `tstzspansetFromHexWKB`; C: `spanset_from_hexwkb`
 """
 from_hexwkb(::Type{IntSpanSet}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.spanset_from_hexwkb(hexwkb))
+    answered(value_of(IntSpanSet), LibMEOS.spanset_from_hexwkb(hexwkb))
 
 """
     as_text(ss, maxdd)
@@ -381,7 +381,7 @@ Return a span set from its Well-Known Binary (WKB) representation
 SQL: `bigintspansetFromBinary`, `bigintspanset_recv`, `datespansetFromBinary`, `datespanset_recv`, `floatspansetFromBinary`, `floatspanset_recv`, `intspansetFromBinary`, `intspanset_recv`, `tstzspansetFromBinary`, `tstzspanset_recv`; C: `spanset_from_wkb`
 """
 from_binary(::Type{IntSpanSet}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.spanset_from_wkb(wkb))
+    answered(value_of(IntSpanSet), LibMEOS.spanset_from_wkb(wkb))
 
 """
     distance(s, ss)

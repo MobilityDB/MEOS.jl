@@ -91,7 +91,7 @@ Return a circular buffer from its ASCII hex-encoded Well-Known Binary (WKB) repr
 SQL: `cbufferFromHexEWKB`, `cbufferFromHexWKB`; C: `cbuffer_from_hexwkb`
 """
 from_hexwkb(::Type{CBuffer}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.cbuffer_from_hexwkb(hexwkb))
+    answered(value_of(CBuffer), LibMEOS.cbuffer_from_hexwkb(hexwkb))
 
 """
     from_binary(CBuffer, wkb)
@@ -101,7 +101,7 @@ Return a circular buffer from its Well-Known Binary (WKB) representation
 SQL: `cbufferFromBinary`, `cbufferFromEWKB`, `cbuffer_recv`; C: `cbuffer_from_wkb`
 """
 from_binary(::Type{CBuffer}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.cbuffer_from_wkb(wkb))
+    answered(value_of(CBuffer), LibMEOS.cbuffer_from_wkb(wkb))
 
 """
     copy(cb)
@@ -779,7 +779,7 @@ Return a circular buffer from its Well-Known Binary (WKB) representation
 SQL: `cbufferFromBinary`, `cbufferFromEWKB`, `cbuffer_recv`; C: `cbuffer_from_wkb`
 """
 from_ewkb(::Type{CBuffer}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.cbuffer_from_wkb(wkb))
+    answered(value_of(CBuffer), LibMEOS.cbuffer_from_wkb(wkb))
 
 """
     from_ewkt(CBuffer, str)
@@ -799,7 +799,7 @@ Return a circular buffer from its ASCII hex-encoded Well-Known Binary (WKB) repr
 SQL: `cbufferFromHexEWKB`, `cbufferFromHexWKB`; C: `cbuffer_from_hexwkb`
 """
 from_hexewkb(::Type{CBuffer}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.cbuffer_from_hexwkb(hexwkb))
+    answered(value_of(CBuffer), LibMEOS.cbuffer_from_hexwkb(hexwkb))
 
 """
     from_text(CBuffer, str)

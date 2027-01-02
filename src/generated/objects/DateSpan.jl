@@ -361,7 +361,7 @@ Return a span from its ASCII hex-encoded Well-Known Binary (WKB) representation
 SQL: `bigintspanFromHexWKB`, `datespanFromHexWKB`, `floatspanFromHexWKB`, `intspanFromHexWKB`, `tstzspanFromHexWKB`; C: `span_from_hexwkb`
 """
 from_hexwkb(::Type{DateSpan}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.span_from_hexwkb(hexwkb))
+    answered(value_of(DateSpan), LibMEOS.span_from_hexwkb(hexwkb))
 
 """
     as_text(s, maxdd)
@@ -401,7 +401,7 @@ Return a span from its Well-Known Binary (WKB) representation
 SQL: `bigintspanFromBinary`, `bigintspan_recv`, `datespanFromBinary`, `datespan_recv`, `floatspanFromBinary`, `floatspan_recv`, `intspanFromBinary`, `intspan_recv`, `tstzspanFromBinary`, `tstzspan_recv`; C: `span_from_wkb`
 """
 from_binary(::Type{DateSpan}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.span_from_wkb(wkb))
+    answered(value_of(DateSpan), LibMEOS.span_from_wkb(wkb))
 
 """
     distance(d, s)

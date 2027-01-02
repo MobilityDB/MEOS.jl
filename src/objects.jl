@@ -50,6 +50,16 @@ wrap(owned::Owned) = owned[]
 # An element of an array of structs, which the value of its class copies
 wrap(value) = wrap(LibMEOS.own(value))
 
+"""
+The reader of a value of a class from its bytes, which state its type: a value of
+another class is refused, as `ensure_wkb_type` of MobilityDB refuses it.
+"""
+value_of(class) = function (owned)
+    value = wrap(owned)
+    value isa class && return value
+    throw(LibMEOS.MeosWKBInputException("Invalid type in WKB string: $(typeof(value)), expected $class"))
+end
+
 "The string of a text, and the text of a string or of each of them."
 text_of(owned::Owned) = LibMEOS.take_string(LibMEOS.text_to_cstring(owned))
 texts(string::AbstractString) = LibMEOS.cstring_to_text(string)

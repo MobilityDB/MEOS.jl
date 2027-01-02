@@ -135,6 +135,16 @@ read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
         @test from_hexwkb(IntSpan, as_hexwkb(span)) == span
     end
 
+    @testset "The bytes of a value of another type are refused" begin
+        bool, span = parse(TBool, "t@2001-01-01"), parse(TsTzSpan, "[2001-01-01, 2001-01-03)")
+        @test_throws MeosWKBInputException("Invalid type in WKB string: TBoolInst, expected TInt") from_hexwkb(
+            TInt, as_hexwkb(bool))
+        @test_throws MeosWKBInputException from_binary(FloatSpan, as_binary(span))
+        @test_throws MeosWKBInputException from_binary(IntSet, as_binary(parse(FloatSet, "{1, 2}")))
+        @test_throws MeosWKBInputException from_hexwkb(TInt, as_hexwkb(span))
+        @test from_hexwkb(MEOS.Temporal, as_hexwkb(bool)) == bool && from_binary(MEOS.Span, as_binary(span)) == span
+    end
+
     @testset "The text of a value is the one of asText" begin
         # mobilitydb: SELECT asText(...), asEWKT(...)
         point = parse(TGeomPoint, "SRID=4326;[Point(1 1)@2001-01-01, Point(2 2)@2001-01-02]")

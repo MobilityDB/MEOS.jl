@@ -91,7 +91,7 @@ Return a network point from its ASCII hex-encoded Well-Known Binary (WKB) repres
 SQL: `npointFromHexEWKB`, `npointFromHexWKB`; C: `npoint_from_hexwkb`
 """
 from_hexwkb(::Type{NPoint}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.npoint_from_hexwkb(hexwkb))
+    answered(value_of(NPoint), LibMEOS.npoint_from_hexwkb(hexwkb))
 
 """
     from_binary(NPoint, wkb)
@@ -101,7 +101,7 @@ Return a network point from its Well-Known Binary (WKB) representation
 SQL: `npointFromBinary`, `npointFromEWKB`, `npoint_recv`; C: `npoint_from_wkb`
 """
 from_binary(::Type{NPoint}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.npoint_from_wkb(wkb))
+    answered(value_of(NPoint), LibMEOS.npoint_from_wkb(wkb))
 
 """
     copy(np)
@@ -459,7 +459,7 @@ Return a network point from its Well-Known Binary (WKB) representation
 SQL: `npointFromBinary`, `npointFromEWKB`, `npoint_recv`; C: `npoint_from_wkb`
 """
 from_ewkb(::Type{NPoint}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.npoint_from_wkb(wkb))
+    answered(value_of(NPoint), LibMEOS.npoint_from_wkb(wkb))
 
 """
     from_ewkt(NPoint, str)
@@ -479,7 +479,7 @@ Return a network point from its ASCII hex-encoded Well-Known Binary (WKB) repres
 SQL: `npointFromHexEWKB`, `npointFromHexWKB`; C: `npoint_from_hexwkb`
 """
 from_hexewkb(::Type{NPoint}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.npoint_from_hexwkb(hexwkb))
+    answered(value_of(NPoint), LibMEOS.npoint_from_hexwkb(hexwkb))
 
 """
     from_text(NPoint, str)

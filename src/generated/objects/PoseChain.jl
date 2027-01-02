@@ -91,7 +91,7 @@ Return a pose chain from its Well-Known Binary (WKB) representation
 SQL: `posechainFromBinary`, `posechainFromEWKB`, `posechain_recv`; C: `posechain_from_wkb`
 """
 from_binary(::Type{PoseChain}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.posechain_from_wkb(wkb))
+    answered(value_of(PoseChain), LibMEOS.posechain_from_wkb(wkb))
 
 """
     from_hexwkb(PoseChain, hexwkb)
@@ -101,7 +101,7 @@ Return a pose chain from its ASCII hex-encoded Well-Known Binary (WKB) represent
 SQL: `posechainFromHexEWKB`, `posechainFromHexWKB`; C: `posechain_from_hexwkb`
 """
 from_hexwkb(::Type{PoseChain}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.posechain_from_hexwkb(hexwkb))
+    answered(value_of(PoseChain), LibMEOS.posechain_from_hexwkb(hexwkb))
 
 """
     make(PoseChain, poses)
@@ -573,7 +573,7 @@ Return a pose chain from its Well-Known Binary (WKB) representation
 SQL: `posechainFromBinary`, `posechainFromEWKB`, `posechain_recv`; C: `posechain_from_wkb`
 """
 from_ewkb(::Type{PoseChain}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.posechain_from_wkb(wkb))
+    answered(value_of(PoseChain), LibMEOS.posechain_from_wkb(wkb))
 
 """
     from_ewkt(PoseChain, str)
@@ -593,7 +593,7 @@ Return a pose chain from its ASCII hex-encoded Well-Known Binary (WKB) represent
 SQL: `posechainFromHexEWKB`, `posechainFromHexWKB`; C: `posechain_from_hexwkb`
 """
 from_hexewkb(::Type{PoseChain}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.posechain_from_hexwkb(hexwkb))
+    answered(value_of(PoseChain), LibMEOS.posechain_from_hexwkb(hexwkb))
 
 """
     from_text(PoseChain, str)

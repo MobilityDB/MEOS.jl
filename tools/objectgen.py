@@ -449,6 +449,9 @@ class ObjectLayer:
         readers = [self.reader(slot, kind, function, i == 0 and slot is function["returnType"])
                    for i, (_, kind, slot) in enumerate(answer.values)]
         sources = ["return" if slot is function["returnType"] else slot["name"] for _, _, slot in answer.values]
+        if re.fullmatch(r"from_(hex|)e?wkb|from_binary", name) and readers == ["wrap"]:
+            # One function of C reads the bytes of every class of a family
+            readers = [f"value_of({owner})"]
         if any(kind.startswith("Ptr{") for _, kind, _ in answer.values):
             raise Kept(f"{function['name']} answers a value whose release the catalog does not state")
         read = call

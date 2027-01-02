@@ -61,7 +61,7 @@ Return a network segment from its ASCII hex-encoded Well-Known Binary (HexWKB) r
 SQL: `nsegmentFromHexEWKB`, `nsegmentFromHexWKB`; C: `nsegment_from_hexwkb`
 """
 from_hexwkb(::Type{NSegment}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.nsegment_from_hexwkb(hexwkb))
+    answered(value_of(NSegment), LibMEOS.nsegment_from_hexwkb(hexwkb))
 
 """
     from_binary(NSegment, wkb)
@@ -71,7 +71,7 @@ Return a network segment from its Well-Known Binary (WKB) representation
 SQL: `nsegmentFromBinary`, `nsegmentFromEWKB`, `nsegment_recv`; C: `nsegment_from_wkb`
 """
 from_binary(::Type{NSegment}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.nsegment_from_wkb(wkb))
+    answered(value_of(NSegment), LibMEOS.nsegment_from_wkb(wkb))
 
 """
     as_ewkb(ns, endian)
@@ -311,7 +311,7 @@ Return a network segment from its Well-Known Binary (WKB) representation
 SQL: `nsegmentFromBinary`, `nsegmentFromEWKB`, `nsegment_recv`; C: `nsegment_from_wkb`
 """
 from_ewkb(::Type{NSegment}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.nsegment_from_wkb(wkb))
+    answered(value_of(NSegment), LibMEOS.nsegment_from_wkb(wkb))
 
 """
     from_ewkt(NSegment, str)
@@ -331,7 +331,7 @@ Return a network segment from its ASCII hex-encoded Well-Known Binary (HexWKB) r
 SQL: `nsegmentFromHexEWKB`, `nsegmentFromHexWKB`; C: `nsegment_from_hexwkb`
 """
 from_hexewkb(::Type{NSegment}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.nsegment_from_hexwkb(hexwkb))
+    answered(value_of(NSegment), LibMEOS.nsegment_from_hexwkb(hexwkb))
 
 """
     from_text(NSegment, str)
