@@ -30,5 +30,5 @@ Return a temporal text sequence set from a text and a timestamptz span set
 
 SQL: `ttext`; C: `ttextseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TTextSeqSet}, txt::AbstractString, ss::SpanSet) =
+from_base_tstzspanset(::Type{TTextSeqSet}, txt::AbstractString, ss::TsTzSpanSet) =
     answered(wrap, LibMEOS.ttextseqset_from_base_tstzspanset(texts(txt), ss))

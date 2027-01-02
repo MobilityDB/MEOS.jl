@@ -30,7 +30,7 @@ Return a temporal quadbin cell sequence set from a quadbin cell and a timestampt
 
 SQL: `tquadbin`; C: `tquadbinseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TQuadbinSeqSet}, value::Quadbin, ss::SpanSet) =
+from_base_tstzspanset(::Type{TQuadbinSeqSet}, value::Quadbin, ss::TsTzSpanSet) =
     answered(wrap, LibMEOS.tquadbinseqset_from_base_tstzspanset(value, ss))
 
 """

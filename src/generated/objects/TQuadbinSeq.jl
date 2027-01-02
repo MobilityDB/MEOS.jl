@@ -30,7 +30,7 @@ Return a temporal quadbin cell discrete sequence from a quadbin cell and a times
 
 SQL: `tquadbin`; C: `tquadbinseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TQuadbinSeq}, value::Quadbin, s::Set) =
+from_base_tstzset(::Type{TQuadbinSeq}, value::Quadbin, s::TsTzSet) =
     answered(wrap, LibMEOS.tquadbinseq_from_base_tstzset(value, s))
 
 """
@@ -40,7 +40,7 @@ Return a temporal quadbin cell sequence from a quadbin cell and a timestamptz sp
 
 SQL: `tquadbin`; C: `tquadbinseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TQuadbinSeq}, value::Quadbin, s::Span) =
+from_base_tstzspan(::Type{TQuadbinSeq}, value::Quadbin, s::TsTzSpan) =
     answered(wrap, LibMEOS.tquadbinseq_from_base_tstzspan(value, s))
 
 """

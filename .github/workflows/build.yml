@@ -86,4 +86,4 @@ jobs:
           fi
           passed=$(awk '$1 == "MEOS.jl" && $2 == "|" { print $3 }' test.log)
           echo "${passed:-0} tests passed"
-          [ "${passed:-0}" -ge 691 ]
+          [ "${passed:-0}" -ge 697 ]

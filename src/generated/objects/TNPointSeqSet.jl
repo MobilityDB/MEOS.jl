@@ -30,5 +30,5 @@ Return a temporal network point sequence set from a network point and a timestam
 
 SQL: `tnpoint`; C: `tnpointseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TNPointSeqSet}, np::NPoint, ss::SpanSet, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
+from_base_tstzspanset(::Type{TNPointSeqSet}, np::NPoint, ss::TsTzSpanSet, interp::AbstractString="linear") =
     answered(wrap, LibMEOS.tnpointseqset_from_base_tstzspanset(np, ss, interp))

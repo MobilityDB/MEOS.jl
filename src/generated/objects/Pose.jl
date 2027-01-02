@@ -281,7 +281,7 @@ Return the orientation quaternion of a pose
 SQL: `quaternion`; C: `pose_quaternion`
 """
 quaternion(pose::Pose) =
-    rows(LibMEOS.pose_quaternion(pose)) do i, item
+    row(LibMEOS.pose_quaternion(pose)) do i, item
         (w = item[1], x = item[2], y = item[3], z = item[4])
     end
 
@@ -293,7 +293,7 @@ Return the orientation of a pose as a yaw / pitch / roll triple, in radians
 SQL: `ypr`; C: `pose_ypr`
 """
 ypr(pose::Pose) =
-    rows(LibMEOS.pose_ypr(pose)) do i, item
+    row(LibMEOS.pose_ypr(pose)) do i, item
         (yaw = item[1], pitch = item[2], roll = item[3])
     end
 

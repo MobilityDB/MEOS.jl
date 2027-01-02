@@ -30,5 +30,5 @@ Return a temporal big integer sequence set from a big integer and a timestamptz 
 
 SQL: `tbigint`; C: `tbigintseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TBigIntSeqSet}, i::Integer, ss::SpanSet) =
+from_base_tstzspanset(::Type{TBigIntSeqSet}, i::Integer, ss::TsTzSpanSet) =
     answered(wrap, LibMEOS.tbigintseqset_from_base_tstzspanset(i, ss))

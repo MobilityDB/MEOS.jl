@@ -30,7 +30,7 @@ Return a temporal text discrete sequence from a text and a timestamptz set
 
 SQL: `ttext`; C: `ttextseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TTextSeq}, txt::AbstractString, s::Set) =
+from_base_tstzset(::Type{TTextSeq}, txt::AbstractString, s::TsTzSet) =
     answered(wrap, LibMEOS.ttextseq_from_base_tstzset(texts(txt), s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal text sequence from a text and a timestamptz span
 
 SQL: `ttext`; C: `ttextseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TTextSeq}, txt::AbstractString, s::Span) =
+from_base_tstzspan(::Type{TTextSeq}, txt::AbstractString, s::TsTzSpan) =
     answered(wrap, LibMEOS.ttextseq_from_base_tstzspan(texts(txt), s))

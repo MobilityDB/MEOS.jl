@@ -30,7 +30,7 @@ Return a temporal pgpointcloud point discrete sequence from a pgpointcloud point
 
 SQL: `tpcpoint`; C: `tpcpointseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TPCPointSeq}, pt::PCPoint, s::Set) =
+from_base_tstzset(::Type{TPCPointSeq}, pt::PCPoint, s::TsTzSet) =
     answered(wrap, LibMEOS.tpcpointseq_from_base_tstzset(pt, s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal pgpointcloud point sequence from a pgpointcloud point value an
 
 SQL: `tpcpoint`; C: `tpcpointseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TPCPointSeq}, pt::PCPoint, sp::Span, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
+from_base_tstzspan(::Type{TPCPointSeq}, pt::PCPoint, sp::TsTzSpan, interp::AbstractString="linear") =
     answered(wrap, LibMEOS.tpcpointseq_from_base_tstzspan(pt, sp, interp))

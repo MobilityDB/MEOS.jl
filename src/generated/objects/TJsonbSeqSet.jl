@@ -30,5 +30,5 @@ Return a temporal JSONB sequence set from a JSONB value and a timestamptz span s
 
 SQL: `tjsonb`; C: `tjsonbseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TJsonbSeqSet}, jsonb::Jsonb, ss::SpanSet) =
+from_base_tstzspanset(::Type{TJsonbSeqSet}, jsonb::Jsonb, ss::TsTzSpanSet) =
     answered(wrap, LibMEOS.tjsonbseqset_from_base_tstzspanset(jsonb, ss))

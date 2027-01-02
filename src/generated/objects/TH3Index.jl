@@ -222,7 +222,7 @@ Return the temporal child cell of a parent at a given ordinal position among sib
 
 SQL: `th3ChildPosToCell`; C: `th3index_child_pos_to_cell`
 """
-child_pos_to_cell(child_pos::TH3Index, parent::Temporal, resolution::Integer) =
+child_pos_to_cell(child_pos::TBigInt, parent::TH3Index, resolution::Integer) =
     answered(wrap, LibMEOS.th3index_child_pos_to_cell(child_pos, parent, resolution))
 
 """

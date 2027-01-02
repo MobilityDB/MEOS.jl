@@ -30,7 +30,7 @@ Return a temporal float discrete sequence from a float and a timestamptz set
 
 SQL: `tfloat`; C: `tfloatseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TFloatSeq}, d::Real, s::Set) =
+from_base_tstzset(::Type{TFloatSeq}, d::Real, s::TsTzSet) =
     answered(wrap, LibMEOS.tfloatseq_from_base_tstzset(d, s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal float sequence from a float and a timestamptz span
 
 SQL: `tfloat`; C: `tfloatseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TFloatSeq}, d::Real, s::Span, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
+from_base_tstzspan(::Type{TFloatSeq}, d::Real, s::TsTzSpan, interp::AbstractString="linear") =
     answered(wrap, LibMEOS.tfloatseq_from_base_tstzspan(d, s, interp))

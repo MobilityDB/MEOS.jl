@@ -30,7 +30,7 @@ Return a temporal H3 cell discrete sequence from an H3 cell and a timestamptz se
 
 SQL: `th3index`; C: `th3indexseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TH3IndexSeq}, value::H3Index, s::Set) =
+from_base_tstzset(::Type{TH3IndexSeq}, value::H3Index, s::TsTzSet) =
     answered(wrap, LibMEOS.th3indexseq_from_base_tstzset(value, s))
 
 """
@@ -40,7 +40,7 @@ Return a temporal H3 cell sequence from an H3 cell and a timestamptz span
 
 SQL: `th3index`; C: `th3indexseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TH3IndexSeq}, value::H3Index, s::Span) =
+from_base_tstzspan(::Type{TH3IndexSeq}, value::H3Index, s::TsTzSpan) =
     answered(wrap, LibMEOS.th3indexseq_from_base_tstzspan(value, s))
 
 """

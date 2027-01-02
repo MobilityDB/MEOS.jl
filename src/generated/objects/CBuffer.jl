@@ -120,7 +120,7 @@ Construct a circular buffer from a point and a radius
 
 SQL: `cbuffer`; C: `cbuffer_make`
 """
-make(::Type{CBuffer}, point::Geo, radius::Real) =
+make(::Type{CBuffer}, point::Geometry, radius::Real) =
     answered(wrap, LibMEOS.cbuffer_make(point, radius))
 
 """

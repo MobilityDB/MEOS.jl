@@ -285,12 +285,22 @@ class ObjectLayer:
             if entry.get("otherClass") and len(names) > 1 - at:
                 kinds[names[1 - at]] = self.spelled(entry["otherClass"])
             static = None
-        elif names and holds(names[0]):
-            kinds[names[0]] = self.spelled(owner)
-            static = None
         else:
-            static = "String" if owner == "Text" else owner
-        own = None if static else names[at] if operator else names[0]
+            # A C type is the one of many classes, so the SQL types tell which argument is
+            # the value of the class: a constructor of it takes values of other ones
+            stated = self.stated_types(function, owner, snake(entry["ooName"]), kinds)
+            mine = self.sql_types(owner)
+            at = next((i for i, n in enumerate(names)
+                       if holds(n) and (not mine or not stated.get(n) or mine & stated[n])), None)
+            if at is not None and (at == 0 or stated.get(names[0])):
+                kinds[names[at]] = self.spelled(owner)
+                static = None
+            else:
+                at, static = None, "String" if owner == "Text" else owner
+            for n in names[:at]:
+                if len(stated.get(n, ())) == 1:
+                    kinds[n] = self.spelled(self.sql_class[next(iter(stated[n]))])
+        own = None if static else names[at]
         for n in names:
             if n in shape.get("nullable", []) and n != own:
                 kinds[n] = f"Union{{{kinds[n]}, Nothing}}"
@@ -354,9 +364,28 @@ class ObjectLayer:
                    for s in stated]
         kept = ([s for s, names in spelled if name in names]
                 or [s for s, names in spelled if any(n.endswith("_" + name) for n in names)] or stated)
-        mine = {self.meostype.get(c, "")[2:].lower() for c in self.below(self.concrete.get(owner, (owner,))[0])}
+        mine = self.sql_types(owner)
         over = [s for s in kept if mine & {*s["args"], s["ret"]}]
         return over or kept
+
+    def sql_types(self, owner: str) -> set[str]:
+        """The SQL types of the values of a class and of the ones under it (#below)."""
+        return {self.meostype[c][2:].lower() for c in self.below(self.concrete.get(owner, (owner,))[0])
+                if c in self.meostype}
+
+    def stated_types(self, function: dict, owner: str, name: str, kinds: dict[str, str]) -> dict[str, set[str]]:
+        """The SQL types of each argument, where every signature (#signatures_of) states a
+        type of a class."""
+        shape = function.get("shape") or {}
+        out: dict[str, set[str]] = defaultdict(set)
+        for signature in self.signatures_of(function, owner, name):
+            bound = {**(shape.get("boundArgs") or {}), **(signature.get("boundArgs") or {})}
+            order = signature.get("sqlArgParams") or shape.get("sqlArgParams") or [n for n in kinds if n not in bound]
+            if len(order) != len(signature["args"]):
+                return {}
+            for n, sql_type in zip(order, signature["args"]):
+                out[n].add(sql_type)
+        return {n: types for n, types in out.items() if types <= set(self.sql_class)}
 
     def literal(self, text: str, sql_type: str, kind: str) -> str | None:
         """The default a SQL signature states for an argument, in Julia."""
@@ -492,7 +521,11 @@ class ObjectLayer:
             elif readers[at]:
                 value = f"answered({readers[at]}, {value})"
             out.append(f"{snake(column['name'])} = {value}")
-        several = "Vector{" in answer.values[0][1] or "OwnedArray{" in answer.values[0][1]
+        # An array of plain numbers whose elements are the columns is one row, and one of
+        # groups has a row in each
+        kind = answer.values[0][1]
+        one = all("element" in c for c in columns) and "Tuple{" not in kind
+        several = not one and ("Vector{" in kind or "OwnedArray{" in kind)
         arguments = ", ".join(["i", *item.values()])
         return (f"{'rows' if several else 'row'}({call}) do {arguments}\n"
                 f"        ({', '.join(out)})\n    end")

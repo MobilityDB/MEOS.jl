@@ -110,7 +110,7 @@ Return a spatiotemporal box from the arguments
 
 SQL: `geodstboxZ`, `geodstboxZT`, `stboxT`, `stboxX`, `stboxXT`, `stboxZ`, `stboxZT`; C: `stbox_make`
 """
-make(::Type{STBox}, hasx::Bool, hasz::Bool, geodetic::Bool, srid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real, zmin::Real, zmax::Real, s::Union{Span, Nothing}) =
+make(::Type{STBox}, hasx::Bool, hasz::Bool, geodetic::Bool, srid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real, zmin::Real, zmax::Real, s::Union{TsTzSpan, Nothing}) =
     answered(wrap, LibMEOS.stbox_make(hasx, hasz, geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, s))
 
 """
@@ -580,7 +580,7 @@ Return a tile in the spatial grid of a spatiotemporal box
 
 SQL: `getSpaceTile`; C: `stbox_get_space_tile`
 """
-get_space_tile(::Type{STBox}, point::Geo, xsize::Real, ysize::Real, zsize::Real, sorigin::Geo=from_text(Geometry, "Point(0 0 0)")) =
+get_space_tile(::Type{STBox}, point::Geometry, xsize::Real, ysize::Real, zsize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)")) =
     answered(wrap, LibMEOS.stbox_get_space_tile(point, xsize, ysize, zsize, sorigin))
 
 """
@@ -590,7 +590,7 @@ Return a tile in the spatiotemporal grid of a spatiotemporal box
 
 SQL: `getSpaceTimeTile`; C: `stbox_get_space_time_tile`
 """
-get_space_time_tile(::Type{STBox}, point::Geo, t::TimestampTz, xsize::Real, ysize::Real, zsize::Real, duration::Interval, sorigin::Geo=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), zone::AbstractString="UTC") =
+get_space_time_tile(::Type{STBox}, point::Geometry, t::TimestampTz, xsize::Real, ysize::Real, zsize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), zone::AbstractString="UTC") =
     answered(wrap, LibMEOS.stbox_get_space_time_tile(point, t, xsize, ysize, zsize, duration, sorigin, torigin, texts(zone)))
 
 """
@@ -656,7 +656,7 @@ Return a spatiotemporal box from a geometry/geography and a timestamptz span
 
 SQL: `stbox`; C: `geo_tstzspan_to_stbox`
 """
-from_geo_tstzspan(::Type{STBox}, gs::Geo, s::Span) =
+from_geo_tstzspan(::Type{STBox}, gs::Geo, s::TsTzSpan) =
     answered(wrap, LibMEOS.geo_tstzspan_to_stbox(gs, s))
 
 """
@@ -696,7 +696,7 @@ Return a spatiotemporal box constructed from a circular buffer and a timestamptz
 
 SQL: `stbox`; C: `cbuffer_tstzspan_to_stbox`
 """
-from_cbuffer_tstzspan(::Type{STBox}, cb::CBuffer, s::Span) =
+from_cbuffer_tstzspan(::Type{STBox}, cb::CBuffer, s::TsTzSpan) =
     answered(wrap, LibMEOS.cbuffer_tstzspan_to_stbox(cb, s))
 
 """
@@ -726,7 +726,7 @@ Return the spatiotemporal bounding box of an H3 cell and a timestamptz span
 
 SQL: `stbox`; C: `h3index_tstzspan_to_stbox`
 """
-from_h3index_tstzspan(::Type{STBox}, cell::H3Index, s::Span) =
+from_h3index_tstzspan(::Type{STBox}, cell::H3Index, s::TsTzSpan) =
     answered(wrap, LibMEOS.h3index_tstzspan_to_stbox(cell, s))
 
 """
@@ -746,7 +746,7 @@ Return a spatiotemporal box constructed from a network point and a timestamptz
 
 SQL: `stbox`; C: `npoint_tstzspan_to_stbox`
 """
-from_npoint_tstzspan(::Type{STBox}, np::NPoint, s::Span) =
+from_npoint_tstzspan(::Type{STBox}, np::NPoint, s::TsTzSpan) =
     answered(wrap, LibMEOS.npoint_tstzspan_to_stbox(np, s))
 
 """
@@ -756,7 +756,7 @@ Return a spatiotemporal box constructed from a pose and a timestamptz
 
 SQL: `stbox`; C: `pose_tstzspan_to_stbox`
 """
-from_pose_tstzspan(::Type{STBox}, pose::Pose, s::Span) =
+from_pose_tstzspan(::Type{STBox}, pose::Pose, s::TsTzSpan) =
     answered(wrap, LibMEOS.pose_tstzspan_to_stbox(pose, s))
 
 """
@@ -786,7 +786,7 @@ Return a spatiotemporal box constructed from a pose chain and a timestamptz span
 
 SQL: `stbox`; C: `posechain_tstzspan_to_stbox`
 """
-from_posechain_tstzspan(::Type{STBox}, pc::PoseChain, s::Span) =
+from_posechain_tstzspan(::Type{STBox}, pc::PoseChain, s::TsTzSpan) =
     answered(wrap, LibMEOS.posechain_tstzspan_to_stbox(pc, s))
 
 """
@@ -806,7 +806,7 @@ Return the spatiotemporal bounding box of a quadbin cell and a timestamptz span
 
 SQL: `stbox`; C: `quadbin_tstzspan_to_stbox`
 """
-from_quadbin_tstzspan(::Type{STBox}, cell::Quadbin, s::Span) =
+from_quadbin_tstzspan(::Type{STBox}, cell::Quadbin, s::TsTzSpan) =
     answered(wrap, LibMEOS.quadbin_tstzspan_to_stbox(cell, s))
 
 """
@@ -826,7 +826,7 @@ Return the spatiotemporal bounding box of an S2 cell and a timestamptz span
 
 SQL: `stbox`; C: `s2cell_tstzspan_to_stbox`
 """
-from_s2cell_tstzspan(::Type{STBox}, cell::S2Cell, s::Span) =
+from_s2cell_tstzspan(::Type{STBox}, cell::S2Cell, s::TsTzSpan) =
     answered(wrap, LibMEOS.s2cell_tstzspan_to_stbox(cell, s))
 
 """

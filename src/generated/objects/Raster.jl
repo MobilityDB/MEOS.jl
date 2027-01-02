@@ -560,37 +560,37 @@ hash_extended(rast::Raster, seed::Integer) =
     LibMEOS.raster_hash_extended(rast, seed)
 
 """
-    value(Raster, traj, rast, band, exclude_nodata, resample)
+    value(traj, rast, band, exclude_nodata, resample)
 
 Return the values of a raster band read along a trajectory
 
 SQL: `rasterValue`; C: `raster_value`
 """
-value(::Type{Raster}, traj::Temporal, rast::Raster, band::Integer=1, exclude_nodata::Bool=true, resample::AbstractString="nearest") =
+value(traj::TGeomPoint, rast::Raster, band::Integer=1, exclude_nodata::Bool=true, resample::AbstractString="nearest") =
     answered(wrap, LibMEOS.raster_value(traj, rast, band, exclude_nodata, resample))
 
 """
-    at_value(Raster, traj, rast, band, vspan)
+    at_value(traj, rast, band, vspan)
 
 Return the instants of a trajectory where the sampled raster pixel value falls inside a float span
 
 SQL: `atRasterValue`; C: `raster_at_value`
 """
-at_value(::Type{Raster}, traj::Temporal, rast::Raster, band::Integer, vspan::Span) =
+at_value(traj::TGeomPoint, rast::Raster, band::Integer, vspan::Span) =
     answered(wrap, LibMEOS.raster_at_value(traj, rast, band, vspan))
 
 """
-    minus_value(Raster, traj, rast, band, vspan)
+    minus_value(traj, rast, band, vspan)
 
 Return the instants of a trajectory where the sampled raster pixel value falls outside a float span
 
 SQL: `minusRasterValue`; C: `raster_minus_value`
 """
-minus_value(::Type{Raster}, traj::Temporal, rast::Raster, band::Integer, vspan::Span) =
+minus_value(traj::TGeomPoint, rast::Raster, band::Integer, vspan::Span) =
     answered(wrap, LibMEOS.raster_minus_value(traj, rast, band, vspan))
 
 """
-    e_value(Raster, traj, rast, band, vspan)
+    e_value(traj, rast, band, vspan)
 
 Return true if a trajectory ever samples a raster pixel value inside a float span
 
@@ -598,11 +598,11 @@ Return true if a trajectory ever samples a raster pixel value inside a float spa
 
 SQL: `eRasterValue`; C: `eraster_value`
 """
-e_value(::Type{Raster}, traj::Temporal, rast::Raster, band::Integer, vspan::Span) =
+e_value(traj::TGeomPoint, rast::Raster, band::Integer, vspan::Span) =
     answered(truth, LibMEOS.eraster_value(traj, rast, band, vspan))
 
 """
-    a_value(Raster, traj, rast, band, vspan)
+    a_value(traj, rast, band, vspan)
 
 Return true if every instant of a trajectory that falls inside a raster samples a pixel value inside a float span
 
@@ -610,7 +610,7 @@ Return true if every instant of a trajectory that falls inside a raster samples 
 
 SQL: `aRasterValue`; C: `araster_value`
 """
-a_value(::Type{Raster}, traj::Temporal, rast::Raster, band::Integer, vspan::Span) =
+a_value(traj::TGeomPoint, rast::Raster, band::Integer, vspan::Span) =
     answered(truth, LibMEOS.araster_value(traj, rast, band, vspan))
 
 """
@@ -620,7 +620,7 @@ Return the values of a raster band read along a trajectory, reading the raster t
 
 SQL: `rasterValue`; C: `raster_value_gdal`
 """
-value_gdal(::Type{Raster}, traj::Temporal, path::AbstractString, band::Integer=1) =
+value_gdal(::Type{Raster}, traj::TGeomPoint, path::AbstractString, band::Integer=1) =
     answered(wrap, LibMEOS.raster_value_gdal(traj, path, band))
 
 """
@@ -630,7 +630,7 @@ Return the instants of a trajectory where the raster pixel value, read through G
 
 SQL: `atRasterValue`; C: `raster_at_value_gdal`
 """
-at_value_gdal(::Type{Raster}, traj::Temporal, path::AbstractString, band::Integer, vspan::Span) =
+at_value_gdal(::Type{Raster}, traj::TGeomPoint, path::AbstractString, band::Integer, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_at_value_gdal(traj, path, band, vspan))
 
 """
@@ -640,7 +640,7 @@ Return the instants of a trajectory where the raster pixel value, read through G
 
 SQL: `minusRasterValue`; C: `raster_minus_value_gdal`
 """
-minus_value_gdal(::Type{Raster}, traj::Temporal, path::AbstractString, band::Integer, vspan::Span) =
+minus_value_gdal(::Type{Raster}, traj::TGeomPoint, path::AbstractString, band::Integer, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_minus_value_gdal(traj, path, band, vspan))
 
 """
@@ -652,7 +652,7 @@ Return true if a trajectory ever samples a raster pixel value, read through GDAL
 
 SQL: `eRasterValue`; C: `eraster_value_gdal`
 """
-e_value_gdal(::Type{Raster}, traj::Temporal, path::AbstractString, band::Integer, vspan::Span) =
+e_value_gdal(::Type{Raster}, traj::TGeomPoint, path::AbstractString, band::Integer, vspan::FloatSpan) =
     answered(truth, LibMEOS.eraster_value_gdal(traj, path, band, vspan))
 
 """
@@ -664,7 +664,7 @@ Return true if every in-raster-extent instant of a trajectory samples a raster p
 
 SQL: `aRasterValue`; C: `araster_value_gdal`
 """
-a_value_gdal(::Type{Raster}, traj::Temporal, path::AbstractString, band::Integer, vspan::Span) =
+a_value_gdal(::Type{Raster}, traj::TGeomPoint, path::AbstractString, band::Integer, vspan::FloatSpan) =
     answered(truth, LibMEOS.araster_value_gdal(traj, path, band, vspan))
 
 """
@@ -674,7 +674,7 @@ Sample a Raquet raster chip along a tgeompoint trajectory
 
 SQL: `rasterTileValueQuadbin`; C: `raster_tile_value_quadbin`
 """
-tile_value_quadbin(::Type{Raster}, traj::Temporal, pixels::AbstractVector, width::Integer, height::Integer, quadbin::Quadbin, pixtype::Union{AbstractString, LibMEOS.MeosPixType}, nodata::Real, has_nodata::Bool) =
+tile_value_quadbin(::Type{Raster}, traj::TGeomPoint, pixels::AbstractVector, width::Integer, height::Integer, quadbin::Quadbin, pixtype::AbstractString, nodata::Real, has_nodata::Bool) =
     answered(wrap, LibMEOS.raster_tile_value_quadbin(traj, pixels, width, height, quadbin, pixtype, nodata, has_nodata))
 
 """
@@ -684,7 +684,7 @@ Return the values of a Raquet tile read along a trajectory
 
 SQL: `rasterTileValue`; C: `raster_tile_value`
 """
-tile_value(::Type{Raster}, traj::Temporal, rq::RaQuet) =
+tile_value(::Type{Raster}, traj::TGeomPoint, rq::RaQuet) =
     answered(wrap, LibMEOS.raster_tile_value(traj, rq))
 
 """
@@ -694,7 +694,7 @@ Return the values of an array of Raquet tiles read along a trajectory
 
 SQL: `rasterTileValue`; C: `raster_tile_value_array`
 """
-tile_value_array(::Type{Raster}, traj::Temporal, rqarr::AbstractVector) =
+tile_value_array(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector) =
     answered(wrap, LibMEOS.raster_tile_value_array(traj, rqarr))
 
 """
@@ -704,7 +704,7 @@ Return a trajectory restricted to the times where the value it reads from a Raqu
 
 SQL: `atRasterValue`; C: `raster_tile_at_value`
 """
-tile_at_value(::Type{Raster}, traj::Temporal, rq::RaQuet, vspan::Span) =
+tile_at_value(::Type{Raster}, traj::TGeomPoint, rq::RaQuet, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_tile_at_value(traj, rq, vspan))
 
 """
@@ -714,7 +714,7 @@ Return a trajectory restricted to the times where the value it reads from a Raqu
 
 SQL: `minusRasterValue`; C: `raster_tile_minus_value`
 """
-tile_minus_value(::Type{Raster}, traj::Temporal, rq::RaQuet, vspan::Span) =
+tile_minus_value(::Type{Raster}, traj::TGeomPoint, rq::RaQuet, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_tile_minus_value(traj, rq, vspan))
 
 """
@@ -726,7 +726,7 @@ Return true if a trajectory ever reads a value inside a float span from a Raquet
 
 SQL: `eRasterValue`; C: `eraster_tile_value`
 """
-e_tile_value(::Type{Raster}, traj::Temporal, rq::RaQuet, vspan::Span) =
+e_tile_value(::Type{Raster}, traj::TGeomPoint, rq::RaQuet, vspan::FloatSpan) =
     answered(truth, LibMEOS.eraster_tile_value(traj, rq, vspan))
 
 """
@@ -738,7 +738,7 @@ Return true if every value a trajectory reads from a Raquet tile falls inside a 
 
 SQL: `aRasterValue`; C: `araster_tile_value`
 """
-a_tile_value(::Type{Raster}, traj::Temporal, rq::RaQuet, vspan::Span) =
+a_tile_value(::Type{Raster}, traj::TGeomPoint, rq::RaQuet, vspan::FloatSpan) =
     answered(truth, LibMEOS.araster_tile_value(traj, rq, vspan))
 
 """
@@ -748,7 +748,7 @@ Return a trajectory restricted to the times where the value it reads from an arr
 
 SQL: `atRasterValue`; C: `raster_tile_at_value_array`
 """
-tile_at_value_array(::Type{Raster}, traj::Temporal, rqarr::AbstractVector, vspan::Span) =
+tile_at_value_array(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_tile_at_value_array(traj, rqarr, vspan))
 
 """
@@ -758,7 +758,7 @@ Return a trajectory restricted to the times where the value it reads from an arr
 
 SQL: `minusRasterValue`; C: `raster_tile_minus_value_array`
 """
-tile_minus_value_array(::Type{Raster}, traj::Temporal, rqarr::AbstractVector, vspan::Span) =
+tile_minus_value_array(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_tile_minus_value_array(traj, rqarr, vspan))
 
 """
@@ -770,7 +770,7 @@ Return true if a trajectory ever reads a value inside a float span from an array
 
 SQL: `eRasterValue`; C: `eraster_tile_value_array`
 """
-e_tile_value_array(::Type{Raster}, traj::Temporal, rqarr::AbstractVector, vspan::Span) =
+e_tile_value_array(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector, vspan::FloatSpan) =
     answered(truth, LibMEOS.eraster_tile_value_array(traj, rqarr, vspan))
 
 """
@@ -782,7 +782,7 @@ Return true if every value a trajectory reads from an array of Raquet tiles fall
 
 SQL: `aRasterValue`; C: `araster_tile_value_array`
 """
-a_tile_value_array(::Type{Raster}, traj::Temporal, rqarr::AbstractVector, vspan::Span) =
+a_tile_value_array(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector, vspan::FloatSpan) =
     answered(truth, LibMEOS.araster_tile_value_array(traj, rqarr, vspan))
 
 """
@@ -792,7 +792,7 @@ Return the values a trajectory reads from a raster series
 
 SQL: `rasterValue`; C: `raster_value_series`
 """
-value_series(::Type{Raster}, traj::Temporal, rasts::AbstractVector, spans::AbstractVector, band::Integer=1) =
+value_series(::Type{Raster}, traj::TGeomPoint, rasts::AbstractVector, spans::AbstractVector, band::Integer=1) =
     answered(wrap, LibMEOS.raster_value_series(traj, rasts, spans, band))
 
 """
@@ -802,7 +802,7 @@ Return a trajectory restricted to the times where the value it reads from a rast
 
 SQL: `atRasterValue`; C: `raster_at_value_series`
 """
-at_value_series(::Type{Raster}, traj::Temporal, rasts::AbstractVector, spans::AbstractVector, band::Integer, vspan::Span) =
+at_value_series(::Type{Raster}, traj::TGeomPoint, rasts::AbstractVector, spans::AbstractVector, band::Integer, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_at_value_series(traj, rasts, spans, band, vspan))
 
 """
@@ -812,7 +812,7 @@ Return a trajectory restricted to the times where the value it reads from a rast
 
 SQL: `minusRasterValue`; C: `raster_minus_value_series`
 """
-minus_value_series(::Type{Raster}, traj::Temporal, rasts::AbstractVector, spans::AbstractVector, band::Integer, vspan::Span) =
+minus_value_series(::Type{Raster}, traj::TGeomPoint, rasts::AbstractVector, spans::AbstractVector, band::Integer, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_minus_value_series(traj, rasts, spans, band, vspan))
 
 """
@@ -824,7 +824,7 @@ Return true if the value a trajectory reads from a raster series ever falls insi
 
 SQL: `eRasterValue`; C: `eraster_value_series`
 """
-e_value_series(::Type{Raster}, traj::Temporal, rasts::AbstractVector, spans::AbstractVector, band::Integer, vspan::Span) =
+e_value_series(::Type{Raster}, traj::TGeomPoint, rasts::AbstractVector, spans::AbstractVector, band::Integer, vspan::FloatSpan) =
     answered(truth, LibMEOS.eraster_value_series(traj, rasts, spans, band, vspan))
 
 """
@@ -836,7 +836,7 @@ Return true if every value a trajectory reads from a raster series falls inside 
 
 SQL: `aRasterValue`; C: `araster_value_series`
 """
-a_value_series(::Type{Raster}, traj::Temporal, rasts::AbstractVector, spans::AbstractVector, band::Integer, vspan::Span) =
+a_value_series(::Type{Raster}, traj::TGeomPoint, rasts::AbstractVector, spans::AbstractVector, band::Integer, vspan::FloatSpan) =
     answered(truth, LibMEOS.araster_value_series(traj, rasts, spans, band, vspan))
 
 """
@@ -846,7 +846,7 @@ Return the values a trajectory reads from a series of Raquet tiles
 
 SQL: `rasterTileValue`; C: `raster_tile_value_series`
 """
-tile_value_series(::Type{Raster}, traj::Temporal, rqarr::AbstractVector, spans::AbstractVector) =
+tile_value_series(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector, spans::AbstractVector) =
     answered(wrap, LibMEOS.raster_tile_value_series(traj, rqarr, spans))
 
 """
@@ -856,7 +856,7 @@ Return a trajectory restricted to the times where the value it reads from a seri
 
 SQL: `atRasterValue`; C: `raster_tile_at_value_series`
 """
-tile_at_value_series(::Type{Raster}, traj::Temporal, rqarr::AbstractVector, spans::AbstractVector, vspan::Span) =
+tile_at_value_series(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector, spans::AbstractVector, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_tile_at_value_series(traj, rqarr, spans, vspan))
 
 """
@@ -866,7 +866,7 @@ Return a trajectory restricted to the times where the value it reads from a seri
 
 SQL: `minusRasterValue`; C: `raster_tile_minus_value_series`
 """
-tile_minus_value_series(::Type{Raster}, traj::Temporal, rqarr::AbstractVector, spans::AbstractVector, vspan::Span) =
+tile_minus_value_series(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector, spans::AbstractVector, vspan::FloatSpan) =
     answered(wrap, LibMEOS.raster_tile_minus_value_series(traj, rqarr, spans, vspan))
 
 """
@@ -878,7 +878,7 @@ Return true if the value a trajectory reads from a series of Raquet tiles ever f
 
 SQL: `eRasterValue`; C: `eraster_tile_value_series`
 """
-e_tile_value_series(::Type{Raster}, traj::Temporal, rqarr::AbstractVector, spans::AbstractVector, vspan::Span) =
+e_tile_value_series(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector, spans::AbstractVector, vspan::FloatSpan) =
     answered(truth, LibMEOS.eraster_tile_value_series(traj, rqarr, spans, vspan))
 
 """
@@ -890,7 +890,7 @@ Return true if every value a trajectory reads from a series of Raquet tiles fall
 
 SQL: `aRasterValue`; C: `araster_tile_value_series`
 """
-a_tile_value_series(::Type{Raster}, traj::Temporal, rqarr::AbstractVector, spans::AbstractVector, vspan::Span) =
+a_tile_value_series(::Type{Raster}, traj::TGeomPoint, rqarr::AbstractVector, spans::AbstractVector, vspan::FloatSpan) =
     answered(truth, LibMEOS.araster_tile_value_series(traj, rqarr, spans, vspan))
 
 """

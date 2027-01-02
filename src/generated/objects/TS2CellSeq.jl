@@ -30,7 +30,7 @@ Return a temporal S2 cell discrete sequence from an S2 cell and a timestamptz se
 
 SQL: `ts2cell`; C: `ts2cellseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TS2CellSeq}, value::S2Cell, s::Set) =
+from_base_tstzset(::Type{TS2CellSeq}, value::S2Cell, s::TsTzSet) =
     answered(wrap, LibMEOS.ts2cellseq_from_base_tstzset(value, s))
 
 """
@@ -40,7 +40,7 @@ Return a temporal S2 cell sequence from an S2 cell and a timestamptz span
 
 SQL: `ts2cell`; C: `ts2cellseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TS2CellSeq}, value::S2Cell, s::Span) =
+from_base_tstzspan(::Type{TS2CellSeq}, value::S2Cell, s::TsTzSpan) =
     answered(wrap, LibMEOS.ts2cellseq_from_base_tstzspan(value, s))
 
 """

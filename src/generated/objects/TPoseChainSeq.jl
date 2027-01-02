@@ -30,7 +30,7 @@ Return a temporal pose chain discrete sequence from a pose chain and a timestamp
 
 SQL: `tposechain`; C: `tposechainseq_from_base_tstzset`
 """
-from_base_tstzset(::Type{TPoseChainSeq}, pc::PoseChain, s::Set) =
+from_base_tstzset(::Type{TPoseChainSeq}, pc::PoseChain, s::TsTzSet) =
     answered(wrap, LibMEOS.tposechainseq_from_base_tstzset(pc, s))
 
 """
@@ -40,5 +40,5 @@ Return a temporal pose chain sequence from a pose chain and a timestamptz span
 
 SQL: `tposechain`; C: `tposechainseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TPoseChainSeq}, pc::PoseChain, s::Span, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
+from_base_tstzspan(::Type{TPoseChainSeq}, pc::PoseChain, s::TsTzSpan, interp::AbstractString="linear") =
     answered(wrap, LibMEOS.tposechainseq_from_base_tstzspan(pc, s, interp))

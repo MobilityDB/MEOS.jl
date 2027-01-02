@@ -572,7 +572,7 @@ Construct a temporal rigid geometry from a geometry and a temporal pose
 
 SQL: `trgeometry`; C: `geometry_tpose_to_trgeometry`
 """
-from_geometry_tpose(::Type{TRGeometry}, gs::Geo, temp::Temporal) =
+from_geometry_tpose(::Type{TRGeometry}, gs::Geometry, temp::TPose) =
     answered(wrap, LibMEOS.geometry_tpose_to_trgeometry(gs, temp))
 
 """
