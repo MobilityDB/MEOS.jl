@@ -495,6 +495,9 @@ class ObjectLayer:
             reading = [r or "identity" for r in readers]
             read = (f"answered({reading[0]}, {call})" if len(reading) == 1
                     else f"answered(({', '.join(reading)}), {call})")
+        nulls = {(s.get("arrayShape") or {}).get("nullElement") for s in self.signatures_of(function, owner, name)}
+        if len(nulls) == 1 and None not in nulls and len(readers) == 1 and not any(readers):
+            read = f"numbers({read}, {nulls.pop()})"
         if columns is None:
             columns = next((s["columns"] for s in self.signatures_of(function, owner, name) if s.get("columns")), None)
         if columns:
