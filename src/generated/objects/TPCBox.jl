@@ -1152,6 +1152,106 @@ from_text(::Type{TPCBox}, str::AbstractString) =
     answered(wrap, LibMEOS.tpcbox_in(str))
 
 """
+    make(TPCBox, pcid, period)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, pcid::Integer, period::Union{TsTzSpan, Nothing}) =
+    make(TPCBox, false, false, false, pcid, 0, 0, 0, 0, 0, 0, period)
+
+"""
+    make(TPCBox, pcid, xmin, xmax, ymin, ymax)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, pcid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real) =
+    make(TPCBox, true, false, false, pcid, xmin, xmax, ymin, ymax, 0.0, 0.0, nothing)
+
+"""
+    make(TPCBox, pcid, xmin, xmax, ymin, ymax, period)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, pcid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real, period::Union{TsTzSpan, Nothing}) =
+    make(TPCBox, true, false, false, pcid, xmin, xmax, ymin, ymax, 0.0, 0.0, period)
+
+"""
+    make(TPCBox, pcid, xmin, xmax, ymin, ymax, zmin, zmax)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, pcid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real, zmin::Real, zmax::Real) =
+    make(TPCBox, true, true, false, pcid, xmin, xmax, ymin, ymax, zmin, zmax, nothing)
+
+"""
+    make(TPCBox, pcid, xmin, xmax, ymin, ymax, zmin, zmax, period)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, pcid::Integer, xmin::Real, xmax::Real, ymin::Real, ymax::Real, zmin::Real, zmax::Real, period::Union{TsTzSpan, Nothing}) =
+    make(TPCBox, true, true, false, pcid, xmin, xmax, ymin, ymax, zmin, zmax, period)
+
+"""
+    make(TPCBox, period)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, period::Union{TsTzSpan, Nothing}) =
+    make(TPCBox, false, false, false, 0, 0, 0, 0, 0, 0, 0, period)
+
+"""
+    make(TPCBox, xmin, xmax, ymin, ymax)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, xmin::Real, xmax::Real, ymin::Real, ymax::Real) =
+    make(TPCBox, true, false, false, 0, xmin, xmax, ymin, ymax, 0.0, 0.0, nothing)
+
+"""
+    make(TPCBox, xmin, xmax, ymin, ymax, period)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, xmin::Real, xmax::Real, ymin::Real, ymax::Real, period::Union{TsTzSpan, Nothing}) =
+    make(TPCBox, true, false, false, 0, xmin, xmax, ymin, ymax, 0.0, 0.0, period)
+
+"""
+    make(TPCBox, xmin, xmax, ymin, ymax, zmin, zmax)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, xmin::Real, xmax::Real, ymin::Real, ymax::Real, zmin::Real, zmax::Real) =
+    make(TPCBox, true, true, false, 0, xmin, xmax, ymin, ymax, zmin, zmax, nothing)
+
+"""
+    make(TPCBox, xmin, xmax, ymin, ymax, zmin, zmax, period)
+
+Return a fresh TPCBox from component values
+
+SQL: `tpcboxT`, `tpcboxX`, `tpcboxXT`, `tpcboxZ`, `tpcboxZT`; C: `tpcbox_make`
+"""
+make(::Type{TPCBox}, xmin::Real, xmax::Real, ymin::Real, ymax::Real, zmin::Real, zmax::Real, period::Union{TsTzSpan, Nothing}) =
+    make(TPCBox, true, true, false, 0, xmin, xmax, ymin, ymax, zmin, zmax, period)
+
+"""
     extent(TPCBox, values)
 
 Transition function for temporal extent aggregate of temporal point cloud boxes

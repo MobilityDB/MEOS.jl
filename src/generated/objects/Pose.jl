@@ -740,6 +740,26 @@ distance(bbox::STBox, pose::Pose) =
     LibMEOS.distance_pose_stbox(pose, bbox)
 
 """
+    make2d(Pose, x, y, theta, srid)
+
+Construct a 2D pose value from the arguments
+
+SQL: `pose`; C: `pose_make_2d`
+"""
+make2d(::Type{Pose}, x::Real, y::Real, theta::Real, srid::Integer) =
+    make2d(Pose, x, y, theta, false, srid)
+
+"""
+    make3d(Pose, x, y, z, W, X, Y, Z, srid)
+
+Construct a 3D pose value from the arguments
+
+SQL: `pose`; C: `pose_make_3d`
+"""
+make3d(::Type{Pose}, x::Real, y::Real, z::Real, W::Real, X::Real, Y::Real, Z::Real, srid::Integer) =
+    make3d(Pose, x, y, z, W, X, Y, Z, false, srid)
+
+"""
     set_union_agg(Pose, values)
 
 Transition function for set union aggregate of poses

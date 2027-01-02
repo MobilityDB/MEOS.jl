@@ -56,6 +56,9 @@ Julia has no classes, and chooses a method from the types of every argument. So:
 - A member without a value of its class takes the class first, `from_text(TInt, text)`.
 - The default of an argument is the one the SQL signatures state, where they agree and every
   argument after it has one.
+- An SQL signature with fewer arguments than the function of C is a call of its own, `space_split(temp, 2.0)`,
+  which passes the values the signature binds or defaults. Where they depend on the type of an
+  argument, the call is typed by it: `as_geo_json` of a geometry and of a geography.
 - Rows are a vector of named tuples, with the columns of the SQL signature.
 - A SQL function composed of others, `eIntersects(tpose, geometry)`, is a method that casts the
   arguments, makes the call and restores the type of the answer, as `compositions` in the catalog

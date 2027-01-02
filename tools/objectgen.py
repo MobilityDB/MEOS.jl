@@ -451,6 +451,49 @@ class ObjectLayer:
             out[n] = value
         return out
 
+    def shorter(self, owner: str, method: Method, typed_as: str, kinds: dict[str, str]) -> None:
+        """The calls of the SQL signatures that state fewer arguments than the method takes
+        (#signatures_of): each is the method, with the value the signature binds or
+        defaults for the others. Where that value depends on the types, so does the call."""
+        function = method.function
+        shape = function.get("shape") or {}
+        forms: dict[tuple, list[tuple[tuple, dict]]] = defaultdict(list)
+        for signature in self.signatures_of(function, typed_as, method.name):
+            bound = {**(shape.get("boundArgs") or {}), **(signature.get("boundArgs") or {})}
+            order = signature.get("sqlArgParams") or shape.get("sqlArgParams") or [n for n in kinds if n not in bound]
+            if len(order) != len(signature["args"]):
+                continue
+            types = dict(zip(order, signature["args"]))
+            values = {n: self.bound(str(bound[n]), kinds[n]) for n in kinds if n in bound}
+            needed = len(order)
+            for i, default in reversed(list(enumerate(signature.get("argDefaults") or []))):
+                if default is None:
+                    break
+                needed = i
+                if order[i] in kinds:
+                    values[order[i]] = self.literal(default, types[order[i]], kinds[order[i]])
+            for count in range(needed, len(order) + 1):
+                shown = tuple(n for n in kinds if n in order[:count])
+                rest = tuple(values.get(n) for n in kinds if n not in shown)
+                if rest and None not in rest:
+                    forms[shown].append((rest, types))
+        for shown, stated in sorted(forms.items()):
+            one = len({rest for rest, _ in stated}) == 1
+            typed: dict[tuple, set] = defaultdict(set)
+            for rest, types in stated:
+                typed[tuple(kinds[n] if one else self.sql_class.get(types[n], kinds[n]) for n in shown)].add(rest)
+            for held, rests in typed.items():
+                if len(rests) > 1:
+                    continue  # Two SQL names, told apart by the value
+                value = iter(next(iter(rests)))
+                passed = [identifier(n) if n in shown else next(value) for n in kinds]
+                call = f"{method.name}({', '.join([*([method.static] if method.static else []), *passed])})"
+                short = Method(method.name, function, [(identifier(n), k, None) for n, k in zip(shown, held)],
+                               call, method.static)
+                if not any((short.name, types) in self.taken for types in short.signatures()):
+                    self.taken[short.name, short.signatures()[0]] = short
+                    self.methods[owner].append(short)
+
     # ---- The answer
 
     def reader(self, slot: dict, kind: str, function: dict, first: bool) -> str:
@@ -616,7 +659,10 @@ class ObjectLayer:
         arguments = [(self.spelling(function, n), kind, defaults.get(n)) for n, kind in kinds.items()]
         if entry.get("reversed"):
             arguments.reverse()
-        self.declare(owner, Method(name, function, arguments, body, static), entry)
+        method = Method(name, function, arguments, body, static)
+        self.declare(owner, method, entry)
+        if not entry.get("reversed") and not entry.get("portable"):
+            self.full.append((owner, method, typed_as, kinds))
         if entry.get("role") == "operator" and len(arguments) == 2:
             orders = {tuple(s["sqlArgParams"]) for s in function.get("sqlSignatures") or [] if s.get("sqlArgParams")}
             if not entry.get("reversed") and tuple(reversed(kinds)) in orders and arguments[0][1] != arguments[1][1]:
@@ -936,6 +982,7 @@ class ObjectLayer:
         """The text of each file, by its name."""
         self.readable: dict[str, str] = {}
         self.second: list[tuple[str, Method, dict]] = []
+        self.full: list[tuple[str, Method, str, dict[str, str]]] = []
         self.aggregated: set[tuple[str, str]] = set()
         self.operators: dict[tuple, str] = {}
         order = sorted(self.parent, key=lambda n: (self.depth(n), n)) + list(SUFFIX)
@@ -953,6 +1000,9 @@ class ObjectLayer:
         for owner, method, entry in self.second:
             if not any((method.name, s) in self.taken for s in method.signatures()):
                 self.declare(owner, method, entry)
+        for owner, method, typed_as, kinds in self.full:
+            if any(method is m for m in self.methods[owner]):
+                self.shorter(owner, method, typed_as, kinds)
         self.check(order)
         for owner, methods in composed.items():
             self.methods[owner] += methods

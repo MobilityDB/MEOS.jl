@@ -2430,3 +2430,573 @@ SQL: `shortestLine`; C: `shortestline_tgeo_tgeo`
 """
 shortest_line(temp1::TGeometry, temp2::TGeometry, spheroid::Bool=true) =
     answered(wrap, LibMEOS.shortestline_tgeo_tgeo(temp1, temp2, spheroid))
+
+"""
+    affine(temp, a, b, d, e, xoff, yoff)
+
+Return the affine transformation of a temporal geo, which translates, rotates and scales it in one step
+
+SQL: `affine`; C: `tgeo_affine`
+"""
+affine(temp::TGeo, a::Real, b::Real, d::Real, e::Real, xoff::Real, yoff::Real) =
+    affine(temp, a, b, 0, d, e, 0, 0, 0, 1, xoff, yoff, 0)
+
+"""
+    scale(temp, xfactor, yfactor)
+
+Scale a temporal geo by the given factors along the x, y, and z axes
+
+SQL: `scale`; C: `tgeo_scale`
+"""
+scale(temp::TGeo, xfactor::Real, yfactor::Real) =
+    scale(temp, xfactor, yfactor, 1)
+
+"""
+    translate(temp, deltax, deltay)
+
+Return a temporal geo translated by the given offsets
+
+SQL: `translate`; C: `tgeo_translate`
+"""
+translate(temp::TGeo, deltax::Real, deltay::Real) =
+    translate(temp, deltax, deltay, 0)
+
+"""
+    space_boxes(temp, xsize)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tgeo_space_boxes`
+"""
+space_boxes(temp::TGeo, xsize::Real) =
+    space_boxes(temp, xsize, 0, 0, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_boxes(temp, xsize, sorigin)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tgeo_space_boxes`
+"""
+space_boxes(temp::TGeo, xsize::Real, sorigin::Geo) =
+    space_boxes(temp, xsize, 0, 0, sorigin, true, true)
+
+"""
+    space_boxes(temp, xsize, sorigin, bitmatrix)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tgeo_space_boxes`
+"""
+space_boxes(temp::TGeo, xsize::Real, sorigin::Geo, bitmatrix::Bool) =
+    space_boxes(temp, xsize, 0, 0, sorigin, bitmatrix, true)
+
+"""
+    space_boxes(temp, xsize, sorigin, bitmatrix, border_inc)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tgeo_space_boxes`
+"""
+space_boxes(temp::TGeo, xsize::Real, sorigin::Geo, bitmatrix::Bool, border_inc::Bool) =
+    space_boxes(temp, xsize, 0, 0, sorigin, bitmatrix, border_inc)
+
+"""
+    space_boxes(temp, xsize, ysize)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tgeo_space_boxes`
+"""
+space_boxes(temp::TGeo, xsize::Real, ysize::Real) =
+    space_boxes(temp, xsize, ysize, 0, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_boxes(temp, xsize, ysize, sorigin)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tgeo_space_boxes`
+"""
+space_boxes(temp::TGeo, xsize::Real, ysize::Real, sorigin::Geo) =
+    space_boxes(temp, xsize, ysize, 0, sorigin, true, true)
+
+"""
+    space_boxes(temp, xsize, ysize, sorigin, bitmatrix)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tgeo_space_boxes`
+"""
+space_boxes(temp::TGeo, xsize::Real, ysize::Real, sorigin::Geo, bitmatrix::Bool) =
+    space_boxes(temp, xsize, ysize, 0, sorigin, bitmatrix, true)
+
+"""
+    space_boxes(temp, xsize, ysize, sorigin, bitmatrix, border_inc)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tgeo_space_boxes`
+"""
+space_boxes(temp::TGeo, xsize::Real, ysize::Real, sorigin::Geo, bitmatrix::Bool, border_inc::Bool) =
+    space_boxes(temp, xsize, ysize, 0, sorigin, bitmatrix, border_inc)
+
+"""
+    space_time_boxes(temp, xsize, duration)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, duration::Interval) =
+    space_time_boxes(temp, xsize, 0, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin, torigin)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, torigin, true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin, torigin, bitmatrix)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, torigin, bitmatrix, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin, torigin, bitmatrix, border_inc)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, torigin, bitmatrix, border_inc, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool, zone::AbstractString) =
+    space_time_boxes(temp, xsize, 0, 0, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, ysize::Real, duration::Interval) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin, torigin)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, torigin, true, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, true, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix, border_inc)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, border_inc, "UTC")
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool, zone::AbstractString) =
+    space_time_boxes(temp, xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+"""
+    space_split(temp, xsize)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeometry, xsize::Real) =
+    space_split(temp, xsize, 0, 0, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_split(temp, xsize)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeomPoint, xsize::Real) =
+    space_split(temp, xsize, 0, 0, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_split(temp, xsize)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeogPoint, xsize::Real) =
+    space_split(temp, xsize, 0, 0, from_text(Geography, "Point(0 0 0)"), true, true)
+
+"""
+    space_split(temp, xsize, sorigin)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeo, xsize::Real, sorigin::Geo) =
+    space_split(temp, xsize, 0, 0, sorigin, true, true)
+
+"""
+    space_split(temp, xsize, sorigin, bitmatrix)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeo, xsize::Real, sorigin::Geo, bitmatrix::Bool) =
+    space_split(temp, xsize, 0, 0, sorigin, bitmatrix, true)
+
+"""
+    space_split(temp, xsize, sorigin, bitmatrix, border_inc)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeo, xsize::Real, sorigin::Geo, bitmatrix::Bool, border_inc::Bool) =
+    space_split(temp, xsize, 0, 0, sorigin, bitmatrix, border_inc)
+
+"""
+    space_split(temp, xsize, ysize)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeometry, xsize::Real, ysize::Real) =
+    space_split(temp, xsize, ysize, 0, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_split(temp, xsize, ysize)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeomPoint, xsize::Real, ysize::Real) =
+    space_split(temp, xsize, ysize, 0, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_split(temp, xsize, ysize)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeogPoint, xsize::Real, ysize::Real) =
+    space_split(temp, xsize, ysize, 0, from_text(Geography, "Point(0 0 0)"), true, true)
+
+"""
+    space_split(temp, xsize, ysize, sorigin)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeo, xsize::Real, ysize::Real, sorigin::Geo) =
+    space_split(temp, xsize, ysize, 0, sorigin, true, true)
+
+"""
+    space_split(temp, xsize, ysize, sorigin, bitmatrix)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeo, xsize::Real, ysize::Real, sorigin::Geo, bitmatrix::Bool) =
+    space_split(temp, xsize, ysize, 0, sorigin, bitmatrix, true)
+
+"""
+    space_split(temp, xsize, ysize, sorigin, bitmatrix, border_inc)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeo, xsize::Real, ysize::Real, sorigin::Geo, bitmatrix::Bool, border_inc::Bool) =
+    space_split(temp, xsize, ysize, 0, sorigin, bitmatrix, border_inc)
+
+"""
+    space_split(temp, xsize, ysize, zsize)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeometry, xsize::Real, ysize::Real, zsize::Real) =
+    space_split(temp, xsize, ysize, zsize, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_split(temp, xsize, ysize, zsize)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeomPoint, xsize::Real, ysize::Real, zsize::Real) =
+    space_split(temp, xsize, ysize, zsize, from_text(Geometry, "Point(0 0 0)"), true, true)
+
+"""
+    space_split(temp, xsize, ysize, zsize)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tgeo_space_split`
+"""
+space_split(temp::TGeogPoint, xsize::Real, ysize::Real, zsize::Real) =
+    space_split(temp, xsize, ysize, zsize, from_text(Geography, "Point(0 0 0)"), true, true)
+
+"""
+    space_time_split(temp, xsize, duration)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeometry, xsize::Real, duration::Interval) =
+    space_time_split(temp, xsize, 0, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, duration)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeomPoint, xsize::Real, duration::Interval) =
+    space_time_split(temp, xsize, 0, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, duration)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeogPoint, xsize::Real, duration::Interval) =
+    space_time_split(temp, xsize, 0, 0, duration, from_text(Geography, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, duration, sorigin)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo) =
+    space_time_split(temp, xsize, 0, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, duration, sorigin, torigin)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz) =
+    space_time_split(temp, xsize, 0, 0, duration, sorigin, torigin, true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, duration, sorigin, torigin, bitmatrix)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool) =
+    space_time_split(temp, xsize, 0, 0, duration, sorigin, torigin, bitmatrix, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, duration, sorigin, torigin, bitmatrix, border_inc)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool) =
+    space_time_split(temp, xsize, 0, 0, duration, sorigin, torigin, bitmatrix, border_inc, "UTC")
+
+"""
+    space_time_split(temp, xsize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool, zone::AbstractString) =
+    space_time_split(temp, xsize, 0, 0, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+"""
+    space_time_split(temp, xsize, ysize, duration)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeometry, xsize::Real, ysize::Real, duration::Interval) =
+    space_time_split(temp, xsize, ysize, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, ysize, duration)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeomPoint, xsize::Real, ysize::Real, duration::Interval) =
+    space_time_split(temp, xsize, ysize, 0, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, ysize, duration)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeogPoint, xsize::Real, ysize::Real, duration::Interval) =
+    space_time_split(temp, xsize, ysize, 0, duration, from_text(Geography, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, ysize, duration, sorigin)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo) =
+    space_time_split(temp, xsize, ysize, 0, duration, sorigin, from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, ysize, duration, sorigin, torigin)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz) =
+    space_time_split(temp, xsize, ysize, 0, duration, sorigin, torigin, true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool) =
+    space_time_split(temp, xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix, border_inc)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool) =
+    space_time_split(temp, xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, border_inc, "UTC")
+
+"""
+    space_time_split(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeo, xsize::Real, ysize::Real, duration::Interval, sorigin::Geo, torigin::TimestampTz, bitmatrix::Bool, border_inc::Bool, zone::AbstractString) =
+    space_time_split(temp, xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+"""
+    space_time_split(temp, xsize, ysize, zsize, duration)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeometry, xsize::Real, ysize::Real, zsize::Real, duration::Interval) =
+    space_time_split(temp, xsize, ysize, zsize, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, ysize, zsize, duration)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeomPoint, xsize::Real, ysize::Real, zsize::Real, duration::Interval) =
+    space_time_split(temp, xsize, ysize, zsize, duration, from_text(Geometry, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
+
+"""
+    space_time_split(temp, xsize, ysize, zsize, duration)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tgeo_space_time_split`
+"""
+space_time_split(temp::TGeogPoint, xsize::Real, ysize::Real, zsize::Real, duration::Interval) =
+    space_time_split(temp, xsize, ysize, zsize, duration, from_text(Geography, "Point(0 0 0)"), from_text(TimestampTz, "-infinity"), true, true, "UTC")
