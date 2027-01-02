@@ -60,7 +60,7 @@ Return a temporal point sequence from a point and a timestamptz span
 
 SQL: `tgeogpoint`, `tgeompoint`; C: `tpointseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TPoint}, gs::Geo, s::TsTzSpan, interp::AbstractString="linear") =
+from_base_tstzspan(::Type{TPoint}, gs::Geo, s::TsTzSpan, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
     answered(wrap, LibMEOS.tpointseq_from_base_tstzspan(gs, s, interp))
 
 """
@@ -80,7 +80,7 @@ Return a temporal point sequence set from a point and a timestamptz span set
 
 SQL: `tgeogpoint`, `tgeompoint`; C: `tpointseqset_from_base_tstzspanset`
 """
-from_base_tstzspanset(::Type{TPoint}, gs::Geo, ss::TsTzSpanSet, interp::AbstractString="linear") =
+from_base_tstzspanset(::Type{TPoint}, gs::Geo, ss::TsTzSpanSet, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
     answered(wrap, LibMEOS.tpointseqset_from_base_tstzspanset(gs, ss, interp))
 
 """

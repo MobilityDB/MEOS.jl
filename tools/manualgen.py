@@ -61,7 +61,9 @@ class Untranslated(Exception):
 
 
 def plain_type(name: str) -> str:
-    """The name of the catalog for a SQL type."""
+    """The name of the catalog for a SQL type. A modifier, as in geometry(Point), plays no
+    part in the choice of a function."""
+    name = re.sub(r"\(\w+\)", "", name)
     element = name.removesuffix("[]")
     return ALIASES.get(element, element) + name[len(element):]
 

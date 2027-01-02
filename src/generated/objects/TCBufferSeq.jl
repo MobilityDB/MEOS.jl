@@ -40,5 +40,5 @@ Return a temporal circular buffer sequence from a circular buffer and a timestam
 
 SQL: `tcbuffer`; C: `tcbufferseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TCBufferSeq}, cb::CBuffer, s::TsTzSpan, interp::AbstractString="linear") =
+from_base_tstzspan(::Type{TCBufferSeq}, cb::CBuffer, s::TsTzSpan, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
     answered(wrap, LibMEOS.tcbufferseq_from_base_tstzspan(cb, s, interp))

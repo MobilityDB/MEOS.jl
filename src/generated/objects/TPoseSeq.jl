@@ -40,5 +40,5 @@ Return a temporal pose sequence from a pose and a timestamptz span
 
 SQL: `tpose`; C: `tposeseq_from_base_tstzspan`
 """
-from_base_tstzspan(::Type{TPoseSeq}, pose::Pose, s::TsTzSpan, interp::AbstractString="linear") =
+from_base_tstzspan(::Type{TPoseSeq}, pose::Pose, s::TsTzSpan, interp::Union{AbstractString, LibMEOS.interpType}="linear") =
     answered(wrap, LibMEOS.tposeseq_from_base_tstzspan(pose, s, interp))

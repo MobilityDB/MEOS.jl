@@ -515,16 +515,16 @@ function geogpoint_make2d(srid, x, y)
 end
 
 """
-    geogpoint_make3dz(srid, x, y, z)
+    geogpoint_make3d(srid, x, y, z)
 
-Return a 3DZ geography point constructed from the arguments
+Return a 3D geography point constructed from the arguments
 
 Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
 
-C: `GSERIALIZED *geogpoint_make3dz(int32 srid, double x, double y, double z)`
+C: `GSERIALIZED *geogpoint_make3d(int32 srid, double x, double y, double z)`
 """
-function geogpoint_make3dz(srid, x, y, z)
-    answer = @ccall libmeos.geogpoint_make3dz(srid::Int32, x::Cdouble, y::Cdouble, z::Cdouble)::Ptr{GSERIALIZED}
+function geogpoint_make3d(srid, x, y, z)
+    answer = @ccall libmeos.geogpoint_make3d(srid::Int32, x::Cdouble, y::Cdouble, z::Cdouble)::Ptr{GSERIALIZED}
     check_messages()
     answer == C_NULL && return nothing
     return adopt(answer, Val(:meos_free))
@@ -547,16 +547,16 @@ function geompoint_make2d(srid, x, y)
 end
 
 """
-    geompoint_make3dz(srid, x, y, z)
+    geompoint_make3d(srid, x, y, z)
 
-Return a 3DZ geometry point constructed from the arguments
+Return a 3D geometry point constructed from the arguments
 
 Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
 
-C: `GSERIALIZED *geompoint_make3dz(int32 srid, double x, double y, double z)`
+C: `GSERIALIZED *geompoint_make3d(int32 srid, double x, double y, double z)`
 """
-function geompoint_make3dz(srid, x, y, z)
-    answer = @ccall libmeos.geompoint_make3dz(srid::Int32, x::Cdouble, y::Cdouble, z::Cdouble)::Ptr{GSERIALIZED}
+function geompoint_make3d(srid, x, y, z)
+    answer = @ccall libmeos.geompoint_make3d(srid::Int32, x::Cdouble, y::Cdouble, z::Cdouble)::Ptr{GSERIALIZED}
     check_messages()
     answer == C_NULL && return nothing
     return adopt(answer, Val(:meos_free))

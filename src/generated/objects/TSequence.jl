@@ -30,7 +30,7 @@ Return a temporal sequence from an array of temporal instants
 
 SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
 """
-make(::Type{TSequence}, instants::AbstractVector, lower_inc::Bool, upper_inc::Bool, interp::AbstractString, normalize::Bool=true) =
+make(::Type{TSequence}, instants::AbstractVector, lower_inc::Bool, upper_inc::Bool, interp::Union{AbstractString, LibMEOS.interpType}, normalize::Bool=true) =
     answered(wrap, LibMEOS.tsequence_make(instants, lower_inc, upper_inc, interp, normalize))
 
 """
@@ -240,7 +240,7 @@ Return a temporal sequence from an array of temporal instants
 
 SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
 """
-make(::Type{TSequence}, instants::AbstractVector, interp::AbstractString) =
+make(::Type{TSequence}, instants::AbstractVector, interp::Union{AbstractString, LibMEOS.interpType}) =
     make(TSequence, instants, true, true, interp, true)
 
 """
@@ -250,5 +250,5 @@ Return a temporal sequence from an array of temporal instants
 
 SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
 """
-make(::Type{TSequence}, instants::AbstractVector, lower_inc::Bool, interp::AbstractString) =
+make(::Type{TSequence}, instants::AbstractVector, lower_inc::Bool, interp::Union{AbstractString, LibMEOS.interpType}) =
     make(TSequence, instants, lower_inc, true, interp, true)

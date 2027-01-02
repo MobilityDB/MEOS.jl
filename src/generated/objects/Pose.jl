@@ -168,20 +168,20 @@ copy(pose::Pose) =
 
 Construct a 2D pose value from the arguments
 
-SQL: `pose`; C: `pose_make_2d`
+SQL: `pose`; C: `pose_make2d`
 """
 make2d(::Type{Pose}, x::Real, y::Real, theta::Real, geodetic::Bool=false, srid::Integer=0) =
-    answered(wrap, LibMEOS.pose_make_2d(x, y, theta, geodetic, srid))
+    answered(wrap, LibMEOS.pose_make2d(x, y, theta, geodetic, srid))
 
 """
     make3d(Pose, x, y, z, W, X, Y, Z, geodetic, srid)
 
 Construct a 3D pose value from the arguments
 
-SQL: `pose`; C: `pose_make_3d`
+SQL: `pose`; C: `pose_make3d`
 """
 make3d(::Type{Pose}, x::Real, y::Real, z::Real, W::Real, X::Real, Y::Real, Z::Real, geodetic::Bool=false, srid::Integer=0) =
-    answered(wrap, LibMEOS.pose_make_3d(x, y, z, W, X, Y, Z, geodetic, srid))
+    answered(wrap, LibMEOS.pose_make3d(x, y, z, W, X, Y, Z, geodetic, srid))
 
 """
     make_point2d(Pose, gs, theta)
@@ -744,7 +744,7 @@ distance(bbox::STBox, pose::Pose) =
 
 Construct a 2D pose value from the arguments
 
-SQL: `pose`; C: `pose_make_2d`
+SQL: `pose`; C: `pose_make2d`
 """
 make2d(::Type{Pose}, x::Real, y::Real, theta::Real, srid::Integer) =
     make2d(Pose, x, y, theta, false, srid)
@@ -754,7 +754,7 @@ make2d(::Type{Pose}, x::Real, y::Real, theta::Real, srid::Integer) =
 
 Construct a 3D pose value from the arguments
 
-SQL: `pose`; C: `pose_make_3d`
+SQL: `pose`; C: `pose_make3d`
 """
 make3d(::Type{Pose}, x::Real, y::Real, z::Real, W::Real, X::Real, Y::Real, Z::Real, srid::Integer) =
     make3d(Pose, x, y, z, W, X, Y, Z, false, srid)

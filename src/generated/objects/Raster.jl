@@ -674,7 +674,7 @@ Sample a Raquet raster chip along a tgeompoint trajectory
 
 SQL: `rasterTileValueQuadbin`; C: `raster_tile_value_quadbin`
 """
-tile_value_quadbin(::Type{Raster}, traj::TGeomPoint, pixels::AbstractVector, width::Integer, height::Integer, quadbin::Quadbin, pixtype::AbstractString, nodata::Real, has_nodata::Bool) =
+tile_value_quadbin(::Type{Raster}, traj::TGeomPoint, pixels::AbstractVector, width::Integer, height::Integer, quadbin::Quadbin, pixtype::Union{AbstractString, LibMEOS.MeosPixType}, nodata::Real, has_nodata::Bool) =
     answered(wrap, LibMEOS.raster_tile_value_quadbin(traj, pixels, width, height, quadbin, pixtype, nodata, has_nodata))
 
 """
