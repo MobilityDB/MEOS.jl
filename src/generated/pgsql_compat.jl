@@ -31,9 +31,9 @@ Ensure that every dimension of a pgpointcloud point is finite
 C: `bool meos_pc_point_ensure_finite(const PCPOINT *pcpt)`
 """
 function meos_pc_point_ensure_finite(pcpt)
-    result = @ccall libmeos.meos_pc_point_ensure_finite(pcpt::Ptr{PCPOINT})::Bool
+    answer = @ccall libmeos.meos_pc_point_ensure_finite(pcpt::Ptr{PCPOINT})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -44,9 +44,9 @@ Serialize a @c PCPOINT into a fresh @c SERIALIZED_POINT varlena
 C: `SERIALIZED_POINT *meos_pc_point_serialize(const PCPOINT *pcpt)`
 """
 function meos_pc_point_serialize(pcpt)
-    result = @ccall libmeos.meos_pc_point_serialize(pcpt::Ptr{PCPOINT})::Ptr{SERIALIZED_POINT}
+    answer = @ccall libmeos.meos_pc_point_serialize(pcpt::Ptr{PCPOINT})::Ptr{SERIALIZED_POINT}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -57,9 +57,9 @@ Deserialize a @c SERIALIZED_POINT into a fresh @c PCPOINT
 C: `PCPOINT *meos_pc_point_deserialize(const SERIALIZED_POINT *serpt, const PCSCHEMA *schema)`
 """
 function meos_pc_point_deserialize(serpt, schema)
-    result = @ccall libmeos.meos_pc_point_deserialize(serpt::Ptr{SERIALIZED_POINT}, schema::Ptr{PCSCHEMA})::Ptr{PCPOINT}
+    answer = @ccall libmeos.meos_pc_point_deserialize(serpt::Ptr{SERIALIZED_POINT}, schema::Ptr{PCSCHEMA})::Ptr{PCPOINT}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -70,9 +70,9 @@ Compute the @c SERIALIZED_PATCH size for an in-memory @c PCPATCH
 C: `size_t meos_pc_patch_serialized_size(const PCPATCH *patch)`
 """
 function meos_pc_patch_serialized_size(patch)
-    result = @ccall libmeos.meos_pc_patch_serialized_size(patch::Ptr{PCPATCH})::Csize_t
+    answer = @ccall libmeos.meos_pc_patch_serialized_size(patch::Ptr{PCPATCH})::Csize_t
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -83,9 +83,9 @@ Serialize a @c PCPATCH at its schema's target compression
 C: `SERIALIZED_PATCH *meos_pc_patch_serialize(const PCPATCH *patch_in, void *userdata)`
 """
 function meos_pc_patch_serialize(patch_in, userdata)
-    result = @ccall libmeos.meos_pc_patch_serialize(patch_in::Ptr{PCPATCH}, userdata::Ptr{Cvoid})::Ptr{SERIALIZED_PATCH}
+    answer = @ccall libmeos.meos_pc_patch_serialize(patch_in::Ptr{PCPATCH}, userdata::Ptr{Cvoid})::Ptr{SERIALIZED_PATCH}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -96,9 +96,9 @@ Serialize a @c PCPATCH to its uncompressed @c PC_NONE form, regardless of the sc
 C: `SERIALIZED_PATCH *meos_pc_patch_serialize_to_uncompressed(const PCPATCH *patch_in)`
 """
 function meos_pc_patch_serialize_to_uncompressed(patch_in)
-    result = @ccall libmeos.meos_pc_patch_serialize_to_uncompressed(patch_in::Ptr{PCPATCH})::Ptr{SERIALIZED_PATCH}
+    answer = @ccall libmeos.meos_pc_patch_serialize_to_uncompressed(patch_in::Ptr{PCPATCH})::Ptr{SERIALIZED_PATCH}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -109,7 +109,7 @@ Deserialize a @c SERIALIZED_PATCH into a fresh in-memory @c PCPATCH
 C: `PCPATCH *meos_pc_patch_deserialize(const SERIALIZED_PATCH *serpatch, const PCSCHEMA *schema)`
 """
 function meos_pc_patch_deserialize(serpatch, schema)
-    result = @ccall libmeos.meos_pc_patch_deserialize(serpatch::Ptr{SERIALIZED_PATCH}, schema::Ptr{PCSCHEMA})::Ptr{PCPATCH}
+    answer = @ccall libmeos.meos_pc_patch_deserialize(serpatch::Ptr{SERIALIZED_PATCH}, schema::Ptr{PCSCHEMA})::Ptr{PCPATCH}
     check_messages()
-    return result
+    return answer
 end

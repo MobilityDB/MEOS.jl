@@ -31,9 +31,9 @@ Return the addition of two float4 numbers
 C: `float4 add_float4_float4(float4 num1, float4 num2)`
 """
 function add_float4_float4(num1, num2)
-    result = @ccall libmeos.add_float4_float4(num1::Cfloat, num2::Cfloat)::Cfloat
+    answer = @ccall libmeos.add_float4_float4(num1::Cfloat, num2::Cfloat)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -44,9 +44,9 @@ Return the addition of a float4 number and a float8 number
 C: `float8 add_float4_float8(float4 num1, float8 num2)`
 """
 function add_float4_float8(num1, num2)
-    result = @ccall libmeos.add_float4_float8(num1::Cfloat, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.add_float4_float8(num1::Cfloat, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -57,9 +57,9 @@ Return the addition of a float8 number and a float4 number
 C: `float8 add_float8_float4(float8 num1, float4 num2)`
 """
 function add_float8_float4(num1, num2)
-    result = @ccall libmeos.add_float8_float4(num1::Cdouble, num2::Cfloat)::Cdouble
+    answer = @ccall libmeos.add_float8_float4(num1::Cdouble, num2::Cfloat)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -67,12 +67,14 @@ end
 
 Return the addition of two float8 numbers
 
+Answers `Cdouble`.
+
 C: `float8 add_float8_float8(float8 num1, float8 num2)`
 """
 function add_float8_float8(num1, num2)
-    result = @ccall libmeos.add_float8_float8(num1::Cdouble, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.add_float8_float8(num1::Cdouble, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -83,9 +85,9 @@ Return the division of two float4 numbers
 C: `float4 div_float4_float4(float4 num1, float4 num2)`
 """
 function div_float4_float4(num1, num2)
-    result = @ccall libmeos.div_float4_float4(num1::Cfloat, num2::Cfloat)::Cfloat
+    answer = @ccall libmeos.div_float4_float4(num1::Cfloat, num2::Cfloat)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -96,9 +98,9 @@ Return the division of a float4 number and a float8 number
 C: `float8 div_float4_float8(float4 num1, float8 num2)`
 """
 function div_float4_float8(num1, num2)
-    result = @ccall libmeos.div_float4_float8(num1::Cfloat, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.div_float4_float8(num1::Cfloat, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -109,9 +111,9 @@ Return the division of a float8 number and a float4 number
 C: `float8 div_float8_float4(float8 num1, float4 num2)`
 """
 function div_float8_float4(num1, num2)
-    result = @ccall libmeos.div_float8_float4(num1::Cdouble, num2::Cfloat)::Cdouble
+    answer = @ccall libmeos.div_float8_float4(num1::Cdouble, num2::Cfloat)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -119,12 +121,14 @@ end
 
 Return the division of two float8 numbers
 
+Answers `Cdouble`.
+
 C: `float8 div_float8_float8(float8 num1, float8 num2)`
 """
 function div_float8_float8(num1, num2)
-    result = @ccall libmeos.div_float8_float8(num1::Cdouble, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.div_float8_float8(num1::Cdouble, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -135,9 +139,9 @@ Return true if a float4 number is equal to another one
 C: `bool eq_float4_float4(float4 num1, float4 num2)`
 """
 function eq_float4_float4(num1, num2)
-    result = @ccall libmeos.eq_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
+    answer = @ccall libmeos.eq_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -148,9 +152,9 @@ Return true if a float4 number is equal to a float8 number
 C: `bool eq_float4_float8(float4 num1, float8 num2)`
 """
 function eq_float4_float8(num1, num2)
-    result = @ccall libmeos.eq_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
+    answer = @ccall libmeos.eq_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -161,9 +165,9 @@ Return true if a float8 number is equal to a float4 number
 C: `bool eq_float8_float4(float8 num1, float4 num2)`
 """
 function eq_float8_float4(num1, num2)
-    result = @ccall libmeos.eq_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
+    answer = @ccall libmeos.eq_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -171,12 +175,14 @@ end
 
 Return true if a float8 number is equal to another one
 
+Answers `Bool`.
+
 C: `bool eq_float8_float8(float8 num1, float8 num2)`
 """
 function eq_float8_float8(num1, num2)
-    result = @ccall libmeos.eq_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
+    answer = @ccall libmeos.eq_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -187,9 +193,9 @@ Return the absolute value of a float4 number
 C: `float4 float4_abs(float4 num)`
 """
 function float4_abs(num)
-    result = @ccall libmeos.float4_abs(num::Cfloat)::Cfloat
+    answer = @ccall libmeos.float4_abs(num::Cfloat)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -200,9 +206,9 @@ Return -1, 0, or 1 depending on whether the first float4 number is less than, eq
 C: `int float4_cmp(float4 num1, float4 num2)`
 """
 function float4_cmp(num1, num2)
-    result = @ccall libmeos.float4_cmp(num1::Cfloat, num2::Cfloat)::Cint
+    answer = @ccall libmeos.float4_cmp(num1::Cfloat, num2::Cfloat)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -213,9 +219,9 @@ Return the 32-bit hash of a float4
 C: `uint32 float4_hash(float4 num)`
 """
 function float4_hash(num)
-    result = @ccall libmeos.float4_hash(num::Cfloat)::UInt32
+    answer = @ccall libmeos.float4_hash(num::Cfloat)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -226,9 +232,9 @@ Return the 64-bit hash of a float4 using a seed
 C: `uint64 float4_hash_extended(float4 num, uint64 seed)`
 """
 function float4_hash_extended(num, seed)
-    result = @ccall libmeos.float4_hash_extended(num::Cfloat, seed::UInt64)::UInt64
+    answer = @ccall libmeos.float4_hash_extended(num::Cfloat, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -239,9 +245,9 @@ Return a float4 number from its string representation
 C: `float4 float4_in(const char *num)`
 """
 function float4_in(num)
-    result = @ccall libmeos.float4_in(num::Cstring)::Cfloat
+    answer = @ccall libmeos.float4_in(num::Cstring)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -252,9 +258,9 @@ Return the larger of two float4 numbers
 C: `float4 float4_larger(float4 num1, float4 num2)`
 """
 function float4_larger(num1, num2)
-    result = @ccall libmeos.float4_larger(num1::Cfloat, num2::Cfloat)::Cfloat
+    answer = @ccall libmeos.float4_larger(num1::Cfloat, num2::Cfloat)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -265,9 +271,9 @@ Return the string representation of a float4 number
 C: `char *float4_out(float4 num)`
 """
 function float4_out(num)
-    result = @ccall libmeos.float4_out(num::Cfloat)::Ptr{Cchar}
+    answer = @ccall libmeos.float4_out(num::Cfloat)::Ptr{Cchar}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -278,9 +284,9 @@ Return the smaller of two float4 numbers
 C: `float4 float4_smaller(float4 num1, float4 num2)`
 """
 function float4_smaller(num1, num2)
-    result = @ccall libmeos.float4_smaller(num1::Cfloat, num2::Cfloat)::Cfloat
+    answer = @ccall libmeos.float4_smaller(num1::Cfloat, num2::Cfloat)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -291,9 +297,9 @@ Convert a float4 number into a float8 number
 C: `float8 float4_to_float8(float4 num)`
 """
 function float4_to_float8(num)
-    result = @ccall libmeos.float4_to_float8(num::Cfloat)::Cdouble
+    answer = @ccall libmeos.float4_to_float8(num::Cfloat)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -304,9 +310,9 @@ Convert a float4 number into an int16 number
 C: `int16 float4_to_int16(float4 num)`
 """
 function float4_to_int16(num)
-    result = @ccall libmeos.float4_to_int16(num::Cfloat)::Int16
+    answer = @ccall libmeos.float4_to_int16(num::Cfloat)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -317,9 +323,9 @@ Convert a float4 number into an int32 number
 C: `int32 float4_to_int32(float4 num)`
 """
 function float4_to_int32(num)
-    result = @ccall libmeos.float4_to_int32(num::Cfloat)::Int32
+    answer = @ccall libmeos.float4_to_int32(num::Cfloat)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -330,9 +336,9 @@ Return the unary minus of a float4 number
 C: `float4 float4_um(float4 num)`
 """
 function float4_um(num)
-    result = @ccall libmeos.float4_um(num::Cfloat)::Cfloat
+    answer = @ccall libmeos.float4_um(num::Cfloat)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -343,9 +349,9 @@ Return the unary plus of a float4 number
 C: `float4 float4_up(float4 num)`
 """
 function float4_up(num)
-    result = @ccall libmeos.float4_up(num::Cfloat)::Cfloat
+    answer = @ccall libmeos.float4_up(num::Cfloat)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -353,12 +359,14 @@ end
 
 Return the absolute value of a float8 number
 
+Answers `Cdouble`.
+
 C: `float8 float8_abs(float8 num)`
 """
 function float8_abs(num)
-    result = @ccall libmeos.float8_abs(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_abs(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -369,9 +377,9 @@ Return the arccos of a float8 number (radians)
 C: `float8 float8_acos(float8 num)`
 """
 function float8_acos(num)
-    result = @ccall libmeos.float8_acos(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_acos(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -382,9 +390,9 @@ Return the arccos of a float8 number (degrees)
 C: `float8 float8_acosd(float8 num)`
 """
 function float8_acosd(num)
-    result = @ccall libmeos.float8_acosd(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_acosd(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -395,9 +403,9 @@ Return the inverse hyperbolic cosine of a float8 number
 C: `float8 float8_acosh(float8 num)`
 """
 function float8_acosh(num)
-    result = @ccall libmeos.float8_acosh(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_acosh(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -408,9 +416,9 @@ Return the arcsin of a float8 number (radians)
 C: `float8 float8_asin(float8 num)`
 """
 function float8_asin(num)
-    result = @ccall libmeos.float8_asin(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_asin(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -421,9 +429,9 @@ Return the arcsin of a float8 number (degrees)
 C: `float8 float8_asind(float8 num)`
 """
 function float8_asind(num)
-    result = @ccall libmeos.float8_asind(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_asind(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -434,9 +442,9 @@ Return the inverse hyperbolic sine of a float8 number
 C: `float8 float8_asinh(float8 num)`
 """
 function float8_asinh(num)
-    result = @ccall libmeos.float8_asinh(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_asinh(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -447,9 +455,9 @@ Return the arctan of a double (radians)
 C: `float8 float8_atan(float8 num)`
 """
 function float8_atan(num)
-    result = @ccall libmeos.float8_atan(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_atan(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -460,9 +468,9 @@ Return the arctan of two float8 numbers (radians)
 C: `float8 float8_atan2(float8 num1, float8 num2)`
 """
 function float8_atan2(num1, num2)
-    result = @ccall libmeos.float8_atan2(num1::Cdouble, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_atan2(num1::Cdouble, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -473,9 +481,9 @@ Return the arctan of two float8 numbers (degrees)
 C: `float8 float8_atan2d(float8 num1, float8 num2)`
 """
 function float8_atan2d(num1, num2)
-    result = @ccall libmeos.float8_atan2d(num1::Cdouble, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_atan2d(num1::Cdouble, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -486,9 +494,9 @@ Return the arctan of a float8 number (degrees)
 C: `float8 float8_atand(float8 num)`
 """
 function float8_atand(num)
-    result = @ccall libmeos.float8_atand(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_atand(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -499,9 +507,9 @@ Return the inverse hyperbolic tangent of a float8 number
 C: `float8 float8_atanh(float8 num)`
 """
 function float8_atanh(num)
-    result = @ccall libmeos.float8_atanh(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_atanh(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -512,9 +520,9 @@ Return the cube root of a float8 number
 C: `float8 float8_cbrt(float8 num)`
 """
 function float8_cbrt(num)
-    result = @ccall libmeos.float8_cbrt(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_cbrt(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -522,12 +530,14 @@ end
 
 Return the smallest integer greater than or equal to a float8 number
 
+Answers `Cdouble`.
+
 C: `float8 float8_ceil(float8 num)`
 """
 function float8_ceil(num)
-    result = @ccall libmeos.float8_ceil(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_ceil(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -535,12 +545,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first float8 number is less than, equal, or greater than the second one
 
+Answers `Cint`.
+
 C: `int float8_cmp(float8 num1, float8 num2)`
 """
 function float8_cmp(num1, num2)
-    result = @ccall libmeos.float8_cmp(num1::Cdouble, num2::Cdouble)::Cint
+    answer = @ccall libmeos.float8_cmp(num1::Cdouble, num2::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -548,12 +560,14 @@ end
 
 Return the cosine of a float8 number (radians)
 
+Answers `Cdouble`.
+
 C: `float8 float8_cos(float8 num)`
 """
 function float8_cos(num)
-    result = @ccall libmeos.float8_cos(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_cos(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -564,9 +578,9 @@ Return the cosine of a float8 number (degrees)
 C: `float8 float8_cosd(float8 num)`
 """
 function float8_cosd(num)
-    result = @ccall libmeos.float8_cosd(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_cosd(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -577,9 +591,9 @@ Return the hyperbolic cosine of a float8 number
 C: `float8 float8_cosh(float8 num)`
 """
 function float8_cosh(num)
-    result = @ccall libmeos.float8_cosh(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_cosh(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -590,9 +604,9 @@ Return the cotangent of a float8 number (radians)
 C: `float8 float8_cot(float8 num)`
 """
 function float8_cot(num)
-    result = @ccall libmeos.float8_cot(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_cot(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -603,9 +617,9 @@ Return the cotangent of a float8 number (degrees)
 C: `float8 float8_cotd(float8 num)`
 """
 function float8_cotd(num)
-    result = @ccall libmeos.float8_cotd(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_cotd(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -613,12 +627,14 @@ end
 
 Return degrees converted from radians
 
+Answers `Cdouble`.
+
 C: `float8 float8_degrees(float8 num)`
 """
 function float8_degrees(num)
-    result = @ccall libmeos.float8_degrees(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_degrees(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -626,12 +642,14 @@ end
 
 Return the exponential of a float8 number
 
+Answers `Cdouble`.
+
 C: `float8 float8_exp(float8 num)`
 """
 function float8_exp(num)
-    result = @ccall libmeos.float8_exp(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_exp(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -639,12 +657,14 @@ end
 
 Return the largest integer lesser than or equal to a float8 number
 
+Answers `Cdouble`.
+
 C: `float8 float8_floor(float8 num)`
 """
 function float8_floor(num)
-    result = @ccall libmeos.float8_floor(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_floor(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -655,9 +675,9 @@ Return the gamma function of a float8 number
 C: `float8 float8_gamma(float8 num)`
 """
 function float8_gamma(num)
-    result = @ccall libmeos.float8_gamma(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_gamma(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -665,12 +685,14 @@ end
 
 Return the 32-bit hash of a float8
 
+Answers `UInt32`.
+
 C: `uint32 float8_hash(float8 num)`
 """
 function float8_hash(num)
-    result = @ccall libmeos.float8_hash(num::Cdouble)::UInt32
+    answer = @ccall libmeos.float8_hash(num::Cdouble)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -678,12 +700,14 @@ end
 
 Return the 64-bit hash of a float8 using a seed
 
+Answers `UInt64`.
+
 C: `uint64 float8_hash_extended(float8 num, uint64 seed)`
 """
 function float8_hash_extended(num, seed)
-    result = @ccall libmeos.float8_hash_extended(num::Cdouble, seed::UInt64)::UInt64
+    answer = @ccall libmeos.float8_hash_extended(num::Cdouble, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -691,12 +715,14 @@ end
 
 Return a float8 number from its string representation
 
+Answers `Cdouble`.
+
 C: `float8 float8_in(const char *str)`
 """
 function float8_in(str)
-    result = @ccall libmeos.float8_in(str::Cstring)::Cdouble
+    answer = @ccall libmeos.float8_in(str::Cstring)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -707,9 +733,9 @@ Return the larger of two float8 numbers
 C: `float8 float8_larger(float8 num1, float8 num2)`
 """
 function float8_larger(num1, num2)
-    result = @ccall libmeos.float8_larger(num1::Cdouble, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_larger(num1::Cdouble, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -720,9 +746,9 @@ Return the natural logarithm of absolute value of gamma of a float8 number
 C: `float8 float8_lgamma(float8 num)`
 """
 function float8_lgamma(num)
-    result = @ccall libmeos.float8_lgamma(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_lgamma(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -730,12 +756,14 @@ end
 
 Return the natural logarithm of a float8 number
 
+Answers `Cdouble`.
+
 C: `float8 float8_ln(float8 num)`
 """
 function float8_ln(num)
-    result = @ccall libmeos.float8_ln(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_ln(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -743,12 +771,14 @@ end
 
 Return the base 10 logarithm of a float8 number
 
+Answers `Cdouble`.
+
 C: `float8 float8_log10(float8 num)`
 """
 function float8_log10(num)
-    result = @ccall libmeos.float8_log10(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_log10(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -759,9 +789,9 @@ Return the constant PI
 C: `float8 float8_pi(void)`
 """
 function float8_pi()
-    result = @ccall libmeos.float8_pi()::Cdouble
+    answer = @ccall libmeos.float8_pi()::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -772,9 +802,9 @@ Return the first float8 number powered to the second one
 C: `float8 float8_pow(float8 num1, float8 num2)`
 """
 function float8_pow(num1, num2)
-    result = @ccall libmeos.float8_pow(num1::Cdouble, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_pow(num1::Cdouble, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -782,12 +812,14 @@ end
 
 Return radians converted from degrees
 
+Answers `Cdouble`.
+
 C: `float8 float8_radians(float8 num)`
 """
 function float8_radians(num)
-    result = @ccall libmeos.float8_radians(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_radians(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -798,9 +830,9 @@ Round a float8 number to the nearest integer
 C: `float8 float8_rint(float8 num)`
 """
 function float8_rint(num)
-    result = @ccall libmeos.float8_rint(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_rint(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -811,9 +843,9 @@ Return a float number rounded to a given number of decimal places
 C: `float8 float8_round(float8 num, int maxdd)`
 """
 function float8_round(num, maxdd)
-    result = @ccall libmeos.float8_round(num::Cdouble, maxdd::Cint)::Cdouble
+    answer = @ccall libmeos.float8_round(num::Cdouble, maxdd::Cint)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -824,9 +856,9 @@ Return -1 if a float8 number is less than 0, 0 if it is equal to 0, and 1 if it 
 C: `float8 float8_sign(float8 num)`
 """
 function float8_sign(num)
-    result = @ccall libmeos.float8_sign(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_sign(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -834,12 +866,14 @@ end
 
 Return the sine of a float8 number (radians)
 
+Answers `Cdouble`.
+
 C: `float8 float8_sin(float8 num)`
 """
 function float8_sin(num)
-    result = @ccall libmeos.float8_sin(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_sin(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -850,9 +884,9 @@ Return the sine of a float8 number (degrees)
 C: `float8 float8_sind(float8 num)`
 """
 function float8_sind(num)
-    result = @ccall libmeos.float8_sind(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_sind(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -863,9 +897,9 @@ Return the hyperbolic sine of a float8 number
 C: `float8 float8_sinh(float8 num)`
 """
 function float8_sinh(num)
-    result = @ccall libmeos.float8_sinh(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_sinh(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -876,9 +910,9 @@ Return the smaller of two float8 numbers
 C: `float8 float8_smaller(float8 num1, float8 num2)`
 """
 function float8_smaller(num1, num2)
-    result = @ccall libmeos.float8_smaller(num1::Cdouble, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_smaller(num1::Cdouble, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -889,9 +923,9 @@ Return the square root of a float8 number
 C: `float8 float8_sqrt(float8 num)`
 """
 function float8_sqrt(num)
-    result = @ccall libmeos.float8_sqrt(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_sqrt(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -899,12 +933,14 @@ end
 
 Return the tangent of a float8 number (radians)
 
+Answers `Cdouble`.
+
 C: `float8 float8_tan(float8 num)`
 """
 function float8_tan(num)
-    result = @ccall libmeos.float8_tan(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_tan(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -915,9 +951,9 @@ Return the tangent of a float8 number (degrees)
 C: `float8 float8_tand(float8 num)`
 """
 function float8_tand(num)
-    result = @ccall libmeos.float8_tand(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_tand(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -928,9 +964,9 @@ Return the hyperbolic tangent of a float8 number
 C: `float8 float8_tanh(float8 num)`
 """
 function float8_tanh(num)
-    result = @ccall libmeos.float8_tanh(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_tanh(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -941,9 +977,9 @@ Convert a float8 number into a float4 number
 C: `float4 float8_to_float4(float8 num)`
 """
 function float8_to_float4(num)
-    result = @ccall libmeos.float8_to_float4(num::Cdouble)::Cfloat
+    answer = @ccall libmeos.float8_to_float4(num::Cdouble)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -954,9 +990,9 @@ Convert a float8 number into an int16 number
 C: `int16 float8_to_int16(float8 num)`
 """
 function float8_to_int16(num)
-    result = @ccall libmeos.float8_to_int16(num::Cdouble)::Int16
+    answer = @ccall libmeos.float8_to_int16(num::Cdouble)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -967,9 +1003,9 @@ Convert a float8 number into an int32 number
 C: `int32 float8_to_int32(float8 num)`
 """
 function float8_to_int32(num)
-    result = @ccall libmeos.float8_to_int32(num::Cdouble)::Int32
+    answer = @ccall libmeos.float8_to_int32(num::Cdouble)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -980,9 +1016,9 @@ Return the truncation-towards-zero of a float8 number
 C: `float8 float8_trunc(float8 num)`
 """
 function float8_trunc(num)
-    result = @ccall libmeos.float8_trunc(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_trunc(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -993,9 +1029,9 @@ Return the unary minus of a float8 number
 C: `float8 float8_um(float8 num)`
 """
 function float8_um(num)
-    result = @ccall libmeos.float8_um(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_um(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1006,9 +1042,9 @@ Return the unary plus a float8 number
 C: `float8 float8_up(float8 num)`
 """
 function float8_up(num)
-    result = @ccall libmeos.float8_up(num::Cdouble)::Cdouble
+    answer = @ccall libmeos.float8_up(num::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1019,9 +1055,9 @@ Return the number of the bucket in which a float8 value falls in a histogram hav
 C: `int32 float8_width_bucket(float8 num, float8 bound1, float8 bound2, int32 count)`
 """
 function float8_width_bucket(num, bound1, bound2, count)
-    result = @ccall libmeos.float8_width_bucket(num::Cdouble, bound1::Cdouble, bound2::Cdouble, count::Int32)::Int32
+    answer = @ccall libmeos.float8_width_bucket(num::Cdouble, bound1::Cdouble, bound2::Cdouble, count::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1032,9 +1068,9 @@ Return true if a float4 number is greater than or equal to another one
 C: `bool ge_float4_float4(float4 num1, float4 num2)`
 """
 function ge_float4_float4(num1, num2)
-    result = @ccall libmeos.ge_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
+    answer = @ccall libmeos.ge_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1045,9 +1081,9 @@ Return true if a float4 number is greater than or equal to a float8 number
 C: `bool ge_float4_float8(float4 num1, float8 num2)`
 """
 function ge_float4_float8(num1, num2)
-    result = @ccall libmeos.ge_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
+    answer = @ccall libmeos.ge_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1058,9 +1094,9 @@ Return true if a float8 number is greater than or equal to a float4 number
 C: `bool ge_float8_float4(float8 num1, float4 num2)`
 """
 function ge_float8_float4(num1, num2)
-    result = @ccall libmeos.ge_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
+    answer = @ccall libmeos.ge_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1068,12 +1104,14 @@ end
 
 Return true if a float8 number is greater than or equal to another one
 
+Answers `Bool`.
+
 C: `bool ge_float8_float8(float8 num1, float8 num2)`
 """
 function ge_float8_float8(num1, num2)
-    result = @ccall libmeos.ge_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
+    answer = @ccall libmeos.ge_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1084,9 +1122,9 @@ Return true if a float4 number is greater than another one
 C: `bool gt_float4_float4(float4 num1, float4 num2)`
 """
 function gt_float4_float4(num1, num2)
-    result = @ccall libmeos.gt_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
+    answer = @ccall libmeos.gt_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1097,9 +1135,9 @@ Return true if a float4 number is greater than a float8 number
 C: `bool gt_float4_float8(float4 num1, float8 num2)`
 """
 function gt_float4_float8(num1, num2)
-    result = @ccall libmeos.gt_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
+    answer = @ccall libmeos.gt_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1110,9 +1148,9 @@ Return true if a float8 number is greater than a float4 number
 C: `bool gt_float8_float4(float8 num1, float4 num2)`
 """
 function gt_float8_float4(num1, num2)
-    result = @ccall libmeos.gt_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
+    answer = @ccall libmeos.gt_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1120,12 +1158,14 @@ end
 
 Return true if a float8 number is greater than another one
 
+Answers `Bool`.
+
 C: `bool gt_float8_float8(float8 num1, float8 num2)`
 """
 function gt_float8_float8(num1, num2)
-    result = @ccall libmeos.gt_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
+    answer = @ccall libmeos.gt_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1136,9 +1176,9 @@ Convert an int16 number into a float4 number
 C: `float4 int16_to_float4(int16 num)`
 """
 function int16_to_float4(num)
-    result = @ccall libmeos.int16_to_float4(num::Int16)::Cfloat
+    answer = @ccall libmeos.int16_to_float4(num::Int16)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1149,9 +1189,9 @@ Convert an int16 number into a float8 number
 C: `float8 int16_to_float8(int16 num)`
 """
 function int16_to_float8(num)
-    result = @ccall libmeos.int16_to_float8(num::Int16)::Cdouble
+    answer = @ccall libmeos.int16_to_float8(num::Int16)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1162,9 +1202,9 @@ Convert an int32 number into a float4 number
 C: `float4 int32_to_float4(int32 num)`
 """
 function int32_to_float4(num)
-    result = @ccall libmeos.int32_to_float4(num::Int32)::Cfloat
+    answer = @ccall libmeos.int32_to_float4(num::Int32)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1175,9 +1215,9 @@ Convert an int32 number into a float8 number
 C: `float8 int32_to_float8(int32 num)`
 """
 function int32_to_float8(num)
-    result = @ccall libmeos.int32_to_float8(num::Int32)::Cdouble
+    answer = @ccall libmeos.int32_to_float8(num::Int32)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1188,9 +1228,9 @@ Return true if a float4 number is less than or equal to another one
 C: `bool le_float4_float4(float4 num1, float4 num2)`
 """
 function le_float4_float4(num1, num2)
-    result = @ccall libmeos.le_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
+    answer = @ccall libmeos.le_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1201,9 +1241,9 @@ Return true if a float4 number is less than or equal to a float8 number
 C: `bool le_float4_float8(float4 num1, float8 num2)`
 """
 function le_float4_float8(num1, num2)
-    result = @ccall libmeos.le_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
+    answer = @ccall libmeos.le_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1214,9 +1254,9 @@ Return true if a float8 number is less than or equal to a float4 number
 C: `bool le_float8_float4(float8 num1, float4 num2)`
 """
 function le_float8_float4(num1, num2)
-    result = @ccall libmeos.le_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
+    answer = @ccall libmeos.le_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1224,12 +1264,14 @@ end
 
 Return true if a float8 number is less than or equal to another one
 
+Answers `Bool`.
+
 C: `bool le_float8_float8(float8 num1, float8 num2)`
 """
 function le_float8_float8(num1, num2)
-    result = @ccall libmeos.le_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
+    answer = @ccall libmeos.le_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1240,9 +1282,9 @@ Return true if a float4 number is less than another one
 C: `bool lt_float4_float4(float4 num1, float4 num2)`
 """
 function lt_float4_float4(num1, num2)
-    result = @ccall libmeos.lt_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
+    answer = @ccall libmeos.lt_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1253,9 +1295,9 @@ Return true if a float4 number is less than a float8 number
 C: `bool lt_float4_float8(float4 num1, float8 num2)`
 """
 function lt_float4_float8(num1, num2)
-    result = @ccall libmeos.lt_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
+    answer = @ccall libmeos.lt_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1266,9 +1308,9 @@ Return true if a float8 number is less than a float4 number
 C: `bool lt_float8_float4(float8 num1, float4 num2)`
 """
 function lt_float8_float4(num1, num2)
-    result = @ccall libmeos.lt_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
+    answer = @ccall libmeos.lt_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1276,12 +1318,14 @@ end
 
 Return true if a float8 number is less than another one
 
+Answers `Bool`.
+
 C: `bool lt_float8_float8(float8 num1, float8 num2)`
 """
 function lt_float8_float8(num1, num2)
-    result = @ccall libmeos.lt_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
+    answer = @ccall libmeos.lt_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1292,9 +1336,9 @@ Return the subtraction of two float4 numbers
 C: `float4 minus_float4_float4(float4 num1, float4 num2)`
 """
 function minus_float4_float4(num1, num2)
-    result = @ccall libmeos.minus_float4_float4(num1::Cfloat, num2::Cfloat)::Cfloat
+    answer = @ccall libmeos.minus_float4_float4(num1::Cfloat, num2::Cfloat)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1305,9 +1349,9 @@ Return the subtraction of a float4 number and a float8 number
 C: `float8 minus_float4_float8(float4 num1, float8 num2)`
 """
 function minus_float4_float8(num1, num2)
-    result = @ccall libmeos.minus_float4_float8(num1::Cfloat, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.minus_float4_float8(num1::Cfloat, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1318,9 +1362,9 @@ Return the subtraction of a float8 number and a float4 number
 C: `float8 minus_float8_float4(float8 num1, float4 num2)`
 """
 function minus_float8_float4(num1, num2)
-    result = @ccall libmeos.minus_float8_float4(num1::Cdouble, num2::Cfloat)::Cdouble
+    answer = @ccall libmeos.minus_float8_float4(num1::Cdouble, num2::Cfloat)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1328,12 +1372,14 @@ end
 
 Return the subtraction of two float8 numbers
 
+Answers `Cdouble`.
+
 C: `float8 minus_float8_float8(float8 num1, float8 num2)`
 """
 function minus_float8_float8(num1, num2)
-    result = @ccall libmeos.minus_float8_float8(num1::Cdouble, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.minus_float8_float8(num1::Cdouble, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1344,9 +1390,9 @@ Return the multiplication of two float4 numbers
 C: `float4 mul_float4_float4(float4 num1, float4 num2)`
 """
 function mul_float4_float4(num1, num2)
-    result = @ccall libmeos.mul_float4_float4(num1::Cfloat, num2::Cfloat)::Cfloat
+    answer = @ccall libmeos.mul_float4_float4(num1::Cfloat, num2::Cfloat)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1357,9 +1403,9 @@ Return the multiplication of a float4 number and a float8 number
 C: `float8 mul_float4_float8(float4 num1, float8 num2)`
 """
 function mul_float4_float8(num1, num2)
-    result = @ccall libmeos.mul_float4_float8(num1::Cfloat, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.mul_float4_float8(num1::Cfloat, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1370,9 +1416,9 @@ Return the multiplication of a float8 number and a float4 number
 C: `float8 mul_float8_float4(float8 num1, float4 num2)`
 """
 function mul_float8_float4(num1, num2)
-    result = @ccall libmeos.mul_float8_float4(num1::Cdouble, num2::Cfloat)::Cdouble
+    answer = @ccall libmeos.mul_float8_float4(num1::Cdouble, num2::Cfloat)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1380,12 +1426,14 @@ end
 
 Return the multiplication of two float8 numbers
 
+Answers `Cdouble`.
+
 C: `float8 mul_float8_float8(float8 num1, float8 num2)`
 """
 function mul_float8_float8(num1, num2)
-    result = @ccall libmeos.mul_float8_float8(num1::Cdouble, num2::Cdouble)::Cdouble
+    answer = @ccall libmeos.mul_float8_float8(num1::Cdouble, num2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1396,9 +1444,9 @@ Return true if a float4 number is not equal to another one
 C: `bool ne_float4_float4(float4 num1, float4 num2)`
 """
 function ne_float4_float4(num1, num2)
-    result = @ccall libmeos.ne_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
+    answer = @ccall libmeos.ne_float4_float4(num1::Cfloat, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1409,9 +1457,9 @@ Return true if a float4 number is not equal to a float8 number
 C: `bool ne_float4_float8(float4 num1, float8 num2)`
 """
 function ne_float4_float8(num1, num2)
-    result = @ccall libmeos.ne_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
+    answer = @ccall libmeos.ne_float4_float8(num1::Cfloat, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1422,9 +1470,9 @@ Return true if a float8 number is not equal to a float4 number
 C: `bool ne_float8_float4(float8 num1, float4 num2)`
 """
 function ne_float8_float4(num1, num2)
-    result = @ccall libmeos.ne_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
+    answer = @ccall libmeos.ne_float8_float4(num1::Cdouble, num2::Cfloat)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1432,10 +1480,12 @@ end
 
 Return true if a float8 number is not equal to another one
 
+Answers `Bool`.
+
 C: `bool ne_float8_float8(float8 num1, float8 num2)`
 """
 function ne_float8_float8(num1, num2)
-    result = @ccall libmeos.ne_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
+    answer = @ccall libmeos.ne_float8_float8(num1::Cdouble, num2::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end

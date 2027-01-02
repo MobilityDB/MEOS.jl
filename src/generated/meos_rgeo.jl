@@ -28,12 +28,15 @@
 
 Return a temporal rigid geometry from its Well-Known Text (WKT) representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_in(const char *str)`
 """
 function trgeometry_in(str)
-    result = @ccall libmeos.trgeometry_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -41,51 +44,66 @@ end
 
 Return a temporal rigid geometry from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_from_mfjson(const char *mfjson)`
 """
 function trgeometry_from_mfjson(mfjson)
-    result = @ccall libmeos.trgeometry_from_mfjson(mfjson::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_from_mfjson(mfjson::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    trgeometry_out(temp, maxdd, size_out)
+    trgeometry_out(temp, maxdd)
 
 Return the Well-Known Text (WKT) representation of a temporal rigid geometry
+
+Answers `String`, or `nothing` for no answer.
 
 C: `char *trgeometry_out(const Temporal *temp, int maxdd, size_t *size_out)`
 """
-function trgeometry_out(temp, maxdd, size_out)
-    result = @ccall libmeos.trgeometry_out(temp::Ptr{Temporal}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function trgeometry_out(temp, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.trgeometry_out(temp::Ptr{Temporal}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    trgeometry_as_text(temp, maxdd, size_out)
+    trgeometry_as_text(temp, maxdd)
 
 Return the Well-Known Text (WKT) representation of a temporal rigid geometry
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *trgeometry_as_text(const Temporal *temp, int maxdd, size_t *size_out)`
 """
-function trgeometry_as_text(temp, maxdd, size_out)
-    result = @ccall libmeos.trgeometry_as_text(temp::Ptr{Temporal}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function trgeometry_as_text(temp, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.trgeometry_as_text(temp::Ptr{Temporal}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    trgeometry_as_ewkt(temp, maxdd, size_out)
+    trgeometry_as_ewkt(temp, maxdd)
 
 Return the Extended Well-Known Text (EWKT) representation of a temporal rigid geometry
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *trgeometry_as_ewkt(const Temporal *temp, int maxdd, size_t *size_out)`
 """
-function trgeometry_as_ewkt(temp, maxdd, size_out)
-    result = @ccall libmeos.trgeometry_as_ewkt(temp::Ptr{Temporal}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function trgeometry_as_ewkt(temp, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.trgeometry_as_ewkt(temp::Ptr{Temporal}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -93,51 +111,63 @@ end
 
 Construct a temporal geometry instant value from the arguments
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *trgeometryinst_make(const GSERIALIZED *geom, const Pose *pose, TimestampTz t)`
 """
 function trgeometryinst_make(geom, pose, t)
-    result = @ccall libmeos.trgeometryinst_make(geom::Ptr{GSERIALIZED}, pose::Ptr{Pose}, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.trgeometryinst_make(geom::Ptr{GSERIALIZED}, pose::Ptr{Pose}, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    trgeometryseq_make(geom, instants, count, lower_inc, upper_inc, interp, normalize)
+    trgeometryseq_make(geom, instants, lower_inc, upper_inc, interp, normalize)
 
 Construct a temporal sequence from an array of temporal instants
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *trgeometryseq_make(const GSERIALIZED *geom, TInstant **instants, int count, bool lower_inc, bool upper_inc, interpType interp, bool normalize)`
 """
-function trgeometryseq_make(geom, instants, count, lower_inc, upper_inc, interp, normalize)
-    result = @ccall libmeos.trgeometryseq_make(geom::Ptr{GSERIALIZED}, instants::Ptr{Ptr{TInstant}}, count::Cint, lower_inc::Bool, upper_inc::Bool, interp::interpType, normalize::Bool)::Ptr{TSequence}
+function trgeometryseq_make(geom, instants, lower_inc, upper_inc, interp, normalize)
+    answer = @ccall libmeos.trgeometryseq_make(geom::Ptr{GSERIALIZED}, pointers(TInstant, instants)::Ptr{Ptr{TInstant}}, count_of(instants)::Cint, lower_inc::Bool, upper_inc::Bool, interp::interpType, normalize::Bool)::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    trgeometryseqset_make(geom, sequences, count, normalize)
+    trgeometryseqset_make(geom, sequences, normalize)
 
 Construct a temporal sequence set from an array of temporal sequences
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *trgeometryseqset_make(const GSERIALIZED *geom, TSequence **sequences, int count, bool normalize)`
 """
-function trgeometryseqset_make(geom, sequences, count, normalize)
-    result = @ccall libmeos.trgeometryseqset_make(geom::Ptr{GSERIALIZED}, sequences::Ptr{Ptr{TSequence}}, count::Cint, normalize::Bool)::Ptr{TSequenceSet}
+function trgeometryseqset_make(geom, sequences, normalize)
+    answer = @ccall libmeos.trgeometryseqset_make(geom::Ptr{GSERIALIZED}, pointers(TSequence, sequences)::Ptr{Ptr{TSequence}}, count_of(sequences)::Cint, normalize::Bool)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    trgeometryseqset_make_gaps(geom, instants, count, interp, maxt, maxdist)
+    trgeometryseqset_make_gaps(geom, instants, interp, maxt, maxdist)
 
 Construct a temporal sequence set from an array of temporal instants introducing gaps
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *trgeometryseqset_make_gaps(const GSERIALIZED *geom, TInstant **instants, int count, interpType interp, const Interval *maxt, double maxdist)`
 """
-function trgeometryseqset_make_gaps(geom, instants, count, interp, maxt, maxdist)
-    result = @ccall libmeos.trgeometryseqset_make_gaps(geom::Ptr{GSERIALIZED}, instants::Ptr{Ptr{TInstant}}, count::Cint, interp::interpType, maxt::Ptr{Interval}, maxdist::Cdouble)::Ptr{TSequenceSet}
+function trgeometryseqset_make_gaps(geom, instants, interp, maxt, maxdist)
+    answer = @ccall libmeos.trgeometryseqset_make_gaps(geom::Ptr{GSERIALIZED}, pointers(TInstant, instants)::Ptr{Ptr{TInstant}}, count_of(instants)::Cint, interp::interpType, something(maxt, C_NULL)::Ptr{Interval}, maxdist::Cdouble)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -145,12 +175,15 @@ end
 
 Construct a temporal rigid geometry from a geometry and a temporal pose
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *geometry_tpose_to_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function geometry_tpose_to_trgeometry(gs, temp)
-    result = @ccall libmeos.geometry_tpose_to_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.geometry_tpose_to_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -158,12 +191,15 @@ end
 
 Return a temporal pose obtained by removing the reference geometry of a temporal rigid geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_to_tpose(const Temporal *temp)`
 """
 function trgeometry_to_tpose(temp)
-    result = @ccall libmeos.trgeometry_to_tpose(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_to_tpose(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -171,12 +207,15 @@ end
 
 Return a temporal geometry point obtained from the points of the temporal pose of a temporal rigid geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_to_tgeompoint(const Temporal *temp)`
 """
 function trgeometry_to_tgeompoint(temp)
-    result = @ccall libmeos.trgeometry_to_tgeompoint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_to_tgeompoint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -184,12 +223,15 @@ end
 
 Convert a temporal rigid geometry into a temporal geography point
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_to_tgeogpoint(const Temporal *temp)`
 """
 function trgeometry_to_tgeogpoint(temp)
-    result = @ccall libmeos.trgeometry_to_tgeogpoint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_to_tgeogpoint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -197,12 +239,15 @@ end
 
 Materialise the moving polygon of a temporal rigid geometry as a temporal geometry (one rotated/translated polygon per instant)
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_to_tgeometry(const Temporal *temp)`
 """
 function trgeometry_to_tgeometry(temp)
-    result = @ccall libmeos.trgeometry_to_tgeometry(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_to_tgeometry(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -210,12 +255,15 @@ end
 
 Convert a temporal rigid geometry into a temporal geography
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_to_tgeography(const Temporal *temp)`
 """
 function trgeometry_to_tgeography(temp)
-    result = @ccall libmeos.trgeometry_to_tgeography(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_to_tgeography(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -223,12 +271,15 @@ end
 
 Return a copy of the end base value of a temporal rigid geometry
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *trgeometry_end_value(const Temporal *temp)`
 """
 function trgeometry_end_value(temp)
-    result = @ccall libmeos.trgeometry_end_value(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.trgeometry_end_value(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -236,12 +287,15 @@ end
 
 Return a copy of the reference geometry of a temporal rigid geometry
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *trgeometry_geom(const Temporal *temp)`
 """
 function trgeometry_geom(temp)
-    result = @ccall libmeos.trgeometry_geom(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.trgeometry_geom(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -249,12 +303,15 @@ end
 
 Return the set of distinct points seen along a temporal rigid geometry's antenna trajectory
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *trgeometry_points(const Temporal *temp)`
 """
 function trgeometry_points(temp)
-    result = @ccall libmeos.trgeometry_points(temp::Ptr{Temporal})::Ptr{Set}
+    answer = @ccall libmeos.trgeometry_points(temp::Ptr{Temporal})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -262,12 +319,15 @@ end
 
 Return the yaw angle of a temporal rigid geometry (radians) as a temporal float, ZYX intrinsic Tait-Bryan convention
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_yaw(const Temporal *temp)`
 """
 function trgeometry_yaw(temp)
-    result = @ccall libmeos.trgeometry_yaw(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_yaw(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -275,12 +335,15 @@ end
 
 Return the pitch angle of a temporal rigid geometry (radians) as a temporal float, ZYX intrinsic Tait-Bryan convention
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_pitch(const Temporal *temp)`
 """
 function trgeometry_pitch(temp)
-    result = @ccall libmeos.trgeometry_pitch(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_pitch(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -288,12 +351,15 @@ end
 
 Return the roll angle of a temporal rigid geometry (radians) as a temporal float, ZYX intrinsic Tait-Bryan convention
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_roll(const Temporal *temp)`
 """
 function trgeometry_roll(temp)
-    result = @ccall libmeos.trgeometry_roll(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_roll(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -301,12 +367,15 @@ end
 
 Return the space-time volume of a temporal rigid geometry, the integral of the area of its body over its time
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double trgeometry_space_time_volume(const Temporal *temp)`
 """
 function trgeometry_space_time_volume(temp)
-    result = @ccall libmeos.trgeometry_space_time_volume(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.trgeometry_space_time_volume(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -314,12 +383,15 @@ end
 
 Return a copy of the start value of a temporal rigid geometry
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *trgeometry_start_value(const Temporal *temp)`
 """
 function trgeometry_start_value(temp)
-    result = @ccall libmeos.trgeometry_start_value(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.trgeometry_start_value(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -327,64 +399,84 @@ end
 
 Return a copy of the pose of a temporal rigid geometry instant
 
+Answers `Owned{Pose}`, or `nothing` for no answer.
+
 C: `Pose *trgeometry_value(const Temporal *temp)`
 """
 function trgeometry_value(temp)
-    result = @ccall libmeos.trgeometry_value(temp::Ptr{Temporal})::Ptr{Pose}
+    answer = @ccall libmeos.trgeometry_value(temp::Ptr{Temporal})::Ptr{Pose}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    trgeometry_values(temp, count)
+    trgeometry_values(temp)
 
 Return the array of copies of base values of a temporal rigid geometry
 
+Answers `Vector{Owned{Pose}}`, or `nothing` for no answer.
+
 C: `Pose **trgeometry_values(const Temporal *temp, int *count)`
 """
-function trgeometry_values(temp, count)
-    result = @ccall libmeos.trgeometry_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{Pose}}
+function trgeometry_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{Pose}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    trgeometry_unnest(temp, values, count)
+    trgeometry_unnest(temp)
 
 Return the rows of a temporal rigid geometry, one per distinct pose
 
+Answers `(Vector{Owned{SpanSet}}, Vector{Owned{GSERIALIZED}})`, or `nothing` for no answer.
+
 C: `SpanSet **trgeometry_unnest(const Temporal *temp, GSERIALIZED ***values, int *count)`
 """
-function trgeometry_unnest(temp, values, count)
-    result = @ccall libmeos.trgeometry_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{GSERIALIZED}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function trgeometry_unnest(temp)
+    values = Ref{Ptr{Ptr{GSERIALIZED}}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{GSERIALIZED}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
-    trgeometry_value_n(temp, n, result)
+    trgeometry_value_n(temp, n)
 
 Return in the last argument a copy of the n-th value of a temporal value
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `bool trgeometry_value_n(const Temporal *temp, int n, GSERIALIZED **result)`
 """
-function trgeometry_value_n(temp, n, result)
-    result = @ccall libmeos.trgeometry_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{GSERIALIZED}})::Bool
+function trgeometry_value_n(temp, n)
+    result = Ref{Ptr{GSERIALIZED}}(C_NULL)
+    answer = @ccall libmeos.trgeometry_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{GSERIALIZED}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
-    trgeometry_value_at_timestamptz(temp, t, strict, result)
+    trgeometry_value_at_timestamptz(temp, t, strict)
 
 Return the value of a temporal rigid geometry at a timestamptz
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `bool trgeometry_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, GSERIALIZED **result)`
 """
-function trgeometry_value_at_timestamptz(temp, t, strict, result)
-    result = @ccall libmeos.trgeometry_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, result::Ptr{Ptr{GSERIALIZED}})::Bool
+function trgeometry_value_at_timestamptz(temp, t, strict)
+    result = Ref{Ptr{GSERIALIZED}}(C_NULL)
+    answer = @ccall libmeos.trgeometry_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, result::Ptr{Ptr{GSERIALIZED}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
@@ -392,12 +484,15 @@ end
 
 Return the union of every materialised polygon of a temporal rigid geometry over its time domain
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *trgeometry_traversed_area(const Temporal *temp, bool unary_union)`
 """
 function trgeometry_traversed_area(temp, unary_union)
-    result = @ccall libmeos.trgeometry_traversed_area(temp::Ptr{Temporal}, unary_union::Bool)::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.trgeometry_traversed_area(temp::Ptr{Temporal}, unary_union::Bool)::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -405,12 +500,15 @@ end
 
 Return the centroid of a temporal rigid geometry as a temporal point
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_centroid(const Temporal *temp)`
 """
 function trgeometry_centroid(temp)
-    result = @ccall libmeos.trgeometry_centroid(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_centroid(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -418,12 +516,15 @@ end
 
 Return the convex hull of a temporal rigid geometry
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *trgeometry_convex_hull(const Temporal *temp)`
 """
 function trgeometry_convex_hull(temp)
-    result = @ccall libmeos.trgeometry_convex_hull(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.trgeometry_convex_hull(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -431,129 +532,168 @@ end
 
 Return the world-frame trajectory of a body-frame point on a moving rigid geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_body_point_trajectory(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function trgeometry_body_point_trajectory(temp, gs)
-    result = @ccall libmeos.trgeometry_body_point_trajectory(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_body_point_trajectory(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    trgeometry_space_boxes(temp, xsize, ysize, zsize, sorigin, bitmatrix, border_inc, count)
+    trgeometry_space_boxes(temp, xsize, ysize, zsize, sorigin, bitmatrix, border_inc)
 
 Spatial and spatiotemporal grid tiling for temporal rigid geometries
 
+Answers `Vector{STBox}`, or `nothing` for no answer.
+
 C: `STBox *trgeometry_space_boxes(const Temporal *temp, double xsize, double ysize, double zsize, const GSERIALIZED *sorigin, bool bitmatrix, bool border_inc, int *count)`
 """
-function trgeometry_space_boxes(temp, xsize, ysize, zsize, sorigin, bitmatrix, border_inc, count)
-    result = @ccall libmeos.trgeometry_space_boxes(temp::Ptr{Temporal}, xsize::Cdouble, ysize::Cdouble, zsize::Cdouble, sorigin::Ptr{GSERIALIZED}, bitmatrix::Bool, border_inc::Bool, count::Ptr{Cint})::Ptr{STBox}
+function trgeometry_space_boxes(temp, xsize, ysize, zsize, sorigin, bitmatrix, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_space_boxes(temp::Ptr{Temporal}, xsize::Cdouble, ysize::Cdouble, zsize::Cdouble, sorigin::Ptr{GSERIALIZED}, bitmatrix::Bool, border_inc::Bool, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    trgeometry_time_boxes(temp, duration, torigin, bitmatrix, border_inc, zone, count)
+    trgeometry_time_boxes(temp, duration, torigin, bitmatrix, border_inc, zone)
 
 Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a time grid
 
+Answers `Vector{STBox}`, or `nothing` for no answer.
+
 C: `STBox *trgeometry_time_boxes(const Temporal *temp, const Interval *duration, TimestampTz torigin, bool bitmatrix, bool border_inc, const text *zone, int *count)`
 """
-function trgeometry_time_boxes(temp, duration, torigin, bitmatrix, border_inc, zone, count)
-    result = @ccall libmeos.trgeometry_time_boxes(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, bitmatrix::Bool, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{STBox}
+function trgeometry_time_boxes(temp, duration, torigin, bitmatrix, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_time_boxes(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, bitmatrix::Bool, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    trgeometry_space_time_boxes(temp, xsize, ysize, zsize, duration, sorigin, torigin, bitmatrix, border_inc, zone, count)
+    trgeometry_space_time_boxes(temp, xsize, ysize, zsize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
 
 Return the spatiotemporal boxes of a temporal rigid geometry split with respect to a spatiotemporal grid
 
+Answers `Vector{STBox}`, or `nothing` for no answer.
+
 C: `STBox *trgeometry_space_time_boxes(const Temporal *temp, double xsize, double ysize, double zsize, const Interval *duration, const GSERIALIZED *sorigin, TimestampTz torigin, bool bitmatrix, bool border_inc, const text *zone, int *count)`
 """
-function trgeometry_space_time_boxes(temp, xsize, ysize, zsize, duration, sorigin, torigin, bitmatrix, border_inc, zone, count)
-    result = @ccall libmeos.trgeometry_space_time_boxes(temp::Ptr{Temporal}, xsize::Cdouble, ysize::Cdouble, zsize::Cdouble, duration::Ptr{Interval}, sorigin::Ptr{GSERIALIZED}, torigin::Int64, bitmatrix::Bool, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{STBox}
+function trgeometry_space_time_boxes(temp, xsize, ysize, zsize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_space_time_boxes(temp::Ptr{Temporal}, xsize::Cdouble, ysize::Cdouble, zsize::Cdouble, duration::Ptr{Interval}, sorigin::Ptr{GSERIALIZED}, torigin::Int64, bitmatrix::Bool, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    trgeometry_stboxes(temp, count)
+    trgeometry_stboxes(temp)
 
 Return an array of spatiotemporal boxes from the instants or segments of a temporal rigid geometry
 
+Answers `Vector{STBox}`, or `nothing` for no answer.
+
 C: `STBox *trgeometry_stboxes(const Temporal *temp, int *count)`
 """
-function trgeometry_stboxes(temp, count)
-    result = @ccall libmeos.trgeometry_stboxes(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{STBox}
+function trgeometry_stboxes(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_stboxes(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    trgeometry_split_n_stboxes(temp, box_count, count)
+    trgeometry_split_n_stboxes(temp, box_count)
 
 Return an array of N spatiotemporal boxes obtained by merging consecutive instants or segments of a temporal rigid geometry
 
+Answers `Vector{STBox}`, or `nothing` for no answer.
+
 C: `STBox *trgeometry_split_n_stboxes(const Temporal *temp, int box_count, int *count)`
 """
-function trgeometry_split_n_stboxes(temp, box_count, count)
-    result = @ccall libmeos.trgeometry_split_n_stboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+function trgeometry_split_n_stboxes(temp, box_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_split_n_stboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    trgeometry_merge_each_n_stboxes(temp, elem_count, count)
+    trgeometry_merge_each_n_stboxes(temp, elem_count)
 
 Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal rigid geometry, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them
 
+Answers `Vector{STBox}`, or `nothing` for no answer.
+
 C: `STBox *trgeometry_merge_each_n_stboxes(const Temporal *temp, int elem_count, int *count)`
 """
-function trgeometry_merge_each_n_stboxes(temp, elem_count, count)
-    result = @ccall libmeos.trgeometry_merge_each_n_stboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+function trgeometry_merge_each_n_stboxes(temp, elem_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_merge_each_n_stboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    trgeometry_merge_n_stboxes(temp, box_count, count)
+    trgeometry_merge_n_stboxes(temp, box_count)
 
 Return an array of N spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal rigid geometry, each time the consecutive pair whose union adds the least size to theirs
 
+Answers `Vector{STBox}`, or `nothing` for no answer.
+
 C: `STBox *trgeometry_merge_n_stboxes(const Temporal *temp, int box_count, int *count)`
 """
-function trgeometry_merge_n_stboxes(temp, box_count, count)
-    result = @ccall libmeos.trgeometry_merge_n_stboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+function trgeometry_merge_n_stboxes(temp, box_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_merge_n_stboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    trgeometry_merge_query_stboxes(temp, query, count)
+    trgeometry_merge_query_stboxes(temp, query)
 
 Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal rigid geometry into those a query of the extents of a query box is expected to read least
 
+Answers `Vector{STBox}`, or `nothing` for no answer.
+
 C: `STBox *trgeometry_merge_query_stboxes(const Temporal *temp, const STBox *query, int *count)`
 """
-function trgeometry_merge_query_stboxes(temp, query, count)
-    result = @ccall libmeos.trgeometry_merge_query_stboxes(temp::Ptr{Temporal}, query::Ptr{STBox}, count::Ptr{Cint})::Ptr{STBox}
+function trgeometry_merge_query_stboxes(temp, query)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_merge_query_stboxes(temp::Ptr{Temporal}, query::Ptr{STBox}, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    trgeometry_split_each_n_stboxes(temp, elem_count, count)
+    trgeometry_split_each_n_stboxes(temp, elem_count)
 
 Return an array of spatiotemporal boxes obtained by merging consecutive instants or segments of a temporal rigid geometry
 
+Answers `Vector{STBox}`, or `nothing` for no answer.
+
 C: `STBox *trgeometry_split_each_n_stboxes(const Temporal *temp, int elem_count, int *count)`
 """
-function trgeometry_split_each_n_stboxes(temp, elem_count, count)
-    result = @ccall libmeos.trgeometry_split_each_n_stboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
+function trgeometry_split_each_n_stboxes(temp, elem_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.trgeometry_split_each_n_stboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -561,12 +701,15 @@ end
 
 Return the length traversed by the position of the pose of a temporal rigid geometry
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double trgeometry_length(const Temporal *temp)`
 """
 function trgeometry_length(temp)
-    result = @ccall libmeos.trgeometry_length(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.trgeometry_length(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -574,12 +717,15 @@ end
 
 Return the cumulative length traversed by the position of the pose of a temporal rigid geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_cumulative_length(const Temporal *temp)`
 """
 function trgeometry_cumulative_length(temp)
-    result = @ccall libmeos.trgeometry_cumulative_length(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_cumulative_length(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -587,12 +733,15 @@ end
 
 Return the angular speed of a temporal rigid geometry (radians per unit time) as a step-interpolated temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_angular_speed(const Temporal *temp)`
 """
 function trgeometry_angular_speed(temp)
-    result = @ccall libmeos.trgeometry_angular_speed(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_angular_speed(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -600,12 +749,15 @@ end
 
 Return the speed of the position of the pose of a temporal rigid geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_speed(const Temporal *temp)`
 """
 function trgeometry_speed(temp)
-    result = @ccall libmeos.trgeometry_speed(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_speed(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -613,12 +765,15 @@ end
 
 Return the time-weighted centroid of the trajectory of the position of the pose of a temporal rigid geometry
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *trgeometry_twcentroid(const Temporal *temp)`
 """
 function trgeometry_twcentroid(temp)
-    result = @ccall libmeos.trgeometry_twcentroid(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.trgeometry_twcentroid(temp::Ptr{Temporal})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -626,12 +781,15 @@ end
 
 Return a temporal rigid geometry projected to the ground, as #tpose_force2d projects a temporal pose
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_force2d(const Temporal *temp)`
 """
 function trgeometry_force2d(temp)
-    result = @ccall libmeos.trgeometry_force2d(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_force2d(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -639,12 +797,15 @@ end
 
 Return a temporal rigid geometry rotated counter-clockwise about the vertical through a point, as #tpose_rotate rotates a temporal pose
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_rotate(const Temporal *temp, double angle, double x0, double y0)`
 """
 function trgeometry_rotate(temp, angle, x0, y0)
-    result = @ccall libmeos.trgeometry_rotate(temp::Ptr{Temporal}, angle::Cdouble, x0::Cdouble, y0::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_rotate(temp::Ptr{Temporal}, angle::Cdouble, x0::Cdouble, y0::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -652,12 +813,15 @@ end
 
 Return a temporal rigid geometry rotated counter-clockwise about the x axis, as #tpose_rotate_x rotates a temporal pose
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_rotate_x(const Temporal *temp, double angle)`
 """
 function trgeometry_rotate_x(temp, angle)
-    result = @ccall libmeos.trgeometry_rotate_x(temp::Ptr{Temporal}, angle::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_rotate_x(temp::Ptr{Temporal}, angle::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -665,12 +829,15 @@ end
 
 Return a temporal rigid geometry rotated counter-clockwise about the y axis, as #tpose_rotate_y rotates a temporal pose
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_rotate_y(const Temporal *temp, double angle)`
 """
 function trgeometry_rotate_y(temp, angle)
-    result = @ccall libmeos.trgeometry_rotate_y(temp::Ptr{Temporal}, angle::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_rotate_y(temp::Ptr{Temporal}, angle::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -678,12 +845,15 @@ end
 
 Return a temporal rigid geometry rotated counter-clockwise about the z axis, as #tpose_rotate_z rotates a temporal pose
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_rotate_z(const Temporal *temp, double angle)`
 """
 function trgeometry_rotate_z(temp, angle)
-    result = @ccall libmeos.trgeometry_rotate_z(temp::Ptr{Temporal}, angle::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_rotate_z(temp::Ptr{Temporal}, angle::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -691,12 +861,15 @@ end
 
 Return a temporal rigid geometry translated by offsets, as #tpose_translate translates a temporal pose
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_translate(const Temporal *temp, double deltax, double deltay, double deltaz)`
 """
 function trgeometry_translate(temp, deltax, deltay, deltaz)
-    result = @ccall libmeos.trgeometry_translate(temp::Ptr{Temporal}, deltax::Cdouble, deltay::Cdouble, deltaz::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_translate(temp::Ptr{Temporal}, deltax::Cdouble, deltay::Cdouble, deltaz::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -704,12 +877,15 @@ end
 
 Return a temporal rigid geometry transformed to a temporal instant
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *trgeometry_as_tinstant(const Temporal *temp)`
 """
 function trgeometry_as_tinstant(temp)
-    result = @ccall libmeos.trgeometry_as_tinstant(temp::Ptr{Temporal})::Ptr{TInstant}
+    answer = @ccall libmeos.trgeometry_as_tinstant(temp::Ptr{Temporal})::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -717,12 +893,15 @@ end
 
 Return a temporal rigid geometry transformed to a temporal sequence
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *trgeometry_as_tsequence(const Temporal *temp, interpType interp)`
 """
 function trgeometry_as_tsequence(temp, interp)
-    result = @ccall libmeos.trgeometry_as_tsequence(temp::Ptr{Temporal}, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.trgeometry_as_tsequence(temp::Ptr{Temporal}, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -730,12 +909,15 @@ end
 
 Return a temporal rigid geometry transformed to a temporal sequence set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *trgeometry_as_tsequenceset(const Temporal *temp, interpType interp)`
 """
 function trgeometry_as_tsequenceset(temp, interp)
-    result = @ccall libmeos.trgeometry_as_tsequenceset(temp::Ptr{Temporal}, interp::interpType)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.trgeometry_as_tsequenceset(temp::Ptr{Temporal}, interp::interpType)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -743,12 +925,15 @@ end
 
 Return a temporal rigid geometry restricted to a geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_at_geom(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function trgeometry_at_geom(temp, gs)
-    result = @ccall libmeos.trgeometry_at_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_at_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -756,12 +941,15 @@ end
 
 Return a temporal rigid geometry restricted to the complement of a geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_minus_geom(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function trgeometry_minus_geom(temp, gs)
-    result = @ccall libmeos.trgeometry_minus_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_minus_geom(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -769,12 +957,15 @@ end
 
 Return a temporal rigid geometry restricted to a spatiotemporal box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_at_stbox(const Temporal *temp, const STBox *bbox, bool border_inc)`
 """
 function trgeometry_at_stbox(temp, bbox, border_inc)
-    result = @ccall libmeos.trgeometry_at_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_at_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -782,12 +973,15 @@ end
 
 Return a temporal rigid geometry restricted to the complement of a spatiotemporal box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_minus_stbox(const Temporal *temp, const STBox *bbox, bool border_inc)`
 """
 function trgeometry_minus_stbox(temp, bbox, border_inc)
-    result = @ccall libmeos.trgeometry_minus_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_minus_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -795,12 +989,15 @@ end
 
 Restrict a temporal rigid geometry to a pose
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_at_value(const Temporal *temp, const Pose *pose)`
 """
 function trgeometry_at_value(temp, pose)
-    result = @ccall libmeos.trgeometry_at_value(temp::Ptr{Temporal}, pose::Ptr{Pose})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_at_value(temp::Ptr{Temporal}, pose::Ptr{Pose})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -808,12 +1005,15 @@ end
 
 Restrict a temporal rigid geometry to the complement of a pose
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *trgeometry_minus_value(const Temporal *temp, const Pose *pose)`
 """
 function trgeometry_minus_value(temp, pose)
-    result = @ccall libmeos.trgeometry_minus_value(temp::Ptr{Temporal}, pose::Ptr{Pose})::Ptr{Temporal}
+    answer = @ccall libmeos.trgeometry_minus_value(temp::Ptr{Temporal}, pose::Ptr{Pose})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -821,12 +1021,15 @@ end
 
 Return the temporal distance between a temporal rigid geometry and a geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdistance_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function tdistance_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.tdistance_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tdistance_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -834,12 +1037,15 @@ end
 
 Return the temporal distance between a temporal rigid geometry and a temporal geometry point
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdistance_trgeometry_tpoint(const Temporal *temp1, const Temporal *temp2)`
 """
 function tdistance_trgeometry_tpoint(temp1, temp2)
-    result = @ccall libmeos.tdistance_trgeometry_tpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tdistance_trgeometry_tpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -847,12 +1053,15 @@ end
 
 Return the temporal distance between two temporal rigid geometries
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdistance_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function tdistance_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.tdistance_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tdistance_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -860,12 +1069,14 @@ end
 
 Return the nearest approach distance between a spatiotemporal box and a temporal rigid geometry
 
+Answers `Cdouble`.
+
 C: `double nad_stbox_trgeometry(const STBox *bbox, const Temporal *temp)`
 """
 function nad_stbox_trgeometry(bbox, temp)
-    result = @ccall libmeos.nad_stbox_trgeometry(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.nad_stbox_trgeometry(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -873,12 +1084,15 @@ end
 
 Return the nearest approach distance between a temporal rigid geometry and a geometry
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function nad_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.nad_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.nad_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -886,12 +1100,15 @@ end
 
 Return the nearest approach distance between a temporal rigid geometry and a spatiotemporal box
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_trgeometry_stbox(const Temporal *temp, const STBox *bbox)`
 """
 function nad_trgeometry_stbox(temp, bbox)
-    result = @ccall libmeos.nad_trgeometry_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cdouble
+    answer = @ccall libmeos.nad_trgeometry_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -899,12 +1116,15 @@ end
 
 Return the nearest approach distance between a temporal rigid geometry and a temporal point
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_trgeometry_tpoint(const Temporal *temp1, const Temporal *temp2)`
 """
 function nad_trgeometry_tpoint(temp1, temp2)
-    result = @ccall libmeos.nad_trgeometry_tpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.nad_trgeometry_tpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -912,12 +1132,15 @@ end
 
 Return the nearest approach distance between two temporal rigid geometries
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function nad_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.nad_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.nad_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -925,12 +1148,15 @@ end
 
 Return the nearest approach instant between a temporal rigid geometry and a geometry
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *nai_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function nai_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.nai_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{TInstant}
+    answer = @ccall libmeos.nai_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -938,12 +1164,15 @@ end
 
 Return the nearest approach instant between a temporal rigid geometry and a temporal point
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *nai_trgeometry_tpoint(const Temporal *temp1, const Temporal *temp2)`
 """
 function nai_trgeometry_tpoint(temp1, temp2)
-    result = @ccall libmeos.nai_trgeometry_tpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{TInstant}
+    answer = @ccall libmeos.nai_trgeometry_tpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -951,12 +1180,15 @@ end
 
 Return the nearest approach instant between two temporal rigid geometries
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *nai_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function nai_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.nai_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{TInstant}
+    answer = @ccall libmeos.nai_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -964,12 +1196,15 @@ end
 
 Return the line connecting the nearest approach point between a temporal rigid geometry and a geometry
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *shortestline_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function shortestline_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.shortestline_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.shortestline_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -977,12 +1212,15 @@ end
 
 Return the line connecting the nearest approach point between a temporal rigid geometry and a temporal geometry point
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *shortestline_trgeometry_tpoint(const Temporal *temp1, const Temporal *temp2)`
 """
 function shortestline_trgeometry_tpoint(temp1, temp2)
-    result = @ccall libmeos.shortestline_trgeometry_tpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.shortestline_trgeometry_tpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -990,12 +1228,15 @@ end
 
 Return the line connecting the nearest approach point between two temporal rigid geometries
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *shortestline_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function shortestline_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.shortestline_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.shortestline_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1003,12 +1244,15 @@ end
 
 Return a temporal Boolean that states whether a geometry contains a temporal rigid geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcontains_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function tcontains_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.tcontains_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tcontains_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1016,12 +1260,15 @@ end
 
 Return a temporal Boolean that states whether a temporal rigid geometry contains a geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcontains_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function tcontains_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.tcontains_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tcontains_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1029,12 +1276,15 @@ end
 
 Return a temporal Boolean that states whether a temporal rigid geometry contains another one
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcontains_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function tcontains_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.tcontains_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tcontains_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1042,12 +1292,15 @@ end
 
 Return a temporal Boolean that states whether a geometry covers a temporal rigid geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcovers_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function tcovers_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.tcovers_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tcovers_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1055,12 +1308,15 @@ end
 
 Return a temporal Boolean that states whether a temporal rigid geometry covers a geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcovers_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function tcovers_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.tcovers_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tcovers_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1068,12 +1324,15 @@ end
 
 Return a temporal Boolean that states whether a temporal rigid geometry covers another one
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tcovers_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function tcovers_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.tcovers_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tcovers_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1081,12 +1340,15 @@ end
 
 Return a temporal Boolean that states whether a geometry and a temporal rigid geometry are disjoint
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdisjoint_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function tdisjoint_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.tdisjoint_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tdisjoint_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1094,12 +1356,15 @@ end
 
 Return a temporal Boolean that states whether a temporal rigid geometry and a geometry are disjoint
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdisjoint_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function tdisjoint_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.tdisjoint_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tdisjoint_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1107,12 +1372,15 @@ end
 
 Return a temporal Boolean that states whether two temporal rigid geometries are disjoint
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdisjoint_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function tdisjoint_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.tdisjoint_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tdisjoint_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1120,12 +1388,15 @@ end
 
 Return a temporal Boolean that states whether a geometry and a temporal rigid geometry intersect
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tintersects_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function tintersects_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.tintersects_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tintersects_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1133,12 +1404,15 @@ end
 
 Return a temporal Boolean that states whether a temporal rigid geometry and a geometry intersect
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tintersects_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function tintersects_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.tintersects_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tintersects_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1146,12 +1420,15 @@ end
 
 Return a temporal Boolean that states whether two temporal rigid geometries intersect
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tintersects_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function tintersects_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.tintersects_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tintersects_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1159,12 +1436,15 @@ end
 
 Return a temporal Boolean that states whether a geometry and a temporal rigid geometry touch
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttouches_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function ttouches_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.ttouches_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.ttouches_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1172,12 +1452,15 @@ end
 
 Return a temporal Boolean that states whether a temporal rigid geometry and a geometry touch
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttouches_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function ttouches_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.ttouches_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.ttouches_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1185,12 +1468,15 @@ end
 
 Return a temporal Boolean that states whether two temporal rigid geometries touch
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttouches_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function ttouches_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.ttouches_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.ttouches_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1198,12 +1484,15 @@ end
 
 Return a temporal boolean that states whether a geometry and a temporal rigid geometry are within a distance
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdwithin_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp, double dist)`
 """
 function tdwithin_geo_trgeometry(gs, temp, dist)
-    result = @ccall libmeos.tdwithin_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal}, dist::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tdwithin_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal}, dist::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1211,12 +1500,15 @@ end
 
 Return a temporal boolean that states whether a temporal rigid geometry and a geometry are within a distance
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdwithin_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs, double dist)`
 """
 function tdwithin_trgeometry_geo(temp, gs, dist)
-    result = @ccall libmeos.tdwithin_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, dist::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tdwithin_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, dist::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1224,12 +1516,15 @@ end
 
 Return a temporal boolean that states whether two temporal rigid geometries are within a distance
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdwithin_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2, double dist)`
 """
 function tdwithin_trgeometry_trgeometry(temp1, temp2, dist)
-    result = @ccall libmeos.tdwithin_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, dist::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tdwithin_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, dist::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1237,12 +1532,15 @@ end
 
 Return true if a geometry is always equal to a temporal rigid geometry
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function always_eq_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.always_eq_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1250,12 +1548,15 @@ end
 
 Return true if a temporal rigid geometry is always equal to a geometry
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function always_eq_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.always_eq_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.always_eq_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1263,12 +1564,15 @@ end
 
 Return true if two temporal rigid geometries are always equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_eq_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.always_eq_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1276,12 +1580,15 @@ end
 
 Return true if a geometry is always different from a temporal rigid geometry
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function always_ne_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.always_ne_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1289,12 +1596,15 @@ end
 
 Return true if a temporal rigid geometry is always different from a geometry
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function always_ne_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.always_ne_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.always_ne_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1302,12 +1612,15 @@ end
 
 Return true if two temporal rigid geometries are always different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_ne_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.always_ne_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1315,12 +1628,15 @@ end
 
 Return 1 if a temporal rigid geometry always lies in a spatiotemporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_stbox_trgeometry(const STBox *bbox, const Temporal *temp)`
 """
 function always_overlaps_stbox_trgeometry(bbox, temp)
-    result = @ccall libmeos.always_overlaps_stbox_trgeometry(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_overlaps_stbox_trgeometry(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1328,12 +1644,15 @@ end
 
 Return 1 if a temporal rigid geometry always lies in a spatiotemporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_trgeometry_stbox(const Temporal *temp, const STBox *bbox)`
 """
 function always_overlaps_trgeometry_stbox(temp, bbox)
-    result = @ccall libmeos.always_overlaps_trgeometry_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cint
+    answer = @ccall libmeos.always_overlaps_trgeometry_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1341,12 +1660,15 @@ end
 
 Return true if a geometry is ever equal to a temporal rigid geometry
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function ever_eq_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.ever_eq_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1354,12 +1676,15 @@ end
 
 Return true if a temporal rigid geometry is ever equal to a rigid geometry
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function ever_eq_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.ever_eq_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.ever_eq_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1367,12 +1692,15 @@ end
 
 Return true if two temporal rigid geometries are ever equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_eq_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.ever_eq_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1380,12 +1708,15 @@ end
 
 Return true if a geometry is ever different from a temporal rigid geometry
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function ever_ne_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.ever_ne_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1393,12 +1724,15 @@ end
 
 Return true if a temporal rigid geometry is ever different from a geometry
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function ever_ne_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.ever_ne_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.ever_ne_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1406,12 +1740,15 @@ end
 
 Return true if two temporal rigid geometries are ever different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_ne_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.ever_ne_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1419,12 +1756,15 @@ end
 
 Return 1 if a temporal rigid geometry ever lies in a spatiotemporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_stbox_trgeometry(const STBox *bbox, const Temporal *temp)`
 """
 function ever_overlaps_stbox_trgeometry(bbox, temp)
-    result = @ccall libmeos.ever_overlaps_stbox_trgeometry(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_overlaps_stbox_trgeometry(bbox::Ptr{STBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1432,12 +1772,15 @@ end
 
 Return 1 if a temporal rigid geometry ever lies in a spatiotemporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_trgeometry_stbox(const Temporal *temp, const STBox *bbox)`
 """
 function ever_overlaps_trgeometry_stbox(temp, bbox)
-    result = @ccall libmeos.ever_overlaps_trgeometry_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cint
+    answer = @ccall libmeos.ever_overlaps_trgeometry_stbox(temp::Ptr{Temporal}, bbox::Ptr{STBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1445,12 +1788,15 @@ end
 
 Return the temporal equality of a geometry and a temporal rigid geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function teq_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.teq_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1458,12 +1804,15 @@ end
 
 Return the temporal equality of a temporal rigid geometry and a geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function teq_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.teq_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1471,12 +1820,15 @@ end
 
 Return the temporal inequality of a geometry and a temporal rigid geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function tne_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.tne_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1484,12 +1836,15 @@ end
 
 Return the temporal inequality of a temporal rigid geometry and a geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function tne_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.tne_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1497,12 +1852,15 @@ end
 
 Return 1 if a geometry ever contains a temporal rigid geometry, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int econtains_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function econtains_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.econtains_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.econtains_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1510,12 +1868,15 @@ end
 
 Return 1 if a geometry always contains a temporal rigid geometry, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int acontains_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function acontains_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.acontains_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.acontains_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1523,12 +1884,15 @@ end
 
 Return 1 if a temporal rigid geometry ever contains a geometry, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int econtains_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function econtains_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.econtains_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.econtains_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1536,12 +1900,15 @@ end
 
 Return 1 if a temporal rigid geometry always contains a geometry, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int acontains_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function acontains_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.acontains_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.acontains_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1549,12 +1916,15 @@ end
 
 Return 1 if a temporal rigid geometry ever contains another one, 0 if not, and -1 on error or if they share no instant
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int econtains_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function econtains_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.econtains_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.econtains_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1562,12 +1932,15 @@ end
 
 Return 1 if a temporal rigid geometry always contains another one, 0 if not, and -1 on error or if they share no instant
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int acontains_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function acontains_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.acontains_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.acontains_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1575,12 +1948,15 @@ end
 
 Return 1 if a geometry ever covers a temporal geometry, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ecovers_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function ecovers_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.ecovers_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ecovers_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1588,12 +1964,15 @@ end
 
 Return 1 if a geometry always covers a temporal geometry, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int acovers_geo_trgeometry(const GSERIALIZED *gs, const Temporal *temp)`
 """
 function acovers_geo_trgeometry(gs, temp)
-    result = @ccall libmeos.acovers_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.acovers_geo_trgeometry(gs::Ptr{GSERIALIZED}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1601,12 +1980,15 @@ end
 
 Return 1 if a geometry ever covers a temporal geometry, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ecovers_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function ecovers_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.ecovers_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.ecovers_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1614,12 +1996,15 @@ end
 
 Return 1 if a temporal geometry always covers a geometry, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int acovers_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function acovers_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.acovers_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.acovers_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1627,12 +2012,15 @@ end
 
 Return 1 if a temporal rigid geometry ever covers another one, 0 if not, and -1 on error or if they share no instant
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ecovers_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function ecovers_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.ecovers_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ecovers_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1640,12 +2028,15 @@ end
 
 Return 1 if a temporal rigid geometry always covers another one, 0 if not, and -1 on error or if they share no instant
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int acovers_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function acovers_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.acovers_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.acovers_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1653,12 +2044,15 @@ end
 
 Return 1 if a temporal rigid geometry and a geometry are ever disjoint, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int edisjoint_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function edisjoint_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.edisjoint_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.edisjoint_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1666,12 +2060,15 @@ end
 
 Return 1 if a temporal rigid geometry and a geometry are always disjoint,0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int adisjoint_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function adisjoint_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.adisjoint_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.adisjoint_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1679,12 +2076,15 @@ end
 
 Return 1 if a geometry and a temporal rigid geometry ever intersect, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int eintersects_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function eintersects_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.eintersects_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.eintersects_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1692,12 +2092,15 @@ end
 
 Return 1 if a geometry and a temporal rigid geometry always intersect, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int aintersects_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function aintersects_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.aintersects_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.aintersects_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1705,12 +2108,15 @@ end
 
 Return 1 if a temporal rigid geometry and a geometry ever touch, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int etouches_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function etouches_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.etouches_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.etouches_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1718,12 +2124,15 @@ end
 
 Return 1 if a temporal rigid geometry and a geometry always touch, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int atouches_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function atouches_trgeometry_geo(temp, gs)
-    result = @ccall libmeos.atouches_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
+    answer = @ccall libmeos.atouches_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1731,12 +2140,15 @@ end
 
 Return 1 if two temporal rigid geometries ever touch, 0 if not, and -1 on error or if they share no instant
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int etouches_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function etouches_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.etouches_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.etouches_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1744,12 +2156,15 @@ end
 
 Return 1 if two temporal rigid geometries always touch, 0 if not, and -1 on error or if they share no instant
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int atouches_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function atouches_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.atouches_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.atouches_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1757,12 +2172,15 @@ end
 
 Return 1 if a temporal rigid geometry and a geometry are ever within a distance, 0 if not, -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int edwithin_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs, double dist)`
 """
 function edwithin_trgeometry_geo(temp, gs, dist)
-    result = @ccall libmeos.edwithin_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, dist::Cdouble)::Cint
+    answer = @ccall libmeos.edwithin_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, dist::Cdouble)::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1770,12 +2188,15 @@ end
 
 Return 1 if a temporal rigid geometry and a geometry are always within a distance, 0 if not, -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int adwithin_trgeometry_geo(const Temporal *temp, const GSERIALIZED *gs, double dist)`
 """
 function adwithin_trgeometry_geo(temp, gs, dist)
-    result = @ccall libmeos.adwithin_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, dist::Cdouble)::Cint
+    answer = @ccall libmeos.adwithin_trgeometry_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, dist::Cdouble)::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1783,12 +2204,15 @@ end
 
 Return 1 if the temporal rigid geometries are ever disjoint, 0 if not, and -1 on error or if the temporal rigid geometries do not intersect in time
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int edisjoint_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function edisjoint_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.edisjoint_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.edisjoint_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1796,12 +2220,15 @@ end
 
 Return whether the temporal rigid geometries are always disjoint
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int adisjoint_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function adisjoint_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.adisjoint_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.adisjoint_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1809,12 +2236,15 @@ end
 
 Return 1 if the temporal rigid geometries ever intersect, 0 if not, and -1 on error or if the temporal rigid geometries do not intersect in time
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int eintersects_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function eintersects_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.eintersects_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.eintersects_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1822,12 +2252,15 @@ end
 
 Return 1 if the temporal rigid geometries always intersect, 0 if not, and -1 on error or if the temporal rigid geometries do not intersect in time
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int aintersects_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2)`
 """
 function aintersects_trgeometry_trgeometry(temp1, temp2)
-    result = @ccall libmeos.aintersects_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.aintersects_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1835,12 +2268,15 @@ end
 
 Return 1 if two temporal rigid geometries are ever within a distance, 0 if not, -1 on error or if they do not intersect in time
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int edwithin_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2, double dist)`
 """
 function edwithin_trgeometry_trgeometry(temp1, temp2, dist)
-    result = @ccall libmeos.edwithin_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, dist::Cdouble)::Cint
+    answer = @ccall libmeos.edwithin_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, dist::Cdouble)::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1848,10 +2284,13 @@ end
 
 Return 1 if two temporal rigid geometries are always within a distance, 0 if not, -1 on error or if they do not intersect in time
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int adwithin_trgeometry_trgeometry(const Temporal *temp1, const Temporal *temp2, double dist)`
 """
 function adwithin_trgeometry_trgeometry(temp1, temp2, dist)
-    result = @ccall libmeos.adwithin_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, dist::Cdouble)::Cint
+    answer = @ccall libmeos.adwithin_trgeometry_trgeometry(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, dist::Cdouble)::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end

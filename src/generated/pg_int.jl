@@ -31,9 +31,9 @@ Return the addition of two int16 numbers
 C: `int16 add_int16_int16(int16 num1, int16 num2)`
 """
 function add_int16_int16(num1, num2)
-    result = @ccall libmeos.add_int16_int16(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.add_int16_int16(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -44,9 +44,9 @@ Return the addition of an int16 and an int32 numbers
 C: `int32 add_int16_int32(int16 num1, int32 num2)`
 """
 function add_int16_int32(num1, num2)
-    result = @ccall libmeos.add_int16_int32(num1::Int16, num2::Int32)::Int32
+    answer = @ccall libmeos.add_int16_int32(num1::Int16, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -57,9 +57,9 @@ Return the addition of an int16 number and an int64 number
 C: `int64 add_int16_int64(int16 num1, int64 num2)`
 """
 function add_int16_int64(num1, num2)
-    result = @ccall libmeos.add_int16_int64(num1::Int16, num2::Int64)::Int64
+    answer = @ccall libmeos.add_int16_int64(num1::Int16, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -70,9 +70,9 @@ Return the addition of an int32 and an int16 numbers
 C: `int32 add_int32_int16(int32 num1, int16 num2)`
 """
 function add_int32_int16(num1, num2)
-    result = @ccall libmeos.add_int32_int16(num1::Int32, num2::Int16)::Int32
+    answer = @ccall libmeos.add_int32_int16(num1::Int32, num2::Int16)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -80,12 +80,14 @@ end
 
 Return the adition of two int32 number
 
+Answers `Int32`.
+
 C: `int32 add_int32_int32(int32 num1, int32 num2)`
 """
 function add_int32_int32(num1, num2)
-    result = @ccall libmeos.add_int32_int32(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.add_int32_int32(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -96,9 +98,9 @@ Return the addition of an int32 number and an int64 number
 C: `int64 add_int32_int64(int32 num1, int64 num2)`
 """
 function add_int32_int64(num1, num2)
-    result = @ccall libmeos.add_int32_int64(num1::Int32, num2::Int64)::Int64
+    answer = @ccall libmeos.add_int32_int64(num1::Int32, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -109,9 +111,9 @@ Return the addition of an int64 number and an int16 number
 C: `int64 add_int64_int16(int64 num1, int16 num2)`
 """
 function add_int64_int16(num1, num2)
-    result = @ccall libmeos.add_int64_int16(num1::Int64, num2::Int16)::Int64
+    answer = @ccall libmeos.add_int64_int16(num1::Int64, num2::Int16)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -122,9 +124,9 @@ Return the addition of an int64 number and an int32 number
 C: `int64 add_int64_int32(int64 num1, int32 num2)`
 """
 function add_int64_int32(num1, num2)
-    result = @ccall libmeos.add_int64_int32(num1::Int64, num2::Int32)::Int64
+    answer = @ccall libmeos.add_int64_int32(num1::Int64, num2::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -132,12 +134,14 @@ end
 
 Return the addition of two int64 numbers
 
+Answers `Int64`.
+
 C: `int64 add_int64_int64(int64 num1, int64 num2)`
 """
 function add_int64_int64(num1, num2)
-    result = @ccall libmeos.add_int64_int64(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.add_int64_int64(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -148,9 +152,9 @@ Convert a boolean value into an int32 number
 C: `int32 bool_to_int32(bool b)`
 """
 function bool_to_int32(b)
-    result = @ccall libmeos.bool_to_int32(b::Bool)::Int32
+    answer = @ccall libmeos.bool_to_int32(b::Bool)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -161,9 +165,9 @@ Return the division of two int16 numbers
 C: `int16 div_int16_int16(int16 num1, int16 num2)`
 """
 function div_int16_int16(num1, num2)
-    result = @ccall libmeos.div_int16_int16(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.div_int16_int16(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -174,9 +178,9 @@ Return the division of an int16 and an int32 numbers
 C: `int32 div_int16_int32(int16 num1, int32 num2)`
 """
 function div_int16_int32(num1, num2)
-    result = @ccall libmeos.div_int16_int32(num1::Int16, num2::Int32)::Int32
+    answer = @ccall libmeos.div_int16_int32(num1::Int16, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -187,9 +191,9 @@ Return the division of an int16 number and an int64 number
 C: `int64 div_int16_int64(int16 num1, int64 num2)`
 """
 function div_int16_int64(num1, num2)
-    result = @ccall libmeos.div_int16_int64(num1::Int16, num2::Int64)::Int64
+    answer = @ccall libmeos.div_int16_int64(num1::Int16, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -200,9 +204,9 @@ Return the division of an int32 and an int16 numbers
 C: `int32 div_int32_int16(int32 num1, int16 num2)`
 """
 function div_int32_int16(num1, num2)
-    result = @ccall libmeos.div_int32_int16(num1::Int32, num2::Int16)::Int32
+    answer = @ccall libmeos.div_int32_int16(num1::Int32, num2::Int16)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -210,12 +214,14 @@ end
 
 Return the division of two int32 number
 
+Answers `Int32`.
+
 C: `int32 div_int32_int32(int32 num1, int32 num2)`
 """
 function div_int32_int32(num1, num2)
-    result = @ccall libmeos.div_int32_int32(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.div_int32_int32(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -226,9 +232,9 @@ Return the division of an int32 number and an int64 number
 C: `int64 div_int32_int64(int32 num1, int64 num2)`
 """
 function div_int32_int64(num1, num2)
-    result = @ccall libmeos.div_int32_int64(num1::Int32, num2::Int64)::Int64
+    answer = @ccall libmeos.div_int32_int64(num1::Int32, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -239,9 +245,9 @@ Return the division of an int64 number and an int16 number
 C: `int64 div_int64_int16(int64 num1, int16 num2)`
 """
 function div_int64_int16(num1, num2)
-    result = @ccall libmeos.div_int64_int16(num1::Int64, num2::Int16)::Int64
+    answer = @ccall libmeos.div_int64_int16(num1::Int64, num2::Int16)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -252,9 +258,9 @@ Return the division of an int64 number and an int32 number
 C: `int64 div_int64_int32(int64 num1, int32 num2)`
 """
 function div_int64_int32(num1, num2)
-    result = @ccall libmeos.div_int64_int32(num1::Int64, num2::Int32)::Int64
+    answer = @ccall libmeos.div_int64_int32(num1::Int64, num2::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -262,12 +268,14 @@ end
 
 Return the division of two int64 numbers
 
+Answers `Int64`.
+
 C: `int64 div_int64_int64(int64 num1, int64 num2)`
 """
 function div_int64_int64(num1, num2)
-    result = @ccall libmeos.div_int64_int64(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.div_int64_int64(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -278,9 +286,9 @@ Return true if two int16 numbers are equal
 C: `bool eq_int16_int16(int16 num1, int16 num2)`
 """
 function eq_int16_int16(num1, num2)
-    result = @ccall libmeos.eq_int16_int16(num1::Int16, num2::Int16)::Bool
+    answer = @ccall libmeos.eq_int16_int16(num1::Int16, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -291,9 +299,9 @@ Return true if an int16 number and an int32 number are equal
 C: `bool eq_int16_int32(int16 num1, int32 num2)`
 """
 function eq_int16_int32(num1, num2)
-    result = @ccall libmeos.eq_int16_int32(num1::Int16, num2::Int32)::Bool
+    answer = @ccall libmeos.eq_int16_int32(num1::Int16, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -304,9 +312,9 @@ Return true if an int16 number is equal to an int64 number
 C: `bool eq_int16_int64(int16 num1, int64 num2)`
 """
 function eq_int16_int64(num1, num2)
-    result = @ccall libmeos.eq_int16_int64(num1::Int16, num2::Int64)::Bool
+    answer = @ccall libmeos.eq_int16_int64(num1::Int16, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -317,9 +325,9 @@ Return true if an int32 number and an int16 number are equal
 C: `bool eq_int32_int16(int32 num1, int16 num2)`
 """
 function eq_int32_int16(num1, num2)
-    result = @ccall libmeos.eq_int32_int16(num1::Int32, num2::Int16)::Bool
+    answer = @ccall libmeos.eq_int32_int16(num1::Int32, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -327,12 +335,14 @@ end
 
 Return true if two int32 numbers are equal
 
+Answers `Bool`.
+
 C: `bool eq_int32_int32(int32 num1, int32 num2)`
 """
 function eq_int32_int32(num1, num2)
-    result = @ccall libmeos.eq_int32_int32(num1::Int32, num2::Int32)::Bool
+    answer = @ccall libmeos.eq_int32_int32(num1::Int32, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -340,12 +350,14 @@ end
 
 Return true if an int32 number is equal to an int64 number
 
+Answers `Bool`.
+
 C: `bool eq_int32_int64(int32 num1, int64 num2)`
 """
 function eq_int32_int64(num1, num2)
-    result = @ccall libmeos.eq_int32_int64(num1::Int32, num2::Int64)::Bool
+    answer = @ccall libmeos.eq_int32_int64(num1::Int32, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -356,9 +368,9 @@ Return true if an int64 number is equal to an int16 number
 C: `bool eq_int64_int16(int64 num1, int16 num2)`
 """
 function eq_int64_int16(num1, num2)
-    result = @ccall libmeos.eq_int64_int16(num1::Int64, num2::Int16)::Bool
+    answer = @ccall libmeos.eq_int64_int16(num1::Int64, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -366,12 +378,14 @@ end
 
 Return true if an int64 number is equal to an int32 number
 
+Answers `Bool`.
+
 C: `bool eq_int64_int32(int64 num1, int32 num2)`
 """
 function eq_int64_int32(num1, num2)
-    result = @ccall libmeos.eq_int64_int32(num1::Int64, num2::Int32)::Bool
+    answer = @ccall libmeos.eq_int64_int32(num1::Int64, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -379,12 +393,14 @@ end
 
 Return true if two int64 numbers are equal
 
+Answers `Bool`.
+
 C: `bool eq_int64_int64(int64 num1, int64 num2)`
 """
 function eq_int64_int64(num1, num2)
-    result = @ccall libmeos.eq_int64_int64(num1::Int64, num2::Int64)::Bool
+    answer = @ccall libmeos.eq_int64_int64(num1::Int64, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -395,9 +411,9 @@ Convert a float4 number into an int64 number
 C: `int64 float4_to_int64(float4 num)`
 """
 function float4_to_int64(num)
-    result = @ccall libmeos.float4_to_int64(num::Cfloat)::Int64
+    answer = @ccall libmeos.float4_to_int64(num::Cfloat)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -408,9 +424,9 @@ Convert a float8 number into an int64 number
 C: `int64 float8_to_int64(float8 num)`
 """
 function float8_to_int64(num)
-    result = @ccall libmeos.float8_to_int64(num::Cdouble)::Int64
+    answer = @ccall libmeos.float8_to_int64(num::Cdouble)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -421,9 +437,9 @@ Return true if the first int16 number is greater than or equal to the second one
 C: `bool ge_int16_int16(int16 num1, int16 num2)`
 """
 function ge_int16_int16(num1, num2)
-    result = @ccall libmeos.ge_int16_int16(num1::Int16, num2::Int16)::Bool
+    answer = @ccall libmeos.ge_int16_int16(num1::Int16, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -434,9 +450,9 @@ Return true if an int16 number is greater than or equal to an int32 number
 C: `bool ge_int16_int32(int16 num1, int32 num2)`
 """
 function ge_int16_int32(num1, num2)
-    result = @ccall libmeos.ge_int16_int32(num1::Int16, num2::Int32)::Bool
+    answer = @ccall libmeos.ge_int16_int32(num1::Int16, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -447,9 +463,9 @@ Return true if an int16 number is greater than or equal to an int64 number
 C: `bool ge_int16_int64(int16 num1, int64 num2)`
 """
 function ge_int16_int64(num1, num2)
-    result = @ccall libmeos.ge_int16_int64(num1::Int16, num2::Int64)::Bool
+    answer = @ccall libmeos.ge_int16_int64(num1::Int16, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -460,9 +476,9 @@ Return true if an int32 number is less than or equal to an int16 number
 C: `bool ge_int32_int16(int32 num1, int16 num2)`
 """
 function ge_int32_int16(num1, num2)
-    result = @ccall libmeos.ge_int32_int16(num1::Int32, num2::Int16)::Bool
+    answer = @ccall libmeos.ge_int32_int16(num1::Int32, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -470,12 +486,14 @@ end
 
 Return true if the first int32 number is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool ge_int32_int32(int32 num1, int32 num2)`
 """
 function ge_int32_int32(num1, num2)
-    result = @ccall libmeos.ge_int32_int32(num1::Int32, num2::Int32)::Bool
+    answer = @ccall libmeos.ge_int32_int32(num1::Int32, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -483,12 +501,14 @@ end
 
 Return true if an int32 number is greater than or equal to an int64 number
 
+Answers `Bool`.
+
 C: `bool ge_int32_int64(int32 num1, int64 num2)`
 """
 function ge_int32_int64(num1, num2)
-    result = @ccall libmeos.ge_int32_int64(num1::Int32, num2::Int64)::Bool
+    answer = @ccall libmeos.ge_int32_int64(num1::Int32, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -499,9 +519,9 @@ Return true if an int64 number is greater than or equal to an int16 number
 C: `bool ge_int64_int16(int64 num1, int16 num2)`
 """
 function ge_int64_int16(num1, num2)
-    result = @ccall libmeos.ge_int64_int16(num1::Int64, num2::Int16)::Bool
+    answer = @ccall libmeos.ge_int64_int16(num1::Int64, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -509,12 +529,14 @@ end
 
 Return true if an int64 number is greater than or equal to an int32 number
 
+Answers `Bool`.
+
 C: `bool ge_int64_int32(int64 num1, int32 num2)`
 """
 function ge_int64_int32(num1, num2)
-    result = @ccall libmeos.ge_int64_int32(num1::Int64, num2::Int32)::Bool
+    answer = @ccall libmeos.ge_int64_int32(num1::Int64, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -522,12 +544,14 @@ end
 
 Return true if the first int64 number is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool ge_int64_int64(int64 num1, int64 num2)`
 """
 function ge_int64_int64(num1, num2)
-    result = @ccall libmeos.ge_int64_int64(num1::Int64, num2::Int64)::Bool
+    answer = @ccall libmeos.ge_int64_int64(num1::Int64, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -538,9 +562,9 @@ Return true if the first int16 number is greater than the second one
 C: `bool gt_int16_int16(int16 num1, int16 num2)`
 """
 function gt_int16_int16(num1, num2)
-    result = @ccall libmeos.gt_int16_int16(num1::Int16, num2::Int16)::Bool
+    answer = @ccall libmeos.gt_int16_int16(num1::Int16, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -551,9 +575,9 @@ Return true if an int16 number is greater than an int32 number
 C: `bool gt_int16_int32(int16 num1, int32 num2)`
 """
 function gt_int16_int32(num1, num2)
-    result = @ccall libmeos.gt_int16_int32(num1::Int16, num2::Int32)::Bool
+    answer = @ccall libmeos.gt_int16_int32(num1::Int16, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -564,9 +588,9 @@ Return true if an int16 number is greater than an int64 number
 C: `bool gt_int16_int64(int16 num1, int64 num2)`
 """
 function gt_int16_int64(num1, num2)
-    result = @ccall libmeos.gt_int16_int64(num1::Int16, num2::Int64)::Bool
+    answer = @ccall libmeos.gt_int16_int64(num1::Int16, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -577,9 +601,9 @@ Return true if an int32 number is greater than an int16 number
 C: `bool gt_int32_int16(int32 num1, int16 num2)`
 """
 function gt_int32_int16(num1, num2)
-    result = @ccall libmeos.gt_int32_int16(num1::Int32, num2::Int16)::Bool
+    answer = @ccall libmeos.gt_int32_int16(num1::Int32, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -587,12 +611,14 @@ end
 
 Return true if the first int32 number is greater than the second one
 
+Answers `Bool`.
+
 C: `bool gt_int32_int32(int32 num1, int32 num2)`
 """
 function gt_int32_int32(num1, num2)
-    result = @ccall libmeos.gt_int32_int32(num1::Int32, num2::Int32)::Bool
+    answer = @ccall libmeos.gt_int32_int32(num1::Int32, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -600,12 +626,14 @@ end
 
 Return true if an int32 number is greater than an int64 number
 
+Answers `Bool`.
+
 C: `bool gt_int32_int64(int32 num1, int64 num2)`
 """
 function gt_int32_int64(num1, num2)
-    result = @ccall libmeos.gt_int32_int64(num1::Int32, num2::Int64)::Bool
+    answer = @ccall libmeos.gt_int32_int64(num1::Int32, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -616,9 +644,9 @@ Return true if an int64 number is greater than an int16 number
 C: `bool gt_int64_int16(int64 num1, int16 num2)`
 """
 function gt_int64_int16(num1, num2)
-    result = @ccall libmeos.gt_int64_int16(num1::Int64, num2::Int16)::Bool
+    answer = @ccall libmeos.gt_int64_int16(num1::Int64, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -626,12 +654,14 @@ end
 
 Return true if an int64 number is greater than an int32 number
 
+Answers `Bool`.
+
 C: `bool gt_int64_int32(int64 num1, int32 num2)`
 """
 function gt_int64_int32(num1, num2)
-    result = @ccall libmeos.gt_int64_int32(num1::Int64, num2::Int32)::Bool
+    answer = @ccall libmeos.gt_int64_int32(num1::Int64, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -639,12 +669,14 @@ end
 
 Return true if the first int64 number is greater than the second one
 
+Answers `Bool`.
+
 C: `bool gt_int64_int64(int64 num1, int64 num2)`
 """
 function gt_int64_int64(num1, num2)
-    result = @ccall libmeos.gt_int64_int64(num1::Int64, num2::Int64)::Bool
+    answer = @ccall libmeos.gt_int64_int64(num1::Int64, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -655,9 +687,9 @@ Return the absolute value of an int16 number
 C: `int16 int16_abs(int16 num)`
 """
 function int16_abs(num)
-    result = @ccall libmeos.int16_abs(num::Int16)::Int16
+    answer = @ccall libmeos.int16_abs(num::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -668,9 +700,9 @@ Return the binary and of two int16 numbers
 C: `int16 int16_and(int16 num1, int16 num2)`
 """
 function int16_and(num1, num2)
-    result = @ccall libmeos.int16_and(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.int16_and(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -681,9 +713,9 @@ Return the 32-bit hash of an int16
 C: `uint32 int16_hash(int16 val)`
 """
 function int16_hash(val)
-    result = @ccall libmeos.int16_hash(val::Int16)::UInt32
+    answer = @ccall libmeos.int16_hash(val::Int16)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -694,9 +726,9 @@ Return the 64-bit hash of an int16 using a seed
 C: `uint64 int16_hash_extended(int16 val, uint64 seed)`
 """
 function int16_hash_extended(val, seed)
-    result = @ccall libmeos.int16_hash_extended(val::Int16, seed::UInt64)::UInt64
+    answer = @ccall libmeos.int16_hash_extended(val::Int16, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -707,9 +739,9 @@ Return an int16 number from its string representation
 C: `int16 int16_in(const char *str)`
 """
 function int16_in(str)
-    result = @ccall libmeos.int16_in(str::Cstring)::Int16
+    answer = @ccall libmeos.int16_in(str::Cstring)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -720,9 +752,9 @@ Return the larger of two int16 numbers
 C: `int16 int16_larger(int16 num1, int16 num2)`
 """
 function int16_larger(num1, num2)
-    result = @ccall libmeos.int16_larger(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.int16_larger(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -733,9 +765,9 @@ Return the modulo of two int16 numbers
 C: `int16 int16_mod(int16 num1, int16 num2)`
 """
 function int16_mod(num1, num2)
-    result = @ccall libmeos.int16_mod(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.int16_mod(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -746,9 +778,9 @@ Return the binary not of an int16 number
 C: `int16 int16_not(int16 num)`
 """
 function int16_not(num)
-    result = @ccall libmeos.int16_not(num::Int16)::Int16
+    answer = @ccall libmeos.int16_not(num::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -759,9 +791,9 @@ Return the binary or of two int16 numbers
 C: `int16 int16_or(int16 num1, int16 num2)`
 """
 function int16_or(num1, num2)
-    result = @ccall libmeos.int16_or(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.int16_or(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -772,9 +804,9 @@ Return the string representation of an int16 number
 C: `char *int16_out(int16 num)`
 """
 function int16_out(num)
-    result = @ccall libmeos.int16_out(num::Int16)::Ptr{Cchar}
+    answer = @ccall libmeos.int16_out(num::Int16)::Ptr{Cchar}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -785,9 +817,9 @@ Return the first int16 number shifted to the left by the second one
 C: `int16 int16_shl(int16 num1, int32 num2)`
 """
 function int16_shl(num1, num2)
-    result = @ccall libmeos.int16_shl(num1::Int16, num2::Int32)::Int16
+    answer = @ccall libmeos.int16_shl(num1::Int16, num2::Int32)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -798,9 +830,9 @@ Return the first int16 number shifted to the right by the second one
 C: `int16 int16_shr(int16 num1, int32 num2)`
 """
 function int16_shr(num1, num2)
-    result = @ccall libmeos.int16_shr(num1::Int16, num2::Int32)::Int16
+    answer = @ccall libmeos.int16_shr(num1::Int16, num2::Int32)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -811,9 +843,9 @@ Return the smaller of two int16 numbers
 C: `int16 int16_smaller(int16 num1, int16 num2)`
 """
 function int16_smaller(num1, num2)
-    result = @ccall libmeos.int16_smaller(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.int16_smaller(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -824,9 +856,9 @@ Convert an int16 number into an int32 number
 C: `int32 int16_to_int32(int16 num)`
 """
 function int16_to_int32(num)
-    result = @ccall libmeos.int16_to_int32(num::Int16)::Int32
+    answer = @ccall libmeos.int16_to_int32(num::Int16)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -837,9 +869,9 @@ Convert a int16 number into an int64 number
 C: `int64 int16_to_int64(int16 num)`
 """
 function int16_to_int64(num)
-    result = @ccall libmeos.int16_to_int64(num::Int16)::Int64
+    answer = @ccall libmeos.int16_to_int64(num::Int16)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -850,9 +882,9 @@ Return the unary minus of an int16 number
 C: `int16 int16_uminus(int16 num)`
 """
 function int16_uminus(num)
-    result = @ccall libmeos.int16_uminus(num::Int16)::Int16
+    answer = @ccall libmeos.int16_uminus(num::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -863,9 +895,9 @@ Return the unary plus of an int16 number
 C: `int16 int16_uplus(int16 num)`
 """
 function int16_uplus(num)
-    result = @ccall libmeos.int16_uplus(num::Int16)::Int16
+    answer = @ccall libmeos.int16_uplus(num::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -876,9 +908,9 @@ Return the binary xor of two int16 numbers
 C: `int16 int16_xor(int16 num1, int16 num2)`
 """
 function int16_xor(num1, num2)
-    result = @ccall libmeos.int16_xor(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.int16_xor(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -886,12 +918,14 @@ end
 
 Return the absolute value of an int32 number
 
+Answers `Int32`.
+
 C: `int32 int32_abs(int32 num)`
 """
 function int32_abs(num)
-    result = @ccall libmeos.int32_abs(num::Int32)::Int32
+    answer = @ccall libmeos.int32_abs(num::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -902,9 +936,9 @@ Return the binary and of two int32 numbers
 C: `int32 int32_and(int32 num1, int32 num2)`
 """
 function int32_and(num1, num2)
-    result = @ccall libmeos.int32_and(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_and(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -912,12 +946,14 @@ end
 
 General utility functions for temporal types
 
+Answers `Cint`.
+
 C: `int int32_cmp(int32 l, int32 r)`
 """
 function int32_cmp(l, r)
-    result = @ccall libmeos.int32_cmp(l::Int32, r::Int32)::Cint
+    answer = @ccall libmeos.int32_cmp(l::Int32, r::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -928,9 +964,9 @@ Return the greatest common denominator of two int32 numbers
 C: `int32 int32_gcd(int32 num1, int32 num2)`
 """
 function int32_gcd(num1, num2)
-    result = @ccall libmeos.int32_gcd(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_gcd(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -938,12 +974,14 @@ end
 
 Return the 32-bit hash of an int32
 
+Answers `UInt32`.
+
 C: `uint32 int32_hash(int32 val)`
 """
 function int32_hash(val)
-    result = @ccall libmeos.int32_hash(val::Int32)::UInt32
+    answer = @ccall libmeos.int32_hash(val::Int32)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -951,12 +989,14 @@ end
 
 Return the 64-bit hash of an int32 using a seed
 
+Answers `UInt64`.
+
 C: `uint64 int32_hash_extended(int32 val, uint64 seed)`
 """
 function int32_hash_extended(val, seed)
-    result = @ccall libmeos.int32_hash_extended(val::Int32, seed::UInt64)::UInt64
+    answer = @ccall libmeos.int32_hash_extended(val::Int32, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -964,12 +1004,14 @@ end
 
 Return an int32 number from its string representation
 
+Answers `Int32`.
+
 C: `int32 int32_in(const char *str)`
 """
 function int32_in(str)
-    result = @ccall libmeos.int32_in(str::Cstring)::Int32
+    answer = @ccall libmeos.int32_in(str::Cstring)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -980,9 +1022,9 @@ Return an int32 number incremented by one
 C: `int32 int32_inc(int32 num)`
 """
 function int32_inc(num)
-    result = @ccall libmeos.int32_inc(num::Int32)::Int32
+    answer = @ccall libmeos.int32_inc(num::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -993,9 +1035,9 @@ Return the larger of two int32 numbers
 C: `int32 int32_larger(int32 num1, int32 num2)`
 """
 function int32_larger(num1, num2)
-    result = @ccall libmeos.int32_larger(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_larger(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1006,9 +1048,9 @@ Return the least common multiple of two int32 numbers
 C: `int32 int32_lcm(int32 num1, int32 num2)`
 """
 function int32_lcm(num1, num2)
-    result = @ccall libmeos.int32_lcm(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_lcm(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1019,9 +1061,9 @@ Return the modulo of two int32 numbers
 C: `int32 int32_mod(int32 num1, int32 num2)`
 """
 function int32_mod(num1, num2)
-    result = @ccall libmeos.int32_mod(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_mod(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1032,9 +1074,9 @@ Return the binary not of a int32 number
 C: `int32 int32_not(int32 num)`
 """
 function int32_not(num)
-    result = @ccall libmeos.int32_not(num::Int32)::Int32
+    answer = @ccall libmeos.int32_not(num::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1045,22 +1087,26 @@ Return the binary or of two int32 numbers
 C: `int32 int32_or(int32 num1, int32 num2)`
 """
 function int32_or(num1, num2)
-    result = @ccall libmeos.int32_or(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_or(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
-    int32_out(num, size_out)
+    int32_out(num)
 
 Return the string representation of an int32 number
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *int32_out(int32 num, size_t *size_out)`
 """
-function int32_out(num, size_out)
-    result = @ccall libmeos.int32_out(num::Int32, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function int32_out(num)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.int32_out(num::Int32, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -1071,9 +1117,9 @@ Return the first int32 number shifted to the left by the second one
 C: `int32 int32_shl(int32 num1, int32 num2)`
 """
 function int32_shl(num1, num2)
-    result = @ccall libmeos.int32_shl(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_shl(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1084,9 +1130,9 @@ Return the first int32 number shifted to the right by the second one
 C: `int32 int32_shr(int32 num1, int32 num2)`
 """
 function int32_shr(num1, num2)
-    result = @ccall libmeos.int32_shr(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_shr(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1097,9 +1143,9 @@ Return the smaller of two int32 numbers
 C: `int32 int32_smaller(int32 num1, int32 num2)`
 """
 function int32_smaller(num1, num2)
-    result = @ccall libmeos.int32_smaller(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_smaller(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1110,9 +1156,9 @@ Convert an int32 number into a boolean value
 C: `bool int32_to_bool(int32 num)`
 """
 function int32_to_bool(num)
-    result = @ccall libmeos.int32_to_bool(num::Int32)::Bool
+    answer = @ccall libmeos.int32_to_bool(num::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1123,9 +1169,9 @@ Convert an int32 number into an int16 number
 C: `int16 int32_to_int16(int32 num)`
 """
 function int32_to_int16(num)
-    result = @ccall libmeos.int32_to_int16(num::Int32)::Int16
+    answer = @ccall libmeos.int32_to_int16(num::Int32)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1136,9 +1182,9 @@ Convert an int32 number into an int64 number
 C: `int64 int32_to_int64(int32 num)`
 """
 function int32_to_int64(num)
-    result = @ccall libmeos.int32_to_int64(num::Int32)::Int64
+    answer = @ccall libmeos.int32_to_int64(num::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1149,9 +1195,9 @@ Return the unary minus of an int32 number
 C: `int32 int32_uminus(int32 num)`
 """
 function int32_uminus(num)
-    result = @ccall libmeos.int32_uminus(num::Int32)::Int32
+    answer = @ccall libmeos.int32_uminus(num::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1162,9 +1208,9 @@ Return the unary plus of an int32 number
 C: `int32 int32_uplus(int32 num)`
 """
 function int32_uplus(num)
-    result = @ccall libmeos.int32_uplus(num::Int32)::Int32
+    answer = @ccall libmeos.int32_uplus(num::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1175,9 +1221,9 @@ Return the binary xor of two int32 numbers
 C: `int32 int32_xor(int32 num1, int32 num2)`
 """
 function int32_xor(num1, num2)
-    result = @ccall libmeos.int32_xor(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.int32_xor(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1185,12 +1231,14 @@ end
 
 Return the absolute value of an int64 number
 
+Answers `Int64`.
+
 C: `int64 int64_abs(int64 num)`
 """
 function int64_abs(num)
-    result = @ccall libmeos.int64_abs(num::Int64)::Int64
+    answer = @ccall libmeos.int64_abs(num::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1201,9 +1249,9 @@ Return the binary and of two int64 numbers
 C: `int64 int64_and(int64 num1, int64 num2)`
 """
 function int64_and(num1, num2)
-    result = @ccall libmeos.int64_and(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.int64_and(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1211,12 +1259,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first value is less than, equal to, or greater than the second one
 
+Answers `Cint`.
+
 C: `int int64_cmp(int64 l, int64 r)`
 """
 function int64_cmp(l, r)
-    result = @ccall libmeos.int64_cmp(l::Int64, r::Int64)::Cint
+    answer = @ccall libmeos.int64_cmp(l::Int64, r::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1227,9 +1277,9 @@ Return an int64 number decremented by one
 C: `int64 int64_dec(int64 num)`
 """
 function int64_dec(num)
-    result = @ccall libmeos.int64_dec(num::Int64)::Int64
+    answer = @ccall libmeos.int64_dec(num::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1240,9 +1290,9 @@ Return the greatest common denominator of an int64 number
 C: `int64 int64_gcd(int64 num1, int64 num2)`
 """
 function int64_gcd(num1, num2)
-    result = @ccall libmeos.int64_gcd(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.int64_gcd(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1250,12 +1300,14 @@ end
 
 Return the 32-bit hash of an int64
 
+Answers `UInt32`.
+
 C: `uint32 int64_hash(int64 num)`
 """
 function int64_hash(num)
-    result = @ccall libmeos.int64_hash(num::Int64)::UInt32
+    answer = @ccall libmeos.int64_hash(num::Int64)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1263,12 +1315,14 @@ end
 
 Return the 64-bit hash of an int64 using a seed
 
+Answers `UInt64`.
+
 C: `uint64 int64_hash_extended(int64 num, uint64 seed)`
 """
 function int64_hash_extended(num, seed)
-    result = @ccall libmeos.int64_hash_extended(num::Int64, seed::UInt64)::UInt64
+    answer = @ccall libmeos.int64_hash_extended(num::Int64, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1276,12 +1330,14 @@ end
 
 Return an int64 number from its string representation
 
+Answers `Int64`.
+
 C: `int64 int64_in(const char *str)`
 """
 function int64_in(str)
-    result = @ccall libmeos.int64_in(str::Cstring)::Int64
+    answer = @ccall libmeos.int64_in(str::Cstring)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1292,9 +1348,9 @@ Return an int64 number incremented by one
 C: `int64 int64_inc(int64 num)`
 """
 function int64_inc(num)
-    result = @ccall libmeos.int64_inc(num::Int64)::Int64
+    answer = @ccall libmeos.int64_inc(num::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1305,9 +1361,9 @@ Return the larger of two int64 numbers
 C: `int64 int64_larger(int64 num1, int64 num2)`
 """
 function int64_larger(num1, num2)
-    result = @ccall libmeos.int64_larger(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.int64_larger(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1318,9 +1374,9 @@ Return the least common multiple of an int64 number
 C: `int64 int64_lcm(int64 num1, int64 num2)`
 """
 function int64_lcm(num1, num2)
-    result = @ccall libmeos.int64_lcm(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.int64_lcm(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1331,9 +1387,9 @@ Return the modulo of two int64 numbers
 C: `int64 int64_mod(int64 num1, int64 num2)`
 """
 function int64_mod(num1, num2)
-    result = @ccall libmeos.int64_mod(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.int64_mod(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1344,9 +1400,9 @@ Return the binary not of an int64 number
 C: `int64 int64_not(int64 num)`
 """
 function int64_not(num)
-    result = @ccall libmeos.int64_not(num::Int64)::Int64
+    answer = @ccall libmeos.int64_not(num::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1357,22 +1413,26 @@ Return the binary or of two int64 numbers
 C: `int64 int64_or(int64 num1, int64 num2)`
 """
 function int64_or(num1, num2)
-    result = @ccall libmeos.int64_or(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.int64_or(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    int64_out(num, size_out)
+    int64_out(num)
 
 Return the string representation of an int64 number
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *int64_out(int64 num, size_t *size_out)`
 """
-function int64_out(num, size_out)
-    result = @ccall libmeos.int64_out(num::Int64, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function int64_out(num)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.int64_out(num::Int64, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -1383,9 +1443,9 @@ Return an int64 number shifted to the left by another one
 C: `int64 int64_shl(int64 num1, int32 num2)`
 """
 function int64_shl(num1, num2)
-    result = @ccall libmeos.int64_shl(num1::Int64, num2::Int32)::Int64
+    answer = @ccall libmeos.int64_shl(num1::Int64, num2::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1396,9 +1456,9 @@ Return an int64 number shifted to the right by another one
 C: `int64 int64_shr(int64 num1, int32 num2)`
 """
 function int64_shr(num1, num2)
-    result = @ccall libmeos.int64_shr(num1::Int64, num2::Int32)::Int64
+    answer = @ccall libmeos.int64_shr(num1::Int64, num2::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1409,9 +1469,9 @@ Return the smaller of two int64 numbers
 C: `int64 int64_smaller(int64 num1, int64 num2)`
 """
 function int64_smaller(num1, num2)
-    result = @ccall libmeos.int64_smaller(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.int64_smaller(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1422,9 +1482,9 @@ Convert an int64 number into a float4 number
 C: `float4 int64_to_float4(int64 num)`
 """
 function int64_to_float4(num)
-    result = @ccall libmeos.int64_to_float4(num::Int64)::Cfloat
+    answer = @ccall libmeos.int64_to_float4(num::Int64)::Cfloat
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1435,9 +1495,9 @@ Convert an int64 number into a float4 number
 C: `float8 int64_to_float8(int64 num)`
 """
 function int64_to_float8(num)
-    result = @ccall libmeos.int64_to_float8(num::Int64)::Cdouble
+    answer = @ccall libmeos.int64_to_float8(num::Int64)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1448,9 +1508,9 @@ Convert an int64 number into an int16 number
 C: `int16 int64_to_int16(int64 num)`
 """
 function int64_to_int16(num)
-    result = @ccall libmeos.int64_to_int16(num::Int64)::Int16
+    answer = @ccall libmeos.int64_to_int16(num::Int64)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1461,9 +1521,9 @@ Convert an int64 number into an int32 number
 C: `int32 int64_to_int32(int64 num)`
 """
 function int64_to_int32(num)
-    result = @ccall libmeos.int64_to_int32(num::Int64)::Int32
+    answer = @ccall libmeos.int64_to_int32(num::Int64)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1474,9 +1534,9 @@ Return the unary minus of an int64 number
 C: `int64 int64_uminus(int64 num)`
 """
 function int64_uminus(num)
-    result = @ccall libmeos.int64_uminus(num::Int64)::Int64
+    answer = @ccall libmeos.int64_uminus(num::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1487,9 +1547,9 @@ Return the unary plus of an int64 number
 C: `int64 int64_uplus(int64 num)`
 """
 function int64_uplus(num)
-    result = @ccall libmeos.int64_uplus(num::Int64)::Int64
+    answer = @ccall libmeos.int64_uplus(num::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1500,9 +1560,9 @@ Return the binary xor of two int64 numbers
 C: `int64 int64_xor(int64 num1, int64 num2)`
 """
 function int64_xor(num1, num2)
-    result = @ccall libmeos.int64_xor(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.int64_xor(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1513,9 +1573,9 @@ Return true if the first int16 number is less than or equal to the second one
 C: `bool le_int16_int16(int16 num1, int16 num2)`
 """
 function le_int16_int16(num1, num2)
-    result = @ccall libmeos.le_int16_int16(num1::Int16, num2::Int16)::Bool
+    answer = @ccall libmeos.le_int16_int16(num1::Int16, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1526,9 +1586,9 @@ Return true if an int16 number is less than or equal to an int32 number
 C: `bool le_int16_int32(int16 num1, int32 num2)`
 """
 function le_int16_int32(num1, num2)
-    result = @ccall libmeos.le_int16_int32(num1::Int16, num2::Int32)::Bool
+    answer = @ccall libmeos.le_int16_int32(num1::Int16, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1539,9 +1599,9 @@ Return true if an int16 number is less than or equal to an int64 number
 C: `bool le_int16_int64(int16 num1, int64 num2)`
 """
 function le_int16_int64(num1, num2)
-    result = @ccall libmeos.le_int16_int64(num1::Int16, num2::Int64)::Bool
+    answer = @ccall libmeos.le_int16_int64(num1::Int16, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1552,9 +1612,9 @@ Return true if an int32 number is less than or equal to an int16 number
 C: `bool le_int32_int16(int32 num1, int16 num2)`
 """
 function le_int32_int16(num1, num2)
-    result = @ccall libmeos.le_int32_int16(num1::Int32, num2::Int16)::Bool
+    answer = @ccall libmeos.le_int32_int16(num1::Int32, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1562,12 +1622,14 @@ end
 
 Return true if the first int32 number is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool le_int32_int32(int32 num1, int32 num2)`
 """
 function le_int32_int32(num1, num2)
-    result = @ccall libmeos.le_int32_int32(num1::Int32, num2::Int32)::Bool
+    answer = @ccall libmeos.le_int32_int32(num1::Int32, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1575,12 +1637,14 @@ end
 
 Return true if an int32 number is less than or equal to an int64 number
 
+Answers `Bool`.
+
 C: `bool le_int32_int64(int32 num1, int64 num2)`
 """
 function le_int32_int64(num1, num2)
-    result = @ccall libmeos.le_int32_int64(num1::Int32, num2::Int64)::Bool
+    answer = @ccall libmeos.le_int32_int64(num1::Int32, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1591,9 +1655,9 @@ Return true if an int64 number is less than or equal to an int16 number
 C: `bool le_int64_int16(int64 num1, int16 num2)`
 """
 function le_int64_int16(num1, num2)
-    result = @ccall libmeos.le_int64_int16(num1::Int64, num2::Int16)::Bool
+    answer = @ccall libmeos.le_int64_int16(num1::Int64, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1601,12 +1665,14 @@ end
 
 Return true if an int64 number is less than or equal to an int32 number
 
+Answers `Bool`.
+
 C: `bool le_int64_int32(int64 num1, int32 num2)`
 """
 function le_int64_int32(num1, num2)
-    result = @ccall libmeos.le_int64_int32(num1::Int64, num2::Int32)::Bool
+    answer = @ccall libmeos.le_int64_int32(num1::Int64, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1614,12 +1680,14 @@ end
 
 Return true if the first int64 number is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool le_int64_int64(int64 num1, int64 num2)`
 """
 function le_int64_int64(num1, num2)
-    result = @ccall libmeos.le_int64_int64(num1::Int64, num2::Int64)::Bool
+    answer = @ccall libmeos.le_int64_int64(num1::Int64, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1630,9 +1698,9 @@ Return true if the first int16 number is less than the second one
 C: `bool lt_int16_int16(int16 num1, int16 num2)`
 """
 function lt_int16_int16(num1, num2)
-    result = @ccall libmeos.lt_int16_int16(num1::Int16, num2::Int16)::Bool
+    answer = @ccall libmeos.lt_int16_int16(num1::Int16, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1643,9 +1711,9 @@ Return true if an int16 number is less than an int32 number
 C: `bool lt_int16_int32(int16 num1, int32 num2)`
 """
 function lt_int16_int32(num1, num2)
-    result = @ccall libmeos.lt_int16_int32(num1::Int16, num2::Int32)::Bool
+    answer = @ccall libmeos.lt_int16_int32(num1::Int16, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1656,9 +1724,9 @@ Return true if an int16 number is less than an int64 number
 C: `bool lt_int16_int64(int16 num1, int64 num2)`
 """
 function lt_int16_int64(num1, num2)
-    result = @ccall libmeos.lt_int16_int64(num1::Int16, num2::Int64)::Bool
+    answer = @ccall libmeos.lt_int16_int64(num1::Int16, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1669,9 +1737,9 @@ Return true if an int32 number is less than an int16 number
 C: `bool lt_int32_int16(int32 num1, int16 num2)`
 """
 function lt_int32_int16(num1, num2)
-    result = @ccall libmeos.lt_int32_int16(num1::Int32, num2::Int16)::Bool
+    answer = @ccall libmeos.lt_int32_int16(num1::Int32, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1679,12 +1747,14 @@ end
 
 Return true if the first int32 number is less than the second one
 
+Answers `Bool`.
+
 C: `bool lt_int32_int32(int32 num1, int32 num2)`
 """
 function lt_int32_int32(num1, num2)
-    result = @ccall libmeos.lt_int32_int32(num1::Int32, num2::Int32)::Bool
+    answer = @ccall libmeos.lt_int32_int32(num1::Int32, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1692,12 +1762,14 @@ end
 
 Return true if an int32 number is less than an int64 number
 
+Answers `Bool`.
+
 C: `bool lt_int32_int64(int32 num1, int64 num2)`
 """
 function lt_int32_int64(num1, num2)
-    result = @ccall libmeos.lt_int32_int64(num1::Int32, num2::Int64)::Bool
+    answer = @ccall libmeos.lt_int32_int64(num1::Int32, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1708,9 +1780,9 @@ Return true if an int64 number is less than an int16 number
 C: `bool lt_int64_int16(int64 num1, int16 num2)`
 """
 function lt_int64_int16(num1, num2)
-    result = @ccall libmeos.lt_int64_int16(num1::Int64, num2::Int16)::Bool
+    answer = @ccall libmeos.lt_int64_int16(num1::Int64, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1718,12 +1790,14 @@ end
 
 Return true if an int64 number is less than an int32 number
 
+Answers `Bool`.
+
 C: `bool lt_int64_int32(int64 num1, int32 num2)`
 """
 function lt_int64_int32(num1, num2)
-    result = @ccall libmeos.lt_int64_int32(num1::Int64, num2::Int32)::Bool
+    answer = @ccall libmeos.lt_int64_int32(num1::Int64, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1731,12 +1805,14 @@ end
 
 Return true if the first int64 number is less than the second one
 
+Answers `Bool`.
+
 C: `bool lt_int64_int64(int64 num1, int64 num2)`
 """
 function lt_int64_int64(num1, num2)
-    result = @ccall libmeos.lt_int64_int64(num1::Int64, num2::Int64)::Bool
+    answer = @ccall libmeos.lt_int64_int64(num1::Int64, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1747,9 +1823,9 @@ Return the subtraction of two int16 numbers
 C: `int16 minus_int16_int16(int16 num1, int16 num2)`
 """
 function minus_int16_int16(num1, num2)
-    result = @ccall libmeos.minus_int16_int16(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.minus_int16_int16(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1760,9 +1836,9 @@ Return the subtraction of an int16 and an int32 numbers
 C: `int32 minus_int16_int32(int16 num1, int32 num2)`
 """
 function minus_int16_int32(num1, num2)
-    result = @ccall libmeos.minus_int16_int32(num1::Int16, num2::Int32)::Int32
+    answer = @ccall libmeos.minus_int16_int32(num1::Int16, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1773,9 +1849,9 @@ Return the subraction of an int16 number and an int64 number
 C: `int64 minus_int16_int64(int16 num1, int64 num2)`
 """
 function minus_int16_int64(num1, num2)
-    result = @ccall libmeos.minus_int16_int64(num1::Int16, num2::Int64)::Int64
+    answer = @ccall libmeos.minus_int16_int64(num1::Int16, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1786,9 +1862,9 @@ Return the subtraction of an int32 and an int16 numbers
 C: `int32 minus_int32_int16(int32 num1, int16 num2)`
 """
 function minus_int32_int16(num1, num2)
-    result = @ccall libmeos.minus_int32_int16(num1::Int32, num2::Int16)::Int32
+    answer = @ccall libmeos.minus_int32_int16(num1::Int32, num2::Int16)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1796,12 +1872,14 @@ end
 
 Return the subraction of two int32 number
 
+Answers `Int32`.
+
 C: `int32 minus_int32_int32(int32 num1, int32 num2)`
 """
 function minus_int32_int32(num1, num2)
-    result = @ccall libmeos.minus_int32_int32(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.minus_int32_int32(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1812,9 +1890,9 @@ Return the subtraction of an int32 number and an int64 number
 C: `int64 minus_int32_int64(int32 num1, int64 num2)`
 """
 function minus_int32_int64(num1, num2)
-    result = @ccall libmeos.minus_int32_int64(num1::Int32, num2::Int64)::Int64
+    answer = @ccall libmeos.minus_int32_int64(num1::Int32, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1825,9 +1903,9 @@ Return the subtraction of an int64 number and an int16 number
 C: `int64 minus_int64_int16(int64 num1, int16 num2)`
 """
 function minus_int64_int16(num1, num2)
-    result = @ccall libmeos.minus_int64_int16(num1::Int64, num2::Int16)::Int64
+    answer = @ccall libmeos.minus_int64_int16(num1::Int64, num2::Int16)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1838,9 +1916,9 @@ Return the subtraction of an int64 number and an int32 number
 C: `int64 minus_int64_int32(int64 num1, int32 num2)`
 """
 function minus_int64_int32(num1, num2)
-    result = @ccall libmeos.minus_int64_int32(num1::Int64, num2::Int32)::Int64
+    answer = @ccall libmeos.minus_int64_int32(num1::Int64, num2::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1848,12 +1926,14 @@ end
 
 Return the subtraction of two int64 numbers
 
+Answers `Int64`.
+
 C: `int64 minus_int64_int64(int64 num1, int64 num2)`
 """
 function minus_int64_int64(num1, num2)
-    result = @ccall libmeos.minus_int64_int64(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.minus_int64_int64(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1864,9 +1944,9 @@ Return the multiplication of two int16 numbers
 C: `int16 mul_int16_int16(int16 num1, int16 num2)`
 """
 function mul_int16_int16(num1, num2)
-    result = @ccall libmeos.mul_int16_int16(num1::Int16, num2::Int16)::Int16
+    answer = @ccall libmeos.mul_int16_int16(num1::Int16, num2::Int16)::Int16
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1877,9 +1957,9 @@ Return the multiplication of an int16 and an int32 numbers
 C: `int32 mul_int16_int32(int16 num1, int32 num2)`
 """
 function mul_int16_int32(num1, num2)
-    result = @ccall libmeos.mul_int16_int32(num1::Int16, num2::Int32)::Int32
+    answer = @ccall libmeos.mul_int16_int32(num1::Int16, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1890,9 +1970,9 @@ Return the multiplication of an int16 number and an int64 number
 C: `int64 mul_int16_int64(int16 num1, int64 num2)`
 """
 function mul_int16_int64(num1, num2)
-    result = @ccall libmeos.mul_int16_int64(num1::Int16, num2::Int64)::Int64
+    answer = @ccall libmeos.mul_int16_int64(num1::Int16, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1903,9 +1983,9 @@ Return the multiplication of an int32 and an int16 numbers
 C: `int32 mul_int32_int16(int32 num1, int16 num2)`
 """
 function mul_int32_int16(num1, num2)
-    result = @ccall libmeos.mul_int32_int16(num1::Int32, num2::Int16)::Int32
+    answer = @ccall libmeos.mul_int32_int16(num1::Int32, num2::Int16)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1913,12 +1993,14 @@ end
 
 Return the multiplication of two int32 number
 
+Answers `Int32`.
+
 C: `int32 mul_int32_int32(int32 num1, int32 num2)`
 """
 function mul_int32_int32(num1, num2)
-    result = @ccall libmeos.mul_int32_int32(num1::Int32, num2::Int32)::Int32
+    answer = @ccall libmeos.mul_int32_int32(num1::Int32, num2::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1929,9 +2011,9 @@ Return the multiplication of an int32 number and an int64 number
 C: `int64 mul_int32_int64(int32 num1, int64 num2)`
 """
 function mul_int32_int64(num1, num2)
-    result = @ccall libmeos.mul_int32_int64(num1::Int32, num2::Int64)::Int64
+    answer = @ccall libmeos.mul_int32_int64(num1::Int32, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1942,9 +2024,9 @@ Return the multiplication of an int64 number and an int16 number
 C: `int64 mul_int64_int16(int64 num1, int16 num2)`
 """
 function mul_int64_int16(num1, num2)
-    result = @ccall libmeos.mul_int64_int16(num1::Int64, num2::Int16)::Int64
+    answer = @ccall libmeos.mul_int64_int16(num1::Int64, num2::Int16)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1955,9 +2037,9 @@ Return the multiplication of an int64 number and an int32 number
 C: `int64 mul_int64_int32(int64 num1, int32 num2)`
 """
 function mul_int64_int32(num1, num2)
-    result = @ccall libmeos.mul_int64_int32(num1::Int64, num2::Int32)::Int64
+    answer = @ccall libmeos.mul_int64_int32(num1::Int64, num2::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1965,12 +2047,14 @@ end
 
 Return the multiplication of two int64 numbers
 
+Answers `Int64`.
+
 C: `int64 mul_int64_int64(int64 num1, int64 num2)`
 """
 function mul_int64_int64(num1, num2)
-    result = @ccall libmeos.mul_int64_int64(num1::Int64, num2::Int64)::Int64
+    answer = @ccall libmeos.mul_int64_int64(num1::Int64, num2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1981,9 +2065,9 @@ Return true if two int16 numbers are not equal
 C: `bool ne_int16_int16(int16 num1, int16 num2)`
 """
 function ne_int16_int16(num1, num2)
-    result = @ccall libmeos.ne_int16_int16(num1::Int16, num2::Int16)::Bool
+    answer = @ccall libmeos.ne_int16_int16(num1::Int16, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1994,9 +2078,9 @@ Return true if an int16 number and an int32 number are not equal
 C: `bool ne_int16_int32(int16 num1, int32 num2)`
 """
 function ne_int16_int32(num1, num2)
-    result = @ccall libmeos.ne_int16_int32(num1::Int16, num2::Int32)::Bool
+    answer = @ccall libmeos.ne_int16_int32(num1::Int16, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2007,9 +2091,9 @@ Return true if an int16 number is not equal to an int64 number
 C: `bool ne_int16_int64(int16 num1, int64 num2)`
 """
 function ne_int16_int64(num1, num2)
-    result = @ccall libmeos.ne_int16_int64(num1::Int16, num2::Int64)::Bool
+    answer = @ccall libmeos.ne_int16_int64(num1::Int16, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2020,9 +2104,9 @@ Return true if an int32 number and an int16 number are not equal
 C: `bool ne_int32_int16(int32 num1, int16 num2)`
 """
 function ne_int32_int16(num1, num2)
-    result = @ccall libmeos.ne_int32_int16(num1::Int32, num2::Int16)::Bool
+    answer = @ccall libmeos.ne_int32_int16(num1::Int32, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2030,12 +2114,14 @@ end
 
 Return true if two int32 numbers are not equal
 
+Answers `Bool`.
+
 C: `bool ne_int32_int32(int32 num1, int32 num2)`
 """
 function ne_int32_int32(num1, num2)
-    result = @ccall libmeos.ne_int32_int32(num1::Int32, num2::Int32)::Bool
+    answer = @ccall libmeos.ne_int32_int32(num1::Int32, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2043,12 +2129,14 @@ end
 
 Return true if an int32 number is not equal to an int64 number
 
+Answers `Bool`.
+
 C: `bool ne_int32_int64(int32 num1, int64 num2)`
 """
 function ne_int32_int64(num1, num2)
-    result = @ccall libmeos.ne_int32_int64(num1::Int32, num2::Int64)::Bool
+    answer = @ccall libmeos.ne_int32_int64(num1::Int32, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2059,9 +2147,9 @@ Return true if an int64 number is not equal to an int16 number
 C: `bool ne_int64_int16(int64 num1, int16 num2)`
 """
 function ne_int64_int16(num1, num2)
-    result = @ccall libmeos.ne_int64_int16(num1::Int64, num2::Int16)::Bool
+    answer = @ccall libmeos.ne_int64_int16(num1::Int64, num2::Int16)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2069,12 +2157,14 @@ end
 
 Return true if an int64 number is not equal to an int32 number
 
+Answers `Bool`.
+
 C: `bool ne_int64_int32(int64 num1, int32 num2)`
 """
 function ne_int64_int32(num1, num2)
-    result = @ccall libmeos.ne_int64_int32(num1::Int64, num2::Int32)::Bool
+    answer = @ccall libmeos.ne_int64_int32(num1::Int64, num2::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2082,10 +2172,12 @@ end
 
 Return true if two int64 numbers are not equal
 
+Answers `Bool`.
+
 C: `bool ne_int64_int64(int64 num1, int64 num2)`
 """
 function ne_int64_int64(num1, num2)
-    result = @ccall libmeos.ne_int64_int64(num1::Int64, num2::Int64)::Bool
+    answer = @ccall libmeos.ne_int64_int64(num1::Int64, num2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end

@@ -28,12 +28,14 @@
 
 Add an interval to a timestamp
 
+Answers `Int64`.
+
 C: `Timestamp add_timestamp_interval(Timestamp ts, const Interval *interv)`
 """
 function add_timestamp_interval(ts, interv)
-    result = @ccall libmeos.add_timestamp_interval(ts::Int64, interv::Ptr{Interval})::Int64
+    answer = @ccall libmeos.add_timestamp_interval(ts::Int64, interv::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -41,12 +43,14 @@ end
 
 Add an interval to a timestamptz, in the current timezone
 
+Answers `Int64`.
+
 C: `TimestampTz add_timestamptz_interval(TimestampTz tstz, const Interval *interv)`
 """
 function add_timestamptz_interval(tstz, interv)
-    result = @ccall libmeos.add_timestamptz_interval(tstz::Int64, interv::Ptr{Interval})::Int64
+    answer = @ccall libmeos.add_timestamptz_interval(tstz::Int64, interv::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -54,12 +58,14 @@ end
 
 Add an interval to a timestamptz, in the specified timezone
 
+Answers `Int64`.
+
 C: `TimestampTz add_timestamptz_interval_at_zone(TimestampTz tstz, const Interval *interv, const text *zone)`
 """
 function add_timestamptz_interval_at_zone(tstz, interv, zone)
-    result = @ccall libmeos.add_timestamptz_interval_at_zone(tstz::Int64, interv::Ptr{Interval}, zone::Ptr{varlena})::Int64
+    answer = @ccall libmeos.add_timestamptz_interval_at_zone(tstz::Int64, interv::Ptr{Interval}, zone::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -67,12 +73,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first timestamp is less than, equal to, or less than the second one
 
+Answers `Int32`.
+
 C: `int32 cmp_timestamp_timestamp(Timestamp ts1, Timestamp ts2)`
 """
 function cmp_timestamp_timestamp(ts1, ts2)
-    result = @ccall libmeos.cmp_timestamp_timestamp(ts1::Int64, ts2::Int64)::Int32
+    answer = @ccall libmeos.cmp_timestamp_timestamp(ts1::Int64, ts2::Int64)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -80,12 +88,14 @@ end
 
 Return -1, 0, or 1 depending on whether a timestamp is less than, equal to, or greater than a timestamptz
 
+Answers `Int32`.
+
 C: `int32 cmp_timestamp_timestamptz(Timestamp ts, TimestampTz tstz)`
 """
 function cmp_timestamp_timestamptz(ts, tstz)
-    result = @ccall libmeos.cmp_timestamp_timestamptz(ts::Int64, tstz::Int64)::Int32
+    answer = @ccall libmeos.cmp_timestamp_timestamptz(ts::Int64, tstz::Int64)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -93,12 +103,14 @@ end
 
 Return -1, 0, or 1 depending on whether a timestamptz is less than, equal to, or greater than a timestamp
 
+Answers `Int32`.
+
 C: `int32 cmp_timestamptz_timestamp(TimestampTz tstz, Timestamp ts)`
 """
 function cmp_timestamptz_timestamp(tstz, ts)
-    result = @ccall libmeos.cmp_timestamptz_timestamp(tstz::Int64, ts::Int64)::Int32
+    answer = @ccall libmeos.cmp_timestamptz_timestamp(tstz::Int64, ts::Int64)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -106,12 +118,14 @@ end
 
 Return true if two timestamps are equal
 
+Answers `Bool`.
+
 C: `bool eq_timestamp_timestamp(Timestamp ts1, Timestamp ts2)`
 """
 function eq_timestamp_timestamp(ts1, ts2)
-    result = @ccall libmeos.eq_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
+    answer = @ccall libmeos.eq_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -119,12 +133,14 @@ end
 
 Return true if a timestamp is equal to a timestamptz
 
+Answers `Bool`.
+
 C: `bool eq_timestamp_timestamptz(Timestamp ts, TimestampTz tstz)`
 """
 function eq_timestamp_timestamptz(ts, tstz)
-    result = @ccall libmeos.eq_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
+    answer = @ccall libmeos.eq_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -132,12 +148,14 @@ end
 
 Return true if a timestamptz is equal to a timestamp
 
+Answers `Bool`.
+
 C: `bool eq_timestamptz_timestamp(TimestampTz tstz, Timestamp ts)`
 """
 function eq_timestamptz_timestamp(tstz, ts)
-    result = @ccall libmeos.eq_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
+    answer = @ccall libmeos.eq_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -145,12 +163,14 @@ end
 
 Return true if two timestamptz are equal
 
+Answers `Bool`.
+
 C: `bool eq_timestamptz_timestamptz(TimestampTz tstz1, TimestampTz tstz2)`
 """
 function eq_timestamptz_timestamptz(tstz1, tstz2)
-    result = @ccall libmeos.eq_timestamptz_timestamptz(tstz1::Int64, tstz2::Int64)::Bool
+    answer = @ccall libmeos.eq_timestamptz_timestamptz(tstz1::Int64, tstz2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -158,12 +178,14 @@ end
 
 Convert a UNIX epoch to a timestamptz
 
+Answers `Int64`.
+
 C: `TimestampTz float8_to_timestamptz(float8 seconds)`
 """
 function float8_to_timestamptz(seconds)
-    result = @ccall libmeos.float8_to_timestamptz(seconds::Cdouble)::Int64
+    answer = @ccall libmeos.float8_to_timestamptz(seconds::Cdouble)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -171,12 +193,14 @@ end
 
 Return true if the first timestamp is greater than the second one
 
+Answers `Bool`.
+
 C: `bool gt_timestamp_timestamp(Timestamp ts1, Timestamp ts2)`
 """
 function gt_timestamp_timestamp(ts1, ts2)
-    result = @ccall libmeos.gt_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
+    answer = @ccall libmeos.gt_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -184,12 +208,14 @@ end
 
 Return true if a timestamp is greater than a timestamptz
 
+Answers `Bool`.
+
 C: `bool gt_timestamp_timestamptz(Timestamp ts, TimestampTz tstz)`
 """
 function gt_timestamp_timestamptz(ts, tstz)
-    result = @ccall libmeos.gt_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
+    answer = @ccall libmeos.gt_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -197,12 +223,14 @@ end
 
 Return true if a timestamptz is greater than a timestamp
 
+Answers `Bool`.
+
 C: `bool gt_timestamptz_timestamp(TimestampTz tstz, Timestamp ts)`
 """
 function gt_timestamptz_timestamp(tstz, ts)
-    result = @ccall libmeos.gt_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
+    answer = @ccall libmeos.gt_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -210,12 +238,14 @@ end
 
 Return true if the first timestamp is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool ge_timestamp_timestamp(Timestamp ts1, Timestamp ts2)`
 """
 function ge_timestamp_timestamp(ts1, ts2)
-    result = @ccall libmeos.ge_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
+    answer = @ccall libmeos.ge_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -223,12 +253,14 @@ end
 
 Return true if a timestamp is greater than or equal to a timestamptz
 
+Answers `Bool`.
+
 C: `bool ge_timestamp_timestamptz(Timestamp ts, TimestampTz tstz)`
 """
 function ge_timestamp_timestamptz(ts, tstz)
-    result = @ccall libmeos.ge_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
+    answer = @ccall libmeos.ge_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -236,12 +268,14 @@ end
 
 Return true if a timestamptz is greater than or equal to a timestamp
 
+Answers `Bool`.
+
 C: `bool ge_timestamptz_timestamp(TimestampTz tstz, Timestamp ts)`
 """
 function ge_timestamptz_timestamp(tstz, ts)
-    result = @ccall libmeos.ge_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
+    answer = @ccall libmeos.ge_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -249,12 +283,14 @@ end
 
 Return true if the first timestamp is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool le_timestamp_timestamp(Timestamp ts1, Timestamp ts2)`
 """
 function le_timestamp_timestamp(ts1, ts2)
-    result = @ccall libmeos.le_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
+    answer = @ccall libmeos.le_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -262,12 +298,14 @@ end
 
 Return true if a timestamp is less than or equal to a timestamptz
 
+Answers `Bool`.
+
 C: `bool le_timestamp_timestamptz(Timestamp ts, TimestampTz tstz)`
 """
 function le_timestamp_timestamptz(ts, tstz)
-    result = @ccall libmeos.le_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
+    answer = @ccall libmeos.le_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -275,12 +313,14 @@ end
 
 Return true if a timestamptz is less than or equal to a timestamp
 
+Answers `Bool`.
+
 C: `bool le_timestamptz_timestamp(TimestampTz tstz, Timestamp ts)`
 """
 function le_timestamptz_timestamp(tstz, ts)
-    result = @ccall libmeos.le_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
+    answer = @ccall libmeos.le_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -288,12 +328,14 @@ end
 
 Return true if the first timestamp is less than the second one
 
+Answers `Bool`.
+
 C: `bool lt_timestamp_timestamp(Timestamp ts1, Timestamp ts2)`
 """
 function lt_timestamp_timestamp(ts1, ts2)
-    result = @ccall libmeos.lt_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
+    answer = @ccall libmeos.lt_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -301,12 +343,14 @@ end
 
 Return true if a timestamp is less than a timestamptz
 
+Answers `Bool`.
+
 C: `bool lt_timestamp_timestamptz(Timestamp ts, TimestampTz tstz)`
 """
 function lt_timestamp_timestamptz(ts, tstz)
-    result = @ccall libmeos.lt_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
+    answer = @ccall libmeos.lt_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -314,12 +358,14 @@ end
 
 Return true if a timestamptz is less than a timestamp
 
+Answers `Bool`.
+
 C: `bool lt_timestamptz_timestamp(TimestampTz tstz, Timestamp ts)`
 """
 function lt_timestamptz_timestamp(tstz, ts)
-    result = @ccall libmeos.lt_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
+    answer = @ccall libmeos.lt_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -327,12 +373,14 @@ end
 
 Subtract an interval to a timestamp
 
+Answers `Int64`.
+
 C: `Timestamp minus_timestamp_interval(Timestamp ts, const Interval *interv)`
 """
 function minus_timestamp_interval(ts, interv)
-    result = @ccall libmeos.minus_timestamp_interval(ts::Int64, interv::Ptr{Interval})::Int64
+    answer = @ccall libmeos.minus_timestamp_interval(ts::Int64, interv::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -340,12 +388,15 @@ end
 
 Return the subraction of two timestamps
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *minus_timestamp_timestamp(Timestamp ts1, Timestamp ts2)`
 """
 function minus_timestamp_timestamp(ts1, ts2)
-    result = @ccall libmeos.minus_timestamp_timestamp(ts1::Int64, ts2::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.minus_timestamp_timestamp(ts1::Int64, ts2::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -353,12 +404,14 @@ end
 
 Subtract an interval to a timestamptz, in the current timezone
 
+Answers `Int64`.
+
 C: `TimestampTz minus_timestamptz_interval(TimestampTz tstz, const Interval *interv)`
 """
 function minus_timestamptz_interval(tstz, interv)
-    result = @ccall libmeos.minus_timestamptz_interval(tstz::Int64, interv::Ptr{Interval})::Int64
+    answer = @ccall libmeos.minus_timestamptz_interval(tstz::Int64, interv::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -366,12 +419,14 @@ end
 
 Subract an interval to a timestamptz, in the specified timezone
 
+Answers `Int64`.
+
 C: `TimestampTz minus_timestamptz_interval_at_zone(TimestampTz tstz, const Interval *interv, const text *zone)`
 """
 function minus_timestamptz_interval_at_zone(tstz, interv, zone)
-    result = @ccall libmeos.minus_timestamptz_interval_at_zone(tstz::Int64, interv::Ptr{Interval}, zone::Ptr{varlena})::Int64
+    answer = @ccall libmeos.minus_timestamptz_interval_at_zone(tstz::Int64, interv::Ptr{Interval}, zone::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -379,12 +434,15 @@ end
 
 Return the subraction of two timestamps
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *minus_timestamptz_timestamptz(TimestampTz tstz1, TimestampTz tstz2)`
 """
 function minus_timestamptz_timestamptz(tstz1, tstz2)
-    result = @ccall libmeos.minus_timestamptz_timestamptz(tstz1::Int64, tstz2::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.minus_timestamptz_timestamptz(tstz1::Int64, tstz2::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -392,12 +450,14 @@ end
 
 Return true if two timestamps are not equal
 
+Answers `Bool`.
+
 C: `bool ne_timestamp_timestamp(Timestamp ts1, Timestamp ts2)`
 """
 function ne_timestamp_timestamp(ts1, ts2)
-    result = @ccall libmeos.ne_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
+    answer = @ccall libmeos.ne_timestamp_timestamp(ts1::Int64, ts2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -405,12 +465,14 @@ end
 
 Return true if a timestamp is not equal to a timestamptz
 
+Answers `Bool`.
+
 C: `bool ne_timestamp_timestamptz(Timestamp ts, TimestampTz tstz)`
 """
 function ne_timestamp_timestamptz(ts, tstz)
-    result = @ccall libmeos.ne_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
+    answer = @ccall libmeos.ne_timestamp_timestamptz(ts::Int64, tstz::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -418,12 +480,14 @@ end
 
 Return true if a timestamptz is not equal to a timestamp
 
+Answers `Bool`.
+
 C: `bool ne_timestamptz_timestamp(TimestampTz tstz, Timestamp ts)`
 """
 function ne_timestamptz_timestamp(tstz, ts)
-    result = @ccall libmeos.ne_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
+    answer = @ccall libmeos.ne_timestamptz_timestamp(tstz::Int64, ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -431,12 +495,15 @@ end
 
 Return the time difference between two timestamps while retaining the year/month fields
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *timestamp_age(Timestamp ts1, Timestamp ts2)`
 """
 function timestamp_age(ts1, ts2)
-    result = @ccall libmeos.timestamp_age(ts1::Int64, ts2::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.timestamp_age(ts1::Int64, ts2::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -444,12 +511,14 @@ end
 
 Encode timestamp with time zone type with specified time interval as time zone
 
+Answers `Int64`.
+
 C: `TimestampTz timestamp_at_local(Timestamp ts)`
 """
 function timestamp_at_local(ts)
-    result = @ccall libmeos.timestamp_at_local(ts::Int64)::Int64
+    answer = @ccall libmeos.timestamp_at_local(ts::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -457,12 +526,14 @@ end
 
 Bin a timestamp into specified interval
 
+Answers `Int64`.
+
 C: `Timestamp timestamp_bin(Timestamp ts, const Interval *stride, Timestamp origin)`
 """
 function timestamp_bin(ts, stride, origin)
-    result = @ccall libmeos.timestamp_bin(ts::Int64, stride::Ptr{Interval}, origin::Int64)::Int64
+    answer = @ccall libmeos.timestamp_bin(ts::Int64, stride::Ptr{Interval}, origin::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -473,9 +544,9 @@ Extract from a field from a timestamp
 C: `Numeric timestamp_extract(Timestamp ts, const text *units)`
 """
 function timestamp_extract(ts, units)
-    result = @ccall libmeos.timestamp_extract(ts::Int64, units::Ptr{varlena})::Ptr{NumericData}
+    answer = @ccall libmeos.timestamp_extract(ts::Int64, units::Ptr{varlena})::Ptr{NumericData}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -483,12 +554,14 @@ end
 
 Return the 32-bit hash value of a timestamp
 
+Answers `UInt32`.
+
 C: `uint32 timestamp_hash(Timestamp ts)`
 """
 function timestamp_hash(ts)
-    result = @ccall libmeos.timestamp_hash(ts::Int64)::UInt32
+    answer = @ccall libmeos.timestamp_hash(ts::Int64)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -496,12 +569,14 @@ end
 
 Return the 64-bit hash value of a timestamp using a seed
 
+Answers `UInt64`.
+
 C: `uint64 timestamp_hash_extended(TimestampTz tstz, uint64 seed)`
 """
 function timestamp_hash_extended(tstz, seed)
-    result = @ccall libmeos.timestamp_hash_extended(tstz::Int64, seed::UInt64)::UInt64
+    answer = @ccall libmeos.timestamp_hash_extended(tstz::Int64, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -509,12 +584,14 @@ end
 
 Return true if a timestamp is finite
 
+Answers `Bool`.
+
 C: `bool timestamp_is_finite(Timestamp ts)`
 """
 function timestamp_is_finite(ts)
-    result = @ccall libmeos.timestamp_is_finite(ts::Int64)::Bool
+    answer = @ccall libmeos.timestamp_is_finite(ts::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -522,12 +599,14 @@ end
 
 Encode timestamp type with specified time interval as time zone
 
+Answers `Int64`.
+
 C: `TimestampTz timestamp_izone(Timestamp ts, const Interval *zone)`
 """
 function timestamp_izone(ts, zone)
-    result = @ccall libmeos.timestamp_izone(ts::Int64, zone::Ptr{Interval})::Int64
+    answer = @ccall libmeos.timestamp_izone(ts::Int64, zone::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -535,12 +614,15 @@ end
 
 Return the current time as a text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *time_of_day(void)`
 """
 function time_of_day()
-    result = @ccall libmeos.time_of_day()::Ptr{varlena}
+    answer = @ccall libmeos.time_of_day()::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -548,12 +630,14 @@ end
 
 Return the larger of two timestamps
 
+Answers `Int64`.
+
 C: `Timestamp timestamp_larger(Timestamp ts1, Timestamp ts2)`
 """
 function timestamp_larger(ts1, ts2)
-    result = @ccall libmeos.timestamp_larger(ts1::Int64, ts2::Int64)::Int64
+    answer = @ccall libmeos.timestamp_larger(ts1::Int64, ts2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -561,12 +645,14 @@ end
 
 Construct a timestamp from the arguments
 
+Answers `Int64`.
+
 C: `Timestamp timestamp_make(int32 year, int32 month, int32 mday, int32 hour, int32 min, float8 sec)`
 """
 function timestamp_make(year, month, mday, hour, min, sec)
-    result = @ccall libmeos.timestamp_make(year::Int32, month::Int32, mday::Int32, hour::Int32, min::Int32, sec::Cdouble)::Int64
+    answer = @ccall libmeos.timestamp_make(year::Int32, month::Int32, mday::Int32, hour::Int32, min::Int32, sec::Cdouble)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -574,12 +660,14 @@ end
 
 Return true if two timestamps overlap
 
+Answers `Bool`.
+
 C: `bool timestamp_overlaps(Timestamp ts1, Timestamp te1, Timestamp ts2, Timestamp te2)`
 """
 function timestamp_overlaps(ts1, te1, ts2, te2)
-    result = @ccall libmeos.timestamp_overlaps(ts1::Int64, te1::Int64, ts2::Int64, te2::Int64)::Bool
+    answer = @ccall libmeos.timestamp_overlaps(ts1::Int64, te1::Int64, ts2::Int64, te2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -587,12 +675,14 @@ end
 
 Extract from a field from a timestamp
 
+Answers `Cdouble`.
+
 C: `float8 timestamp_part(Timestamp ts, const text *units)`
 """
 function timestamp_part(ts, units)
-    result = @ccall libmeos.timestamp_part(ts::Int64, units::Ptr{varlena})::Cdouble
+    answer = @ccall libmeos.timestamp_part(ts::Int64, units::Ptr{varlena})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -600,12 +690,14 @@ end
 
 Adjust a timestamp for specified scale factor
 
+Answers `Int64`.
+
 C: `Timestamp timestamp_scale(Timestamp ts, int32 typmod)`
 """
 function timestamp_scale(ts, typmod)
-    result = @ccall libmeos.timestamp_scale(ts::Int64, typmod::Int32)::Int64
+    answer = @ccall libmeos.timestamp_scale(ts::Int64, typmod::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -613,12 +705,14 @@ end
 
 Return the smaller of two timestamps
 
+Answers `Int64`.
+
 C: `Timestamp timestamp_smaller(Timestamp ts1, Timestamp ts2)`
 """
 function timestamp_smaller(ts1, ts2)
-    result = @ccall libmeos.timestamp_smaller(ts1::Int64, ts2::Int64)::Int64
+    answer = @ccall libmeos.timestamp_smaller(ts1::Int64, ts2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -626,12 +720,14 @@ end
 
 Convert local timestamp to timestamp at GMT
 
+Answers `Int64`.
+
 C: `TimestampTz timestamp_to_timestamptz(Timestamp ts)`
 """
 function timestamp_to_timestamptz(ts)
-    result = @ccall libmeos.timestamp_to_timestamptz(ts::Int64)::Int64
+    answer = @ccall libmeos.timestamp_to_timestamptz(ts::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -639,12 +735,14 @@ end
 
 Truncate a timestamp to specified units
 
+Answers `Int64`.
+
 C: `Timestamp timestamp_trunc(Timestamp ts, const text *units)`
 """
 function timestamp_trunc(ts, units)
-    result = @ccall libmeos.timestamp_trunc(ts::Int64, units::Ptr{varlena})::Int64
+    answer = @ccall libmeos.timestamp_trunc(ts::Int64, units::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -652,12 +750,14 @@ end
 
 Encode timestamp type with specified time zone
 
+Answers `Int64`.
+
 C: `TimestampTz timestamp_zone(Timestamp ts, const text *zone)`
 """
 function timestamp_zone(ts, zone)
-    result = @ccall libmeos.timestamp_zone(ts::Int64, zone::Ptr{varlena})::Int64
+    answer = @ccall libmeos.timestamp_zone(ts::Int64, zone::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -665,12 +765,15 @@ end
 
 Calculate time difference while retaining year/month fields
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *timestamptz_age(TimestampTz tstz1, TimestampTz tstz2)`
 """
 function timestamptz_age(tstz1, tstz2)
-    result = @ccall libmeos.timestamptz_age(tstz1::Int64, tstz2::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.timestamptz_age(tstz1::Int64, tstz2::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -678,12 +781,14 @@ end
 
 Encode timestamp with time zone type with specified time interval as time zone
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_at_local(TimestampTz tstz)`
 """
 function timestamptz_at_local(tstz)
-    result = @ccall libmeos.timestamptz_at_local(tstz::Int64)::Int64
+    answer = @ccall libmeos.timestamptz_at_local(tstz::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -691,12 +796,14 @@ end
 
 Return a timestamptz binned into an interval using an origin
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_bin(TimestampTz tstz, const Interval *stride, TimestampTz origin)`
 """
 function timestamptz_bin(tstz, stride, origin)
-    result = @ccall libmeos.timestamptz_bin(tstz::Int64, stride::Ptr{Interval}, origin::Int64)::Int64
+    answer = @ccall libmeos.timestamptz_bin(tstz::Int64, stride::Ptr{Interval}, origin::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -707,9 +814,9 @@ Extract a field from a timestamptz
 C: `Numeric timestamptz_extract(TimestampTz tstz, const text *units)`
 """
 function timestamptz_extract(tstz, units)
-    result = @ccall libmeos.timestamptz_extract(tstz::Int64, units::Ptr{varlena})::Ptr{NumericData}
+    answer = @ccall libmeos.timestamptz_extract(tstz::Int64, units::Ptr{varlena})::Ptr{NumericData}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -717,12 +824,14 @@ end
 
 Return the 32-bit hash value of a timestamptz
 
+Answers `UInt32`.
+
 C: `uint32 timestamptz_hash(TimestampTz tstz)`
 """
 function timestamptz_hash(tstz)
-    result = @ccall libmeos.timestamptz_hash(tstz::Int64)::UInt32
+    answer = @ccall libmeos.timestamptz_hash(tstz::Int64)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -730,12 +839,14 @@ end
 
 Return the 64-bit hash value of a timestamptz using a seed
 
+Answers `UInt64`.
+
 C: `uint64 timestamptz_hash_extended(TimestampTz tstz, uint64 seed)`
 """
 function timestamptz_hash_extended(tstz, seed)
-    result = @ccall libmeos.timestamptz_hash_extended(tstz::Int64, seed::UInt64)::UInt64
+    answer = @ccall libmeos.timestamptz_hash_extended(tstz::Int64, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -743,12 +854,14 @@ end
 
 Encode timestamp with time zone type with specified time interval as time zone
 
+Answers `Int64`.
+
 C: `Timestamp timestamptz_izone(TimestampTz tstz, const Interval *zone)`
 """
 function timestamptz_izone(tstz, zone)
-    result = @ccall libmeos.timestamptz_izone(tstz::Int64, zone::Ptr{Interval})::Int64
+    answer = @ccall libmeos.timestamptz_izone(tstz::Int64, zone::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -756,12 +869,14 @@ end
 
 Construct a timestamptz from the arguments
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_make(int32 year, int32 month, int32 day, int32 hour, int32 min, float8 sec)`
 """
 function timestamptz_make(year, month, day, hour, min, sec)
-    result = @ccall libmeos.timestamptz_make(year::Int32, month::Int32, day::Int32, hour::Int32, min::Int32, sec::Cdouble)::Int64
+    answer = @ccall libmeos.timestamptz_make(year::Int32, month::Int32, day::Int32, hour::Int32, min::Int32, sec::Cdouble)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -769,12 +884,14 @@ end
 
 Construct a timestamptz from the arguments
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_make_at_timezone(int32 year, int32 month, int32 day, int32 hour, int32 min, float8 sec, const text *zone)`
 """
 function timestamptz_make_at_timezone(year, month, day, hour, min, sec, zone)
-    result = @ccall libmeos.timestamptz_make_at_timezone(year::Int32, month::Int32, day::Int32, hour::Int32, min::Int32, sec::Cdouble, zone::Ptr{varlena})::Int64
+    answer = @ccall libmeos.timestamptz_make_at_timezone(year::Int32, month::Int32, day::Int32, hour::Int32, min::Int32, sec::Cdouble, zone::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -782,12 +899,14 @@ end
 
 Return true if two timestamptz overlap
 
+Answers `Bool`.
+
 C: `bool timestamptz_overlaps(TimestampTz ts1, TimestampTz te1, TimestampTz ts2, TimestampTz te2)`
 """
 function timestamptz_overlaps(ts1, te1, ts2, te2)
-    result = @ccall libmeos.timestamptz_overlaps(ts1::Int64, te1::Int64, ts2::Int64, te2::Int64)::Bool
+    answer = @ccall libmeos.timestamptz_overlaps(ts1::Int64, te1::Int64, ts2::Int64, te2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -795,12 +914,14 @@ end
 
 Extract a field from a timestamptz
 
+Answers `Cdouble`.
+
 C: `float8 timestamptz_part(TimestampTz tstz, const text *units)`
 """
 function timestamptz_part(tstz, units)
-    result = @ccall libmeos.timestamptz_part(tstz::Int64, units::Ptr{varlena})::Cdouble
+    answer = @ccall libmeos.timestamptz_part(tstz::Int64, units::Ptr{varlena})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -808,12 +929,14 @@ end
 
 Adjust a time for a scale factor
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_scale(TimestampTz tstz, int32 typmod)`
 """
 function timestamptz_scale(tstz, typmod)
-    result = @ccall libmeos.timestamptz_scale(tstz::Int64, typmod::Int32)::Int64
+    answer = @ccall libmeos.timestamptz_scale(tstz::Int64, typmod::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -821,12 +944,14 @@ end
 
 Return a timestamptz shifted by an interval
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_shift(TimestampTz tstz, const Interval *interv)`
 """
 function timestamptz_shift(tstz, interv)
-    result = @ccall libmeos.timestamptz_shift(tstz::Int64, interv::Ptr{Interval})::Int64
+    answer = @ccall libmeos.timestamptz_shift(tstz::Int64, interv::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -834,12 +959,14 @@ end
 
 Convert timestamp at GMT to local timestamp
 
+Answers `Int64`.
+
 C: `Timestamp timestamptz_to_timestamp(TimestampTz tstz)`
 """
 function timestamptz_to_timestamp(tstz)
-    result = @ccall libmeos.timestamptz_to_timestamp(tstz::Int64)::Int64
+    answer = @ccall libmeos.timestamptz_to_timestamp(tstz::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -847,12 +974,14 @@ end
 
 Truncate timestamptz to specified units in current timezone
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_trunc(TimestampTz tstz, const text *units)`
 """
 function timestamptz_trunc(tstz, units)
-    result = @ccall libmeos.timestamptz_trunc(tstz::Int64, units::Ptr{varlena})::Int64
+    answer = @ccall libmeos.timestamptz_trunc(tstz::Int64, units::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -860,12 +989,14 @@ end
 
 Truncate timestamptz to specified units in specified timezone
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_trunc_zone(TimestampTz tstz, const text *units, const text *zone)`
 """
 function timestamptz_trunc_zone(tstz, units, zone)
-    result = @ccall libmeos.timestamptz_trunc_zone(tstz::Int64, units::Ptr{varlena}, zone::Ptr{varlena})::Int64
+    answer = @ccall libmeos.timestamptz_trunc_zone(tstz::Int64, units::Ptr{varlena}, zone::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -873,10 +1004,12 @@ end
 
 Evaluate timestamp with time zone type at the specified time zone
 
+Answers `Int64`.
+
 C: `Timestamp timestamptz_zone(TimestampTz tstz, const text *zone)`
 """
 function timestamptz_zone(tstz, zone)
-    result = @ccall libmeos.timestamptz_zone(tstz::Int64, zone::Ptr{varlena})::Int64
+    answer = @ccall libmeos.timestamptz_zone(tstz::Int64, zone::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end

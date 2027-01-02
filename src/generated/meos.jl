@@ -28,38 +28,48 @@
 
 Return a boolean from its string representation
 
+Answers `Bool`.
+
 C: `bool bool_in(const char *str)`
 """
 function bool_in(str)
-    result = @ccall libmeos.bool_in(str::Cstring)::Bool
+    answer = @ccall libmeos.bool_in(str::Cstring)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    bool_out(b, size_out)
+    bool_out(b)
 
 Return the string representation of a boolean
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *bool_out(bool b, size_t *size_out)`
 """
-function bool_out(b, size_out)
-    result = @ccall libmeos.bool_out(b::Bool, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function bool_out(b)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.bool_out(b::Bool, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    float8_out(num, maxdd, size_out)
+    float8_out(num, maxdd)
 
 Return the string representation of a float8 number
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *float8_out(double num, int maxdd, size_t *size_out)`
 """
-function float8_out(num, maxdd, size_out)
-    result = @ccall libmeos.float8_out(num::Cdouble, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function float8_out(num, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.float8_out(num::Cdouble, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -67,25 +77,31 @@ end
 
 Return a date from a string
 
+Answers `Int32`.
+
 C: `DateADT date_in(const char *str)`
 """
 function date_in(str)
-    result = @ccall libmeos.date_in(str::Cstring)::Int32
+    answer = @ccall libmeos.date_in(str::Cstring)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
-    date_out(date, size_out)
+    date_out(date)
 
 Return the string representation of a date
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *date_out(DateADT date, size_t *size_out)`
 """
-function date_out(date, size_out)
-    result = @ccall libmeos.date_out(date::Int32, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function date_out(date)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.date_out(date::Int32, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -93,12 +109,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first interval is less than, equal to, or less than the second one
 
+Answers `Cint`.
+
 C: `int interval_cmp(const Interval *interv1, const Interval *interv2)`
 """
 function interval_cmp(interv1, interv2)
-    result = @ccall libmeos.interval_cmp(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Cint
+    answer = @ccall libmeos.interval_cmp(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -106,25 +124,32 @@ end
 
 Return an interval from its string representation
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_in(const char *str, int32 typmod)`
 """
 function interval_in(str, typmod)
-    result = @ccall libmeos.interval_in(str::Cstring, typmod::Int32)::Ptr{Interval}
+    answer = @ccall libmeos.interval_in(str::Cstring, typmod::Int32)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    interval_out(interv, size_out)
+    interval_out(interv)
 
 Return the string representation of an interval
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *interval_out(const Interval *interv, size_t *size_out)`
 """
-function interval_out(interv, size_out)
-    result = @ccall libmeos.interval_out(interv::Ptr{Interval}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function interval_out(interv)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.interval_out(interv::Ptr{Interval}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -132,25 +157,31 @@ end
 
 Return a time from its string representation
 
+Answers `Int64`.
+
 C: `TimeADT time_in(const char *str, int32 typmod)`
 """
 function time_in(str, typmod)
-    result = @ccall libmeos.time_in(str::Cstring, typmod::Int32)::Int64
+    answer = @ccall libmeos.time_in(str::Cstring, typmod::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    time_out(time, size_out)
+    time_out(time)
 
 Return the string representation of a time
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *time_out(TimeADT time, size_t *size_out)`
 """
-function time_out(time, size_out)
-    result = @ccall libmeos.time_out(time::Int64, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function time_out(time)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.time_out(time::Int64, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -158,25 +189,31 @@ end
 
 Return a timestamp from its string representation
 
+Answers `Int64`.
+
 C: `Timestamp timestamp_in(const char *str, int32 typmod)`
 """
 function timestamp_in(str, typmod)
-    result = @ccall libmeos.timestamp_in(str::Cstring, typmod::Int32)::Int64
+    answer = @ccall libmeos.timestamp_in(str::Cstring, typmod::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    timestamp_out(ts, size_out)
+    timestamp_out(ts)
 
 Return the string representation of a timestamp
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *timestamp_out(Timestamp ts, size_t *size_out)`
 """
-function timestamp_out(ts, size_out)
-    result = @ccall libmeos.timestamp_out(ts::Int64, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function timestamp_out(ts)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.timestamp_out(ts::Int64, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -184,25 +221,31 @@ end
 
 Return a timestamptz from its string representation
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_in(const char *str, int32 typmod)`
 """
 function timestamptz_in(str, typmod)
-    result = @ccall libmeos.timestamptz_in(str::Cstring, typmod::Int32)::Int64
+    answer = @ccall libmeos.timestamptz_in(str::Cstring, typmod::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    timestamptz_out(tstz, size_out)
+    timestamptz_out(tstz)
 
 Return the string representation of a timestamptz
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *timestamptz_out(TimestampTz tstz, size_t *size_out)`
 """
-function timestamptz_out(tstz, size_out)
-    result = @ccall libmeos.timestamptz_out(tstz::Int64, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function timestamptz_out(tstz)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.timestamptz_out(tstz::Int64, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -210,12 +253,15 @@ end
 
 Convert a C string into a text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *cstring_to_text(const char *str)`
 """
 function cstring_to_text(str)
-    result = @ccall libmeos.cstring_to_text(str::Cstring)::Ptr{varlena}
+    answer = @ccall libmeos.cstring_to_text(str::Cstring)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -226,9 +272,9 @@ Convert a text into a C string
 C: `char *text_to_cstring(const text *txt)`
 """
 function text_to_cstring(txt)
-    result = @ccall libmeos.text_to_cstring(txt::Ptr{varlena})::Ptr{Cchar}
+    answer = @ccall libmeos.text_to_cstring(txt::Ptr{varlena})::Ptr{Cchar}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -236,25 +282,32 @@ end
 
 Return a text from its string representation
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *text_in(const char *str)`
 """
 function text_in(str)
-    result = @ccall libmeos.text_in(str::Cstring)::Ptr{varlena}
+    answer = @ccall libmeos.text_in(str::Cstring)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    text_out(txt, size_out)
+    text_out(txt)
 
 Return the string representation of a text value
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *text_out(const text *txt, size_t *size_out)`
 """
-function text_out(txt, size_out)
-    result = @ccall libmeos.text_out(txt::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function text_out(txt)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.text_out(txt::Ptr{varlena}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -262,12 +315,14 @@ end
 
 Return -1, 0 or 1 depending on whether the first text is less than, equal to, or greater than the second one
 
+Answers `Cint`.
+
 C: `int text_cmp(const text *txt1, const text *txt2, Oid collid)`
 """
 function text_cmp(txt1, txt2, collid)
-    result = @ccall libmeos.text_cmp(txt1::Ptr{varlena}, txt2::Ptr{varlena}, collid::Cuint)::Cint
+    answer = @ccall libmeos.text_cmp(txt1::Ptr{varlena}, txt2::Ptr{varlena}, collid::Cuint)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -278,9 +333,9 @@ Copy a text value
 C: `text *text_copy(const text *txt)`
 """
 function text_copy(txt)
-    result = @ccall libmeos.text_copy(txt::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_copy(txt::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -288,12 +343,15 @@ end
 
 Convert the text value to initcap
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *text_initcap(const text *txt)`
 """
 function text_initcap(txt)
-    result = @ccall libmeos.text_initcap(txt::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_initcap(txt::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -301,12 +359,15 @@ end
 
 Return the text value transformed to lowercase
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *text_lower(const text *txt)`
 """
 function text_lower(txt)
-    result = @ccall libmeos.text_lower(txt::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_lower(txt::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -314,12 +375,15 @@ end
 
 Return the text value transformed to uppercase
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *text_upper(const text *txt)`
 """
 function text_upper(txt)
-    result = @ccall libmeos.text_upper(txt::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.text_upper(txt::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -327,12 +391,15 @@ end
 
 Return the concatenation of the two text values
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *textcat_text_text(const text *txt1, const text *txt2)`
 """
 function textcat_text_text(txt1, txt2)
-    result = @ccall libmeos.textcat_text_text(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Ptr{varlena}
+    answer = @ccall libmeos.textcat_text_text(txt1::Ptr{varlena}, txt2::Ptr{varlena})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -343,9 +410,9 @@ Memory allocation of the MEOS library
 C: `void meos_initialize_allocator(meos_malloc_fn malloc_fn, meos_realloc_fn realloc_fn, meos_free_fn free_fn)`
 """
 function meos_initialize_allocator(malloc_fn, realloc_fn, free_fn)
-    result = @ccall libmeos.meos_initialize_allocator(malloc_fn::Ptr{Cvoid}, realloc_fn::Ptr{Cvoid}, free_fn::Ptr{Cvoid})::Cvoid
+    answer = @ccall libmeos.meos_initialize_allocator(malloc_fn::Ptr{Cvoid}, realloc_fn::Ptr{Cvoid}, free_fn::Ptr{Cvoid})::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -356,9 +423,10 @@ Free memory that MEOS allocated
 C: `void meos_free(void *ptr)`
 """
 function meos_free(ptr)
-    result = @ccall libmeos.meos_free(ptr::Ptr{Cvoid})::Cvoid
+    answer = @ccall libmeos.meos_free(something(ptr, C_NULL)::Ptr{Cvoid})::Cvoid
+    give(ptr)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -366,12 +434,15 @@ end
 
 Create an expandable array
 
+Answers `Ptr{MeosArray}`, or `nothing` for no answer.
+
 C: `MeosArray *meos_array_create(int elem_size)`
 """
 function meos_array_create(elem_size)
-    result = @ccall libmeos.meos_array_create(elem_size::Cint)::Ptr{MeosArray}
+    answer = @ccall libmeos.meos_array_create(elem_size::Cint)::Ptr{MeosArray}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
@@ -382,9 +453,9 @@ Add a value to the array
 C: `void meos_array_add(MeosArray *array, void *value)`
 """
 function meos_array_add(array, value)
-    result = @ccall libmeos.meos_array_add(array::Ptr{MeosArray}, value::Ptr{Cvoid})::Cvoid
+    answer = @ccall libmeos.meos_array_add(array::Ptr{MeosArray}, value::Ptr{Cvoid})::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -392,12 +463,15 @@ end
 
 Get the n-th element of the array (0-based)
 
+Answers `Ptr{Cvoid}`, or `nothing` for no answer.
+
 C: `void *meos_array_get(const MeosArray *array, int n)`
 """
 function meos_array_get(array, n)
-    result = @ccall libmeos.meos_array_get(array::Ptr{MeosArray}, n::Cint)::Ptr{Cvoid}
+    answer = @ccall libmeos.meos_array_get(array::Ptr{MeosArray}, n::Cint)::Ptr{Cvoid}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
@@ -405,12 +479,14 @@ end
 
 Return the number of elements in the array
 
+Answers `Cint`.
+
 C: `int meos_array_count(const MeosArray *array)`
 """
 function meos_array_count(array)
-    result = @ccall libmeos.meos_array_count(array::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.meos_array_count(array::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -421,9 +497,9 @@ Reset the array, keeping the allocated memory for reuse
 C: `void meos_array_reset(MeosArray *array)`
 """
 function meos_array_reset(array)
-    result = @ccall libmeos.meos_array_reset(array::Ptr{MeosArray})::Cvoid
+    answer = @ccall libmeos.meos_array_reset(array::Ptr{MeosArray})::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -434,9 +510,9 @@ Reset a varlength array, freeing the stored pointers and keeping the allocated m
 C: `void meos_array_reset_free(MeosArray *array)`
 """
 function meos_array_reset_free(array)
-    result = @ccall libmeos.meos_array_reset_free(array::Ptr{MeosArray})::Cvoid
+    answer = @ccall libmeos.meos_array_reset_free(array::Ptr{MeosArray})::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -447,9 +523,10 @@ Destroy the array, freeing its internal storage
 C: `void meos_array_destroy(MeosArray *array)`
 """
 function meos_array_destroy(array)
-    result = @ccall libmeos.meos_array_destroy(array::Ptr{MeosArray})::Cvoid
+    answer = @ccall libmeos.meos_array_destroy(something(array, C_NULL)::Ptr{MeosArray})::Cvoid
+    give(array)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -460,9 +537,10 @@ Destroy a varlength array, freeing both the stored pointers and the internal sto
 C: `void meos_array_destroy_free(MeosArray *array)`
 """
 function meos_array_destroy_free(array)
-    result = @ccall libmeos.meos_array_destroy_free(array::Ptr{MeosArray})::Cvoid
+    answer = @ccall libmeos.meos_array_destroy_free(something(array, C_NULL)::Ptr{MeosArray})::Cvoid
+    give(array)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -473,9 +551,9 @@ Function handling error messages
 C: `void meos_error(int errlevel, int errcode, const char *format)`
 """
 function meos_error(errlevel, errcode, format)
-    result = @ccall libmeos.meos_error(errlevel::Cint, errcode::Cint, "%s"::Cstring; format::Cstring)::Cvoid
+    answer = @ccall libmeos.meos_error(errlevel::Cint, errcode::Cint, "%s"::Cstring; format::Cstring)::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -483,12 +561,14 @@ end
 
 Error handling of the MEOS library
 
+Answers `Cint`.
+
 C: `int meos_errno(void)`
 """
 function meos_errno()
-    result = @ccall libmeos.meos_errno()::Cint
+    answer = @ccall libmeos.meos_errno()::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -496,12 +576,14 @@ end
 
 Set an error number
 
+Answers `Cint`.
+
 C: `int meos_errno_set(int err)`
 """
 function meos_errno_set(err)
-    result = @ccall libmeos.meos_errno_set(err::Cint)::Cint
+    answer = @ccall libmeos.meos_errno_set(err::Cint)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -509,12 +591,14 @@ end
 
 Set an error number
 
+Answers `Cint`.
+
 C: `int meos_errno_restore(int err)`
 """
 function meos_errno_restore(err)
-    result = @ccall libmeos.meos_errno_restore(err::Cint)::Cint
+    answer = @ccall libmeos.meos_errno_restore(err::Cint)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -522,12 +606,14 @@ end
 
 Clears an error number
 
+Answers `Cint`.
+
 C: `int meos_errno_reset(void)`
 """
 function meos_errno_reset()
-    result = @ccall libmeos.meos_errno_reset()::Cint
+    answer = @ccall libmeos.meos_errno_reset()::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -538,9 +624,9 @@ Initialize error handler function
 C: `void meos_initialize_error_handler(error_handler_fn err_handler)`
 """
 function meos_initialize_error_handler(err_handler)
-    result = @ccall libmeos.meos_initialize_error_handler(err_handler::Ptr{Cvoid})::Cvoid
+    answer = @ccall libmeos.meos_initialize_error_handler(err_handler::Ptr{Cvoid})::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -551,9 +637,9 @@ Install the no-exit error handler
 C: `void meos_initialize_noexit_error_handler(void)`
 """
 function meos_initialize_noexit_error_handler()
-    result = @ccall libmeos.meos_initialize_noexit_error_handler()::Cvoid
+    answer = @ccall libmeos.meos_initialize_noexit_error_handler()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -564,9 +650,9 @@ Global variable that keeps the interrupt handler function
 C: `void meos_initialize_interrupt_handler(interrupt_handler_fn handler)`
 """
 function meos_initialize_interrupt_handler(handler)
-    result = @ccall libmeos.meos_initialize_interrupt_handler(handler::Ptr{Cvoid})::Cvoid
+    answer = @ccall libmeos.meos_initialize_interrupt_handler(handler::Ptr{Cvoid})::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -574,12 +660,15 @@ end
 
 Global constant array of the names of the search operators of an in-memory index, the names of the SQL functions of the operators the enumeration IndexSearchOp defined in file `meos.h` stands for
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *indexsearchop_name(IndexSearchOp op)`
 """
 function indexsearchop_name(op)
-    result = @ccall libmeos.indexsearchop_name(op::IndexSearchOp)::Ptr{Cchar}
+    answer = @ccall libmeos.indexsearchop_name(op::IndexSearchOp)::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -587,12 +676,14 @@ end
 
 Return the search operator of an in-memory index corresponding to its name
 
+Answers `IndexSearchOp`.
+
 C: `IndexSearchOp indexsearchop_from_string(const char *str)`
 """
 function indexsearchop_from_string(str)
-    result = @ccall libmeos.indexsearchop_from_string(str::Cstring)::IndexSearchOp
+    answer = @ccall libmeos.indexsearchop_from_string(str::Cstring)::IndexSearchOp
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -600,25 +691,32 @@ end
 
 Return an array collecting the ids an in-memory index answers
 
+Answers `Ptr{MeosArray}`, or `nothing` for no answer.
+
 C: `MeosArray *index_result_create(void)`
 """
 function index_result_create()
-    result = @ccall libmeos.index_result_create()::Ptr{MeosArray}
+    answer = @ccall libmeos.index_result_create()::Ptr{MeosArray}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
-    index_result_id(result, n, id)
+    index_result_id(result, n)
 
 Return in the last argument the n-th id, 0-based, an in-memory index answers
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool index_result_id(const MeosArray *result, int n, int64 *id)`
 """
-function index_result_id(result, n, id)
-    result = @ccall libmeos.index_result_id(result::Ptr{MeosArray}, n::Cint, id::Ptr{Int64})::Bool
+function index_result_id(result, n)
+    id = Ref{Int64}(0)
+    answer = @ccall libmeos.index_result_id(result::Ptr{MeosArray}, n::Cint, id::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return id[]
 end
 
 """
@@ -626,12 +724,15 @@ end
 
 Create an in-memory R-tree index for integer spans
 
+Answers `Owned{RTree}`, or `nothing` for no answer.
+
 C: `RTree *rtree_create_intspan(void)`
 """
 function rtree_create_intspan()
-    result = @ccall libmeos.rtree_create_intspan()::Ptr{RTree}
+    answer = @ccall libmeos.rtree_create_intspan()::Ptr{RTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_free))
 end
 
 """
@@ -639,12 +740,15 @@ end
 
 Create an in-memory R-tree index for big integer spans
 
+Answers `Owned{RTree}`, or `nothing` for no answer.
+
 C: `RTree *rtree_create_bigintspan(void)`
 """
 function rtree_create_bigintspan()
-    result = @ccall libmeos.rtree_create_bigintspan()::Ptr{RTree}
+    answer = @ccall libmeos.rtree_create_bigintspan()::Ptr{RTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_free))
 end
 
 """
@@ -652,12 +756,15 @@ end
 
 Create an in-memory R-tree index for float spans
 
+Answers `Owned{RTree}`, or `nothing` for no answer.
+
 C: `RTree *rtree_create_floatspan(void)`
 """
 function rtree_create_floatspan()
-    result = @ccall libmeos.rtree_create_floatspan()::Ptr{RTree}
+    answer = @ccall libmeos.rtree_create_floatspan()::Ptr{RTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_free))
 end
 
 """
@@ -665,12 +772,15 @@ end
 
 Create an in-memory R-tree index for date spans
 
+Answers `Owned{RTree}`, or `nothing` for no answer.
+
 C: `RTree *rtree_create_datespan(void)`
 """
 function rtree_create_datespan()
-    result = @ccall libmeos.rtree_create_datespan()::Ptr{RTree}
+    answer = @ccall libmeos.rtree_create_datespan()::Ptr{RTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_free))
 end
 
 """
@@ -678,12 +788,15 @@ end
 
 Create an in-memory R-tree index for timestamptz spans
 
+Answers `Owned{RTree}`, or `nothing` for no answer.
+
 C: `RTree *rtree_create_tstzspan(void)`
 """
 function rtree_create_tstzspan()
-    result = @ccall libmeos.rtree_create_tstzspan()::Ptr{RTree}
+    answer = @ccall libmeos.rtree_create_tstzspan()::Ptr{RTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_free))
 end
 
 """
@@ -691,12 +804,15 @@ end
 
 Create an in-memory R-tree index for temporal boxes
 
+Answers `Owned{RTree}`, or `nothing` for no answer.
+
 C: `RTree *rtree_create_tbox(void)`
 """
 function rtree_create_tbox()
-    result = @ccall libmeos.rtree_create_tbox()::Ptr{RTree}
+    answer = @ccall libmeos.rtree_create_tbox()::Ptr{RTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_free))
 end
 
 """
@@ -704,12 +820,15 @@ end
 
 Create an in-memory R-tree index for spatiotemporal boxes
 
+Answers `Owned{RTree}`, or `nothing` for no answer.
+
 C: `RTree *rtree_create_stbox(void)`
 """
 function rtree_create_stbox()
-    result = @ccall libmeos.rtree_create_stbox()::Ptr{RTree}
+    answer = @ccall libmeos.rtree_create_stbox()::Ptr{RTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_free))
 end
 
 """
@@ -720,9 +839,10 @@ Frees an RTree
 C: `void rtree_free(RTree *rtree)`
 """
 function rtree_free(rtree)
-    result = @ccall libmeos.rtree_free(rtree::Ptr{RTree})::Cvoid
+    answer = @ccall libmeos.rtree_free(rtree::Ptr{RTree})::Cvoid
+    give(rtree)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -730,12 +850,14 @@ end
 
 Return the number of entries an RTree holds
 
+Answers `Cint`.
+
 C: `int rtree_num_entries(const RTree *rtree)`
 """
 function rtree_num_entries(rtree)
-    result = @ccall libmeos.rtree_num_entries(rtree::Ptr{RTree})::Cint
+    answer = @ccall libmeos.rtree_num_entries(rtree::Ptr{RTree})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -743,12 +865,14 @@ end
 
 Return the number of bytes an RTree holds
 
+Answers `Int64`.
+
 C: `int64 rtree_mem_size(const RTree *rtree)`
 """
 function rtree_mem_size(rtree)
-    result = @ccall libmeos.rtree_mem_size(rtree::Ptr{RTree})::Int64
+    answer = @ccall libmeos.rtree_mem_size(rtree::Ptr{RTree})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -756,12 +880,14 @@ end
 
 Return the number of levels an RTree holds
 
+Answers `Cint`.
+
 C: `int rtree_height(const RTree *rtree)`
 """
 function rtree_height(rtree)
-    result = @ccall libmeos.rtree_height(rtree::Ptr{RTree})::Cint
+    answer = @ccall libmeos.rtree_height(rtree::Ptr{RTree})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -769,12 +895,14 @@ end
 
 Insert a temporal value into the RTree index
 
+Answers `Bool`.
+
 C: `bool rtree_insert_temporal(RTree *rtree, const Temporal *temp, int64 id)`
 """
 function rtree_insert_temporal(rtree, temp, id)
-    result = @ccall libmeos.rtree_insert_temporal(rtree::Ptr{RTree}, temp::Ptr{Temporal}, id::Int64)::Bool
+    answer = @ccall libmeos.rtree_insert_temporal(rtree::Ptr{RTree}, temp::Ptr{Temporal}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -782,12 +910,14 @@ end
 
 Insert a temporal value into the RTree index as several tight per-segment bounding boxes sharing the same id (multi-entry indexing)
 
+Answers `Bool`.
+
 C: `bool rtree_insert_temporal_split(RTree *rtree, const Temporal *temp, int64 id, int maxboxes)`
 """
 function rtree_insert_temporal_split(rtree, temp, id, maxboxes)
-    result = @ccall libmeos.rtree_insert_temporal_split(rtree::Ptr{RTree}, temp::Ptr{Temporal}, id::Int64, maxboxes::Cint)::Bool
+    answer = @ccall libmeos.rtree_insert_temporal_split(rtree::Ptr{RTree}, temp::Ptr{Temporal}, id::Int64, maxboxes::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -795,12 +925,14 @@ end
 
 Join two RTrees, collecting the ids of every qualifying pair into a MeosArray
 
+Answers `Cint`.
+
 C: `int rtree_join(const RTree *rtree1, const RTree *rtree2, IndexSearchOp op, MeosArray *result)`
 """
 function rtree_join(rtree1, rtree2, op, result)
-    result = @ccall libmeos.rtree_join(rtree1::Ptr{RTree}, rtree2::Ptr{RTree}, op::IndexSearchOp, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.rtree_join(rtree1::Ptr{RTree}, rtree2::Ptr{RTree}, op::IndexSearchOp, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -808,12 +940,14 @@ end
 
 Search an RTree using a temporal value's bounding box, collecting matching IDs into a MeosArray
 
+Answers `Cint`.
+
 C: `int rtree_search_temporal(const RTree *rtree, IndexSearchOp op, const Temporal *temp, MeosArray *result)`
 """
 function rtree_search_temporal(rtree, op, temp, result)
-    result = @ccall libmeos.rtree_search_temporal(rtree::Ptr{RTree}, op::IndexSearchOp, temp::Ptr{Temporal}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.rtree_search_temporal(rtree::Ptr{RTree}, op::IndexSearchOp, temp::Ptr{Temporal}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -821,25 +955,32 @@ end
 
 Search an RTree built with #rtree_insert_temporal_split using a temporal value, returning each matching id exactly once
 
+Answers `Cint`.
+
 C: `int rtree_search_temporal_dedup(const RTree *rtree, IndexSearchOp op, const Temporal *temp, int maxboxes, MeosArray *result)`
 """
 function rtree_search_temporal_dedup(rtree, op, temp, maxboxes, result)
-    result = @ccall libmeos.rtree_search_temporal_dedup(rtree::Ptr{RTree}, op::IndexSearchOp, temp::Ptr{Temporal}, maxboxes::Cint, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.rtree_search_temporal_dedup(rtree::Ptr{RTree}, op::IndexSearchOp, temp::Ptr{Temporal}, maxboxes::Cint, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
-    rtree_nn_cursor_next(cursor, id_out, dist_out)
+    rtree_nn_cursor_next(cursor)
 
 Advance a nearest-neighbour cursor to the next closest id
 
+Answers `(Int64, Cdouble)`, or `nothing` for no answer.
+
 C: `bool rtree_nn_cursor_next(RTreeNNCursor *cursor, int64 *id_out, double *dist_out)`
 """
-function rtree_nn_cursor_next(cursor, id_out, dist_out)
-    result = @ccall libmeos.rtree_nn_cursor_next(cursor::Ptr{RTreeNNCursor}, id_out::Ptr{Int64}, dist_out::Ptr{Cdouble})::Bool
+function rtree_nn_cursor_next(cursor)
+    id_out = Ref{Int64}(0)
+    dist_out = Ref{Cdouble}(0)
+    answer = @ccall libmeos.rtree_nn_cursor_next(cursor::Ptr{RTreeNNCursor}, id_out::Ptr{Int64}, dist_out::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return (id_out[], dist_out[])
 end
 
 """
@@ -850,9 +991,10 @@ Close a nearest-neighbour cursor and free its resources
 C: `void rtree_nn_cursor_close(RTreeNNCursor *cursor)`
 """
 function rtree_nn_cursor_close(cursor)
-    result = @ccall libmeos.rtree_nn_cursor_close(cursor::Ptr{RTreeNNCursor})::Cvoid
+    answer = @ccall libmeos.rtree_nn_cursor_close(something(cursor, C_NULL)::Ptr{RTreeNNCursor})::Cvoid
+    give(cursor)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -860,25 +1002,30 @@ end
 
 Insert a span into an R-tree index
 
+Answers `Bool`.
+
 C: `bool rtree_insert_span(RTree *rtree, const Span *bbox, int64 id)`
 """
 function rtree_insert_span(rtree, bbox, id)
-    result = @ccall libmeos.rtree_insert_span(rtree::Ptr{RTree}, bbox::Ptr{Span}, id::Int64)::Bool
+    answer = @ccall libmeos.rtree_insert_span(rtree::Ptr{RTree}, bbox::Ptr{Span}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    rtree_load_span(rtree, boxes, ids, count)
+    rtree_load_span(rtree, boxes, ids)
 
 Build an R-tree index from all of its spans at once
 
+Answers `Bool`.
+
 C: `bool rtree_load_span(RTree *rtree, const Span *boxes, const int64 *ids, int count)`
 """
-function rtree_load_span(rtree, boxes, ids, count)
-    result = @ccall libmeos.rtree_load_span(rtree::Ptr{RTree}, boxes::Ptr{Span}, ids::Ptr{Int64}, count::Cint)::Bool
+function rtree_load_span(rtree, boxes, ids)
+    same_length(ids, boxes)
+    answer = @ccall libmeos.rtree_load_span(rtree::Ptr{RTree}, elements(Span, boxes)::Ptr{Span}, elements(Int64, ids)::Ptr{Int64}, count_of(ids)::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -886,12 +1033,14 @@ end
 
 Search an R-tree index with a span, collecting the identifiers of the matching boxes into a MeosArray
 
+Answers `Cint`.
+
 C: `int rtree_search_span(const RTree *rtree, IndexSearchOp op, const Span *query, MeosArray *result)`
 """
 function rtree_search_span(rtree, op, query, result)
-    result = @ccall libmeos.rtree_search_span(rtree::Ptr{RTree}, op::IndexSearchOp, query::Ptr{Span}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.rtree_search_span(rtree::Ptr{RTree}, op::IndexSearchOp, query::Ptr{Span}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -899,12 +1048,15 @@ end
 
 Open a nearest-neighbour scan of an R-tree index from a span
 
+Answers `Owned{RTreeNNCursor}`, or `nothing` for no answer.
+
 C: `RTreeNNCursor *rtree_nn_cursor_open_span(const RTree *rtree, const Span *query)`
 """
 function rtree_nn_cursor_open_span(rtree, query)
-    result = @ccall libmeos.rtree_nn_cursor_open_span(rtree::Ptr{RTree}, query::Ptr{Span})::Ptr{RTreeNNCursor}
+    answer = @ccall libmeos.rtree_nn_cursor_open_span(rtree::Ptr{RTree}, query::Ptr{Span})::Ptr{RTreeNNCursor}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_nn_cursor_close), (rtree,))
 end
 
 """
@@ -912,25 +1064,30 @@ end
 
 Insert a temporal box into an R-tree index
 
+Answers `Bool`.
+
 C: `bool rtree_insert_tbox(RTree *rtree, const TBox *bbox, int64 id)`
 """
 function rtree_insert_tbox(rtree, bbox, id)
-    result = @ccall libmeos.rtree_insert_tbox(rtree::Ptr{RTree}, bbox::Ptr{TBox}, id::Int64)::Bool
+    answer = @ccall libmeos.rtree_insert_tbox(rtree::Ptr{RTree}, bbox::Ptr{TBox}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    rtree_load_tbox(rtree, boxes, ids, count)
+    rtree_load_tbox(rtree, boxes, ids)
 
 Build an R-tree index from all of its temporal boxes at once
 
+Answers `Bool`.
+
 C: `bool rtree_load_tbox(RTree *rtree, const TBox *boxes, const int64 *ids, int count)`
 """
-function rtree_load_tbox(rtree, boxes, ids, count)
-    result = @ccall libmeos.rtree_load_tbox(rtree::Ptr{RTree}, boxes::Ptr{TBox}, ids::Ptr{Int64}, count::Cint)::Bool
+function rtree_load_tbox(rtree, boxes, ids)
+    same_length(ids, boxes)
+    answer = @ccall libmeos.rtree_load_tbox(rtree::Ptr{RTree}, elements(TBox, boxes)::Ptr{TBox}, elements(Int64, ids)::Ptr{Int64}, count_of(ids)::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -938,12 +1095,14 @@ end
 
 Search an R-tree index with a temporal box, collecting the identifiers of the matching boxes into a MeosArray
 
+Answers `Cint`.
+
 C: `int rtree_search_tbox(const RTree *rtree, IndexSearchOp op, const TBox *query, MeosArray *result)`
 """
 function rtree_search_tbox(rtree, op, query, result)
-    result = @ccall libmeos.rtree_search_tbox(rtree::Ptr{RTree}, op::IndexSearchOp, query::Ptr{TBox}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.rtree_search_tbox(rtree::Ptr{RTree}, op::IndexSearchOp, query::Ptr{TBox}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -951,12 +1110,15 @@ end
 
 Open a nearest-neighbour scan of an R-tree index from a temporal box
 
+Answers `Owned{RTreeNNCursor}`, or `nothing` for no answer.
+
 C: `RTreeNNCursor *rtree_nn_cursor_open_tbox(const RTree *rtree, const TBox *query)`
 """
 function rtree_nn_cursor_open_tbox(rtree, query)
-    result = @ccall libmeos.rtree_nn_cursor_open_tbox(rtree::Ptr{RTree}, query::Ptr{TBox})::Ptr{RTreeNNCursor}
+    answer = @ccall libmeos.rtree_nn_cursor_open_tbox(rtree::Ptr{RTree}, query::Ptr{TBox})::Ptr{RTreeNNCursor}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_nn_cursor_close), (rtree,))
 end
 
 """
@@ -964,25 +1126,30 @@ end
 
 Insert a spatiotemporal box into an R-tree index
 
+Answers `Bool`.
+
 C: `bool rtree_insert_stbox(RTree *rtree, const STBox *bbox, int64 id)`
 """
 function rtree_insert_stbox(rtree, bbox, id)
-    result = @ccall libmeos.rtree_insert_stbox(rtree::Ptr{RTree}, bbox::Ptr{STBox}, id::Int64)::Bool
+    answer = @ccall libmeos.rtree_insert_stbox(rtree::Ptr{RTree}, bbox::Ptr{STBox}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    rtree_load_stbox(rtree, boxes, ids, count)
+    rtree_load_stbox(rtree, boxes, ids)
 
 Build an R-tree index from all of its spatiotemporal boxes at once
 
+Answers `Bool`.
+
 C: `bool rtree_load_stbox(RTree *rtree, const STBox *boxes, const int64 *ids, int count)`
 """
-function rtree_load_stbox(rtree, boxes, ids, count)
-    result = @ccall libmeos.rtree_load_stbox(rtree::Ptr{RTree}, boxes::Ptr{STBox}, ids::Ptr{Int64}, count::Cint)::Bool
+function rtree_load_stbox(rtree, boxes, ids)
+    same_length(ids, boxes)
+    answer = @ccall libmeos.rtree_load_stbox(rtree::Ptr{RTree}, elements(STBox, boxes)::Ptr{STBox}, elements(Int64, ids)::Ptr{Int64}, count_of(ids)::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -990,12 +1157,14 @@ end
 
 Search an R-tree index with a spatiotemporal box, collecting the identifiers of the matching boxes into a MeosArray
 
+Answers `Cint`.
+
 C: `int rtree_search_stbox(const RTree *rtree, IndexSearchOp op, const STBox *query, MeosArray *result)`
 """
 function rtree_search_stbox(rtree, op, query, result)
-    result = @ccall libmeos.rtree_search_stbox(rtree::Ptr{RTree}, op::IndexSearchOp, query::Ptr{STBox}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.rtree_search_stbox(rtree::Ptr{RTree}, op::IndexSearchOp, query::Ptr{STBox}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1003,12 +1172,15 @@ end
 
 Open a nearest-neighbour scan of an R-tree index from a spatiotemporal box
 
+Answers `Owned{RTreeNNCursor}`, or `nothing` for no answer.
+
 C: `RTreeNNCursor *rtree_nn_cursor_open_stbox(const RTree *rtree, const STBox *query)`
 """
 function rtree_nn_cursor_open_stbox(rtree, query)
-    result = @ccall libmeos.rtree_nn_cursor_open_stbox(rtree::Ptr{RTree}, query::Ptr{STBox})::Ptr{RTreeNNCursor}
+    answer = @ccall libmeos.rtree_nn_cursor_open_stbox(rtree::Ptr{RTree}, query::Ptr{STBox})::Ptr{RTreeNNCursor}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_nn_cursor_close), (rtree,))
 end
 
 """
@@ -1016,12 +1188,15 @@ end
 
 Global constant array of the names of the kinds of an in-memory space-partitioning index, corresponding to the enumeration SPTreeKind defined in file `meos.h`
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *sptreekind_name(SPTreeKind kind)`
 """
 function sptreekind_name(kind)
-    result = @ccall libmeos.sptreekind_name(kind::SPTreeKind)::Ptr{Cchar}
+    answer = @ccall libmeos.sptreekind_name(kind::SPTreeKind)::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -1029,12 +1204,14 @@ end
 
 Return the kind of an in-memory space-partitioning index corresponding to its name
 
+Answers `SPTreeKind`.
+
 C: `SPTreeKind sptreekind_from_string(const char *str)`
 """
 function sptreekind_from_string(str)
-    result = @ccall libmeos.sptreekind_from_string(str::Cstring)::SPTreeKind
+    answer = @ccall libmeos.sptreekind_from_string(str::Cstring)::SPTreeKind
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1042,12 +1219,15 @@ end
 
 Create an in-memory space-partitioning index for integer spans
 
+Answers `Owned{SPTree}`, or `nothing` for no answer.
+
 C: `SPTree *sptree_create_intspan(SPTreeKind kind)`
 """
 function sptree_create_intspan(kind)
-    result = @ccall libmeos.sptree_create_intspan(kind::SPTreeKind)::Ptr{SPTree}
+    answer = @ccall libmeos.sptree_create_intspan(kind::SPTreeKind)::Ptr{SPTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_free))
 end
 
 """
@@ -1055,12 +1235,15 @@ end
 
 Create an in-memory space-partitioning index for big integer spans
 
+Answers `Owned{SPTree}`, or `nothing` for no answer.
+
 C: `SPTree *sptree_create_bigintspan(SPTreeKind kind)`
 """
 function sptree_create_bigintspan(kind)
-    result = @ccall libmeos.sptree_create_bigintspan(kind::SPTreeKind)::Ptr{SPTree}
+    answer = @ccall libmeos.sptree_create_bigintspan(kind::SPTreeKind)::Ptr{SPTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_free))
 end
 
 """
@@ -1068,12 +1251,15 @@ end
 
 Create an in-memory space-partitioning index for float spans
 
+Answers `Owned{SPTree}`, or `nothing` for no answer.
+
 C: `SPTree *sptree_create_floatspan(SPTreeKind kind)`
 """
 function sptree_create_floatspan(kind)
-    result = @ccall libmeos.sptree_create_floatspan(kind::SPTreeKind)::Ptr{SPTree}
+    answer = @ccall libmeos.sptree_create_floatspan(kind::SPTreeKind)::Ptr{SPTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_free))
 end
 
 """
@@ -1081,12 +1267,15 @@ end
 
 Create an in-memory space-partitioning index for date spans
 
+Answers `Owned{SPTree}`, or `nothing` for no answer.
+
 C: `SPTree *sptree_create_datespan(SPTreeKind kind)`
 """
 function sptree_create_datespan(kind)
-    result = @ccall libmeos.sptree_create_datespan(kind::SPTreeKind)::Ptr{SPTree}
+    answer = @ccall libmeos.sptree_create_datespan(kind::SPTreeKind)::Ptr{SPTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_free))
 end
 
 """
@@ -1094,12 +1283,15 @@ end
 
 Create an in-memory space-partitioning index for timestamptz spans
 
+Answers `Owned{SPTree}`, or `nothing` for no answer.
+
 C: `SPTree *sptree_create_tstzspan(SPTreeKind kind)`
 """
 function sptree_create_tstzspan(kind)
-    result = @ccall libmeos.sptree_create_tstzspan(kind::SPTreeKind)::Ptr{SPTree}
+    answer = @ccall libmeos.sptree_create_tstzspan(kind::SPTreeKind)::Ptr{SPTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_free))
 end
 
 """
@@ -1107,12 +1299,15 @@ end
 
 Create an in-memory space-partitioning index for temporal boxes
 
+Answers `Owned{SPTree}`, or `nothing` for no answer.
+
 C: `SPTree *sptree_create_tbox(SPTreeKind kind)`
 """
 function sptree_create_tbox(kind)
-    result = @ccall libmeos.sptree_create_tbox(kind::SPTreeKind)::Ptr{SPTree}
+    answer = @ccall libmeos.sptree_create_tbox(kind::SPTreeKind)::Ptr{SPTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_free))
 end
 
 """
@@ -1120,12 +1315,15 @@ end
 
 Create an in-memory space-partitioning index for spatiotemporal boxes
 
+Answers `Owned{SPTree}`, or `nothing` for no answer.
+
 C: `SPTree *sptree_create_stbox(SPTreeKind kind)`
 """
 function sptree_create_stbox(kind)
-    result = @ccall libmeos.sptree_create_stbox(kind::SPTreeKind)::Ptr{SPTree}
+    answer = @ccall libmeos.sptree_create_stbox(kind::SPTreeKind)::Ptr{SPTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_free))
 end
 
 """
@@ -1136,9 +1334,10 @@ Free an in-memory space-partitioning index
 C: `void sptree_free(SPTree *sptree)`
 """
 function sptree_free(sptree)
-    result = @ccall libmeos.sptree_free(sptree::Ptr{SPTree})::Cvoid
+    answer = @ccall libmeos.sptree_free(sptree::Ptr{SPTree})::Cvoid
+    give(sptree)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1146,12 +1345,14 @@ end
 
 Return the number of entries an SPTree holds
 
+Answers `Cint`.
+
 C: `int sptree_num_entries(const SPTree *sptree)`
 """
 function sptree_num_entries(sptree)
-    result = @ccall libmeos.sptree_num_entries(sptree::Ptr{SPTree})::Cint
+    answer = @ccall libmeos.sptree_num_entries(sptree::Ptr{SPTree})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1159,12 +1360,14 @@ end
 
 Return the number of bytes an SPTree holds
 
+Answers `Int64`.
+
 C: `int64 sptree_mem_size(const SPTree *sptree)`
 """
 function sptree_mem_size(sptree)
-    result = @ccall libmeos.sptree_mem_size(sptree::Ptr{SPTree})::Int64
+    answer = @ccall libmeos.sptree_mem_size(sptree::Ptr{SPTree})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1172,12 +1375,14 @@ end
 
 Return the number of levels an SPTree holds
 
+Answers `Cint`.
+
 C: `int sptree_height(const SPTree *sptree)`
 """
 function sptree_height(sptree)
-    result = @ccall libmeos.sptree_height(sptree::Ptr{SPTree})::Cint
+    answer = @ccall libmeos.sptree_height(sptree::Ptr{SPTree})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1185,12 +1390,14 @@ end
 
 Insert a temporal value into an in-memory space-partitioning index
 
+Answers `Bool`.
+
 C: `bool sptree_insert_temporal(SPTree *sptree, const Temporal *temp, int64 id)`
 """
 function sptree_insert_temporal(sptree, temp, id)
-    result = @ccall libmeos.sptree_insert_temporal(sptree::Ptr{SPTree}, temp::Ptr{Temporal}, id::Int64)::Bool
+    answer = @ccall libmeos.sptree_insert_temporal(sptree::Ptr{SPTree}, temp::Ptr{Temporal}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1198,12 +1405,14 @@ end
 
 Insert a temporal value into an in-memory space-partitioning index as several tight per-segment bounding boxes sharing the same id (multi-entry)
 
+Answers `Bool`.
+
 C: `bool sptree_insert_temporal_split(SPTree *sptree, const Temporal *temp, int64 id, int maxboxes)`
 """
 function sptree_insert_temporal_split(sptree, temp, id, maxboxes)
-    result = @ccall libmeos.sptree_insert_temporal_split(sptree::Ptr{SPTree}, temp::Ptr{Temporal}, id::Int64, maxboxes::Cint)::Bool
+    answer = @ccall libmeos.sptree_insert_temporal_split(sptree::Ptr{SPTree}, temp::Ptr{Temporal}, id::Int64, maxboxes::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1211,12 +1420,14 @@ end
 
 Join two in-memory space-partitioning indexes, collecting the ids of every qualifying pair into a MeosArray
 
+Answers `Cint`.
+
 C: `int sptree_join(const SPTree *sptree1, const SPTree *sptree2, IndexSearchOp op, MeosArray *result)`
 """
 function sptree_join(sptree1, sptree2, op, result)
-    result = @ccall libmeos.sptree_join(sptree1::Ptr{SPTree}, sptree2::Ptr{SPTree}, op::IndexSearchOp, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.sptree_join(sptree1::Ptr{SPTree}, sptree2::Ptr{SPTree}, op::IndexSearchOp, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1224,12 +1435,14 @@ end
 
 Search an in-memory space-partitioning index using a temporal value's bounding box, collecting matching ids into a MeosArray
 
+Answers `Cint`.
+
 C: `int sptree_search_temporal(const SPTree *sptree, IndexSearchOp op, const Temporal *temp, MeosArray *result)`
 """
 function sptree_search_temporal(sptree, op, temp, result)
-    result = @ccall libmeos.sptree_search_temporal(sptree::Ptr{SPTree}, op::IndexSearchOp, temp::Ptr{Temporal}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.sptree_search_temporal(sptree::Ptr{SPTree}, op::IndexSearchOp, temp::Ptr{Temporal}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1237,25 +1450,32 @@ end
 
 Search an in-memory space-partitioning index using a temporal value, returning each matching id exactly once
 
+Answers `Cint`.
+
 C: `int sptree_search_temporal_dedup(const SPTree *sptree, IndexSearchOp op, const Temporal *temp, int maxboxes, MeosArray *result)`
 """
 function sptree_search_temporal_dedup(sptree, op, temp, maxboxes, result)
-    result = @ccall libmeos.sptree_search_temporal_dedup(sptree::Ptr{SPTree}, op::IndexSearchOp, temp::Ptr{Temporal}, maxboxes::Cint, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.sptree_search_temporal_dedup(sptree::Ptr{SPTree}, op::IndexSearchOp, temp::Ptr{Temporal}, maxboxes::Cint, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
-    sptree_nn_cursor_next(cursor, id_out, dist_out)
+    sptree_nn_cursor_next(cursor)
 
 Advance a nearest-neighbour cursor to the next closest id
 
+Answers `(Int64, Cdouble)`, or `nothing` for no answer.
+
 C: `bool sptree_nn_cursor_next(SPNNCursor *cursor, int64 *id_out, double *dist_out)`
 """
-function sptree_nn_cursor_next(cursor, id_out, dist_out)
-    result = @ccall libmeos.sptree_nn_cursor_next(cursor::Ptr{SPNNCursor}, id_out::Ptr{Int64}, dist_out::Ptr{Cdouble})::Bool
+function sptree_nn_cursor_next(cursor)
+    id_out = Ref{Int64}(0)
+    dist_out = Ref{Cdouble}(0)
+    answer = @ccall libmeos.sptree_nn_cursor_next(cursor::Ptr{SPNNCursor}, id_out::Ptr{Int64}, dist_out::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return (id_out[], dist_out[])
 end
 
 """
@@ -1266,9 +1486,10 @@ Close a nearest-neighbour cursor and free its resources
 C: `void sptree_nn_cursor_close(SPNNCursor *cursor)`
 """
 function sptree_nn_cursor_close(cursor)
-    result = @ccall libmeos.sptree_nn_cursor_close(cursor::Ptr{SPNNCursor})::Cvoid
+    answer = @ccall libmeos.sptree_nn_cursor_close(something(cursor, C_NULL)::Ptr{SPNNCursor})::Cvoid
+    give(cursor)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1276,25 +1497,30 @@ end
 
 Insert a span into a space-partitioning index
 
+Answers `Bool`.
+
 C: `bool sptree_insert_span(SPTree *sptree, const Span *bbox, int64 id)`
 """
 function sptree_insert_span(sptree, bbox, id)
-    result = @ccall libmeos.sptree_insert_span(sptree::Ptr{SPTree}, bbox::Ptr{Span}, id::Int64)::Bool
+    answer = @ccall libmeos.sptree_insert_span(sptree::Ptr{SPTree}, bbox::Ptr{Span}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    sptree_load_span(sptree, boxes, ids, count)
+    sptree_load_span(sptree, boxes, ids)
 
 Build a space-partitioning index from all of its spans at once
 
+Answers `Bool`.
+
 C: `bool sptree_load_span(SPTree *sptree, const Span *boxes, const int64 *ids, int count)`
 """
-function sptree_load_span(sptree, boxes, ids, count)
-    result = @ccall libmeos.sptree_load_span(sptree::Ptr{SPTree}, boxes::Ptr{Span}, ids::Ptr{Int64}, count::Cint)::Bool
+function sptree_load_span(sptree, boxes, ids)
+    same_length(ids, boxes)
+    answer = @ccall libmeos.sptree_load_span(sptree::Ptr{SPTree}, elements(Span, boxes)::Ptr{Span}, elements(Int64, ids)::Ptr{Int64}, count_of(ids)::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1302,12 +1528,14 @@ end
 
 Search a space-partitioning index with a span, collecting the identifiers of the matching boxes into a MeosArray
 
+Answers `Cint`.
+
 C: `int sptree_search_span(const SPTree *sptree, IndexSearchOp op, const Span *query, MeosArray *result)`
 """
 function sptree_search_span(sptree, op, query, result)
-    result = @ccall libmeos.sptree_search_span(sptree::Ptr{SPTree}, op::IndexSearchOp, query::Ptr{Span}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.sptree_search_span(sptree::Ptr{SPTree}, op::IndexSearchOp, query::Ptr{Span}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1315,12 +1543,15 @@ end
 
 Open a nearest-neighbour scan of a space-partitioning index from a span
 
+Answers `Owned{SPNNCursor}`, or `nothing` for no answer.
+
 C: `SPNNCursor *sptree_nn_cursor_open_span(const SPTree *sptree, const Span *query)`
 """
 function sptree_nn_cursor_open_span(sptree, query)
-    result = @ccall libmeos.sptree_nn_cursor_open_span(sptree::Ptr{SPTree}, query::Ptr{Span})::Ptr{SPNNCursor}
+    answer = @ccall libmeos.sptree_nn_cursor_open_span(sptree::Ptr{SPTree}, query::Ptr{Span})::Ptr{SPNNCursor}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_nn_cursor_close), (sptree,))
 end
 
 """
@@ -1328,25 +1559,30 @@ end
 
 Insert a temporal box into a space-partitioning index
 
+Answers `Bool`.
+
 C: `bool sptree_insert_tbox(SPTree *sptree, const TBox *bbox, int64 id)`
 """
 function sptree_insert_tbox(sptree, bbox, id)
-    result = @ccall libmeos.sptree_insert_tbox(sptree::Ptr{SPTree}, bbox::Ptr{TBox}, id::Int64)::Bool
+    answer = @ccall libmeos.sptree_insert_tbox(sptree::Ptr{SPTree}, bbox::Ptr{TBox}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    sptree_load_tbox(sptree, boxes, ids, count)
+    sptree_load_tbox(sptree, boxes, ids)
 
 Build a space-partitioning index from all of its temporal boxes at once
 
+Answers `Bool`.
+
 C: `bool sptree_load_tbox(SPTree *sptree, const TBox *boxes, const int64 *ids, int count)`
 """
-function sptree_load_tbox(sptree, boxes, ids, count)
-    result = @ccall libmeos.sptree_load_tbox(sptree::Ptr{SPTree}, boxes::Ptr{TBox}, ids::Ptr{Int64}, count::Cint)::Bool
+function sptree_load_tbox(sptree, boxes, ids)
+    same_length(ids, boxes)
+    answer = @ccall libmeos.sptree_load_tbox(sptree::Ptr{SPTree}, elements(TBox, boxes)::Ptr{TBox}, elements(Int64, ids)::Ptr{Int64}, count_of(ids)::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1354,12 +1590,14 @@ end
 
 Search a space-partitioning index with a temporal box, collecting the identifiers of the matching boxes into a MeosArray
 
+Answers `Cint`.
+
 C: `int sptree_search_tbox(const SPTree *sptree, IndexSearchOp op, const TBox *query, MeosArray *result)`
 """
 function sptree_search_tbox(sptree, op, query, result)
-    result = @ccall libmeos.sptree_search_tbox(sptree::Ptr{SPTree}, op::IndexSearchOp, query::Ptr{TBox}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.sptree_search_tbox(sptree::Ptr{SPTree}, op::IndexSearchOp, query::Ptr{TBox}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1367,12 +1605,15 @@ end
 
 Open a nearest-neighbour scan of a space-partitioning index from a temporal box
 
+Answers `Owned{SPNNCursor}`, or `nothing` for no answer.
+
 C: `SPNNCursor *sptree_nn_cursor_open_tbox(const SPTree *sptree, const TBox *query)`
 """
 function sptree_nn_cursor_open_tbox(sptree, query)
-    result = @ccall libmeos.sptree_nn_cursor_open_tbox(sptree::Ptr{SPTree}, query::Ptr{TBox})::Ptr{SPNNCursor}
+    answer = @ccall libmeos.sptree_nn_cursor_open_tbox(sptree::Ptr{SPTree}, query::Ptr{TBox})::Ptr{SPNNCursor}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_nn_cursor_close), (sptree,))
 end
 
 """
@@ -1380,25 +1621,30 @@ end
 
 Insert a spatiotemporal box into a space-partitioning index
 
+Answers `Bool`.
+
 C: `bool sptree_insert_stbox(SPTree *sptree, const STBox *bbox, int64 id)`
 """
 function sptree_insert_stbox(sptree, bbox, id)
-    result = @ccall libmeos.sptree_insert_stbox(sptree::Ptr{SPTree}, bbox::Ptr{STBox}, id::Int64)::Bool
+    answer = @ccall libmeos.sptree_insert_stbox(sptree::Ptr{SPTree}, bbox::Ptr{STBox}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    sptree_load_stbox(sptree, boxes, ids, count)
+    sptree_load_stbox(sptree, boxes, ids)
 
 Build a space-partitioning index from all of its spatiotemporal boxes at once
 
+Answers `Bool`.
+
 C: `bool sptree_load_stbox(SPTree *sptree, const STBox *boxes, const int64 *ids, int count)`
 """
-function sptree_load_stbox(sptree, boxes, ids, count)
-    result = @ccall libmeos.sptree_load_stbox(sptree::Ptr{SPTree}, boxes::Ptr{STBox}, ids::Ptr{Int64}, count::Cint)::Bool
+function sptree_load_stbox(sptree, boxes, ids)
+    same_length(ids, boxes)
+    answer = @ccall libmeos.sptree_load_stbox(sptree::Ptr{SPTree}, elements(STBox, boxes)::Ptr{STBox}, elements(Int64, ids)::Ptr{Int64}, count_of(ids)::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1406,12 +1652,14 @@ end
 
 Search a space-partitioning index with a spatiotemporal box, collecting the identifiers of the matching boxes into a MeosArray
 
+Answers `Cint`.
+
 C: `int sptree_search_stbox(const SPTree *sptree, IndexSearchOp op, const STBox *query, MeosArray *result)`
 """
 function sptree_search_stbox(sptree, op, query, result)
-    result = @ccall libmeos.sptree_search_stbox(sptree::Ptr{SPTree}, op::IndexSearchOp, query::Ptr{STBox}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.sptree_search_stbox(sptree::Ptr{SPTree}, op::IndexSearchOp, query::Ptr{STBox}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1419,12 +1667,15 @@ end
 
 Open a nearest-neighbour scan of a space-partitioning index from a spatiotemporal box
 
+Answers `Owned{SPNNCursor}`, or `nothing` for no answer.
+
 C: `SPNNCursor *sptree_nn_cursor_open_stbox(const SPTree *sptree, const STBox *query)`
 """
 function sptree_nn_cursor_open_stbox(sptree, query)
-    result = @ccall libmeos.sptree_nn_cursor_open_stbox(sptree::Ptr{SPTree}, query::Ptr{STBox})::Ptr{SPNNCursor}
+    answer = @ccall libmeos.sptree_nn_cursor_open_stbox(sptree::Ptr{SPTree}, query::Ptr{STBox})::Ptr{SPNNCursor}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_nn_cursor_close), (sptree,))
 end
 
 """
@@ -1435,9 +1686,9 @@ Initialize timezone cache
 C: `void meos_initialize_timezone(const char *name)`
 """
 function meos_initialize_timezone(name)
-    result = @ccall libmeos.meos_initialize_timezone(name::Cstring)::Cvoid
+    answer = @ccall libmeos.meos_initialize_timezone(something(name, C_NULL)::Cstring)::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1448,9 +1699,9 @@ Initialize default_locale with database locale settings.
 C: `void meos_initialize_collation(void)`
 """
 function meos_initialize_collation()
-    result = @ccall libmeos.meos_initialize_collation()::Cvoid
+    answer = @ccall libmeos.meos_initialize_collation()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1461,9 +1712,9 @@ Free the timezone cache
 C: `void meos_finalize_timezone(void)`
 """
 function meos_finalize_timezone()
-    result = @ccall libmeos.meos_finalize_timezone()::Cvoid
+    answer = @ccall libmeos.meos_finalize_timezone()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1474,9 +1725,9 @@ Free default_locale
 C: `void meos_finalize_collation(void)`
 """
 function meos_finalize_collation()
-    result = @ccall libmeos.meos_finalize_collation()::Cvoid
+    answer = @ccall libmeos.meos_finalize_collation()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1487,9 +1738,9 @@ Get the Proj cache entry from the global variable if one exists
 C: `void meos_finalize_projsrs(void)`
 """
 function meos_finalize_projsrs()
-    result = @ccall libmeos.meos_finalize_projsrs()::Cvoid
+    answer = @ccall libmeos.meos_finalize_projsrs()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1500,9 +1751,9 @@ Destroy the cache holding the edges of the geometries asked about
 C: `void meos_finalize_relate(void)`
 """
 function meos_finalize_relate()
-    result = @ccall libmeos.meos_finalize_relate()::Cvoid
+    answer = @ccall libmeos.meos_finalize_relate()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1513,9 +1764,9 @@ Structure to represent the position of a route in the ways CSV file
 C: `void meos_finalize_ways(void)`
 """
 function meos_finalize_ways()
-    result = @ccall libmeos.meos_finalize_ways()::Cvoid
+    answer = @ccall libmeos.meos_finalize_ways()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1523,12 +1774,14 @@ end
 
 Set the DateStyle
 
+Answers `Bool`.
+
 C: `bool meos_set_datestyle(const char *newval, void *extra)`
 """
 function meos_set_datestyle(newval, extra)
-    result = @ccall libmeos.meos_set_datestyle(newval::Cstring, extra::Ptr{Cvoid})::Bool
+    answer = @ccall libmeos.meos_set_datestyle(newval::Cstring, extra::Ptr{Cvoid})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1536,38 +1789,48 @@ end
 
 Set the IntervalStyle
 
+Answers `Bool`.
+
 C: `bool meos_set_intervalstyle(const char *newval, int extra)`
 """
 function meos_set_intervalstyle(newval, extra)
-    result = @ccall libmeos.meos_set_intervalstyle(newval::Cstring, extra::Cint)::Bool
+    answer = @ccall libmeos.meos_set_intervalstyle(newval::Cstring, extra::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    meos_get_datestyle(size_out)
+    meos_get_datestyle()
 
 Get the DateStyle
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *meos_get_datestyle(size_t *size_out)`
 """
-function meos_get_datestyle(size_out)
-    result = @ccall libmeos.meos_get_datestyle(size_out::Ptr{Csize_t})::Ptr{Cchar}
+function meos_get_datestyle()
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.meos_get_datestyle(size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    meos_get_intervalstyle(size_out)
+    meos_get_intervalstyle()
 
 Get the IntervalStyle
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *meos_get_intervalstyle(size_t *size_out)`
 """
-function meos_get_intervalstyle(size_out)
-    result = @ccall libmeos.meos_get_intervalstyle(size_out::Ptr{Csize_t})::Ptr{Cchar}
+function meos_get_intervalstyle()
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.meos_get_intervalstyle(size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -1578,9 +1841,9 @@ Cache of the PROJ transformations of MEOS, kept per thread, the systems read fro
 C: `void meos_set_spatial_ref_sys_csv(const char *path)`
 """
 function meos_set_spatial_ref_sys_csv(path)
-    result = @ccall libmeos.meos_set_spatial_ref_sys_csv(path::Cstring)::Cvoid
+    answer = @ccall libmeos.meos_set_spatial_ref_sys_csv(path::Cstring)::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1591,9 +1854,9 @@ Implementation of a cache storing the route records read from a ways CSV file
 C: `void meos_set_ways_csv(const char *path)`
 """
 function meos_set_ways_csv(path)
-    result = @ccall libmeos.meos_set_ways_csv(path::Cstring)::Cvoid
+    answer = @ccall libmeos.meos_set_ways_csv(path::Cstring)::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1604,9 +1867,9 @@ Initialize MEOS library
 C: `void meos_initialize(void)`
 """
 function meos_initialize()
-    result = @ccall libmeos.meos_initialize()::Cvoid
+    answer = @ccall libmeos.meos_initialize()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -1617,35 +1880,43 @@ Free the timezone cache
 C: `void meos_finalize(void)`
 """
 function meos_finalize()
-    result = @ccall libmeos.meos_finalize()::Cvoid
+    answer = @ccall libmeos.meos_finalize()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
-    meos_version(size_out)
+    meos_version()
 
 Return the version of the MEOS library
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *meos_version(size_t *size_out)`
 """
-function meos_version(size_out)
-    result = @ccall libmeos.meos_version(size_out::Ptr{Csize_t})::Ptr{Cchar}
+function meos_version()
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.meos_version(size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    meos_full_version(size_out)
+    meos_full_version()
 
 Return the versions of the MEOS library and its dependencies
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *meos_full_version(size_t *size_out)`
 """
-function meos_full_version(size_out)
-    result = @ccall libmeos.meos_full_version(size_out::Ptr{Csize_t})::Ptr{Cchar}
+function meos_full_version()
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.meos_full_version(size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -1653,12 +1924,15 @@ end
 
 Return a set from its Well-Known Text (WKT) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *bigintset_in(const char *str)`
 """
 function bigintset_in(str)
-    result = @ccall libmeos.bigintset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.bigintset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1666,12 +1940,15 @@ end
 
 Return a big integer span with its bounds expanded/decreased by a value
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_expand(const Span *s, int64 value)`
 """
 function bigintspan_expand(s, value)
-    result = @ccall libmeos.bigintspan_expand(s::Ptr{Span}, value::Int64)::Ptr{Span}
+    answer = @ccall libmeos.bigintspan_expand(s::Ptr{Span}, value::Int64)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1679,12 +1956,15 @@ end
 
 Return an integer span from its Well-Known Text (WKT) representation
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_in(const char *str)`
 """
 function bigintspan_in(str)
-    result = @ccall libmeos.bigintspan_in(str::Cstring)::Ptr{Span}
+    answer = @ccall libmeos.bigintspan_in(str::Cstring)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1692,12 +1972,15 @@ end
 
 Return a big integer span from its Well-Known Text (WKT) representation
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *bigintspanset_in(const char *str)`
 """
 function bigintspanset_in(str)
-    result = @ccall libmeos.bigintspanset_in(str::Cstring)::Ptr{SpanSet}
+    answer = @ccall libmeos.bigintspanset_in(str::Cstring)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1705,12 +1988,15 @@ end
 
 Return a set from its Well-Known Text (WKT) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *dateset_in(const char *str)`
 """
 function dateset_in(str)
-    result = @ccall libmeos.dateset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.dateset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1718,12 +2004,15 @@ end
 
 Return a date span from its Well-Known Text (WKT) representation
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *datespan_in(const char *str)`
 """
 function datespan_in(str)
-    result = @ccall libmeos.datespan_in(str::Cstring)::Ptr{Span}
+    answer = @ccall libmeos.datespan_in(str::Cstring)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1731,12 +2020,15 @@ end
 
 Return a date set from its Well-Known Text (WKT) representation
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *datespanset_in(const char *str)`
 """
 function datespanset_in(str)
-    result = @ccall libmeos.datespanset_in(str::Cstring)::Ptr{SpanSet}
+    answer = @ccall libmeos.datespanset_in(str::Cstring)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1744,12 +2036,15 @@ end
 
 Return a set from its Well-Known Text (WKT) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_in(const char *str)`
 """
 function floatset_in(str)
-    result = @ccall libmeos.floatset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.floatset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1757,12 +2052,15 @@ end
 
 Return a float span with its bounds expanded/decreased by a value
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_expand(const Span *s, double value)`
 """
 function floatspan_expand(s, value)
-    result = @ccall libmeos.floatspan_expand(s::Ptr{Span}, value::Cdouble)::Ptr{Span}
+    answer = @ccall libmeos.floatspan_expand(s::Ptr{Span}, value::Cdouble)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1770,12 +2068,15 @@ end
 
 Return a float span from its Well-Known Text (WKT) representation
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_in(const char *str)`
 """
 function floatspan_in(str)
-    result = @ccall libmeos.floatspan_in(str::Cstring)::Ptr{Span}
+    answer = @ccall libmeos.floatspan_in(str::Cstring)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1783,12 +2084,15 @@ end
 
 Return a float span from its Well-Known Text (WKT) representation
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_in(const char *str)`
 """
 function floatspanset_in(str)
-    result = @ccall libmeos.floatspanset_in(str::Cstring)::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_in(str::Cstring)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1796,12 +2100,15 @@ end
 
 Return a set from its Well-Known Text (WKT) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intset_in(const char *str)`
 """
 function intset_in(str)
-    result = @ccall libmeos.intset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.intset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1809,12 +2116,15 @@ end
 
 Return an integer span with its bounds expanded/decreased by a value
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_expand(const Span *s, int32 value)`
 """
 function intspan_expand(s, value)
-    result = @ccall libmeos.intspan_expand(s::Ptr{Span}, value::Int32)::Ptr{Span}
+    answer = @ccall libmeos.intspan_expand(s::Ptr{Span}, value::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1822,12 +2132,15 @@ end
 
 Return an integer span from its Well-Known Text (WKT) representation
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_in(const char *str)`
 """
 function intspan_in(str)
-    result = @ccall libmeos.intspan_in(str::Cstring)::Ptr{Span}
+    answer = @ccall libmeos.intspan_in(str::Cstring)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1835,38 +2148,49 @@ end
 
 Return an integer span from its Well-Known Text (WKT) representation
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intspanset_in(const char *str)`
 """
 function intspanset_in(str)
-    result = @ccall libmeos.intspanset_in(str::Cstring)::Ptr{SpanSet}
+    answer = @ccall libmeos.intspanset_in(str::Cstring)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    set_as_hexwkb(s, variant, size_out)
+    set_as_hexwkb(s, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a set
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *set_as_hexwkb(const Set *s, uint8 variant, size_t *size_out)`
 """
-function set_as_hexwkb(s, variant, size_out)
-    result = @ccall libmeos.set_as_hexwkb(s::Ptr{Set}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function set_as_hexwkb(s, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.set_as_hexwkb(s::Ptr{Set}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    set_as_wkb(s, variant, size_out)
+    set_as_wkb(s, variant)
 
 Return the Well-Known Binary (WKB) representation of a set
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *set_as_wkb(const Set *s, uint8 variant, size_t *size_out)`
 """
-function set_as_wkb(s, variant, size_out)
-    result = @ccall libmeos.set_as_wkb(s::Ptr{Set}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function set_as_wkb(s, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.set_as_wkb(s::Ptr{Set}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -1874,64 +2198,82 @@ end
 
 Return a set from its ASCII hex-encoded Well-Known Binary (WKB) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *set_from_hexwkb(const char *hexwkb)`
 """
 function set_from_hexwkb(hexwkb)
-    result = @ccall libmeos.set_from_hexwkb(hexwkb::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.set_from_hexwkb(hexwkb::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    set_from_wkb(wkb, size)
+    set_from_wkb(wkb)
 
 Return a set from its Well-Known Binary (WKB) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *set_from_wkb(const uint8 *wkb, size_t size)`
 """
-function set_from_wkb(wkb, size)
-    result = @ccall libmeos.set_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{Set}
+function set_from_wkb(wkb)
+    answer = @ccall libmeos.set_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    set_out(s, maxdd, size_out)
+    set_out(s, maxdd)
 
 Return the Well-Known Text (WKT) representation of a set, the output of every set type, as #set_as_wkb writes its Well-Known Binary
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *set_out(const Set *s, int maxdd, size_t *size_out)`
 """
-function set_out(s, maxdd, size_out)
-    result = @ccall libmeos.set_out(s::Ptr{Set}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function set_out(s, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.set_out(s::Ptr{Set}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    span_as_hexwkb(s, variant, size_out)
+    span_as_hexwkb(s, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *span_as_hexwkb(const Span *s, uint8 variant, size_t *size_out)`
 """
-function span_as_hexwkb(s, variant, size_out)
-    result = @ccall libmeos.span_as_hexwkb(s::Ptr{Span}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function span_as_hexwkb(s, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.span_as_hexwkb(s::Ptr{Span}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    span_as_wkb(s, variant, size_out)
+    span_as_wkb(s, variant)
 
 Return the Well-Known Binary (WKB) representation of a span
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *span_as_wkb(const Span *s, uint8 variant, size_t *size_out)`
 """
-function span_as_wkb(s, variant, size_out)
-    result = @ccall libmeos.span_as_wkb(s::Ptr{Span}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function span_as_wkb(s, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.span_as_wkb(s::Ptr{Span}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -1939,64 +2281,82 @@ end
 
 Return a span from its ASCII hex-encoded Well-Known Binary (WKB) representation
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *span_from_hexwkb(const char *hexwkb)`
 """
 function span_from_hexwkb(hexwkb)
-    result = @ccall libmeos.span_from_hexwkb(hexwkb::Cstring)::Ptr{Span}
+    answer = @ccall libmeos.span_from_hexwkb(hexwkb::Cstring)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    span_from_wkb(wkb, size)
+    span_from_wkb(wkb)
 
 Return a span from its Well-Known Binary (WKB) representation
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *span_from_wkb(const uint8 *wkb, size_t size)`
 """
-function span_from_wkb(wkb, size)
-    result = @ccall libmeos.span_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{Span}
+function span_from_wkb(wkb)
+    answer = @ccall libmeos.span_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    span_out(s, maxdd, size_out)
+    span_out(s, maxdd)
 
 Return the Well-Known Text (WKT) representation of a span, the output of every span type, as #span_as_wkb writes its Well-Known Binary
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *span_out(const Span *s, int maxdd, size_t *size_out)`
 """
-function span_out(s, maxdd, size_out)
-    result = @ccall libmeos.span_out(s::Ptr{Span}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function span_out(s, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.span_out(s::Ptr{Span}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    spanset_as_hexwkb(ss, variant, size_out)
+    spanset_as_hexwkb(ss, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span set
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *spanset_as_hexwkb(const SpanSet *ss, uint8 variant, size_t *size_out)`
 """
-function spanset_as_hexwkb(ss, variant, size_out)
-    result = @ccall libmeos.spanset_as_hexwkb(ss::Ptr{SpanSet}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function spanset_as_hexwkb(ss, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.spanset_as_hexwkb(ss::Ptr{SpanSet}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    spanset_as_wkb(ss, variant, size_out)
+    spanset_as_wkb(ss, variant)
 
 Return the Well-Known Binary (WKB) representation of a span set
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *spanset_as_wkb(const SpanSet *ss, uint8 variant, size_t *size_out)`
 """
-function spanset_as_wkb(ss, variant, size_out)
-    result = @ccall libmeos.spanset_as_wkb(ss::Ptr{SpanSet}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function spanset_as_wkb(ss, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.spanset_as_wkb(ss::Ptr{SpanSet}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -2004,38 +2364,48 @@ end
 
 Return a span set from its ASCII hex-encoded Well-Known Binary (WKB) representation
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *spanset_from_hexwkb(const char *hexwkb)`
 """
 function spanset_from_hexwkb(hexwkb)
-    result = @ccall libmeos.spanset_from_hexwkb(hexwkb::Cstring)::Ptr{SpanSet}
+    answer = @ccall libmeos.spanset_from_hexwkb(hexwkb::Cstring)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    spanset_from_wkb(wkb, size)
+    spanset_from_wkb(wkb)
 
 Return a span set from its Well-Known Binary (WKB) representation
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *spanset_from_wkb(const uint8 *wkb, size_t size)`
 """
-function spanset_from_wkb(wkb, size)
-    result = @ccall libmeos.spanset_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{SpanSet}
+function spanset_from_wkb(wkb)
+    answer = @ccall libmeos.spanset_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    spanset_out(ss, maxdd, size_out)
+    spanset_out(ss, maxdd)
 
 Return the Well-Known Text (WKT) representation of a span set, the output of every span set type, as #spanset_as_wkb writes its Well-Known Binary
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *spanset_out(const SpanSet *ss, int maxdd, size_t *size_out)`
 """
-function spanset_out(ss, maxdd, size_out)
-    result = @ccall libmeos.spanset_out(ss::Ptr{SpanSet}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function spanset_out(ss, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.spanset_out(ss::Ptr{SpanSet}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -2043,12 +2413,15 @@ end
 
 Return a set from its Well-Known Text (WKT) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *textset_in(const char *str)`
 """
 function textset_in(str)
-    result = @ccall libmeos.textset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.textset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2056,12 +2429,15 @@ end
 
 Return a set from its Well-Known Text (WKT) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *tstzset_in(const char *str)`
 """
 function tstzset_in(str)
-    result = @ccall libmeos.tstzset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.tstzset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2069,12 +2445,15 @@ end
 
 Return a timestamptz span from its Well-Known Text (WKT) representation
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_in(const char *str)`
 """
 function tstzspan_in(str)
-    result = @ccall libmeos.tstzspan_in(str::Cstring)::Ptr{Span}
+    answer = @ccall libmeos.tstzspan_in(str::Cstring)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2082,25 +2461,31 @@ end
 
 Return a timestamptz set from its Well-Known Text (WKT) representation
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *tstzspanset_in(const char *str)`
 """
 function tstzspanset_in(str)
-    result = @ccall libmeos.tstzspanset_in(str::Cstring)::Ptr{SpanSet}
+    answer = @ccall libmeos.tstzspanset_in(str::Cstring)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    bigintset_make(values, count)
+    bigintset_make(values)
 
 Return a big integer set from an array of values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *bigintset_make(const int64 *values, int count)`
 """
-function bigintset_make(values, count)
-    result = @ccall libmeos.bigintset_make(values::Ptr{Int64}, count::Cint)::Ptr{Set}
+function bigintset_make(values)
+    answer = @ccall libmeos.bigintset_make(elements(Int64, values)::Ptr{Int64}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2108,25 +2493,31 @@ end
 
 Return a big integer span from the bounds
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_make(int64 lower, int64 upper, bool lower_inc, bool upper_inc)`
 """
 function bigintspan_make(lower, upper, lower_inc, upper_inc)
-    result = @ccall libmeos.bigintspan_make(lower::Int64, upper::Int64, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
+    answer = @ccall libmeos.bigintspan_make(lower::Int64, upper::Int64, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    dateset_make(values, count)
+    dateset_make(values)
 
 Return a date set from an array of values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *dateset_make(const DateADT *values, int count)`
 """
-function dateset_make(values, count)
-    result = @ccall libmeos.dateset_make(values::Ptr{Int32}, count::Cint)::Ptr{Set}
+function dateset_make(values)
+    answer = @ccall libmeos.dateset_make(elements(Int32, values)::Ptr{Int32}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2134,25 +2525,31 @@ end
 
 Return a date span from the bounds
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *datespan_make(DateADT lower, DateADT upper, bool lower_inc, bool upper_inc)`
 """
 function datespan_make(lower, upper, lower_inc, upper_inc)
-    result = @ccall libmeos.datespan_make(lower::Int32, upper::Int32, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
+    answer = @ccall libmeos.datespan_make(lower::Int32, upper::Int32, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    floatset_make(values, count)
+    floatset_make(values)
 
 Return a float set from an array of values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_make(const double *values, int count)`
 """
-function floatset_make(values, count)
-    result = @ccall libmeos.floatset_make(values::Ptr{Cdouble}, count::Cint)::Ptr{Set}
+function floatset_make(values)
+    answer = @ccall libmeos.floatset_make(elements(Cdouble, values)::Ptr{Cdouble}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2160,25 +2557,31 @@ end
 
 Return a float span from the bounds
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_make(double lower, double upper, bool lower_inc, bool upper_inc)`
 """
 function floatspan_make(lower, upper, lower_inc, upper_inc)
-    result = @ccall libmeos.floatspan_make(lower::Cdouble, upper::Cdouble, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
+    answer = @ccall libmeos.floatspan_make(lower::Cdouble, upper::Cdouble, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    intset_make(values, count)
+    intset_make(values)
 
 Return an integer set from an array of values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intset_make(const int32 *values, int count)`
 """
-function intset_make(values, count)
-    result = @ccall libmeos.intset_make(values::Ptr{Int32}, count::Cint)::Ptr{Set}
+function intset_make(values)
+    answer = @ccall libmeos.intset_make(elements(Int32, values)::Ptr{Int32}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2186,12 +2589,15 @@ end
 
 Return an integer span from the bounds
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_make(int32 lower, int32 upper, bool lower_inc, bool upper_inc)`
 """
 function intspan_make(lower, upper, lower_inc, upper_inc)
-    result = @ccall libmeos.intspan_make(lower::Int32, upper::Int32, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
+    answer = @ccall libmeos.intspan_make(lower::Int32, upper::Int32, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2199,12 +2605,15 @@ end
 
 Return a copy of a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *set_copy(const Set *s)`
 """
 function set_copy(s)
-    result = @ccall libmeos.set_copy(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.set_copy(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2212,12 +2621,15 @@ end
 
 Return a copy of a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *span_copy(const Span *s)`
 """
 function span_copy(s)
-    result = @ccall libmeos.span_copy(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.span_copy(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2225,51 +2637,63 @@ end
 
 Return a copy of a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *spanset_copy(const SpanSet *ss)`
 """
 function spanset_copy(ss)
-    result = @ccall libmeos.spanset_copy(ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.spanset_copy(ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    spanset_make(spans, count)
+    spanset_make(spans)
 
 Return a span set from an array of disjoint spans
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *spanset_make(Span *spans, int count)`
 """
-function spanset_make(spans, count)
-    result = @ccall libmeos.spanset_make(spans::Ptr{Span}, count::Cint)::Ptr{SpanSet}
+function spanset_make(spans)
+    answer = @ccall libmeos.spanset_make(elements(Span, spans)::Ptr{Span}, count_of(spans)::Cint)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    textset_make(values, count)
+    textset_make(values)
 
 Return a text set from an array of values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *textset_make(text **values, int count)`
 """
-function textset_make(values, count)
-    result = @ccall libmeos.textset_make(values::Ptr{Ptr{varlena}}, count::Cint)::Ptr{Set}
+function textset_make(values)
+    answer = @ccall libmeos.textset_make(pointers(varlena, values)::Ptr{Ptr{varlena}}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tstzset_make(values, count)
+    tstzset_make(values)
 
 Return a timestamptz set from an array of values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *tstzset_make(const TimestampTz *values, int count)`
 """
-function tstzset_make(values, count)
-    result = @ccall libmeos.tstzset_make(values::Ptr{Int64}, count::Cint)::Ptr{Set}
+function tstzset_make(values)
+    answer = @ccall libmeos.tstzset_make(elements(Int64, values)::Ptr{Int64}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2277,12 +2701,15 @@ end
 
 Return a timestamptz span from the bounds
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_make(TimestampTz lower, TimestampTz upper, bool lower_inc, bool upper_inc)`
 """
 function tstzspan_make(lower, upper, lower_inc, upper_inc)
-    result = @ccall libmeos.tstzspan_make(lower::Int64, upper::Int64, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
+    answer = @ccall libmeos.tstzspan_make(lower::Int64, upper::Int64, lower_inc::Bool, upper_inc::Bool)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2290,12 +2717,15 @@ end
 
 Convert a big integer into a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *bigint_to_set(int64 i)`
 """
 function bigint_to_set(i)
-    result = @ccall libmeos.bigint_to_set(i::Int64)::Ptr{Set}
+    answer = @ccall libmeos.bigint_to_set(i::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2303,12 +2733,15 @@ end
 
 Convert a big integer into a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigint_to_span(int64 i)`
 """
 function bigint_to_span(i)
-    result = @ccall libmeos.bigint_to_span(i::Int64)::Ptr{Span}
+    answer = @ccall libmeos.bigint_to_span(i::Int64)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2316,12 +2749,15 @@ end
 
 Convert a big integer into a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *bigint_to_spanset(int64 i)`
 """
 function bigint_to_spanset(i)
-    result = @ccall libmeos.bigint_to_spanset(i::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.bigint_to_spanset(i::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2329,12 +2765,15 @@ end
 
 Convert a date into a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *date_to_set(DateADT d)`
 """
 function date_to_set(d)
-    result = @ccall libmeos.date_to_set(d::Int32)::Ptr{Set}
+    answer = @ccall libmeos.date_to_set(d::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2342,12 +2781,15 @@ end
 
 Convert a date into a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *date_to_span(DateADT d)`
 """
 function date_to_span(d)
-    result = @ccall libmeos.date_to_span(d::Int32)::Ptr{Span}
+    answer = @ccall libmeos.date_to_span(d::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2355,12 +2797,15 @@ end
 
 Convert a date into a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *date_to_spanset(DateADT d)`
 """
 function date_to_spanset(d)
-    result = @ccall libmeos.date_to_spanset(d::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.date_to_spanset(d::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2368,12 +2813,14 @@ end
 
 Return the days from the Unix epoch of a date
 
+Answers `Int32`.
+
 C: `int32 date_to_unix_days(DateADT d)`
 """
 function date_to_unix_days(d)
-    result = @ccall libmeos.date_to_unix_days(d::Int32)::Int32
+    answer = @ccall libmeos.date_to_unix_days(d::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2381,25 +2828,31 @@ end
 
 Return the origins of the days of a date set in a time zone
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *dateset_origins(const Set *s, const text *zone)`
 """
 function dateset_origins(s, zone)
-    result = @ccall libmeos.dateset_origins(s::Ptr{Set}, zone::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.dateset_origins(s::Ptr{Set}, zone::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    dateset_origins_interval(s, zone, local)
+    dateset_origins_interval(s, zone, var\"local\")
 
 Return the instants at which the clock of a time zone reads a local time on the days of a date set
+
+Answers `Owned{Set}`, or `nothing` for no answer.
 
 C: `Set *dateset_origins_interval(const Set *s, const text *zone, const Interval *local)`
 """
 function dateset_origins_interval(s, zone, var"local")
-    result = @ccall libmeos.dateset_origins_interval(s::Ptr{Set}, zone::Ptr{varlena}, var"local"::Ptr{Interval})::Ptr{Set}
+    answer = @ccall libmeos.dateset_origins_interval(s::Ptr{Set}, zone::Ptr{varlena}, var"local"::Ptr{Interval})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2407,12 +2860,15 @@ end
 
 Convert a date set into a timestamptz set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *dateset_to_tstzset(const Set *s)`
 """
 function dateset_to_tstzset(s)
-    result = @ccall libmeos.dateset_to_tstzset(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.dateset_to_tstzset(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2420,12 +2876,15 @@ end
 
 Convert a date span into a timestamptz span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *datespan_to_tstzspan(const Span *s)`
 """
 function datespan_to_tstzspan(s)
-    result = @ccall libmeos.datespan_to_tstzspan(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.datespan_to_tstzspan(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2433,12 +2892,15 @@ end
 
 Return the dates of a date span that fall on the given days of the week
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *datespan_weekdays(const Span *s, int weekdays)`
 """
 function datespan_weekdays(s, weekdays)
-    result = @ccall libmeos.datespan_weekdays(s::Ptr{Span}, weekdays::Cint)::Ptr{Set}
+    answer = @ccall libmeos.datespan_weekdays(s::Ptr{Span}, weekdays::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2446,12 +2908,15 @@ end
 
 Convert a date span set into a timestamptz span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *datespanset_to_tstzspanset(const SpanSet *ss)`
 """
 function datespanset_to_tstzspanset(ss)
-    result = @ccall libmeos.datespanset_to_tstzspanset(ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.datespanset_to_tstzspanset(ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2459,12 +2924,15 @@ end
 
 Convert a float into a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *float_to_set(double d)`
 """
 function float_to_set(d)
-    result = @ccall libmeos.float_to_set(d::Cdouble)::Ptr{Set}
+    answer = @ccall libmeos.float_to_set(d::Cdouble)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2472,12 +2940,15 @@ end
 
 Convert a float into a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *float_to_span(double d)`
 """
 function float_to_span(d)
-    result = @ccall libmeos.float_to_span(d::Cdouble)::Ptr{Span}
+    answer = @ccall libmeos.float_to_span(d::Cdouble)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2485,12 +2956,15 @@ end
 
 Convert a float into a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *float_to_spanset(double d)`
 """
 function float_to_spanset(d)
-    result = @ccall libmeos.float_to_spanset(d::Cdouble)::Ptr{SpanSet}
+    answer = @ccall libmeos.float_to_spanset(d::Cdouble)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2498,12 +2972,15 @@ end
 
 Convert a float set into an integer set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_to_intset(const Set *s)`
 """
 function floatset_to_intset(s)
-    result = @ccall libmeos.floatset_to_intset(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.floatset_to_intset(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2511,12 +2988,15 @@ end
 
 Convert a float span into an integer span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_to_intspan(const Span *s)`
 """
 function floatspan_to_intspan(s)
-    result = @ccall libmeos.floatspan_to_intspan(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.floatspan_to_intspan(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2524,12 +3004,15 @@ end
 
 Convert a float span into an integer span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_to_bigintspan(const Span *s)`
 """
 function floatspan_to_bigintspan(s)
-    result = @ccall libmeos.floatspan_to_bigintspan(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.floatspan_to_bigintspan(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2537,12 +3020,15 @@ end
 
 Convert a float span set into an integer span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_to_intspanset(const SpanSet *ss)`
 """
 function floatspanset_to_intspanset(ss)
-    result = @ccall libmeos.floatspanset_to_intspanset(ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_to_intspanset(ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2550,12 +3036,15 @@ end
 
 Convert an integer into a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *int_to_set(int32 i)`
 """
 function int_to_set(i)
-    result = @ccall libmeos.int_to_set(i::Int32)::Ptr{Set}
+    answer = @ccall libmeos.int_to_set(i::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2563,12 +3052,15 @@ end
 
 Convert an integer into a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *int_to_span(int32 i)`
 """
 function int_to_span(i)
-    result = @ccall libmeos.int_to_span(i::Int32)::Ptr{Span}
+    answer = @ccall libmeos.int_to_span(i::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2576,12 +3068,15 @@ end
 
 Convert an integer into a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *int_to_spanset(int32 i)`
 """
 function int_to_spanset(i)
-    result = @ccall libmeos.int_to_spanset(i::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.int_to_spanset(i::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2589,12 +3084,15 @@ end
 
 Convert an integer set into a float set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intset_to_floatset(const Set *s)`
 """
 function intset_to_floatset(s)
-    result = @ccall libmeos.intset_to_floatset(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intset_to_floatset(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2602,12 +3100,15 @@ end
 
 Convert an integer span into a float span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_to_floatspan(const Span *s)`
 """
 function intspan_to_floatspan(s)
-    result = @ccall libmeos.intspan_to_floatspan(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.intspan_to_floatspan(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2615,12 +3116,15 @@ end
 
 Convert an integer span into a float span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_to_bigintspan(const Span *s)`
 """
 function intspan_to_bigintspan(s)
-    result = @ccall libmeos.intspan_to_bigintspan(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.intspan_to_bigintspan(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2628,12 +3132,15 @@ end
 
 Convert a big integer span into an integer span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_to_intspan(const Span *s)`
 """
 function bigintspan_to_intspan(s)
-    result = @ccall libmeos.bigintspan_to_intspan(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.bigintspan_to_intspan(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2641,12 +3148,15 @@ end
 
 Convert a big integer span into a float span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_to_floatspan(const Span *s)`
 """
 function bigintspan_to_floatspan(s)
-    result = @ccall libmeos.bigintspan_to_floatspan(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.bigintspan_to_floatspan(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2654,12 +3164,15 @@ end
 
 Convert an integer span set into a float span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intspanset_to_floatspanset(const SpanSet *ss)`
 """
 function intspanset_to_floatspanset(ss)
-    result = @ccall libmeos.intspanset_to_floatspanset(ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.intspanset_to_floatspanset(ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2667,25 +3180,34 @@ end
 
 Return the interval of a number of months, days and microseconds
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_from_parts(int32 months, int32 days, int64 us)`
 """
 function interval_from_parts(months, days, us)
-    result = @ccall libmeos.interval_from_parts(months::Int32, days::Int32, us::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.interval_from_parts(months::Int32, days::Int32, us::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    interval_to_parts(interv, months, days, us)
+    interval_to_parts(interv)
 
 Return in the last three arguments the months, the days and the microseconds of an interval
 
+Answers `(Int32, Int32, Int64)`, or `nothing` for no answer.
+
 C: `bool interval_to_parts(const Interval *interv, int32 *months, int32 *days, int64 *us)`
 """
-function interval_to_parts(interv, months, days, us)
-    result = @ccall libmeos.interval_to_parts(interv::Ptr{Interval}, months::Ptr{Int32}, days::Ptr{Int32}, us::Ptr{Int64})::Bool
+function interval_to_parts(interv)
+    months = Ref{Int32}(0)
+    days = Ref{Int32}(0)
+    us = Ref{Int64}(0)
+    answer = @ccall libmeos.interval_to_parts(interv::Ptr{Interval}, months::Ptr{Int32}, days::Ptr{Int32}, us::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return (months[], days[], us[])
 end
 
 """
@@ -2693,12 +3215,15 @@ end
 
 Convert a set into a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *set_to_span(const Set *s)`
 """
 function set_to_span(s)
-    result = @ccall libmeos.set_to_span(s::Ptr{Set})::Ptr{Span}
+    answer = @ccall libmeos.set_to_span(s::Ptr{Set})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2706,12 +3231,15 @@ end
 
 Convert a set into a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *set_to_spanset(const Set *s)`
 """
 function set_to_spanset(s)
-    result = @ccall libmeos.set_to_spanset(s::Ptr{Set})::Ptr{SpanSet}
+    answer = @ccall libmeos.set_to_spanset(s::Ptr{Set})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2719,12 +3247,15 @@ end
 
 Convert a span into a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *span_to_spanset(const Span *s)`
 """
 function span_to_spanset(s)
-    result = @ccall libmeos.span_to_spanset(s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.span_to_spanset(s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2732,12 +3263,15 @@ end
 
 Convert a text into a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *text_to_set(const text *txt)`
 """
 function text_to_set(txt)
-    result = @ccall libmeos.text_to_set(txt::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.text_to_set(txt::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2745,12 +3279,14 @@ end
 
 Return the microseconds from the Unix epoch of a timestamp
 
+Answers `Int64`.
+
 C: `int64 timestamp_to_unix_us(Timestamp ts)`
 """
 function timestamp_to_unix_us(ts)
-    result = @ccall libmeos.timestamp_to_unix_us(ts::Int64)::Int64
+    answer = @ccall libmeos.timestamp_to_unix_us(ts::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2758,12 +3294,15 @@ end
 
 Convert a timestamptz into a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *timestamptz_to_set(TimestampTz t)`
 """
 function timestamptz_to_set(t)
-    result = @ccall libmeos.timestamptz_to_set(t::Int64)::Ptr{Set}
+    answer = @ccall libmeos.timestamptz_to_set(t::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2771,12 +3310,15 @@ end
 
 Convert a timestamptz into a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *timestamptz_to_span(TimestampTz t)`
 """
 function timestamptz_to_span(t)
-    result = @ccall libmeos.timestamptz_to_span(t::Int64)::Ptr{Span}
+    answer = @ccall libmeos.timestamptz_to_span(t::Int64)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2784,12 +3326,15 @@ end
 
 Convert a timestamptz into a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *timestamptz_to_spanset(TimestampTz t)`
 """
 function timestamptz_to_spanset(t)
-    result = @ccall libmeos.timestamptz_to_spanset(t::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.timestamptz_to_spanset(t::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2797,12 +3342,14 @@ end
 
 Return the milliseconds from the Unix epoch of a timestamptz
 
+Answers `Int64`.
+
 C: `int64 timestamptz_to_unix_ms(TimestampTz t)`
 """
 function timestamptz_to_unix_ms(t)
-    result = @ccall libmeos.timestamptz_to_unix_ms(t::Int64)::Int64
+    answer = @ccall libmeos.timestamptz_to_unix_ms(t::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2810,12 +3357,14 @@ end
 
 Return the microseconds from the Unix epoch of a timestamptz
 
+Answers `Int64`.
+
 C: `int64 timestamptz_to_unix_us(TimestampTz t)`
 """
 function timestamptz_to_unix_us(t)
-    result = @ccall libmeos.timestamptz_to_unix_us(t::Int64)::Int64
+    answer = @ccall libmeos.timestamptz_to_unix_us(t::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2823,12 +3372,15 @@ end
 
 Convert a timestamptz set into a date set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *tstzset_to_dateset(const Set *s)`
 """
 function tstzset_to_dateset(s)
-    result = @ccall libmeos.tstzset_to_dateset(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.tstzset_to_dateset(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2836,12 +3388,15 @@ end
 
 Convert a timestamptz span into a date span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_to_datespan(const Span *s)`
 """
 function tstzspan_to_datespan(s)
-    result = @ccall libmeos.tstzspan_to_datespan(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.tstzspan_to_datespan(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2849,12 +3404,15 @@ end
 
 Convert a timestamptz span set into a date span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *tstzspanset_to_datespanset(const SpanSet *ss)`
 """
 function tstzspanset_to_datespanset(ss)
-    result = @ccall libmeos.tstzspanset_to_datespanset(ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.tstzspanset_to_datespanset(ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2862,12 +3420,14 @@ end
 
 Return the date of a count of days from the Unix epoch
 
+Answers `Int32`.
+
 C: `DateADT unix_days_to_date(int32 days)`
 """
 function unix_days_to_date(days)
-    result = @ccall libmeos.unix_days_to_date(days::Int32)::Int32
+    answer = @ccall libmeos.unix_days_to_date(days::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2875,12 +3435,14 @@ end
 
 Return the timestamptz of a count of milliseconds from the Unix epoch
 
+Answers `Int64`.
+
 C: `TimestampTz unix_ms_to_timestamptz(int64 ms)`
 """
 function unix_ms_to_timestamptz(ms)
-    result = @ccall libmeos.unix_ms_to_timestamptz(ms::Int64)::Int64
+    answer = @ccall libmeos.unix_ms_to_timestamptz(ms::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2888,12 +3450,14 @@ end
 
 Return the timestamp of a count of microseconds from the Unix epoch
 
+Answers `Int64`.
+
 C: `Timestamp unix_us_to_timestamp(int64 us)`
 """
 function unix_us_to_timestamp(us)
-    result = @ccall libmeos.unix_us_to_timestamp(us::Int64)::Int64
+    answer = @ccall libmeos.unix_us_to_timestamp(us::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2901,12 +3465,14 @@ end
 
 Return the timestamptz of a count of microseconds from the Unix epoch
 
+Answers `Int64`.
+
 C: `TimestampTz unix_us_to_timestamptz(int64 us)`
 """
 function unix_us_to_timestamptz(us)
-    result = @ccall libmeos.unix_us_to_timestamptz(us::Int64)::Int64
+    answer = @ccall libmeos.unix_us_to_timestamptz(us::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2914,12 +3480,14 @@ end
 
 Return the end value of a big integer set
 
+Answers `Int64`.
+
 C: `int64 bigintset_end_value(const Set *s)`
 """
 function bigintset_end_value(s)
-    result = @ccall libmeos.bigintset_end_value(s::Ptr{Set})::Int64
+    answer = @ccall libmeos.bigintset_end_value(s::Ptr{Set})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2927,38 +3495,48 @@ end
 
 Return the start value of a big integer set
 
+Answers `Int64`.
+
 C: `int64 bigintset_start_value(const Set *s)`
 """
 function bigintset_start_value(s)
-    result = @ccall libmeos.bigintset_start_value(s::Ptr{Set})::Int64
+    answer = @ccall libmeos.bigintset_start_value(s::Ptr{Set})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    bigintset_value_n(s, n, result)
+    bigintset_value_n(s, n)
 
 Return in the last argument the n-th value of a big integer set
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool bigintset_value_n(const Set *s, int n, int64 *result)`
 """
-function bigintset_value_n(s, n, result)
-    result = @ccall libmeos.bigintset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Int64})::Bool
+function bigintset_value_n(s, n)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.bigintset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    bigintset_values(s, count)
+    bigintset_values(s)
 
 Return the array of values of a big integer set
 
+Answers `Vector{Int64}`, or `nothing` for no answer.
+
 C: `int64 *bigintset_values(const Set *s, int *count)`
 """
-function bigintset_values(s, count)
-    result = @ccall libmeos.bigintset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Int64}
+function bigintset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.bigintset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Int64}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -2966,12 +3544,14 @@ end
 
 Return the lower bound of an integer span
 
+Answers `Int64`.
+
 C: `int64 bigintspan_lower(const Span *s)`
 """
 function bigintspan_lower(s)
-    result = @ccall libmeos.bigintspan_lower(s::Ptr{Span})::Int64
+    answer = @ccall libmeos.bigintspan_lower(s::Ptr{Span})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2979,12 +3559,14 @@ end
 
 Return the upper bound of an integer span
 
+Answers `Int64`.
+
 C: `int64 bigintspan_upper(const Span *s)`
 """
 function bigintspan_upper(s)
-    result = @ccall libmeos.bigintspan_upper(s::Ptr{Span})::Int64
+    answer = @ccall libmeos.bigintspan_upper(s::Ptr{Span})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2992,12 +3574,14 @@ end
 
 Return the width of a big integer span
 
+Answers `Int64`.
+
 C: `int64 bigintspan_width(const Span *s)`
 """
 function bigintspan_width(s)
-    result = @ccall libmeos.bigintspan_width(s::Ptr{Span})::Int64
+    answer = @ccall libmeos.bigintspan_width(s::Ptr{Span})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3005,12 +3589,14 @@ end
 
 Return the lower bound of an integer span set
 
+Answers `Int64`.
+
 C: `int64 bigintspanset_lower(const SpanSet *ss)`
 """
 function bigintspanset_lower(ss)
-    result = @ccall libmeos.bigintspanset_lower(ss::Ptr{SpanSet})::Int64
+    answer = @ccall libmeos.bigintspanset_lower(ss::Ptr{SpanSet})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3018,12 +3604,14 @@ end
 
 Return the upper bound of an integer span set
 
+Answers `Int64`.
+
 C: `int64 bigintspanset_upper(const SpanSet *ss)`
 """
 function bigintspanset_upper(ss)
-    result = @ccall libmeos.bigintspanset_upper(ss::Ptr{SpanSet})::Int64
+    answer = @ccall libmeos.bigintspanset_upper(ss::Ptr{SpanSet})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3031,12 +3619,14 @@ end
 
 Return the width of an integer span set
 
+Answers `Int64`.
+
 C: `int64 bigintspanset_width(const SpanSet *ss, bool boundspan)`
 """
 function bigintspanset_width(ss, boundspan)
-    result = @ccall libmeos.bigintspanset_width(ss::Ptr{SpanSet}, boundspan::Bool)::Int64
+    answer = @ccall libmeos.bigintspanset_width(ss::Ptr{SpanSet}, boundspan::Bool)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3044,12 +3634,14 @@ end
 
 Return the end value of a date set
 
+Answers `Int32`.
+
 C: `DateADT dateset_end_value(const Set *s)`
 """
 function dateset_end_value(s)
-    result = @ccall libmeos.dateset_end_value(s::Ptr{Set})::Int32
+    answer = @ccall libmeos.dateset_end_value(s::Ptr{Set})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3057,38 +3649,48 @@ end
 
 Return the start value of a date set
 
+Answers `Int32`.
+
 C: `DateADT dateset_start_value(const Set *s)`
 """
 function dateset_start_value(s)
-    result = @ccall libmeos.dateset_start_value(s::Ptr{Set})::Int32
+    answer = @ccall libmeos.dateset_start_value(s::Ptr{Set})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
-    dateset_value_n(s, n, result)
+    dateset_value_n(s, n)
 
 Return in the last argument the n-th value of a date set
 
+Answers `Int32`, or `nothing` for no answer.
+
 C: `bool dateset_value_n(const Set *s, int n, DateADT *result)`
 """
-function dateset_value_n(s, n, result)
-    result = @ccall libmeos.dateset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Int32})::Bool
+function dateset_value_n(s, n)
+    result = Ref{Int32}(0)
+    answer = @ccall libmeos.dateset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Int32})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    dateset_values(s, count)
+    dateset_values(s)
 
 Return the array of values of a date set
 
+Answers `Vector{Int32}`, or `nothing` for no answer.
+
 C: `DateADT *dateset_values(const Set *s, int *count)`
 """
-function dateset_values(s, count)
-    result = @ccall libmeos.dateset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Int32}
+function dateset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.dateset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Int32}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -3096,12 +3698,15 @@ end
 
 Return the duration of a date span as an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *datespan_duration(const Span *s)`
 """
 function datespan_duration(s)
-    result = @ccall libmeos.datespan_duration(s::Ptr{Span})::Ptr{Interval}
+    answer = @ccall libmeos.datespan_duration(s::Ptr{Span})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3109,12 +3714,14 @@ end
 
 Return the lower bound of a date span
 
+Answers `Int32`.
+
 C: `DateADT datespan_lower(const Span *s)`
 """
 function datespan_lower(s)
-    result = @ccall libmeos.datespan_lower(s::Ptr{Span})::Int32
+    answer = @ccall libmeos.datespan_lower(s::Ptr{Span})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3122,25 +3729,31 @@ end
 
 Return the upper bound of a date span
 
+Answers `Int32`.
+
 C: `DateADT datespan_upper(const Span *s)`
 """
 function datespan_upper(s)
-    result = @ccall libmeos.datespan_upper(s::Ptr{Span})::Int32
+    answer = @ccall libmeos.datespan_upper(s::Ptr{Span})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
-    datespanset_date_n(ss, n, result)
+    datespanset_date_n(ss, n)
 
 Return in the last argument the n-th date of a date span set
 
+Answers `Int32`, or `nothing` for no answer.
+
 C: `bool datespanset_date_n(const SpanSet *ss, int n, DateADT *result)`
 """
-function datespanset_date_n(ss, n, result)
-    result = @ccall libmeos.datespanset_date_n(ss::Ptr{SpanSet}, n::Cint, result::Ptr{Int32})::Bool
+function datespanset_date_n(ss, n)
+    result = Ref{Int32}(0)
+    answer = @ccall libmeos.datespanset_date_n(ss::Ptr{SpanSet}, n::Cint, result::Ptr{Int32})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
@@ -3148,12 +3761,15 @@ end
 
 Return the set of dates of a span set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *datespanset_dates(const SpanSet *ss)`
 """
 function datespanset_dates(ss)
-    result = @ccall libmeos.datespanset_dates(ss::Ptr{SpanSet})::Ptr{Set}
+    answer = @ccall libmeos.datespanset_dates(ss::Ptr{SpanSet})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3161,12 +3777,15 @@ end
 
 Return the duration of a date span set
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *datespanset_duration(const SpanSet *ss, bool boundspan)`
 """
 function datespanset_duration(ss, boundspan)
-    result = @ccall libmeos.datespanset_duration(ss::Ptr{SpanSet}, boundspan::Bool)::Ptr{Interval}
+    answer = @ccall libmeos.datespanset_duration(ss::Ptr{SpanSet}, boundspan::Bool)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3174,12 +3793,14 @@ end
 
 Return the end date of a span set
 
+Answers `Int32`.
+
 C: `DateADT datespanset_end_date(const SpanSet *ss)`
 """
 function datespanset_end_date(ss)
-    result = @ccall libmeos.datespanset_end_date(ss::Ptr{SpanSet})::Int32
+    answer = @ccall libmeos.datespanset_end_date(ss::Ptr{SpanSet})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3187,12 +3808,14 @@ end
 
 Return the lower bound of a date span set
 
+Answers `Int32`.
+
 C: `DateADT datespanset_lower(const SpanSet *ss)`
 """
 function datespanset_lower(ss)
-    result = @ccall libmeos.datespanset_lower(ss::Ptr{SpanSet})::Int32
+    answer = @ccall libmeos.datespanset_lower(ss::Ptr{SpanSet})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3200,12 +3823,14 @@ end
 
 Return the number of dates of a span set
 
+Answers `Cint`.
+
 C: `int datespanset_num_dates(const SpanSet *ss)`
 """
 function datespanset_num_dates(ss)
-    result = @ccall libmeos.datespanset_num_dates(ss::Ptr{SpanSet})::Cint
+    answer = @ccall libmeos.datespanset_num_dates(ss::Ptr{SpanSet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3213,12 +3838,14 @@ end
 
 Return the start date of a span set
 
+Answers `Int32`.
+
 C: `DateADT datespanset_start_date(const SpanSet *ss)`
 """
 function datespanset_start_date(ss)
-    result = @ccall libmeos.datespanset_start_date(ss::Ptr{SpanSet})::Int32
+    answer = @ccall libmeos.datespanset_start_date(ss::Ptr{SpanSet})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3226,12 +3853,14 @@ end
 
 Return the upper bound of a date span set
 
+Answers `Int32`.
+
 C: `DateADT datespanset_upper(const SpanSet *ss)`
 """
 function datespanset_upper(ss)
-    result = @ccall libmeos.datespanset_upper(ss::Ptr{SpanSet})::Int32
+    answer = @ccall libmeos.datespanset_upper(ss::Ptr{SpanSet})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3239,12 +3868,14 @@ end
 
 Return the end value of a float set
 
+Answers `Cdouble`.
+
 C: `double floatset_end_value(const Set *s)`
 """
 function floatset_end_value(s)
-    result = @ccall libmeos.floatset_end_value(s::Ptr{Set})::Cdouble
+    answer = @ccall libmeos.floatset_end_value(s::Ptr{Set})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3252,38 +3883,48 @@ end
 
 Return the start value of a float set
 
+Answers `Cdouble`.
+
 C: `double floatset_start_value(const Set *s)`
 """
 function floatset_start_value(s)
-    result = @ccall libmeos.floatset_start_value(s::Ptr{Set})::Cdouble
+    answer = @ccall libmeos.floatset_start_value(s::Ptr{Set})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    floatset_value_n(s, n, result)
+    floatset_value_n(s, n)
 
 Return in the last argument the n-th value of a float set
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool floatset_value_n(const Set *s, int n, double *result)`
 """
-function floatset_value_n(s, n, result)
-    result = @ccall libmeos.floatset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Cdouble})::Bool
+function floatset_value_n(s, n)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.floatset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    floatset_values(s, count)
+    floatset_values(s)
 
 Return the array of values of a float set
 
+Answers `Vector{Cdouble}`, or `nothing` for no answer.
+
 C: `double *floatset_values(const Set *s, int *count)`
 """
-function floatset_values(s, count)
-    result = @ccall libmeos.floatset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Cdouble}
+function floatset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.floatset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Cdouble}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -3291,12 +3932,14 @@ end
 
 Return the lower bound of a float span
 
+Answers `Cdouble`.
+
 C: `double floatspan_lower(const Span *s)`
 """
 function floatspan_lower(s)
-    result = @ccall libmeos.floatspan_lower(s::Ptr{Span})::Cdouble
+    answer = @ccall libmeos.floatspan_lower(s::Ptr{Span})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3304,12 +3947,14 @@ end
 
 Return the upper bound of a float span
 
+Answers `Cdouble`.
+
 C: `double floatspan_upper(const Span *s)`
 """
 function floatspan_upper(s)
-    result = @ccall libmeos.floatspan_upper(s::Ptr{Span})::Cdouble
+    answer = @ccall libmeos.floatspan_upper(s::Ptr{Span})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3317,12 +3962,14 @@ end
 
 Return the width of a float span
 
+Answers `Cdouble`.
+
 C: `double floatspan_width(const Span *s)`
 """
 function floatspan_width(s)
-    result = @ccall libmeos.floatspan_width(s::Ptr{Span})::Cdouble
+    answer = @ccall libmeos.floatspan_width(s::Ptr{Span})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3330,12 +3977,14 @@ end
 
 Return the lower bound of a float span set
 
+Answers `Cdouble`.
+
 C: `double floatspanset_lower(const SpanSet *ss)`
 """
 function floatspanset_lower(ss)
-    result = @ccall libmeos.floatspanset_lower(ss::Ptr{SpanSet})::Cdouble
+    answer = @ccall libmeos.floatspanset_lower(ss::Ptr{SpanSet})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3343,12 +3992,14 @@ end
 
 Return the upper bound of a float span set
 
+Answers `Cdouble`.
+
 C: `double floatspanset_upper(const SpanSet *ss)`
 """
 function floatspanset_upper(ss)
-    result = @ccall libmeos.floatspanset_upper(ss::Ptr{SpanSet})::Cdouble
+    answer = @ccall libmeos.floatspanset_upper(ss::Ptr{SpanSet})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3356,12 +4007,14 @@ end
 
 Return the width of a float span set
 
+Answers `Cdouble`.
+
 C: `double floatspanset_width(const SpanSet *ss, bool boundspan)`
 """
 function floatspanset_width(ss, boundspan)
-    result = @ccall libmeos.floatspanset_width(ss::Ptr{SpanSet}, boundspan::Bool)::Cdouble
+    answer = @ccall libmeos.floatspanset_width(ss::Ptr{SpanSet}, boundspan::Bool)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3369,12 +4022,14 @@ end
 
 Return the end value of an integer set
 
+Answers `Int32`.
+
 C: `int32 intset_end_value(const Set *s)`
 """
 function intset_end_value(s)
-    result = @ccall libmeos.intset_end_value(s::Ptr{Set})::Int32
+    answer = @ccall libmeos.intset_end_value(s::Ptr{Set})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3382,38 +4037,48 @@ end
 
 Return the start value of an integer set
 
+Answers `Int32`.
+
 C: `int32 intset_start_value(const Set *s)`
 """
 function intset_start_value(s)
-    result = @ccall libmeos.intset_start_value(s::Ptr{Set})::Int32
+    answer = @ccall libmeos.intset_start_value(s::Ptr{Set})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
-    intset_value_n(s, n, result)
+    intset_value_n(s, n)
 
 Return in the last argument the n-th value of an integer set
 
+Answers `Int32`, or `nothing` for no answer.
+
 C: `bool intset_value_n(const Set *s, int n, int32 *result)`
 """
-function intset_value_n(s, n, result)
-    result = @ccall libmeos.intset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Int32})::Bool
+function intset_value_n(s, n)
+    result = Ref{Int32}(0)
+    answer = @ccall libmeos.intset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Int32})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    intset_values(s, count)
+    intset_values(s)
 
 Return the array of values of an integer set
 
+Answers `Vector{Int32}`, or `nothing` for no answer.
+
 C: `int32 *intset_values(const Set *s, int *count)`
 """
-function intset_values(s, count)
-    result = @ccall libmeos.intset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Int32}
+function intset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.intset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Int32}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -3421,12 +4086,14 @@ end
 
 Return the lower bound of an integer span
 
+Answers `Int32`.
+
 C: `int32 intspan_lower(const Span *s)`
 """
 function intspan_lower(s)
-    result = @ccall libmeos.intspan_lower(s::Ptr{Span})::Int32
+    answer = @ccall libmeos.intspan_lower(s::Ptr{Span})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3434,12 +4101,14 @@ end
 
 Return the upper bound of an integer span
 
+Answers `Int32`.
+
 C: `int32 intspan_upper(const Span *s)`
 """
 function intspan_upper(s)
-    result = @ccall libmeos.intspan_upper(s::Ptr{Span})::Int32
+    answer = @ccall libmeos.intspan_upper(s::Ptr{Span})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3447,12 +4116,14 @@ end
 
 Return the width of an integer span
 
+Answers `Int32`.
+
 C: `int32 intspan_width(const Span *s)`
 """
 function intspan_width(s)
-    result = @ccall libmeos.intspan_width(s::Ptr{Span})::Int32
+    answer = @ccall libmeos.intspan_width(s::Ptr{Span})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3460,12 +4131,14 @@ end
 
 Return the lower bound of an integer span set
 
+Answers `Int32`.
+
 C: `int32 intspanset_lower(const SpanSet *ss)`
 """
 function intspanset_lower(ss)
-    result = @ccall libmeos.intspanset_lower(ss::Ptr{SpanSet})::Int32
+    answer = @ccall libmeos.intspanset_lower(ss::Ptr{SpanSet})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3473,12 +4146,14 @@ end
 
 Return the upper bound of an integer span set
 
+Answers `Int32`.
+
 C: `int32 intspanset_upper(const SpanSet *ss)`
 """
 function intspanset_upper(ss)
-    result = @ccall libmeos.intspanset_upper(ss::Ptr{SpanSet})::Int32
+    answer = @ccall libmeos.intspanset_upper(ss::Ptr{SpanSet})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3486,12 +4161,14 @@ end
 
 Return the width of an integer span set
 
+Answers `Int32`.
+
 C: `int32 intspanset_width(const SpanSet *ss, bool boundspan)`
 """
 function intspanset_width(ss, boundspan)
-    result = @ccall libmeos.intspanset_width(ss::Ptr{SpanSet}, boundspan::Bool)::Int32
+    answer = @ccall libmeos.intspanset_width(ss::Ptr{SpanSet}, boundspan::Bool)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3499,12 +4176,14 @@ end
 
 Return the 32-bit hash of a set
 
+Answers `UInt32`.
+
 C: `uint32 set_hash(const Set *s)`
 """
 function set_hash(s)
-    result = @ccall libmeos.set_hash(s::Ptr{Set})::UInt32
+    answer = @ccall libmeos.set_hash(s::Ptr{Set})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3512,12 +4191,14 @@ end
 
 Return the 64-bit hash of a set using a seed
 
+Answers `UInt64`.
+
 C: `uint64 set_hash_extended(const Set *s, uint64 seed)`
 """
 function set_hash_extended(s, seed)
-    result = @ccall libmeos.set_hash_extended(s::Ptr{Set}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.set_hash_extended(s::Ptr{Set}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3525,12 +4206,14 @@ end
 
 Return the size in bytes of a set
 
+Answers `Cint`.
+
 C: `int set_mem_size(const Set *s)`
 """
 function set_mem_size(s)
-    result = @ccall libmeos.set_mem_size(s::Ptr{Set})::Cint
+    answer = @ccall libmeos.set_mem_size(s::Ptr{Set})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3538,12 +4221,14 @@ end
 
 Return the number of values of a set
 
+Answers `Cint`.
+
 C: `int set_num_values(const Set *s)`
 """
 function set_num_values(s)
-    result = @ccall libmeos.set_num_values(s::Ptr{Set})::Cint
+    answer = @ccall libmeos.set_num_values(s::Ptr{Set})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3551,12 +4236,14 @@ end
 
 Return the 32-bit hash of a span
 
+Answers `UInt32`.
+
 C: `uint32 span_hash(const Span *s)`
 """
 function span_hash(s)
-    result = @ccall libmeos.span_hash(s::Ptr{Span})::UInt32
+    answer = @ccall libmeos.span_hash(s::Ptr{Span})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3564,12 +4251,14 @@ end
 
 Return the 64-bit hash of a span using a seed
 
+Answers `UInt64`.
+
 C: `uint64 span_hash_extended(const Span *s, uint64 seed)`
 """
 function span_hash_extended(s, seed)
-    result = @ccall libmeos.span_hash_extended(s::Ptr{Span}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.span_hash_extended(s::Ptr{Span}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3577,12 +4266,14 @@ end
 
 Return true if the lower bound of a span is inclusive
 
+Answers `Bool`.
+
 C: `bool span_lower_inc(const Span *s)`
 """
 function span_lower_inc(s)
-    result = @ccall libmeos.span_lower_inc(s::Ptr{Span})::Bool
+    answer = @ccall libmeos.span_lower_inc(s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3590,12 +4281,14 @@ end
 
 Return true if the upper bound of a span is inclusive
 
+Answers `Bool`.
+
 C: `bool span_upper_inc(const Span *s)`
 """
 function span_upper_inc(s)
-    result = @ccall libmeos.span_upper_inc(s::Ptr{Span})::Bool
+    answer = @ccall libmeos.span_upper_inc(s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3603,12 +4296,15 @@ end
 
 Return a copy of the end span of a span set
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_end_span(const SpanSet *ss)`
 """
 function spanset_end_span(ss)
-    result = @ccall libmeos.spanset_end_span(ss::Ptr{SpanSet})::Ptr{Span}
+    answer = @ccall libmeos.spanset_end_span(ss::Ptr{SpanSet})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3616,12 +4312,14 @@ end
 
 Return the 32-bit hash value of a span set
 
+Answers `UInt32`.
+
 C: `uint32 spanset_hash(const SpanSet *ss)`
 """
 function spanset_hash(ss)
-    result = @ccall libmeos.spanset_hash(ss::Ptr{SpanSet})::UInt32
+    answer = @ccall libmeos.spanset_hash(ss::Ptr{SpanSet})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3629,12 +4327,14 @@ end
 
 Return the 64-bit hash value of a span set using a seed
 
+Answers `UInt64`.
+
 C: `uint64 spanset_hash_extended(const SpanSet *ss, uint64 seed)`
 """
 function spanset_hash_extended(ss, seed)
-    result = @ccall libmeos.spanset_hash_extended(ss::Ptr{SpanSet}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.spanset_hash_extended(ss::Ptr{SpanSet}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3642,12 +4342,14 @@ end
 
 Return true if the lower bound of a span set is inclusive
 
+Answers `Bool`.
+
 C: `bool spanset_lower_inc(const SpanSet *ss)`
 """
 function spanset_lower_inc(ss)
-    result = @ccall libmeos.spanset_lower_inc(ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.spanset_lower_inc(ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3655,12 +4357,14 @@ end
 
 Return the size in bytes of a span set
 
+Answers `Cint`.
+
 C: `int spanset_mem_size(const SpanSet *ss)`
 """
 function spanset_mem_size(ss)
-    result = @ccall libmeos.spanset_mem_size(ss::Ptr{SpanSet})::Cint
+    answer = @ccall libmeos.spanset_mem_size(ss::Ptr{SpanSet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3668,12 +4372,14 @@ end
 
 Return the number of spans of a span set
 
+Answers `Cint`.
+
 C: `int spanset_num_spans(const SpanSet *ss)`
 """
 function spanset_num_spans(ss)
-    result = @ccall libmeos.spanset_num_spans(ss::Ptr{SpanSet})::Cint
+    answer = @ccall libmeos.spanset_num_spans(ss::Ptr{SpanSet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3681,12 +4387,15 @@ end
 
 Return the bounding span of a span set
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_span(const SpanSet *ss)`
 """
 function spanset_span(ss)
-    result = @ccall libmeos.spanset_span(ss::Ptr{SpanSet})::Ptr{Span}
+    answer = @ccall libmeos.spanset_span(ss::Ptr{SpanSet})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3694,25 +4403,32 @@ end
 
 Return a copy of the n-th span of a span set
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_span_n(const SpanSet *ss, int i)`
 """
 function spanset_span_n(ss, i)
-    result = @ccall libmeos.spanset_span_n(ss::Ptr{SpanSet}, i::Cint)::Ptr{Span}
+    answer = @ccall libmeos.spanset_span_n(ss::Ptr{SpanSet}, i::Cint)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    spanset_spanarr(ss, count)
+    spanset_spanarr(ss)
 
 Return a C array with copies of the spans of a span set
 
+Answers `Vector{Owned{Span}}`, or `nothing` for no answer.
+
 C: `Span **spanset_spanarr(const SpanSet *ss, int *count)`
 """
-function spanset_spanarr(ss, count)
-    result = @ccall libmeos.spanset_spanarr(ss::Ptr{SpanSet}, count::Ptr{Cint})::Ptr{Ptr{Span}}
+function spanset_spanarr(ss)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.spanset_spanarr(ss::Ptr{SpanSet}, count::Ptr{Cint})::Ptr{Ptr{Span}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -3720,12 +4436,15 @@ end
 
 Return a copy to the the start span of a span set
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_start_span(const SpanSet *ss)`
 """
 function spanset_start_span(ss)
-    result = @ccall libmeos.spanset_start_span(ss::Ptr{SpanSet})::Ptr{Span}
+    answer = @ccall libmeos.spanset_start_span(ss::Ptr{SpanSet})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3733,12 +4452,14 @@ end
 
 Return true if the upper bound of a span set is inclusive
 
+Answers `Bool`.
+
 C: `bool spanset_upper_inc(const SpanSet *ss)`
 """
 function spanset_upper_inc(ss)
-    result = @ccall libmeos.spanset_upper_inc(ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.spanset_upper_inc(ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3746,12 +4467,15 @@ end
 
 Return a copy of the end value of a text set
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *textset_end_value(const Set *s)`
 """
 function textset_end_value(s)
-    result = @ccall libmeos.textset_end_value(s::Ptr{Set})::Ptr{varlena}
+    answer = @ccall libmeos.textset_end_value(s::Ptr{Set})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3759,38 +4483,49 @@ end
 
 Return a copy of the start value of a text set
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *textset_start_value(const Set *s)`
 """
 function textset_start_value(s)
-    result = @ccall libmeos.textset_start_value(s::Ptr{Set})::Ptr{varlena}
+    answer = @ccall libmeos.textset_start_value(s::Ptr{Set})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    textset_value_n(s, n, result)
+    textset_value_n(s, n)
 
 Return in the last argument a copy of the n-th value of a text set
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `bool textset_value_n(const Set *s, int n, text **result)`
 """
-function textset_value_n(s, n, result)
-    result = @ccall libmeos.textset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Ptr{varlena}})::Bool
+function textset_value_n(s, n)
+    result = Ref{Ptr{varlena}}(C_NULL)
+    answer = @ccall libmeos.textset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Ptr{varlena}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
-    textset_values(s, count)
+    textset_values(s)
 
 Return the array of copies of the values of a text set
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `text **textset_values(const Set *s, int *count)`
 """
-function textset_values(s, count)
-    result = @ccall libmeos.textset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function textset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.textset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -3798,12 +4533,14 @@ end
 
 Return the end value of a timestamptz set
 
+Answers `Int64`.
+
 C: `TimestampTz tstzset_end_value(const Set *s)`
 """
 function tstzset_end_value(s)
-    result = @ccall libmeos.tstzset_end_value(s::Ptr{Set})::Int64
+    answer = @ccall libmeos.tstzset_end_value(s::Ptr{Set})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3811,38 +4548,48 @@ end
 
 Return the start value of a timestamptz set
 
+Answers `Int64`.
+
 C: `TimestampTz tstzset_start_value(const Set *s)`
 """
 function tstzset_start_value(s)
-    result = @ccall libmeos.tstzset_start_value(s::Ptr{Set})::Int64
+    answer = @ccall libmeos.tstzset_start_value(s::Ptr{Set})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tstzset_value_n(s, n, result)
+    tstzset_value_n(s, n)
 
 Return in the last argument the n-th value of a timestamptz set
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tstzset_value_n(const Set *s, int n, TimestampTz *result)`
 """
-function tstzset_value_n(s, n, result)
-    result = @ccall libmeos.tstzset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Int64})::Bool
+function tstzset_value_n(s, n)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.tstzset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tstzset_values(s, count)
+    tstzset_values(s)
 
 Return the array of values of a timestamptz set
 
+Answers `Vector{Int64}`, or `nothing` for no answer.
+
 C: `TimestampTz *tstzset_values(const Set *s, int *count)`
 """
-function tstzset_values(s, count)
-    result = @ccall libmeos.tstzset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Int64}
+function tstzset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tstzset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Int64}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -3850,12 +4597,15 @@ end
 
 Return the duration of a timestamptz span as an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *tstzspan_duration(const Span *s)`
 """
 function tstzspan_duration(s)
-    result = @ccall libmeos.tstzspan_duration(s::Ptr{Span})::Ptr{Interval}
+    answer = @ccall libmeos.tstzspan_duration(s::Ptr{Span})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3863,12 +4613,14 @@ end
 
 Return the lower bound of a timestamptz span
 
+Answers `Int64`.
+
 C: `TimestampTz tstzspan_lower(const Span *s)`
 """
 function tstzspan_lower(s)
-    result = @ccall libmeos.tstzspan_lower(s::Ptr{Span})::Int64
+    answer = @ccall libmeos.tstzspan_lower(s::Ptr{Span})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3876,12 +4628,14 @@ end
 
 Return the upper bound of a timestamptz span
 
+Answers `Int64`.
+
 C: `TimestampTz tstzspan_upper(const Span *s)`
 """
 function tstzspan_upper(s)
-    result = @ccall libmeos.tstzspan_upper(s::Ptr{Span})::Int64
+    answer = @ccall libmeos.tstzspan_upper(s::Ptr{Span})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3889,12 +4643,15 @@ end
 
 Return the duration of a timestamptz span set
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *tstzspanset_duration(const SpanSet *ss, bool boundspan)`
 """
 function tstzspanset_duration(ss, boundspan)
-    result = @ccall libmeos.tstzspanset_duration(ss::Ptr{SpanSet}, boundspan::Bool)::Ptr{Interval}
+    answer = @ccall libmeos.tstzspanset_duration(ss::Ptr{SpanSet}, boundspan::Bool)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3902,12 +4659,14 @@ end
 
 Return the end timestamptz of a span set
 
+Answers `Int64`.
+
 C: `TimestampTz tstzspanset_end_timestamptz(const SpanSet *ss)`
 """
 function tstzspanset_end_timestamptz(ss)
-    result = @ccall libmeos.tstzspanset_end_timestamptz(ss::Ptr{SpanSet})::Int64
+    answer = @ccall libmeos.tstzspanset_end_timestamptz(ss::Ptr{SpanSet})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3915,12 +4674,14 @@ end
 
 Return the lower bound of a timestamptz span set
 
+Answers `Int64`.
+
 C: `TimestampTz tstzspanset_lower(const SpanSet *ss)`
 """
 function tstzspanset_lower(ss)
-    result = @ccall libmeos.tstzspanset_lower(ss::Ptr{SpanSet})::Int64
+    answer = @ccall libmeos.tstzspanset_lower(ss::Ptr{SpanSet})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3928,12 +4689,14 @@ end
 
 Return the number of timestamps of a span set
 
+Answers `Cint`.
+
 C: `int tstzspanset_num_timestamps(const SpanSet *ss)`
 """
 function tstzspanset_num_timestamps(ss)
-    result = @ccall libmeos.tstzspanset_num_timestamps(ss::Ptr{SpanSet})::Cint
+    answer = @ccall libmeos.tstzspanset_num_timestamps(ss::Ptr{SpanSet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3941,12 +4704,14 @@ end
 
 Return the start timestamptz of a span set
 
+Answers `Int64`.
+
 C: `TimestampTz tstzspanset_start_timestamptz(const SpanSet *ss)`
 """
 function tstzspanset_start_timestamptz(ss)
-    result = @ccall libmeos.tstzspanset_start_timestamptz(ss::Ptr{SpanSet})::Int64
+    answer = @ccall libmeos.tstzspanset_start_timestamptz(ss::Ptr{SpanSet})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3954,25 +4719,32 @@ end
 
 Return the set of timestamps of a span set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *tstzspanset_timestamps(const SpanSet *ss)`
 """
 function tstzspanset_timestamps(ss)
-    result = @ccall libmeos.tstzspanset_timestamps(ss::Ptr{SpanSet})::Ptr{Set}
+    answer = @ccall libmeos.tstzspanset_timestamps(ss::Ptr{SpanSet})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tstzspanset_timestamptz_n(ss, n, result)
+    tstzspanset_timestamptz_n(ss, n)
 
 Return in the last argument the n-th timestamptz of a span set
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tstzspanset_timestamptz_n(const SpanSet *ss, int n, TimestampTz *result)`
 """
-function tstzspanset_timestamptz_n(ss, n, result)
-    result = @ccall libmeos.tstzspanset_timestamptz_n(ss::Ptr{SpanSet}, n::Cint, result::Ptr{Int64})::Bool
+function tstzspanset_timestamptz_n(ss, n)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.tstzspanset_timestamptz_n(ss::Ptr{SpanSet}, n::Cint, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
@@ -3980,12 +4752,14 @@ end
 
 Return the upper bound of a timestamptz span set
 
+Answers `Int64`.
+
 C: `TimestampTz tstzspanset_upper(const SpanSet *ss)`
 """
 function tstzspanset_upper(ss)
-    result = @ccall libmeos.tstzspanset_upper(ss::Ptr{SpanSet})::Int64
+    answer = @ccall libmeos.tstzspanset_upper(ss::Ptr{SpanSet})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3993,12 +4767,15 @@ end
 
 Return a big integer set scaled to a width
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *bigintset_scale(const Set *s, int64 width)`
 """
 function bigintset_scale(s, width)
-    result = @ccall libmeos.bigintset_scale(s::Ptr{Set}, width::Int64)::Ptr{Set}
+    answer = @ccall libmeos.bigintset_scale(s::Ptr{Set}, width::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4006,12 +4783,15 @@ end
 
 Return a big integer set shifted by a value and scaled to a width
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *bigintset_shift_scale(const Set *s, int64 shift, int64 width)`
 """
 function bigintset_shift_scale(s, shift, width)
-    result = @ccall libmeos.bigintset_shift_scale(s::Ptr{Set}, shift::Int64, width::Int64)::Ptr{Set}
+    answer = @ccall libmeos.bigintset_shift_scale(s::Ptr{Set}, shift::Int64, width::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4019,12 +4799,15 @@ end
 
 Return a big integer set shifted by a value
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *bigintset_shift(const Set *s, int64 shift)`
 """
 function bigintset_shift(s, shift)
-    result = @ccall libmeos.bigintset_shift(s::Ptr{Set}, shift::Int64)::Ptr{Set}
+    answer = @ccall libmeos.bigintset_shift(s::Ptr{Set}, shift::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4032,12 +4815,15 @@ end
 
 Return a big integer span scaled to a width
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_scale(const Span *s, int64 width)`
 """
 function bigintspan_scale(s, width)
-    result = @ccall libmeos.bigintspan_scale(s::Ptr{Span}, width::Int64)::Ptr{Span}
+    answer = @ccall libmeos.bigintspan_scale(s::Ptr{Span}, width::Int64)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4045,12 +4831,15 @@ end
 
 Return a big integer span shifted by a value and scaled to a width
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_shift_scale(const Span *s, int64 shift, int64 width)`
 """
 function bigintspan_shift_scale(s, shift, width)
-    result = @ccall libmeos.bigintspan_shift_scale(s::Ptr{Span}, shift::Int64, width::Int64)::Ptr{Span}
+    answer = @ccall libmeos.bigintspan_shift_scale(s::Ptr{Span}, shift::Int64, width::Int64)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4058,12 +4847,15 @@ end
 
 Return a big integer span shifted by a value
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_shift(const Span *s, int64 shift)`
 """
 function bigintspan_shift(s, shift)
-    result = @ccall libmeos.bigintspan_shift(s::Ptr{Span}, shift::Int64)::Ptr{Span}
+    answer = @ccall libmeos.bigintspan_shift(s::Ptr{Span}, shift::Int64)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4071,12 +4863,15 @@ end
 
 Return a big integer span set scaled to a width
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *bigintspanset_scale(const SpanSet *ss, int64 width)`
 """
 function bigintspanset_scale(ss, width)
-    result = @ccall libmeos.bigintspanset_scale(ss::Ptr{SpanSet}, width::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.bigintspanset_scale(ss::Ptr{SpanSet}, width::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4084,12 +4879,15 @@ end
 
 Return a big integer span set shifted by a value and scaled to a width
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *bigintspanset_shift_scale(const SpanSet *ss, int64 shift, int64 width)`
 """
 function bigintspanset_shift_scale(ss, shift, width)
-    result = @ccall libmeos.bigintspanset_shift_scale(ss::Ptr{SpanSet}, shift::Int64, width::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.bigintspanset_shift_scale(ss::Ptr{SpanSet}, shift::Int64, width::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4097,12 +4895,15 @@ end
 
 Return a big integer span set shifted by a value
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *bigintspanset_shift(const SpanSet *ss, int64 shift)`
 """
 function bigintspanset_shift(ss, shift)
-    result = @ccall libmeos.bigintspanset_shift(ss::Ptr{SpanSet}, shift::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.bigintspanset_shift(ss::Ptr{SpanSet}, shift::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4110,12 +4911,15 @@ end
 
 Return a date set scaled to a width in days
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *dateset_scale(const Set *s, int width)`
 """
 function dateset_scale(s, width)
-    result = @ccall libmeos.dateset_scale(s::Ptr{Set}, width::Cint)::Ptr{Set}
+    answer = @ccall libmeos.dateset_scale(s::Ptr{Set}, width::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4123,12 +4927,15 @@ end
 
 Return a date set shifted by a number of days and scaled to a width in days
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *dateset_shift_scale(const Set *s, int shift, int width)`
 """
 function dateset_shift_scale(s, shift, width)
-    result = @ccall libmeos.dateset_shift_scale(s::Ptr{Set}, shift::Cint, width::Cint)::Ptr{Set}
+    answer = @ccall libmeos.dateset_shift_scale(s::Ptr{Set}, shift::Cint, width::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4136,12 +4943,15 @@ end
 
 Return a date set shifted by a number of days
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *dateset_shift(const Set *s, int shift)`
 """
 function dateset_shift(s, shift)
-    result = @ccall libmeos.dateset_shift(s::Ptr{Set}, shift::Cint)::Ptr{Set}
+    answer = @ccall libmeos.dateset_shift(s::Ptr{Set}, shift::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4149,12 +4959,15 @@ end
 
 Return a date span scaled to a width in days
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *datespan_scale(const Span *s, int width)`
 """
 function datespan_scale(s, width)
-    result = @ccall libmeos.datespan_scale(s::Ptr{Span}, width::Cint)::Ptr{Span}
+    answer = @ccall libmeos.datespan_scale(s::Ptr{Span}, width::Cint)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4162,12 +4975,15 @@ end
 
 Return a date span shifted by a number of days and scaled to a width in days
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *datespan_shift_scale(const Span *s, int shift, int width)`
 """
 function datespan_shift_scale(s, shift, width)
-    result = @ccall libmeos.datespan_shift_scale(s::Ptr{Span}, shift::Cint, width::Cint)::Ptr{Span}
+    answer = @ccall libmeos.datespan_shift_scale(s::Ptr{Span}, shift::Cint, width::Cint)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4175,12 +4991,15 @@ end
 
 Return a date span shifted by a number of days
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *datespan_shift(const Span *s, int shift)`
 """
 function datespan_shift(s, shift)
-    result = @ccall libmeos.datespan_shift(s::Ptr{Span}, shift::Cint)::Ptr{Span}
+    answer = @ccall libmeos.datespan_shift(s::Ptr{Span}, shift::Cint)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4188,12 +5007,15 @@ end
 
 Return a date span set scaled to a width in days
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *datespanset_scale(const SpanSet *ss, int width)`
 """
 function datespanset_scale(ss, width)
-    result = @ccall libmeos.datespanset_scale(ss::Ptr{SpanSet}, width::Cint)::Ptr{SpanSet}
+    answer = @ccall libmeos.datespanset_scale(ss::Ptr{SpanSet}, width::Cint)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4201,12 +5023,15 @@ end
 
 Return a date span set shifted by a number of days and scaled to a width in days
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *datespanset_shift_scale(const SpanSet *ss, int shift, int width)`
 """
 function datespanset_shift_scale(ss, shift, width)
-    result = @ccall libmeos.datespanset_shift_scale(ss::Ptr{SpanSet}, shift::Cint, width::Cint)::Ptr{SpanSet}
+    answer = @ccall libmeos.datespanset_shift_scale(ss::Ptr{SpanSet}, shift::Cint, width::Cint)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4214,12 +5039,15 @@ end
 
 Return a date span set shifted by a number of days
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *datespanset_shift(const SpanSet *ss, int shift)`
 """
 function datespanset_shift(ss, shift)
-    result = @ccall libmeos.datespanset_shift(ss::Ptr{SpanSet}, shift::Cint)::Ptr{SpanSet}
+    answer = @ccall libmeos.datespanset_shift(ss::Ptr{SpanSet}, shift::Cint)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4227,12 +5055,15 @@ end
 
 Return a float set rounded up to the nearest integer
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_ceil(const Set *s)`
 """
 function floatset_ceil(s)
-    result = @ccall libmeos.floatset_ceil(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.floatset_ceil(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4240,12 +5071,15 @@ end
 
 Convert a float set with the values into degrees
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_degrees(const Set *s, bool normalize)`
 """
 function floatset_degrees(s, normalize)
-    result = @ccall libmeos.floatset_degrees(s::Ptr{Set}, normalize::Bool)::Ptr{Set}
+    answer = @ccall libmeos.floatset_degrees(s::Ptr{Set}, normalize::Bool)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4253,12 +5087,15 @@ end
 
 Return a float set rounded down to the nearest integer
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_floor(const Set *s)`
 """
 function floatset_floor(s)
-    result = @ccall libmeos.floatset_floor(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.floatset_floor(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4266,12 +5103,15 @@ end
 
 Convert a float set with the values into radians
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_radians(const Set *s)`
 """
 function floatset_radians(s)
-    result = @ccall libmeos.floatset_radians(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.floatset_radians(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4279,12 +5119,15 @@ end
 
 Return a float set scaled to a width
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_scale(const Set *s, double width)`
 """
 function floatset_scale(s, width)
-    result = @ccall libmeos.floatset_scale(s::Ptr{Set}, width::Cdouble)::Ptr{Set}
+    answer = @ccall libmeos.floatset_scale(s::Ptr{Set}, width::Cdouble)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4292,12 +5135,15 @@ end
 
 Return a float set shifted by a value and scaled to a width
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_shift_scale(const Set *s, double shift, double width)`
 """
 function floatset_shift_scale(s, shift, width)
-    result = @ccall libmeos.floatset_shift_scale(s::Ptr{Set}, shift::Cdouble, width::Cdouble)::Ptr{Set}
+    answer = @ccall libmeos.floatset_shift_scale(s::Ptr{Set}, shift::Cdouble, width::Cdouble)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4305,12 +5151,15 @@ end
 
 Return a float set shifted by a value
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *floatset_shift(const Set *s, double shift)`
 """
 function floatset_shift(s, shift)
-    result = @ccall libmeos.floatset_shift(s::Ptr{Set}, shift::Cdouble)::Ptr{Set}
+    answer = @ccall libmeos.floatset_shift(s::Ptr{Set}, shift::Cdouble)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4318,12 +5167,15 @@ end
 
 Return a float span rounded up to the nearest integer
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_ceil(const Span *s)`
 """
 function floatspan_ceil(s)
-    result = @ccall libmeos.floatspan_ceil(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.floatspan_ceil(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4331,12 +5183,15 @@ end
 
 Return a float span with the values converted to degrees
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_degrees(const Span *s, bool normalize)`
 """
 function floatspan_degrees(s, normalize)
-    result = @ccall libmeos.floatspan_degrees(s::Ptr{Span}, normalize::Bool)::Ptr{Span}
+    answer = @ccall libmeos.floatspan_degrees(s::Ptr{Span}, normalize::Bool)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4344,12 +5199,15 @@ end
 
 Return a float span rounded down to the nearest integer
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_floor(const Span *s)`
 """
 function floatspan_floor(s)
-    result = @ccall libmeos.floatspan_floor(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.floatspan_floor(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4357,12 +5215,15 @@ end
 
 Return a float span with the values converted to radians
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_radians(const Span *s)`
 """
 function floatspan_radians(s)
-    result = @ccall libmeos.floatspan_radians(s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.floatspan_radians(s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4370,12 +5231,15 @@ end
 
 Return a float span with the precision of the bounds set to a number of decimal places
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_round(const Span *s, int maxdd)`
 """
 function floatspan_round(s, maxdd)
-    result = @ccall libmeos.floatspan_round(s::Ptr{Span}, maxdd::Cint)::Ptr{Span}
+    answer = @ccall libmeos.floatspan_round(s::Ptr{Span}, maxdd::Cint)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4383,12 +5247,15 @@ end
 
 Return a float span scaled to a width
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_scale(const Span *s, double width)`
 """
 function floatspan_scale(s, width)
-    result = @ccall libmeos.floatspan_scale(s::Ptr{Span}, width::Cdouble)::Ptr{Span}
+    answer = @ccall libmeos.floatspan_scale(s::Ptr{Span}, width::Cdouble)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4396,12 +5263,15 @@ end
 
 Return a float span shifted by a value and scaled to a width
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_shift_scale(const Span *s, double shift, double width)`
 """
 function floatspan_shift_scale(s, shift, width)
-    result = @ccall libmeos.floatspan_shift_scale(s::Ptr{Span}, shift::Cdouble, width::Cdouble)::Ptr{Span}
+    answer = @ccall libmeos.floatspan_shift_scale(s::Ptr{Span}, shift::Cdouble, width::Cdouble)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4409,12 +5279,15 @@ end
 
 Return a float span shifted by a value
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_shift(const Span *s, double shift)`
 """
 function floatspan_shift(s, shift)
-    result = @ccall libmeos.floatspan_shift(s::Ptr{Span}, shift::Cdouble)::Ptr{Span}
+    answer = @ccall libmeos.floatspan_shift(s::Ptr{Span}, shift::Cdouble)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4422,12 +5295,15 @@ end
 
 Return a float span set rounded up to the nearest integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_ceil(const SpanSet *ss)`
 """
 function floatspanset_ceil(ss)
-    result = @ccall libmeos.floatspanset_ceil(ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_ceil(ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4435,12 +5311,15 @@ end
 
 Return a float span set rounded down to the nearest integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_floor(const SpanSet *ss)`
 """
 function floatspanset_floor(ss)
-    result = @ccall libmeos.floatspanset_floor(ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_floor(ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4448,12 +5327,15 @@ end
 
 Return a float span set with the values converted to degrees
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_degrees(const SpanSet *ss, bool normalize)`
 """
 function floatspanset_degrees(ss, normalize)
-    result = @ccall libmeos.floatspanset_degrees(ss::Ptr{SpanSet}, normalize::Bool)::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_degrees(ss::Ptr{SpanSet}, normalize::Bool)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4461,12 +5343,15 @@ end
 
 Return a float span set with the values converted to radians
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_radians(const SpanSet *ss)`
 """
 function floatspanset_radians(ss)
-    result = @ccall libmeos.floatspanset_radians(ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_radians(ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4474,12 +5359,15 @@ end
 
 Return a float span set with the precision of the spans set to a number of decimal places
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_round(const SpanSet *ss, int maxdd)`
 """
 function floatspanset_round(ss, maxdd)
-    result = @ccall libmeos.floatspanset_round(ss::Ptr{SpanSet}, maxdd::Cint)::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_round(ss::Ptr{SpanSet}, maxdd::Cint)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4487,12 +5375,15 @@ end
 
 Return a float span set scaled to a width
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_scale(const SpanSet *ss, double width)`
 """
 function floatspanset_scale(ss, width)
-    result = @ccall libmeos.floatspanset_scale(ss::Ptr{SpanSet}, width::Cdouble)::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_scale(ss::Ptr{SpanSet}, width::Cdouble)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4500,12 +5391,15 @@ end
 
 Return a float span set shifted by a value and scaled to a width
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_shift_scale(const SpanSet *ss, double shift, double width)`
 """
 function floatspanset_shift_scale(ss, shift, width)
-    result = @ccall libmeos.floatspanset_shift_scale(ss::Ptr{SpanSet}, shift::Cdouble, width::Cdouble)::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_shift_scale(ss::Ptr{SpanSet}, shift::Cdouble, width::Cdouble)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4513,12 +5407,15 @@ end
 
 Return a float span set shifted by a value
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *floatspanset_shift(const SpanSet *ss, double shift)`
 """
 function floatspanset_shift(ss, shift)
-    result = @ccall libmeos.floatspanset_shift(ss::Ptr{SpanSet}, shift::Cdouble)::Ptr{SpanSet}
+    answer = @ccall libmeos.floatspanset_shift(ss::Ptr{SpanSet}, shift::Cdouble)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4526,12 +5423,15 @@ end
 
 Return an integer set scaled to a width
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intset_scale(const Set *s, int32 width)`
 """
 function intset_scale(s, width)
-    result = @ccall libmeos.intset_scale(s::Ptr{Set}, width::Int32)::Ptr{Set}
+    answer = @ccall libmeos.intset_scale(s::Ptr{Set}, width::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4539,12 +5439,15 @@ end
 
 Return an integer set shifted by a value and scaled to a width
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intset_shift_scale(const Set *s, int32 shift, int32 width)`
 """
 function intset_shift_scale(s, shift, width)
-    result = @ccall libmeos.intset_shift_scale(s::Ptr{Set}, shift::Int32, width::Int32)::Ptr{Set}
+    answer = @ccall libmeos.intset_shift_scale(s::Ptr{Set}, shift::Int32, width::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4552,12 +5455,15 @@ end
 
 Return an integer set shifted by a value
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intset_shift(const Set *s, int32 shift)`
 """
 function intset_shift(s, shift)
-    result = @ccall libmeos.intset_shift(s::Ptr{Set}, shift::Int32)::Ptr{Set}
+    answer = @ccall libmeos.intset_shift(s::Ptr{Set}, shift::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4565,12 +5471,15 @@ end
 
 Return an integer span scaled to a width
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_scale(const Span *s, int32 width)`
 """
 function intspan_scale(s, width)
-    result = @ccall libmeos.intspan_scale(s::Ptr{Span}, width::Int32)::Ptr{Span}
+    answer = @ccall libmeos.intspan_scale(s::Ptr{Span}, width::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4578,12 +5487,15 @@ end
 
 Return an integer span shifted by a value and scaled to a width
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_shift_scale(const Span *s, int32 shift, int32 width)`
 """
 function intspan_shift_scale(s, shift, width)
-    result = @ccall libmeos.intspan_shift_scale(s::Ptr{Span}, shift::Int32, width::Int32)::Ptr{Span}
+    answer = @ccall libmeos.intspan_shift_scale(s::Ptr{Span}, shift::Int32, width::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4591,12 +5503,15 @@ end
 
 Return an integer span shifted by a value
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_shift(const Span *s, int32 shift)`
 """
 function intspan_shift(s, shift)
-    result = @ccall libmeos.intspan_shift(s::Ptr{Span}, shift::Int32)::Ptr{Span}
+    answer = @ccall libmeos.intspan_shift(s::Ptr{Span}, shift::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4604,12 +5519,15 @@ end
 
 Return an integer span set scaled to a width
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intspanset_scale(const SpanSet *ss, int32 width)`
 """
 function intspanset_scale(ss, width)
-    result = @ccall libmeos.intspanset_scale(ss::Ptr{SpanSet}, width::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.intspanset_scale(ss::Ptr{SpanSet}, width::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4617,12 +5535,15 @@ end
 
 Return an integer span set shifted by a value and scaled to a width
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intspanset_shift_scale(const SpanSet *ss, int32 shift, int32 width)`
 """
 function intspanset_shift_scale(ss, shift, width)
-    result = @ccall libmeos.intspanset_shift_scale(ss::Ptr{SpanSet}, shift::Int32, width::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.intspanset_shift_scale(ss::Ptr{SpanSet}, shift::Int32, width::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4630,12 +5551,15 @@ end
 
 Return an integer span set shifted by a value
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intspanset_shift(const SpanSet *ss, int32 shift)`
 """
 function intspanset_shift(ss, shift)
-    result = @ccall libmeos.intspanset_shift(ss::Ptr{SpanSet}, shift::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.intspanset_shift(ss::Ptr{SpanSet}, shift::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4643,12 +5567,15 @@ end
 
 Return a timestamptz span with its bounds expanded/decreased by an interval
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_expand(const Span *s, const Interval *interv)`
 """
 function tstzspan_expand(s, interv)
-    result = @ccall libmeos.tstzspan_expand(s::Ptr{Span}, interv::Ptr{Interval})::Ptr{Span}
+    answer = @ccall libmeos.tstzspan_expand(s::Ptr{Span}, interv::Ptr{Interval})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4656,12 +5583,15 @@ end
 
 Return a set with the precision of the values set to a number of decimal places
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *set_round(const Set *s, int maxdd)`
 """
 function set_round(s, maxdd)
-    result = @ccall libmeos.set_round(s::Ptr{Set}, maxdd::Cint)::Ptr{Set}
+    answer = @ccall libmeos.set_round(s::Ptr{Set}, maxdd::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4669,12 +5599,15 @@ end
 
 Return the concatenation of a text and a text set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *textcat_text_textset(const text *txt, const Set *s)`
 """
 function textcat_text_textset(txt, s)
-    result = @ccall libmeos.textcat_text_textset(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.textcat_text_textset(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4682,12 +5615,15 @@ end
 
 Return the concatenation of a text set and a text
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *textcat_textset_text(const Set *s, const text *txt)`
 """
 function textcat_textset_text(s, txt)
-    result = @ccall libmeos.textcat_textset_text(s::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.textcat_textset_text(s::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4695,12 +5631,15 @@ end
 
 Return a text set transformed to initcap
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *textset_initcap(const Set *s)`
 """
 function textset_initcap(s)
-    result = @ccall libmeos.textset_initcap(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.textset_initcap(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4708,12 +5647,15 @@ end
 
 Return a text set transformed to lowercase
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *textset_lower(const Set *s)`
 """
 function textset_lower(s)
-    result = @ccall libmeos.textset_lower(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.textset_lower(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4721,12 +5663,15 @@ end
 
 Return a text set transformed to uppercase
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *textset_upper(const Set *s)`
 """
 function textset_upper(s)
-    result = @ccall libmeos.textset_upper(s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.textset_upper(s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4734,12 +5679,14 @@ end
 
 Return a timestamptz with the precision set to a time bin
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_tprecision(TimestampTz t, const Interval *duration, TimestampTz torigin, const text *zone)`
 """
 function timestamptz_tprecision(t, duration, torigin, zone)
-    result = @ccall libmeos.timestamptz_tprecision(t::Int64, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Int64
+    answer = @ccall libmeos.timestamptz_tprecision(t::Int64, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4747,12 +5694,15 @@ end
 
 Return a timestamptz set scaled by an interval
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *tstzset_scale(const Set *s, const Interval *duration)`
 """
 function tstzset_scale(s, duration)
-    result = @ccall libmeos.tstzset_scale(s::Ptr{Set}, duration::Ptr{Interval})::Ptr{Set}
+    answer = @ccall libmeos.tstzset_scale(s::Ptr{Set}, duration::Ptr{Interval})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4760,12 +5710,15 @@ end
 
 Return a timestamptz set shifted by an interval
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *tstzset_shift(const Set *s, const Interval *shift)`
 """
 function tstzset_shift(s, shift)
-    result = @ccall libmeos.tstzset_shift(s::Ptr{Set}, shift::Ptr{Interval})::Ptr{Set}
+    answer = @ccall libmeos.tstzset_shift(s::Ptr{Set}, shift::Ptr{Interval})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4773,12 +5726,15 @@ end
 
 Return a timestamptz set shifted and scaled by two intervals
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *tstzset_shift_scale(const Set *s, const Interval *shift, const Interval *duration)`
 """
 function tstzset_shift_scale(s, shift, duration)
-    result = @ccall libmeos.tstzset_shift_scale(s::Ptr{Set}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{Set}
+    answer = @ccall libmeos.tstzset_shift_scale(s::Ptr{Set}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4786,12 +5742,15 @@ end
 
 Return a timestamptz set with the precision set to a time bin
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *tstzset_tprecision(const Set *s, const Interval *duration, TimestampTz torigin, const text *zone)`
 """
 function tstzset_tprecision(s, duration, torigin, zone)
-    result = @ccall libmeos.tstzset_tprecision(s::Ptr{Set}, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.tstzset_tprecision(s::Ptr{Set}, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4799,12 +5758,15 @@ end
 
 Return a timestamptz span scaled by an interval
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_scale(const Span *s, const Interval *duration)`
 """
 function tstzspan_scale(s, duration)
-    result = @ccall libmeos.tstzspan_scale(s::Ptr{Span}, duration::Ptr{Interval})::Ptr{Span}
+    answer = @ccall libmeos.tstzspan_scale(s::Ptr{Span}, duration::Ptr{Interval})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4812,12 +5774,15 @@ end
 
 Return a timestamptz span shifted by an interval
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_shift(const Span *s, const Interval *shift)`
 """
 function tstzspan_shift(s, shift)
-    result = @ccall libmeos.tstzspan_shift(s::Ptr{Span}, shift::Ptr{Interval})::Ptr{Span}
+    answer = @ccall libmeos.tstzspan_shift(s::Ptr{Span}, shift::Ptr{Interval})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4825,12 +5790,15 @@ end
 
 Return a timestamptz span shifted and scaled by two intervals
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_shift_scale(const Span *s, const Interval *shift, const Interval *duration)`
 """
 function tstzspan_shift_scale(s, shift, duration)
-    result = @ccall libmeos.tstzspan_shift_scale(s::Ptr{Span}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{Span}
+    answer = @ccall libmeos.tstzspan_shift_scale(s::Ptr{Span}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4838,12 +5806,15 @@ end
 
 Return a timestamptz span with the precision set to a time bin
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_tprecision(const Span *s, const Interval *duration, TimestampTz torigin, const text *zone)`
 """
 function tstzspan_tprecision(s, duration, torigin, zone)
-    result = @ccall libmeos.tstzspan_tprecision(s::Ptr{Span}, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{Span}
+    answer = @ccall libmeos.tstzspan_tprecision(s::Ptr{Span}, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4851,12 +5822,15 @@ end
 
 Return a timestamptz span set scaled by an interval
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *tstzspanset_scale(const SpanSet *ss, const Interval *duration)`
 """
 function tstzspanset_scale(ss, duration)
-    result = @ccall libmeos.tstzspanset_scale(ss::Ptr{SpanSet}, duration::Ptr{Interval})::Ptr{SpanSet}
+    answer = @ccall libmeos.tstzspanset_scale(ss::Ptr{SpanSet}, duration::Ptr{Interval})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4864,12 +5838,15 @@ end
 
 Return a timestamptz span set shifted by an interval
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *tstzspanset_shift(const SpanSet *ss, const Interval *shift)`
 """
 function tstzspanset_shift(ss, shift)
-    result = @ccall libmeos.tstzspanset_shift(ss::Ptr{SpanSet}, shift::Ptr{Interval})::Ptr{SpanSet}
+    answer = @ccall libmeos.tstzspanset_shift(ss::Ptr{SpanSet}, shift::Ptr{Interval})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4877,12 +5854,15 @@ end
 
 Return a timestamptz span set shifted and scaled by two intervals
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *tstzspanset_shift_scale(const SpanSet *ss, const Interval *shift, const Interval *duration)`
 """
 function tstzspanset_shift_scale(ss, shift, duration)
-    result = @ccall libmeos.tstzspanset_shift_scale(ss::Ptr{SpanSet}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{SpanSet}
+    answer = @ccall libmeos.tstzspanset_shift_scale(ss::Ptr{SpanSet}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4890,12 +5870,15 @@ end
 
 Return a timestamptz span set with the precision set to a time bin
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *tstzspanset_tprecision(const SpanSet *ss, const Interval *duration, TimestampTz torigin, const text *zone)`
 """
 function tstzspanset_tprecision(ss, duration, torigin, zone)
-    result = @ccall libmeos.tstzspanset_tprecision(ss::Ptr{SpanSet}, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{SpanSet}
+    answer = @ccall libmeos.tstzspanset_tprecision(ss::Ptr{SpanSet}, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4903,12 +5886,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first set is less than, equal to, or greater than the second one
 
+Answers `Cint`.
+
 C: `int set_cmp(const Set *s1, const Set *s2)`
 """
 function set_cmp(s1, s2)
-    result = @ccall libmeos.set_cmp(s1::Ptr{Set}, s2::Ptr{Set})::Cint
+    answer = @ccall libmeos.set_cmp(s1::Ptr{Set}, s2::Ptr{Set})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4916,12 +5901,14 @@ end
 
 Return true if the two sets are equal
 
+Answers `Bool`.
+
 C: `bool set_eq(const Set *s1, const Set *s2)`
 """
 function set_eq(s1, s2)
-    result = @ccall libmeos.set_eq(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.set_eq(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4929,12 +5916,14 @@ end
 
 Return true if the first set is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool set_ge(const Set *s1, const Set *s2)`
 """
 function set_ge(s1, s2)
-    result = @ccall libmeos.set_ge(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.set_ge(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4942,12 +5931,14 @@ end
 
 Return true if the first set is greater than the second one
 
+Answers `Bool`.
+
 C: `bool set_gt(const Set *s1, const Set *s2)`
 """
 function set_gt(s1, s2)
-    result = @ccall libmeos.set_gt(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.set_gt(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4955,12 +5946,14 @@ end
 
 Return true if the first set is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool set_le(const Set *s1, const Set *s2)`
 """
 function set_le(s1, s2)
-    result = @ccall libmeos.set_le(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.set_le(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4968,12 +5961,14 @@ end
 
 Return true if the first set is less than the second one
 
+Answers `Bool`.
+
 C: `bool set_lt(const Set *s1, const Set *s2)`
 """
 function set_lt(s1, s2)
-    result = @ccall libmeos.set_lt(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.set_lt(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4981,25 +5976,31 @@ end
 
 Return true if the first set is not equal to the second one
 
+Answers `Bool`.
+
 C: `bool set_ne(const Set *s1, const Set *s2)`
 """
 function set_ne(s1, s2)
-    result = @ccall libmeos.set_ne(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.set_ne(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    set_sortkey(s, size)
+    set_sortkey(s)
 
 Return the sort key of a set, the bytes whose unsigned byte order is the order of #set_cmp and whose byte equality is #set_eq
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *set_sortkey(const Set *s, size_t *size)`
 """
-function set_sortkey(s, size)
-    result = @ccall libmeos.set_sortkey(s::Ptr{Set}, size::Ptr{Csize_t})::Ptr{UInt8}
+function set_sortkey(s)
+    size = Ref{Csize_t}(0)
+    answer = @ccall libmeos.set_sortkey(s::Ptr{Set}, size::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size[])
 end
 
 """
@@ -5007,12 +6008,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first span is less than, equal to, or greater than the second one
 
+Answers `Cint`.
+
 C: `int span_cmp(const Span *s1, const Span *s2)`
 """
 function span_cmp(s1, s2)
-    result = @ccall libmeos.span_cmp(s1::Ptr{Span}, s2::Ptr{Span})::Cint
+    answer = @ccall libmeos.span_cmp(s1::Ptr{Span}, s2::Ptr{Span})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5020,12 +6023,14 @@ end
 
 Return true if the two spans are equal
 
+Answers `Bool`.
+
 C: `bool span_eq(const Span *s1, const Span *s2)`
 """
 function span_eq(s1, s2)
-    result = @ccall libmeos.span_eq(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.span_eq(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5033,12 +6038,14 @@ end
 
 Return true if the first span is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool span_ge(const Span *s1, const Span *s2)`
 """
 function span_ge(s1, s2)
-    result = @ccall libmeos.span_ge(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.span_ge(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5046,12 +6053,14 @@ end
 
 Return true if the first span is greater than the second one
 
+Answers `Bool`.
+
 C: `bool span_gt(const Span *s1, const Span *s2)`
 """
 function span_gt(s1, s2)
-    result = @ccall libmeos.span_gt(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.span_gt(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5059,12 +6068,14 @@ end
 
 Return true if the first span is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool span_le(const Span *s1, const Span *s2)`
 """
 function span_le(s1, s2)
-    result = @ccall libmeos.span_le(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.span_le(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5072,12 +6083,14 @@ end
 
 Return true if the first span is less than the second one
 
+Answers `Bool`.
+
 C: `bool span_lt(const Span *s1, const Span *s2)`
 """
 function span_lt(s1, s2)
-    result = @ccall libmeos.span_lt(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.span_lt(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5085,25 +6098,31 @@ end
 
 Return true if the first span is different from the second one
 
+Answers `Bool`.
+
 C: `bool span_ne(const Span *s1, const Span *s2)`
 """
 function span_ne(s1, s2)
-    result = @ccall libmeos.span_ne(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.span_ne(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    span_sortkey(s, size)
+    span_sortkey(s)
 
 Return the sort key of a span, the bytes whose unsigned byte order is the order of #span_cmp and whose byte equality is #span_eq
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *span_sortkey(const Span *s, size_t *size)`
 """
-function span_sortkey(s, size)
-    result = @ccall libmeos.span_sortkey(s::Ptr{Span}, size::Ptr{Csize_t})::Ptr{UInt8}
+function span_sortkey(s)
+    size = Ref{Csize_t}(0)
+    answer = @ccall libmeos.span_sortkey(s::Ptr{Span}, size::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size[])
 end
 
 """
@@ -5111,12 +6130,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first span set is less than, equal to, or greater than the second one
 
+Answers `Cint`.
+
 C: `int spanset_cmp(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function spanset_cmp(ss1, ss2)
-    result = @ccall libmeos.spanset_cmp(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Cint
+    answer = @ccall libmeos.spanset_cmp(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5124,12 +6145,14 @@ end
 
 Return true if the two span sets are equal
 
+Answers `Bool`.
+
 C: `bool spanset_eq(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function spanset_eq(ss1, ss2)
-    result = @ccall libmeos.spanset_eq(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.spanset_eq(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5137,12 +6160,14 @@ end
 
 Return true if the first span set is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool spanset_ge(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function spanset_ge(ss1, ss2)
-    result = @ccall libmeos.spanset_ge(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.spanset_ge(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5150,12 +6175,14 @@ end
 
 Return true if the first span set is greater than the second one
 
+Answers `Bool`.
+
 C: `bool spanset_gt(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function spanset_gt(ss1, ss2)
-    result = @ccall libmeos.spanset_gt(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.spanset_gt(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5163,12 +6190,14 @@ end
 
 Return true if the first span set is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool spanset_le(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function spanset_le(ss1, ss2)
-    result = @ccall libmeos.spanset_le(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.spanset_le(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5176,12 +6205,14 @@ end
 
 Return true if the first span set is less than the second one
 
+Answers `Bool`.
+
 C: `bool spanset_lt(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function spanset_lt(ss1, ss2)
-    result = @ccall libmeos.spanset_lt(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.spanset_lt(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5189,181 +6220,235 @@ end
 
 Return true if the first span set is different from the second one
 
+Answers `Bool`.
+
 C: `bool spanset_ne(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function spanset_ne(ss1, ss2)
-    result = @ccall libmeos.spanset_ne(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.spanset_ne(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    spanset_sortkey(ss, size)
+    spanset_sortkey(ss)
 
 Return the sort key of a span set, the bytes whose unsigned byte order is the order of #spanset_cmp and whose byte equality is #spanset_eq
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *spanset_sortkey(const SpanSet *ss, size_t *size)`
 """
-function spanset_sortkey(ss, size)
-    result = @ccall libmeos.spanset_sortkey(ss::Ptr{SpanSet}, size::Ptr{Csize_t})::Ptr{UInt8}
+function spanset_sortkey(ss)
+    size = Ref{Csize_t}(0)
+    answer = @ccall libmeos.spanset_sortkey(ss::Ptr{SpanSet}, size::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size[])
 end
 
 """
-    set_spans(s, count)
+    set_spans(s)
 
 Return an array of spans from the values of a set
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *set_spans(const Set *s, int *count)`
 """
-function set_spans(s, count)
-    result = @ccall libmeos.set_spans(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Span}
+function set_spans(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.set_spans(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    set_merge_each_n_spans(s, elems_per_span, count)
+    set_merge_each_n_spans(s, elems_per_span)
 
 Return an array of spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *set_merge_each_n_spans(const Set *s, int elems_per_span, int *count)`
 """
-function set_merge_each_n_spans(s, elems_per_span, count)
-    result = @ccall libmeos.set_merge_each_n_spans(s::Ptr{Set}, elems_per_span::Cint, count::Ptr{Cint})::Ptr{Span}
+function set_merge_each_n_spans(s, elems_per_span)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.set_merge_each_n_spans(s::Ptr{Set}, elems_per_span::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    set_merge_n_spans(s, span_count, count)
+    set_merge_n_spans(s, span_count)
 
 Return an array of N spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *set_merge_n_spans(const Set *s, int span_count, int *count)`
 """
-function set_merge_n_spans(s, span_count, count)
-    result = @ccall libmeos.set_merge_n_spans(s::Ptr{Set}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
+function set_merge_n_spans(s, span_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.set_merge_n_spans(s::Ptr{Set}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    set_merge_query_spans(s, query, count)
+    set_merge_query_spans(s, query)
 
 Return an array of spans obtained by merging the boxes of the consecutive elements of a set into those a query of the width of a query span is expected to read least
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *set_merge_query_spans(const Set *s, const Span *query, int *count)`
 """
-function set_merge_query_spans(s, query, count)
-    result = @ccall libmeos.set_merge_query_spans(s::Ptr{Set}, query::Ptr{Span}, count::Ptr{Cint})::Ptr{Span}
+function set_merge_query_spans(s, query)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.set_merge_query_spans(s::Ptr{Set}, query::Ptr{Span}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    set_split_each_n_spans(s, elems_per_span, count)
+    set_split_each_n_spans(s, elems_per_span)
 
 Return an array of spans from a set obtained by merging consecutive elements
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *set_split_each_n_spans(const Set *s, int elems_per_span, int *count)`
 """
-function set_split_each_n_spans(s, elems_per_span, count)
-    result = @ccall libmeos.set_split_each_n_spans(s::Ptr{Set}, elems_per_span::Cint, count::Ptr{Cint})::Ptr{Span}
+function set_split_each_n_spans(s, elems_per_span)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.set_split_each_n_spans(s::Ptr{Set}, elems_per_span::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    set_split_n_spans(s, span_count, count)
+    set_split_n_spans(s, span_count)
 
 Return an array of N spans from the values of a set
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *set_split_n_spans(const Set *s, int span_count, int *count)`
 """
-function set_split_n_spans(s, span_count, count)
-    result = @ccall libmeos.set_split_n_spans(s::Ptr{Set}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
+function set_split_n_spans(s, span_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.set_split_n_spans(s::Ptr{Set}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    spanset_spans(ss, count)
+    spanset_spans(ss)
 
 Return the array of spans of a spanset
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_spans(const SpanSet *ss, int *count)`
 """
-function spanset_spans(ss, count)
-    result = @ccall libmeos.spanset_spans(ss::Ptr{SpanSet}, count::Ptr{Cint})::Ptr{Span}
+function spanset_spans(ss)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.spanset_spans(ss::Ptr{SpanSet}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    spanset_merge_each_n_spans(ss, elems_per_span, count)
+    spanset_merge_each_n_spans(ss, elems_per_span)
 
 Return an array of spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_merge_each_n_spans(const SpanSet *ss, int elems_per_span, int *count)`
 """
-function spanset_merge_each_n_spans(ss, elems_per_span, count)
-    result = @ccall libmeos.spanset_merge_each_n_spans(ss::Ptr{SpanSet}, elems_per_span::Cint, count::Ptr{Cint})::Ptr{Span}
+function spanset_merge_each_n_spans(ss, elems_per_span)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.spanset_merge_each_n_spans(ss::Ptr{SpanSet}, elems_per_span::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    spanset_merge_n_spans(ss, span_count, count)
+    spanset_merge_n_spans(ss, span_count)
 
 Return an array of N spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_merge_n_spans(const SpanSet *ss, int span_count, int *count)`
 """
-function spanset_merge_n_spans(ss, span_count, count)
-    result = @ccall libmeos.spanset_merge_n_spans(ss::Ptr{SpanSet}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
+function spanset_merge_n_spans(ss, span_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.spanset_merge_n_spans(ss::Ptr{SpanSet}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    spanset_merge_query_spans(ss, query, count)
+    spanset_merge_query_spans(ss, query)
 
 Return an array of spans obtained by merging the boxes of the consecutive elements of a span set into those a query of the width of a query span is expected to read least
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_merge_query_spans(const SpanSet *ss, const Span *query, int *count)`
 """
-function spanset_merge_query_spans(ss, query, count)
-    result = @ccall libmeos.spanset_merge_query_spans(ss::Ptr{SpanSet}, query::Ptr{Span}, count::Ptr{Cint})::Ptr{Span}
+function spanset_merge_query_spans(ss, query)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.spanset_merge_query_spans(ss::Ptr{SpanSet}, query::Ptr{Span}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    spanset_split_each_n_spans(ss, elems_per_span, count)
+    spanset_split_each_n_spans(ss, elems_per_span)
 
 Return an array of N spans from a spanset obtained by merging consecutive composing spans
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_split_each_n_spans(const SpanSet *ss, int elems_per_span, int *count)`
 """
-function spanset_split_each_n_spans(ss, elems_per_span, count)
-    result = @ccall libmeos.spanset_split_each_n_spans(ss::Ptr{SpanSet}, elems_per_span::Cint, count::Ptr{Cint})::Ptr{Span}
+function spanset_split_each_n_spans(ss, elems_per_span)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.spanset_split_each_n_spans(ss::Ptr{SpanSet}, elems_per_span::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    spanset_split_n_spans(ss, span_count, count)
+    spanset_split_n_spans(ss, span_count)
 
 Return an array of N spans from the composing spans of a spanset
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_split_n_spans(const SpanSet *ss, int span_count, int *count)`
 """
-function spanset_split_n_spans(ss, span_count, count)
-    result = @ccall libmeos.spanset_split_n_spans(ss::Ptr{SpanSet}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
+function spanset_split_n_spans(ss, span_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.spanset_split_n_spans(ss::Ptr{SpanSet}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -5371,12 +6456,14 @@ end
 
 Return true if a span and a big integer are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_span_bigint(const Span *s, int64 i)`
 """
 function adjacent_span_bigint(s, i)
-    result = @ccall libmeos.adjacent_span_bigint(s::Ptr{Span}, i::Int64)::Bool
+    answer = @ccall libmeos.adjacent_span_bigint(s::Ptr{Span}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5384,12 +6471,14 @@ end
 
 Return true if a span and a date are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_span_date(const Span *s, DateADT d)`
 """
 function adjacent_span_date(s, d)
-    result = @ccall libmeos.adjacent_span_date(s::Ptr{Span}, d::Int32)::Bool
+    answer = @ccall libmeos.adjacent_span_date(s::Ptr{Span}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5397,12 +6486,14 @@ end
 
 Return true if a span and a float are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_span_float(const Span *s, double d)`
 """
 function adjacent_span_float(s, d)
-    result = @ccall libmeos.adjacent_span_float(s::Ptr{Span}, d::Cdouble)::Bool
+    answer = @ccall libmeos.adjacent_span_float(s::Ptr{Span}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5410,12 +6501,14 @@ end
 
 Return true if a span and an integer are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_span_int(const Span *s, int32 i)`
 """
 function adjacent_span_int(s, i)
-    result = @ccall libmeos.adjacent_span_int(s::Ptr{Span}, i::Int32)::Bool
+    answer = @ccall libmeos.adjacent_span_int(s::Ptr{Span}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5423,12 +6516,14 @@ end
 
 Return true if two spans are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_span_span(const Span *s1, const Span *s2)`
 """
 function adjacent_span_span(s1, s2)
-    result = @ccall libmeos.adjacent_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5436,12 +6531,14 @@ end
 
 Return true if a span and a span set are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function adjacent_span_spanset(s, ss)
-    result = @ccall libmeos.adjacent_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.adjacent_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5449,12 +6546,14 @@ end
 
 Return true if a span and a timestamptz are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function adjacent_span_timestamptz(s, t)
-    result = @ccall libmeos.adjacent_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
+    answer = @ccall libmeos.adjacent_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5462,12 +6561,14 @@ end
 
 Return true if a big integer is adjacent to a span
 
+Answers `Bool`.
+
 C: `bool adjacent_bigint_span(int64 i, const Span *s)`
 """
 function adjacent_bigint_span(i, s)
-    result = @ccall libmeos.adjacent_bigint_span(i::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_bigint_span(i::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5475,12 +6576,14 @@ end
 
 Return true if a big integer and a span set are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_bigint_spanset(int64 i, const SpanSet *ss)`
 """
 function adjacent_bigint_spanset(i, ss)
-    result = @ccall libmeos.adjacent_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.adjacent_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5488,12 +6591,14 @@ end
 
 Return true if a date is adjacent to a span
 
+Answers `Bool`.
+
 C: `bool adjacent_date_span(DateADT d, const Span *s)`
 """
 function adjacent_date_span(d, s)
-    result = @ccall libmeos.adjacent_date_span(d::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_date_span(d::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5501,12 +6606,14 @@ end
 
 Return true if a date and a span set are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_date_spanset(DateADT d, const SpanSet *ss)`
 """
 function adjacent_date_spanset(d, ss)
-    result = @ccall libmeos.adjacent_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.adjacent_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5514,12 +6621,14 @@ end
 
 Return true if a float is adjacent to a span
 
+Answers `Bool`.
+
 C: `bool adjacent_float_span(double d, const Span *s)`
 """
 function adjacent_float_span(d, s)
-    result = @ccall libmeos.adjacent_float_span(d::Cdouble, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_float_span(d::Cdouble, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5527,12 +6636,14 @@ end
 
 Return true if a float and a span set are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_float_spanset(double d, const SpanSet *ss)`
 """
 function adjacent_float_spanset(d, ss)
-    result = @ccall libmeos.adjacent_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.adjacent_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5540,12 +6651,14 @@ end
 
 Return true if an integer is adjacent to a span
 
+Answers `Bool`.
+
 C: `bool adjacent_int_span(int32 i, const Span *s)`
 """
 function adjacent_int_span(i, s)
-    result = @ccall libmeos.adjacent_int_span(i::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_int_span(i::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5553,12 +6666,14 @@ end
 
 Return true if an integer and a span set are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_int_spanset(int32 i, const SpanSet *ss)`
 """
 function adjacent_int_spanset(i, ss)
-    result = @ccall libmeos.adjacent_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.adjacent_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5566,12 +6681,14 @@ end
 
 Return true if a timestamp is adjacent to a span
 
+Answers `Bool`.
+
 C: `bool adjacent_timestamptz_span(TimestampTz t, const Span *s)`
 """
 function adjacent_timestamptz_span(t, s)
-    result = @ccall libmeos.adjacent_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5579,12 +6696,14 @@ end
 
 Return true if a timestamptz and a span set are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_timestamptz_spanset(TimestampTz t, const SpanSet *ss)`
 """
 function adjacent_timestamptz_spanset(t, ss)
-    result = @ccall libmeos.adjacent_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.adjacent_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5592,12 +6711,14 @@ end
 
 Return true if a span set and a big integer are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function adjacent_spanset_bigint(ss, i)
-    result = @ccall libmeos.adjacent_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
+    answer = @ccall libmeos.adjacent_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5605,12 +6726,14 @@ end
 
 Return true if a span set and a date are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function adjacent_spanset_date(ss, d)
-    result = @ccall libmeos.adjacent_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
+    answer = @ccall libmeos.adjacent_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5618,12 +6741,14 @@ end
 
 Return true if a span set and a float are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_spanset_float(const SpanSet *ss, double d)`
 """
 function adjacent_spanset_float(ss, d)
-    result = @ccall libmeos.adjacent_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
+    answer = @ccall libmeos.adjacent_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5631,12 +6756,14 @@ end
 
 Return true if a span set and an integer are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_spanset_int(const SpanSet *ss, int32 i)`
 """
 function adjacent_spanset_int(ss, i)
-    result = @ccall libmeos.adjacent_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
+    answer = @ccall libmeos.adjacent_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5644,12 +6771,14 @@ end
 
 Return true if a span set and a timestamptz are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function adjacent_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.adjacent_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
+    answer = @ccall libmeos.adjacent_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5657,12 +6786,14 @@ end
 
 Return true if a span set and a span are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function adjacent_spanset_span(ss, s)
-    result = @ccall libmeos.adjacent_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5670,12 +6801,14 @@ end
 
 Return true if two span sets are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function adjacent_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.adjacent_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.adjacent_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5683,12 +6816,14 @@ end
 
 Return true if a big integer is contained in a set
 
+Answers `Bool`.
+
 C: `bool contained_bigint_set(int64 i, const Set *s)`
 """
 function contained_bigint_set(i, s)
-    result = @ccall libmeos.contained_bigint_set(i::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_bigint_set(i::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5696,12 +6831,14 @@ end
 
 Return true if a big integer is contained in a span
 
+Answers `Bool`.
+
 C: `bool contained_bigint_span(int64 i, const Span *s)`
 """
 function contained_bigint_span(i, s)
-    result = @ccall libmeos.contained_bigint_span(i::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_bigint_span(i::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5709,12 +6846,14 @@ end
 
 Return true if a big integer is contained in a span set
 
+Answers `Bool`.
+
 C: `bool contained_bigint_spanset(int64 i, const SpanSet *ss)`
 """
 function contained_bigint_spanset(i, ss)
-    result = @ccall libmeos.contained_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contained_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5722,12 +6861,14 @@ end
 
 Return true if a date is contained in a set
 
+Answers `Bool`.
+
 C: `bool contained_date_set(DateADT d, const Set *s)`
 """
 function contained_date_set(d, s)
-    result = @ccall libmeos.contained_date_set(d::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_date_set(d::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5735,12 +6876,14 @@ end
 
 Return true if a date is contained in a span
 
+Answers `Bool`.
+
 C: `bool contained_date_span(DateADT d, const Span *s)`
 """
 function contained_date_span(d, s)
-    result = @ccall libmeos.contained_date_span(d::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_date_span(d::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5748,12 +6891,14 @@ end
 
 Return true if a date is contained in a span set
 
+Answers `Bool`.
+
 C: `bool contained_date_spanset(DateADT d, const SpanSet *ss)`
 """
 function contained_date_spanset(d, ss)
-    result = @ccall libmeos.contained_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contained_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5761,12 +6906,14 @@ end
 
 Return true if a float is contained in a set
 
+Answers `Bool`.
+
 C: `bool contained_float_set(double d, const Set *s)`
 """
 function contained_float_set(d, s)
-    result = @ccall libmeos.contained_float_set(d::Cdouble, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_float_set(d::Cdouble, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5774,12 +6921,14 @@ end
 
 Return true if a float is contained in a span
 
+Answers `Bool`.
+
 C: `bool contained_float_span(double d, const Span *s)`
 """
 function contained_float_span(d, s)
-    result = @ccall libmeos.contained_float_span(d::Cdouble, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_float_span(d::Cdouble, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5787,12 +6936,14 @@ end
 
 Return true if a float is contained in a span set
 
+Answers `Bool`.
+
 C: `bool contained_float_spanset(double d, const SpanSet *ss)`
 """
 function contained_float_spanset(d, ss)
-    result = @ccall libmeos.contained_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contained_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5800,12 +6951,14 @@ end
 
 Return true if an integer is contained in a set
 
+Answers `Bool`.
+
 C: `bool contained_int_set(int32 i, const Set *s)`
 """
 function contained_int_set(i, s)
-    result = @ccall libmeos.contained_int_set(i::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_int_set(i::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5813,12 +6966,14 @@ end
 
 Return true if an integer is contained in a span
 
+Answers `Bool`.
+
 C: `bool contained_int_span(int32 i, const Span *s)`
 """
 function contained_int_span(i, s)
-    result = @ccall libmeos.contained_int_span(i::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_int_span(i::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5826,12 +6981,14 @@ end
 
 Return true if an integer is contained in a span set
 
+Answers `Bool`.
+
 C: `bool contained_int_spanset(int32 i, const SpanSet *ss)`
 """
 function contained_int_spanset(i, ss)
-    result = @ccall libmeos.contained_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contained_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5839,12 +6996,14 @@ end
 
 Return true if the first set is contained in the second one
 
+Answers `Bool`.
+
 C: `bool contained_set_set(const Set *s1, const Set *s2)`
 """
 function contained_set_set(s1, s2)
-    result = @ccall libmeos.contained_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5852,12 +7011,14 @@ end
 
 Return true if the first span is contained in the second one
 
+Answers `Bool`.
+
 C: `bool contained_span_span(const Span *s1, const Span *s2)`
 """
 function contained_span_span(s1, s2)
-    result = @ccall libmeos.contained_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5865,12 +7026,14 @@ end
 
 Return true if a span is contained in a span set
 
+Answers `Bool`.
+
 C: `bool contained_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function contained_span_spanset(s, ss)
-    result = @ccall libmeos.contained_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contained_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5878,12 +7041,14 @@ end
 
 Return true if a span set is contained in a span set
 
+Answers `Bool`.
+
 C: `bool contained_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function contained_spanset_span(ss, s)
-    result = @ccall libmeos.contained_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5891,12 +7056,14 @@ end
 
 Return true if the first span set is contained in the second one
 
+Answers `Bool`.
+
 C: `bool contained_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function contained_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.contained_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contained_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5904,12 +7071,14 @@ end
 
 Return true if a text is contained in a set
 
+Answers `Bool`.
+
 C: `bool contained_text_set(const text *txt, const Set *s)`
 """
 function contained_text_set(txt, s)
-    result = @ccall libmeos.contained_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5917,12 +7086,14 @@ end
 
 Return true if a timestamptz is contained in a set
 
+Answers `Bool`.
+
 C: `bool contained_timestamptz_set(TimestampTz t, const Set *s)`
 """
 function contained_timestamptz_set(t, s)
-    result = @ccall libmeos.contained_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5930,12 +7101,14 @@ end
 
 Return true if a timestamp is contained in a span
 
+Answers `Bool`.
+
 C: `bool contained_timestamptz_span(TimestampTz t, const Span *s)`
 """
 function contained_timestamptz_span(t, s)
-    result = @ccall libmeos.contained_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5943,12 +7116,14 @@ end
 
 Return true if a timestamptz is contained in a span set
 
+Answers `Bool`.
+
 C: `bool contained_timestamptz_spanset(TimestampTz t, const SpanSet *ss)`
 """
 function contained_timestamptz_spanset(t, ss)
-    result = @ccall libmeos.contained_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contained_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5956,12 +7131,14 @@ end
 
 Return true if a set contains a big integer
 
+Answers `Bool`.
+
 C: `bool contains_set_bigint(const Set *s, int64 i)`
 """
 function contains_set_bigint(s, i)
-    result = @ccall libmeos.contains_set_bigint(s::Ptr{Set}, i::Int64)::Bool
+    answer = @ccall libmeos.contains_set_bigint(s::Ptr{Set}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5969,12 +7146,14 @@ end
 
 Return true if a set contains a date
 
+Answers `Bool`.
+
 C: `bool contains_set_date(const Set *s, DateADT d)`
 """
 function contains_set_date(s, d)
-    result = @ccall libmeos.contains_set_date(s::Ptr{Set}, d::Int32)::Bool
+    answer = @ccall libmeos.contains_set_date(s::Ptr{Set}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5982,12 +7161,14 @@ end
 
 Return true if a set contains a float
 
+Answers `Bool`.
+
 C: `bool contains_set_float(const Set *s, double d)`
 """
 function contains_set_float(s, d)
-    result = @ccall libmeos.contains_set_float(s::Ptr{Set}, d::Cdouble)::Bool
+    answer = @ccall libmeos.contains_set_float(s::Ptr{Set}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -5995,12 +7176,14 @@ end
 
 Return true if a set contains an integer
 
+Answers `Bool`.
+
 C: `bool contains_set_int(const Set *s, int32 i)`
 """
 function contains_set_int(s, i)
-    result = @ccall libmeos.contains_set_int(s::Ptr{Set}, i::Int32)::Bool
+    answer = @ccall libmeos.contains_set_int(s::Ptr{Set}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6008,12 +7191,14 @@ end
 
 Return true if the first set contains the second one
 
+Answers `Bool`.
+
 C: `bool contains_set_set(const Set *s1, const Set *s2)`
 """
 function contains_set_set(s1, s2)
-    result = @ccall libmeos.contains_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.contains_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6021,12 +7206,14 @@ end
 
 Return true if a set contains a text
 
+Answers `Bool`.
+
 C: `bool contains_set_text(const Set *s, text *t)`
 """
 function contains_set_text(s, t)
-    result = @ccall libmeos.contains_set_text(s::Ptr{Set}, t::Ptr{varlena})::Bool
+    answer = @ccall libmeos.contains_set_text(s::Ptr{Set}, t::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6034,12 +7221,14 @@ end
 
 Return true if a set contains a timestamptz
 
+Answers `Bool`.
+
 C: `bool contains_set_timestamptz(const Set *s, TimestampTz t)`
 """
 function contains_set_timestamptz(s, t)
-    result = @ccall libmeos.contains_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
+    answer = @ccall libmeos.contains_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6047,12 +7236,14 @@ end
 
 Return true if a span contains a big integer
 
+Answers `Bool`.
+
 C: `bool contains_span_bigint(const Span *s, int64 i)`
 """
 function contains_span_bigint(s, i)
-    result = @ccall libmeos.contains_span_bigint(s::Ptr{Span}, i::Int64)::Bool
+    answer = @ccall libmeos.contains_span_bigint(s::Ptr{Span}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6060,12 +7251,14 @@ end
 
 Return true if a span contains a date
 
+Answers `Bool`.
+
 C: `bool contains_span_date(const Span *s, DateADT d)`
 """
 function contains_span_date(s, d)
-    result = @ccall libmeos.contains_span_date(s::Ptr{Span}, d::Int32)::Bool
+    answer = @ccall libmeos.contains_span_date(s::Ptr{Span}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6073,12 +7266,14 @@ end
 
 Return true if a span contains a float
 
+Answers `Bool`.
+
 C: `bool contains_span_float(const Span *s, double d)`
 """
 function contains_span_float(s, d)
-    result = @ccall libmeos.contains_span_float(s::Ptr{Span}, d::Cdouble)::Bool
+    answer = @ccall libmeos.contains_span_float(s::Ptr{Span}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6086,12 +7281,14 @@ end
 
 Return true if a span contains an integer
 
+Answers `Bool`.
+
 C: `bool contains_span_int(const Span *s, int32 i)`
 """
 function contains_span_int(s, i)
-    result = @ccall libmeos.contains_span_int(s::Ptr{Span}, i::Int32)::Bool
+    answer = @ccall libmeos.contains_span_int(s::Ptr{Span}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6099,12 +7296,14 @@ end
 
 Return true if the first span contains the second one
 
+Answers `Bool`.
+
 C: `bool contains_span_span(const Span *s1, const Span *s2)`
 """
 function contains_span_span(s1, s2)
-    result = @ccall libmeos.contains_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.contains_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6112,12 +7311,14 @@ end
 
 Return true if a span contains a span set
 
+Answers `Bool`.
+
 C: `bool contains_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function contains_span_spanset(s, ss)
-    result = @ccall libmeos.contains_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contains_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6125,12 +7326,14 @@ end
 
 Return true if a span contains a timestamptz
 
+Answers `Bool`.
+
 C: `bool contains_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function contains_span_timestamptz(s, t)
-    result = @ccall libmeos.contains_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
+    answer = @ccall libmeos.contains_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6138,12 +7341,14 @@ end
 
 Return true if a span set contains a big integer
 
+Answers `Bool`.
+
 C: `bool contains_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function contains_spanset_bigint(ss, i)
-    result = @ccall libmeos.contains_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
+    answer = @ccall libmeos.contains_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6151,12 +7356,14 @@ end
 
 Return true if a span set contains a date
 
+Answers `Bool`.
+
 C: `bool contains_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function contains_spanset_date(ss, d)
-    result = @ccall libmeos.contains_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
+    answer = @ccall libmeos.contains_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6164,12 +7371,14 @@ end
 
 Return true if a span set contains a float
 
+Answers `Bool`.
+
 C: `bool contains_spanset_float(const SpanSet *ss, double d)`
 """
 function contains_spanset_float(ss, d)
-    result = @ccall libmeos.contains_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
+    answer = @ccall libmeos.contains_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6177,12 +7386,14 @@ end
 
 Return true if a span set contains an integer
 
+Answers `Bool`.
+
 C: `bool contains_spanset_int(const SpanSet *ss, int32 i)`
 """
 function contains_spanset_int(ss, i)
-    result = @ccall libmeos.contains_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
+    answer = @ccall libmeos.contains_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6190,12 +7401,14 @@ end
 
 Return true if a span set contains a span
 
+Answers `Bool`.
+
 C: `bool contains_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function contains_spanset_span(ss, s)
-    result = @ccall libmeos.contains_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contains_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6203,12 +7416,14 @@ end
 
 Return true if the first span set contains the second one
 
+Answers `Bool`.
+
 C: `bool contains_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function contains_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.contains_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contains_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6216,12 +7431,14 @@ end
 
 Return true if a span set contains a timestamptz
 
+Answers `Bool`.
+
 C: `bool contains_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function contains_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.contains_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
+    answer = @ccall libmeos.contains_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6229,12 +7446,14 @@ end
 
 Return true if two sets overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_set_set(const Set *s1, const Set *s2)`
 """
 function overlaps_set_set(s1, s2)
-    result = @ccall libmeos.overlaps_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.overlaps_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6242,12 +7461,14 @@ end
 
 Return true if two spans overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_span_span(const Span *s1, const Span *s2)`
 """
 function overlaps_span_span(s1, s2)
-    result = @ccall libmeos.overlaps_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.overlaps_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6255,12 +7476,14 @@ end
 
 Return true if a span and a span set overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function overlaps_span_spanset(s, ss)
-    result = @ccall libmeos.overlaps_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overlaps_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6268,12 +7491,14 @@ end
 
 Return true if a span set and a span overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function overlaps_spanset_span(ss, s)
-    result = @ccall libmeos.overlaps_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overlaps_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6281,12 +7506,14 @@ end
 
 Return true if two span sets overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function overlaps_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.overlaps_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overlaps_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6294,12 +7521,14 @@ end
 
 Return true if two spans are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_span_span(const Span *s1, const Span *s2)`
 """
 function same_span_span(s1, s2)
-    result = @ccall libmeos.same_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.same_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6307,12 +7536,14 @@ end
 
 Return true if a date is after a set
 
+Answers `Bool`.
+
 C: `bool after_date_set(DateADT d, const Set *s)`
 """
 function after_date_set(d, s)
-    result = @ccall libmeos.after_date_set(d::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.after_date_set(d::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6320,12 +7551,14 @@ end
 
 Return true if a date is after a span
 
+Answers `Bool`.
+
 C: `bool after_date_span(DateADT d, const Span *s)`
 """
 function after_date_span(d, s)
-    result = @ccall libmeos.after_date_span(d::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.after_date_span(d::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6333,12 +7566,14 @@ end
 
 Return true if a date is after a span set
 
+Answers `Bool`.
+
 C: `bool after_date_spanset(DateADT d, const SpanSet *ss)`
 """
 function after_date_spanset(d, ss)
-    result = @ccall libmeos.after_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.after_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6346,12 +7581,14 @@ end
 
 Return true if a set is after a date
 
+Answers `Bool`.
+
 C: `bool after_set_date(const Set *s, DateADT d)`
 """
 function after_set_date(s, d)
-    result = @ccall libmeos.after_set_date(s::Ptr{Set}, d::Int32)::Bool
+    answer = @ccall libmeos.after_set_date(s::Ptr{Set}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6359,12 +7596,14 @@ end
 
 Return true if a set is after a timestamptz
 
+Answers `Bool`.
+
 C: `bool after_set_timestamptz(const Set *s, TimestampTz t)`
 """
 function after_set_timestamptz(s, t)
-    result = @ccall libmeos.after_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
+    answer = @ccall libmeos.after_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6372,12 +7611,14 @@ end
 
 Return true if a span is after a date
 
+Answers `Bool`.
+
 C: `bool after_span_date(const Span *s, DateADT d)`
 """
 function after_span_date(s, d)
-    result = @ccall libmeos.after_span_date(s::Ptr{Span}, d::Int32)::Bool
+    answer = @ccall libmeos.after_span_date(s::Ptr{Span}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6385,12 +7626,14 @@ end
 
 Return true if a span is after a timestamptz
 
+Answers `Bool`.
+
 C: `bool after_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function after_span_timestamptz(s, t)
-    result = @ccall libmeos.after_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
+    answer = @ccall libmeos.after_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6398,12 +7641,14 @@ end
 
 Return true if a span set is after a date
 
+Answers `Bool`.
+
 C: `bool after_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function after_spanset_date(ss, d)
-    result = @ccall libmeos.after_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
+    answer = @ccall libmeos.after_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6411,12 +7656,14 @@ end
 
 Return true if a span set is after a timestamptz
 
+Answers `Bool`.
+
 C: `bool after_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function after_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.after_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
+    answer = @ccall libmeos.after_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6424,12 +7671,14 @@ end
 
 Return true if a timestamptz is after a set
 
+Answers `Bool`.
+
 C: `bool after_timestamptz_set(TimestampTz t, const Set *s)`
 """
 function after_timestamptz_set(t, s)
-    result = @ccall libmeos.after_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.after_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6437,12 +7686,14 @@ end
 
 Return true if a timestamptz is after a span
 
+Answers `Bool`.
+
 C: `bool after_timestamptz_span(TimestampTz t, const Span *s)`
 """
 function after_timestamptz_span(t, s)
-    result = @ccall libmeos.after_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.after_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6450,12 +7701,14 @@ end
 
 Return true if a timestamptz is after a span set
 
+Answers `Bool`.
+
 C: `bool after_timestamptz_spanset(TimestampTz t, const SpanSet *ss)`
 """
 function after_timestamptz_spanset(t, ss)
-    result = @ccall libmeos.after_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.after_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6463,12 +7716,14 @@ end
 
 Return true if a date is before a set
 
+Answers `Bool`.
+
 C: `bool before_date_set(DateADT d, const Set *s)`
 """
 function before_date_set(d, s)
-    result = @ccall libmeos.before_date_set(d::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.before_date_set(d::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6476,12 +7731,14 @@ end
 
 Return true if a date is before a span
 
+Answers `Bool`.
+
 C: `bool before_date_span(DateADT d, const Span *s)`
 """
 function before_date_span(d, s)
-    result = @ccall libmeos.before_date_span(d::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.before_date_span(d::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6489,12 +7746,14 @@ end
 
 Return true if a date is before a span set
 
+Answers `Bool`.
+
 C: `bool before_date_spanset(DateADT d, const SpanSet *ss)`
 """
 function before_date_spanset(d, ss)
-    result = @ccall libmeos.before_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.before_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6502,12 +7761,14 @@ end
 
 Return true if a set is before a date
 
+Answers `Bool`.
+
 C: `bool before_set_date(const Set *s, DateADT d)`
 """
 function before_set_date(s, d)
-    result = @ccall libmeos.before_set_date(s::Ptr{Set}, d::Int32)::Bool
+    answer = @ccall libmeos.before_set_date(s::Ptr{Set}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6515,12 +7776,14 @@ end
 
 Return true if a set is before a timestamptz
 
+Answers `Bool`.
+
 C: `bool before_set_timestamptz(const Set *s, TimestampTz t)`
 """
 function before_set_timestamptz(s, t)
-    result = @ccall libmeos.before_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
+    answer = @ccall libmeos.before_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6528,12 +7791,14 @@ end
 
 Return true if a span is before a date
 
+Answers `Bool`.
+
 C: `bool before_span_date(const Span *s, DateADT d)`
 """
 function before_span_date(s, d)
-    result = @ccall libmeos.before_span_date(s::Ptr{Span}, d::Int32)::Bool
+    answer = @ccall libmeos.before_span_date(s::Ptr{Span}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6541,12 +7806,14 @@ end
 
 Return true if a span is before a timestamptz
 
+Answers `Bool`.
+
 C: `bool before_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function before_span_timestamptz(s, t)
-    result = @ccall libmeos.before_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
+    answer = @ccall libmeos.before_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6554,12 +7821,14 @@ end
 
 Return true if a span set is before a date
 
+Answers `Bool`.
+
 C: `bool before_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function before_spanset_date(ss, d)
-    result = @ccall libmeos.before_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
+    answer = @ccall libmeos.before_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6567,12 +7836,14 @@ end
 
 Return true if a span set is before a timestamptz
 
+Answers `Bool`.
+
 C: `bool before_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function before_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.before_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
+    answer = @ccall libmeos.before_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6580,12 +7851,14 @@ end
 
 Return true if a timestamptz is before a set
 
+Answers `Bool`.
+
 C: `bool before_timestamptz_set(TimestampTz t, const Set *s)`
 """
 function before_timestamptz_set(t, s)
-    result = @ccall libmeos.before_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.before_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6593,12 +7866,14 @@ end
 
 Return true if a timestamptz is before a span
 
+Answers `Bool`.
+
 C: `bool before_timestamptz_span(TimestampTz t, const Span *s)`
 """
 function before_timestamptz_span(t, s)
-    result = @ccall libmeos.before_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.before_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6606,12 +7881,14 @@ end
 
 Return true if a timestamptz is before a span set
 
+Answers `Bool`.
+
 C: `bool before_timestamptz_spanset(TimestampTz t, const SpanSet *ss)`
 """
 function before_timestamptz_spanset(t, ss)
-    result = @ccall libmeos.before_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.before_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6619,12 +7896,14 @@ end
 
 Return true if a big integer is to the left of a set
 
+Answers `Bool`.
+
 C: `bool left_bigint_set(int64 i, const Set *s)`
 """
 function left_bigint_set(i, s)
-    result = @ccall libmeos.left_bigint_set(i::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.left_bigint_set(i::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6632,12 +7911,14 @@ end
 
 Return true if a big integer is to the left of a span
 
+Answers `Bool`.
+
 C: `bool left_bigint_span(int64 i, const Span *s)`
 """
 function left_bigint_span(i, s)
-    result = @ccall libmeos.left_bigint_span(i::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.left_bigint_span(i::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6645,12 +7926,14 @@ end
 
 Return true if a big integer is to the left of a span set
 
+Answers `Bool`.
+
 C: `bool left_bigint_spanset(int64 i, const SpanSet *ss)`
 """
 function left_bigint_spanset(i, ss)
-    result = @ccall libmeos.left_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.left_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6658,12 +7941,14 @@ end
 
 Return true if a float is to the left of a set
 
+Answers `Bool`.
+
 C: `bool left_float_set(double d, const Set *s)`
 """
 function left_float_set(d, s)
-    result = @ccall libmeos.left_float_set(d::Cdouble, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.left_float_set(d::Cdouble, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6671,12 +7956,14 @@ end
 
 Return true if a float is to the left of a span
 
+Answers `Bool`.
+
 C: `bool left_float_span(double d, const Span *s)`
 """
 function left_float_span(d, s)
-    result = @ccall libmeos.left_float_span(d::Cdouble, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.left_float_span(d::Cdouble, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6684,12 +7971,14 @@ end
 
 Return true if a float is to the left of a span set
 
+Answers `Bool`.
+
 C: `bool left_float_spanset(double d, const SpanSet *ss)`
 """
 function left_float_spanset(d, ss)
-    result = @ccall libmeos.left_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.left_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6697,12 +7986,14 @@ end
 
 Return true if an integer is to the left of a set
 
+Answers `Bool`.
+
 C: `bool left_int_set(int32 i, const Set *s)`
 """
 function left_int_set(i, s)
-    result = @ccall libmeos.left_int_set(i::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.left_int_set(i::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6710,12 +8001,14 @@ end
 
 Return true if an integer is to the left of a span
 
+Answers `Bool`.
+
 C: `bool left_int_span(int32 i, const Span *s)`
 """
 function left_int_span(i, s)
-    result = @ccall libmeos.left_int_span(i::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.left_int_span(i::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6723,12 +8016,14 @@ end
 
 Return true if an integer is to the left of a span set
 
+Answers `Bool`.
+
 C: `bool left_int_spanset(int32 i, const SpanSet *ss)`
 """
 function left_int_spanset(i, ss)
-    result = @ccall libmeos.left_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.left_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6736,12 +8031,14 @@ end
 
 Return true if a set is to the left of a big integer
 
+Answers `Bool`.
+
 C: `bool left_set_bigint(const Set *s, int64 i)`
 """
 function left_set_bigint(s, i)
-    result = @ccall libmeos.left_set_bigint(s::Ptr{Set}, i::Int64)::Bool
+    answer = @ccall libmeos.left_set_bigint(s::Ptr{Set}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6749,12 +8046,14 @@ end
 
 Return true if a set is to the left of a float
 
+Answers `Bool`.
+
 C: `bool left_set_float(const Set *s, double d)`
 """
 function left_set_float(s, d)
-    result = @ccall libmeos.left_set_float(s::Ptr{Set}, d::Cdouble)::Bool
+    answer = @ccall libmeos.left_set_float(s::Ptr{Set}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6762,12 +8061,14 @@ end
 
 Return true if a set is to the left of an integer
 
+Answers `Bool`.
+
 C: `bool left_set_int(const Set *s, int32 i)`
 """
 function left_set_int(s, i)
-    result = @ccall libmeos.left_set_int(s::Ptr{Set}, i::Int32)::Bool
+    answer = @ccall libmeos.left_set_int(s::Ptr{Set}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6775,12 +8076,14 @@ end
 
 Return true if the first set is to the left of the second one
 
+Answers `Bool`.
+
 C: `bool left_set_set(const Set *s1, const Set *s2)`
 """
 function left_set_set(s1, s2)
-    result = @ccall libmeos.left_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.left_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6788,12 +8091,14 @@ end
 
 Return true if a set is to the left of a text
 
+Answers `Bool`.
+
 C: `bool left_set_text(const Set *s, text *txt)`
 """
 function left_set_text(s, txt)
-    result = @ccall libmeos.left_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Bool
+    answer = @ccall libmeos.left_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6801,12 +8106,14 @@ end
 
 Return true if a span is to the left of a big integer
 
+Answers `Bool`.
+
 C: `bool left_span_bigint(const Span *s, int64 i)`
 """
 function left_span_bigint(s, i)
-    result = @ccall libmeos.left_span_bigint(s::Ptr{Span}, i::Int64)::Bool
+    answer = @ccall libmeos.left_span_bigint(s::Ptr{Span}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6814,12 +8121,14 @@ end
 
 Return true if a span is to the left of a float
 
+Answers `Bool`.
+
 C: `bool left_span_float(const Span *s, double d)`
 """
 function left_span_float(s, d)
-    result = @ccall libmeos.left_span_float(s::Ptr{Span}, d::Cdouble)::Bool
+    answer = @ccall libmeos.left_span_float(s::Ptr{Span}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6827,12 +8136,14 @@ end
 
 Return true if a span is to the left of an integer
 
+Answers `Bool`.
+
 C: `bool left_span_int(const Span *s, int32 i)`
 """
 function left_span_int(s, i)
-    result = @ccall libmeos.left_span_int(s::Ptr{Span}, i::Int32)::Bool
+    answer = @ccall libmeos.left_span_int(s::Ptr{Span}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6840,12 +8151,14 @@ end
 
 Return true if the first span is to the left of the second one
 
+Answers `Bool`.
+
 C: `bool left_span_span(const Span *s1, const Span *s2)`
 """
 function left_span_span(s1, s2)
-    result = @ccall libmeos.left_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.left_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6853,12 +8166,14 @@ end
 
 Return true if a span is before a span set
 
+Answers `Bool`.
+
 C: `bool left_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function left_span_spanset(s, ss)
-    result = @ccall libmeos.left_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.left_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6866,12 +8181,14 @@ end
 
 Return true if a span set is to the left of a big integer
 
+Answers `Bool`.
+
 C: `bool left_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function left_spanset_bigint(ss, i)
-    result = @ccall libmeos.left_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
+    answer = @ccall libmeos.left_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6879,12 +8196,14 @@ end
 
 Return true if a span set is to the left of a float
 
+Answers `Bool`.
+
 C: `bool left_spanset_float(const SpanSet *ss, double d)`
 """
 function left_spanset_float(ss, d)
-    result = @ccall libmeos.left_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
+    answer = @ccall libmeos.left_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6892,12 +8211,14 @@ end
 
 Return true if a span set is to the left of an integer
 
+Answers `Bool`.
+
 C: `bool left_spanset_int(const SpanSet *ss, int32 i)`
 """
 function left_spanset_int(ss, i)
-    result = @ccall libmeos.left_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
+    answer = @ccall libmeos.left_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6905,12 +8226,14 @@ end
 
 Return true if a span set is to the left a span
 
+Answers `Bool`.
+
 C: `bool left_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function left_spanset_span(ss, s)
-    result = @ccall libmeos.left_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.left_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6918,12 +8241,14 @@ end
 
 Return true if the first span set is to the left of the second one
 
+Answers `Bool`.
+
 C: `bool left_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function left_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.left_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.left_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6931,12 +8256,14 @@ end
 
 Return true if a text is to the left of a set
 
+Answers `Bool`.
+
 C: `bool left_text_set(const text *txt, const Set *s)`
 """
 function left_text_set(txt, s)
-    result = @ccall libmeos.left_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.left_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6944,12 +8271,14 @@ end
 
 Return true if a date is not before a set
 
+Answers `Bool`.
+
 C: `bool overafter_date_set(DateADT d, const Set *s)`
 """
 function overafter_date_set(d, s)
-    result = @ccall libmeos.overafter_date_set(d::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overafter_date_set(d::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6957,12 +8286,14 @@ end
 
 Return true if a date is not before a span
 
+Answers `Bool`.
+
 C: `bool overafter_date_span(DateADT d, const Span *s)`
 """
 function overafter_date_span(d, s)
-    result = @ccall libmeos.overafter_date_span(d::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overafter_date_span(d::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6970,12 +8301,14 @@ end
 
 Return true if a date is not before a span set
 
+Answers `Bool`.
+
 C: `bool overafter_date_spanset(DateADT d, const SpanSet *ss)`
 """
 function overafter_date_spanset(d, ss)
-    result = @ccall libmeos.overafter_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overafter_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6983,12 +8316,14 @@ end
 
 Return true if a set is not before a date
 
+Answers `Bool`.
+
 C: `bool overafter_set_date(const Set *s, DateADT d)`
 """
 function overafter_set_date(s, d)
-    result = @ccall libmeos.overafter_set_date(s::Ptr{Set}, d::Int32)::Bool
+    answer = @ccall libmeos.overafter_set_date(s::Ptr{Set}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -6996,12 +8331,14 @@ end
 
 Return true if a set is not before a timestamptz
 
+Answers `Bool`.
+
 C: `bool overafter_set_timestamptz(const Set *s, TimestampTz t)`
 """
 function overafter_set_timestamptz(s, t)
-    result = @ccall libmeos.overafter_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
+    answer = @ccall libmeos.overafter_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7009,12 +8346,14 @@ end
 
 Return true if a span is not before a date
 
+Answers `Bool`.
+
 C: `bool overafter_span_date(const Span *s, DateADT d)`
 """
 function overafter_span_date(s, d)
-    result = @ccall libmeos.overafter_span_date(s::Ptr{Span}, d::Int32)::Bool
+    answer = @ccall libmeos.overafter_span_date(s::Ptr{Span}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7022,12 +8361,14 @@ end
 
 Return true if a span is not before a timestamptz
 
+Answers `Bool`.
+
 C: `bool overafter_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function overafter_span_timestamptz(s, t)
-    result = @ccall libmeos.overafter_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
+    answer = @ccall libmeos.overafter_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7035,12 +8376,14 @@ end
 
 Return true if a span set is before a date
 
+Answers `Bool`.
+
 C: `bool overafter_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function overafter_spanset_date(ss, d)
-    result = @ccall libmeos.overafter_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
+    answer = @ccall libmeos.overafter_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7048,12 +8391,14 @@ end
 
 Return true if a span set is before a timestamptz
 
+Answers `Bool`.
+
 C: `bool overafter_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function overafter_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.overafter_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
+    answer = @ccall libmeos.overafter_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7061,12 +8406,14 @@ end
 
 Return true if a timestamptz is not before a set
 
+Answers `Bool`.
+
 C: `bool overafter_timestamptz_set(TimestampTz t, const Set *s)`
 """
 function overafter_timestamptz_set(t, s)
-    result = @ccall libmeos.overafter_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overafter_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7074,12 +8421,14 @@ end
 
 Return true if a timestamptz is not before a span
 
+Answers `Bool`.
+
 C: `bool overafter_timestamptz_span(TimestampTz t, const Span *s)`
 """
 function overafter_timestamptz_span(t, s)
-    result = @ccall libmeos.overafter_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overafter_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7087,12 +8436,14 @@ end
 
 Return true if a timestamptz is not before a span set
 
+Answers `Bool`.
+
 C: `bool overafter_timestamptz_spanset(TimestampTz t, const SpanSet *ss)`
 """
 function overafter_timestamptz_spanset(t, ss)
-    result = @ccall libmeos.overafter_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overafter_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7100,12 +8451,14 @@ end
 
 Return true if a date is not after a set
 
+Answers `Bool`.
+
 C: `bool overbefore_date_set(DateADT d, const Set *s)`
 """
 function overbefore_date_set(d, s)
-    result = @ccall libmeos.overbefore_date_set(d::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overbefore_date_set(d::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7113,12 +8466,14 @@ end
 
 Return true if a date is not after a span
 
+Answers `Bool`.
+
 C: `bool overbefore_date_span(DateADT d, const Span *s)`
 """
 function overbefore_date_span(d, s)
-    result = @ccall libmeos.overbefore_date_span(d::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overbefore_date_span(d::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7126,12 +8481,14 @@ end
 
 Return true if a date is not after a span set
 
+Answers `Bool`.
+
 C: `bool overbefore_date_spanset(DateADT d, const SpanSet *ss)`
 """
 function overbefore_date_spanset(d, ss)
-    result = @ccall libmeos.overbefore_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overbefore_date_spanset(d::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7139,12 +8496,14 @@ end
 
 Return true if a set is not after a date
 
+Answers `Bool`.
+
 C: `bool overbefore_set_date(const Set *s, DateADT d)`
 """
 function overbefore_set_date(s, d)
-    result = @ccall libmeos.overbefore_set_date(s::Ptr{Set}, d::Int32)::Bool
+    answer = @ccall libmeos.overbefore_set_date(s::Ptr{Set}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7152,12 +8511,14 @@ end
 
 Return true if a set is not after a timestamptz
 
+Answers `Bool`.
+
 C: `bool overbefore_set_timestamptz(const Set *s, TimestampTz t)`
 """
 function overbefore_set_timestamptz(s, t)
-    result = @ccall libmeos.overbefore_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
+    answer = @ccall libmeos.overbefore_set_timestamptz(s::Ptr{Set}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7165,12 +8526,14 @@ end
 
 Return true if a span is not after a date
 
+Answers `Bool`.
+
 C: `bool overbefore_span_date(const Span *s, DateADT d)`
 """
 function overbefore_span_date(s, d)
-    result = @ccall libmeos.overbefore_span_date(s::Ptr{Span}, d::Int32)::Bool
+    answer = @ccall libmeos.overbefore_span_date(s::Ptr{Span}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7178,12 +8541,14 @@ end
 
 Return true if a span is not after a timestamptz
 
+Answers `Bool`.
+
 C: `bool overbefore_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function overbefore_span_timestamptz(s, t)
-    result = @ccall libmeos.overbefore_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
+    answer = @ccall libmeos.overbefore_span_timestamptz(s::Ptr{Span}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7191,12 +8556,14 @@ end
 
 Return true if a span set is not after a date
 
+Answers `Bool`.
+
 C: `bool overbefore_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function overbefore_spanset_date(ss, d)
-    result = @ccall libmeos.overbefore_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
+    answer = @ccall libmeos.overbefore_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7204,12 +8571,14 @@ end
 
 Return true if a span set is not after a timestamptz
 
+Answers `Bool`.
+
 C: `bool overbefore_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function overbefore_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.overbefore_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
+    answer = @ccall libmeos.overbefore_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7217,12 +8586,14 @@ end
 
 Return true if a timestamptz is not after a set
 
+Answers `Bool`.
+
 C: `bool overbefore_timestamptz_set(TimestampTz t, const Set *s)`
 """
 function overbefore_timestamptz_set(t, s)
-    result = @ccall libmeos.overbefore_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overbefore_timestamptz_set(t::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7230,12 +8601,14 @@ end
 
 Return true if a timestamptz is not after a span
 
+Answers `Bool`.
+
 C: `bool overbefore_timestamptz_span(TimestampTz t, const Span *s)`
 """
 function overbefore_timestamptz_span(t, s)
-    result = @ccall libmeos.overbefore_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overbefore_timestamptz_span(t::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7243,12 +8616,14 @@ end
 
 Return true if a timestamptz is not after a span set
 
+Answers `Bool`.
+
 C: `bool overbefore_timestamptz_spanset(TimestampTz t, const SpanSet *ss)`
 """
 function overbefore_timestamptz_spanset(t, ss)
-    result = @ccall libmeos.overbefore_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overbefore_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7256,12 +8631,14 @@ end
 
 Return true if a big integer does not extend to the right of a set
 
+Answers `Bool`.
+
 C: `bool overleft_bigint_set(int64 i, const Set *s)`
 """
 function overleft_bigint_set(i, s)
-    result = @ccall libmeos.overleft_bigint_set(i::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overleft_bigint_set(i::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7269,12 +8646,14 @@ end
 
 Return true if a big integer does not extend to the right of a span
 
+Answers `Bool`.
+
 C: `bool overleft_bigint_span(int64 i, const Span *s)`
 """
 function overleft_bigint_span(i, s)
-    result = @ccall libmeos.overleft_bigint_span(i::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overleft_bigint_span(i::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7282,12 +8661,14 @@ end
 
 Return true if a big integer does not extend to the right of a span set
 
+Answers `Bool`.
+
 C: `bool overleft_bigint_spanset(int64 i, const SpanSet *ss)`
 """
 function overleft_bigint_spanset(i, ss)
-    result = @ccall libmeos.overleft_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overleft_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7295,12 +8676,14 @@ end
 
 Return true if a float does not extend to the right of a set
 
+Answers `Bool`.
+
 C: `bool overleft_float_set(double d, const Set *s)`
 """
 function overleft_float_set(d, s)
-    result = @ccall libmeos.overleft_float_set(d::Cdouble, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overleft_float_set(d::Cdouble, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7308,12 +8691,14 @@ end
 
 Return true if a float does not extend to the right of a span
 
+Answers `Bool`.
+
 C: `bool overleft_float_span(double d, const Span *s)`
 """
 function overleft_float_span(d, s)
-    result = @ccall libmeos.overleft_float_span(d::Cdouble, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overleft_float_span(d::Cdouble, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7321,12 +8706,14 @@ end
 
 Return true if a float does not extend to the right of a span set
 
+Answers `Bool`.
+
 C: `bool overleft_float_spanset(double d, const SpanSet *ss)`
 """
 function overleft_float_spanset(d, ss)
-    result = @ccall libmeos.overleft_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overleft_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7334,12 +8721,14 @@ end
 
 Return true if an integer does not extend to the right of a set
 
+Answers `Bool`.
+
 C: `bool overleft_int_set(int32 i, const Set *s)`
 """
 function overleft_int_set(i, s)
-    result = @ccall libmeos.overleft_int_set(i::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overleft_int_set(i::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7347,12 +8736,14 @@ end
 
 Return true if an integer does not extend to the right of a span
 
+Answers `Bool`.
+
 C: `bool overleft_int_span(int32 i, const Span *s)`
 """
 function overleft_int_span(i, s)
-    result = @ccall libmeos.overleft_int_span(i::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overleft_int_span(i::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7360,12 +8751,14 @@ end
 
 Return true if an integer does not extend to the right of a span set
 
+Answers `Bool`.
+
 C: `bool overleft_int_spanset(int32 i, const SpanSet *ss)`
 """
 function overleft_int_spanset(i, ss)
-    result = @ccall libmeos.overleft_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overleft_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7373,12 +8766,14 @@ end
 
 Return true if a set does not extend to the right of a big integer
 
+Answers `Bool`.
+
 C: `bool overleft_set_bigint(const Set *s, int64 i)`
 """
 function overleft_set_bigint(s, i)
-    result = @ccall libmeos.overleft_set_bigint(s::Ptr{Set}, i::Int64)::Bool
+    answer = @ccall libmeos.overleft_set_bigint(s::Ptr{Set}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7386,12 +8781,14 @@ end
 
 Return true if a set does not extend to the right of a float
 
+Answers `Bool`.
+
 C: `bool overleft_set_float(const Set *s, double d)`
 """
 function overleft_set_float(s, d)
-    result = @ccall libmeos.overleft_set_float(s::Ptr{Set}, d::Cdouble)::Bool
+    answer = @ccall libmeos.overleft_set_float(s::Ptr{Set}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7399,12 +8796,14 @@ end
 
 Return true if a set does not extend to the right of an integer
 
+Answers `Bool`.
+
 C: `bool overleft_set_int(const Set *s, int32 i)`
 """
 function overleft_set_int(s, i)
-    result = @ccall libmeos.overleft_set_int(s::Ptr{Set}, i::Int32)::Bool
+    answer = @ccall libmeos.overleft_set_int(s::Ptr{Set}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7412,12 +8811,14 @@ end
 
 Return true if the first set does not extend to the right of the second one
 
+Answers `Bool`.
+
 C: `bool overleft_set_set(const Set *s1, const Set *s2)`
 """
 function overleft_set_set(s1, s2)
-    result = @ccall libmeos.overleft_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.overleft_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7425,12 +8826,14 @@ end
 
 Return true if a set does not extend to the right of a text
 
+Answers `Bool`.
+
 C: `bool overleft_set_text(const Set *s, text *txt)`
 """
 function overleft_set_text(s, txt)
-    result = @ccall libmeos.overleft_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Bool
+    answer = @ccall libmeos.overleft_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7438,12 +8841,14 @@ end
 
 Return true if a span does not extend to the right of a big integer
 
+Answers `Bool`.
+
 C: `bool overleft_span_bigint(const Span *s, int64 i)`
 """
 function overleft_span_bigint(s, i)
-    result = @ccall libmeos.overleft_span_bigint(s::Ptr{Span}, i::Int64)::Bool
+    answer = @ccall libmeos.overleft_span_bigint(s::Ptr{Span}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7451,12 +8856,14 @@ end
 
 Return true if a span does not extend to the right of a float
 
+Answers `Bool`.
+
 C: `bool overleft_span_float(const Span *s, double d)`
 """
 function overleft_span_float(s, d)
-    result = @ccall libmeos.overleft_span_float(s::Ptr{Span}, d::Cdouble)::Bool
+    answer = @ccall libmeos.overleft_span_float(s::Ptr{Span}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7464,12 +8871,14 @@ end
 
 Return true if a span does not extend to the right of an integer
 
+Answers `Bool`.
+
 C: `bool overleft_span_int(const Span *s, int32 i)`
 """
 function overleft_span_int(s, i)
-    result = @ccall libmeos.overleft_span_int(s::Ptr{Span}, i::Int32)::Bool
+    answer = @ccall libmeos.overleft_span_int(s::Ptr{Span}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7477,12 +8886,14 @@ end
 
 Return true if the first span does not extend to the right of the second one
 
+Answers `Bool`.
+
 C: `bool overleft_span_span(const Span *s1, const Span *s2)`
 """
 function overleft_span_span(s1, s2)
-    result = @ccall libmeos.overleft_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.overleft_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7490,12 +8901,14 @@ end
 
 Return true if a span does not extend to the right of a span set
 
+Answers `Bool`.
+
 C: `bool overleft_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function overleft_span_spanset(s, ss)
-    result = @ccall libmeos.overleft_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overleft_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7503,12 +8916,14 @@ end
 
 Return true if a span set does not extend to the right of a big integer
 
+Answers `Bool`.
+
 C: `bool overleft_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function overleft_spanset_bigint(ss, i)
-    result = @ccall libmeos.overleft_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
+    answer = @ccall libmeos.overleft_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7516,12 +8931,14 @@ end
 
 Return true if a span set does not extend to the right of a float
 
+Answers `Bool`.
+
 C: `bool overleft_spanset_float(const SpanSet *ss, double d)`
 """
 function overleft_spanset_float(ss, d)
-    result = @ccall libmeos.overleft_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
+    answer = @ccall libmeos.overleft_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7529,12 +8946,14 @@ end
 
 Return true if a span set does not extend to the right of an integer
 
+Answers `Bool`.
+
 C: `bool overleft_spanset_int(const SpanSet *ss, int32 i)`
 """
 function overleft_spanset_int(ss, i)
-    result = @ccall libmeos.overleft_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
+    answer = @ccall libmeos.overleft_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7542,12 +8961,14 @@ end
 
 Return true if a span set does not extend to the right of a span
 
+Answers `Bool`.
+
 C: `bool overleft_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function overleft_spanset_span(ss, s)
-    result = @ccall libmeos.overleft_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overleft_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7555,12 +8976,14 @@ end
 
 Return true if the first span set does not extend to the right of the second one
 
+Answers `Bool`.
+
 C: `bool overleft_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function overleft_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.overleft_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overleft_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7568,12 +8991,14 @@ end
 
 Return true if a text does not extend to the right of a set
 
+Answers `Bool`.
+
 C: `bool overleft_text_set(const text *txt, const Set *s)`
 """
 function overleft_text_set(txt, s)
-    result = @ccall libmeos.overleft_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overleft_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7581,12 +9006,14 @@ end
 
 Return true if a big integer does not extend to the the left of a set
 
+Answers `Bool`.
+
 C: `bool overright_bigint_set(int64 i, const Set *s)`
 """
 function overright_bigint_set(i, s)
-    result = @ccall libmeos.overright_bigint_set(i::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overright_bigint_set(i::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7594,12 +9021,14 @@ end
 
 Return true if a big integer does not extend to the left of a span
 
+Answers `Bool`.
+
 C: `bool overright_bigint_span(int64 i, const Span *s)`
 """
 function overright_bigint_span(i, s)
-    result = @ccall libmeos.overright_bigint_span(i::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overright_bigint_span(i::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7607,12 +9036,14 @@ end
 
 Return true if a big integer does not extend to the left of a span set
 
+Answers `Bool`.
+
 C: `bool overright_bigint_spanset(int64 i, const SpanSet *ss)`
 """
 function overright_bigint_spanset(i, ss)
-    result = @ccall libmeos.overright_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overright_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7620,12 +9051,14 @@ end
 
 Return true if a float does not extend to the left of a set
 
+Answers `Bool`.
+
 C: `bool overright_float_set(double d, const Set *s)`
 """
 function overright_float_set(d, s)
-    result = @ccall libmeos.overright_float_set(d::Cdouble, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overright_float_set(d::Cdouble, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7633,12 +9066,14 @@ end
 
 Return true if a float does not extend to the left of a span
 
+Answers `Bool`.
+
 C: `bool overright_float_span(double d, const Span *s)`
 """
 function overright_float_span(d, s)
-    result = @ccall libmeos.overright_float_span(d::Cdouble, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overright_float_span(d::Cdouble, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7646,12 +9081,14 @@ end
 
 Return true if a float does not extend to the left of a span set
 
+Answers `Bool`.
+
 C: `bool overright_float_spanset(double d, const SpanSet *ss)`
 """
 function overright_float_spanset(d, ss)
-    result = @ccall libmeos.overright_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overright_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7659,12 +9096,14 @@ end
 
 Return true if an integer does not extend to the the left of a set
 
+Answers `Bool`.
+
 C: `bool overright_int_set(int32 i, const Set *s)`
 """
 function overright_int_set(i, s)
-    result = @ccall libmeos.overright_int_set(i::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overright_int_set(i::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7672,12 +9111,14 @@ end
 
 Return true if an integer does not extend to the left of a span
 
+Answers `Bool`.
+
 C: `bool overright_int_span(int32 i, const Span *s)`
 """
 function overright_int_span(i, s)
-    result = @ccall libmeos.overright_int_span(i::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overright_int_span(i::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7685,12 +9126,14 @@ end
 
 Return true if an integer does not extend to the left of a span set
 
+Answers `Bool`.
+
 C: `bool overright_int_spanset(int32 i, const SpanSet *ss)`
 """
 function overright_int_spanset(i, ss)
-    result = @ccall libmeos.overright_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overright_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7698,12 +9141,14 @@ end
 
 Return true if a set does not extend to the left of a big integer
 
+Answers `Bool`.
+
 C: `bool overright_set_bigint(const Set *s, int64 i)`
 """
 function overright_set_bigint(s, i)
-    result = @ccall libmeos.overright_set_bigint(s::Ptr{Set}, i::Int64)::Bool
+    answer = @ccall libmeos.overright_set_bigint(s::Ptr{Set}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7711,12 +9156,14 @@ end
 
 Return true if a set does not extend to the left of a float
 
+Answers `Bool`.
+
 C: `bool overright_set_float(const Set *s, double d)`
 """
 function overright_set_float(s, d)
-    result = @ccall libmeos.overright_set_float(s::Ptr{Set}, d::Cdouble)::Bool
+    answer = @ccall libmeos.overright_set_float(s::Ptr{Set}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7724,12 +9171,14 @@ end
 
 Return true if a set does not extend to the left of an integer
 
+Answers `Bool`.
+
 C: `bool overright_set_int(const Set *s, int32 i)`
 """
 function overright_set_int(s, i)
-    result = @ccall libmeos.overright_set_int(s::Ptr{Set}, i::Int32)::Bool
+    answer = @ccall libmeos.overright_set_int(s::Ptr{Set}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7737,12 +9186,14 @@ end
 
 Return true if the first set does not extend to the left of the second one
 
+Answers `Bool`.
+
 C: `bool overright_set_set(const Set *s1, const Set *s2)`
 """
 function overright_set_set(s1, s2)
-    result = @ccall libmeos.overright_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.overright_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7750,12 +9201,14 @@ end
 
 Return true if a set does not extend to the left of a text
 
+Answers `Bool`.
+
 C: `bool overright_set_text(const Set *s, text *txt)`
 """
 function overright_set_text(s, txt)
-    result = @ccall libmeos.overright_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Bool
+    answer = @ccall libmeos.overright_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7763,12 +9216,14 @@ end
 
 Return true if a span does not extend to the left of a big integer
 
+Answers `Bool`.
+
 C: `bool overright_span_bigint(const Span *s, int64 i)`
 """
 function overright_span_bigint(s, i)
-    result = @ccall libmeos.overright_span_bigint(s::Ptr{Span}, i::Int64)::Bool
+    answer = @ccall libmeos.overright_span_bigint(s::Ptr{Span}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7776,12 +9231,14 @@ end
 
 Return true if a span does not extend to the left of a float
 
+Answers `Bool`.
+
 C: `bool overright_span_float(const Span *s, double d)`
 """
 function overright_span_float(s, d)
-    result = @ccall libmeos.overright_span_float(s::Ptr{Span}, d::Cdouble)::Bool
+    answer = @ccall libmeos.overright_span_float(s::Ptr{Span}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7789,12 +9246,14 @@ end
 
 Return true if a span does not extend to the left of an integer
 
+Answers `Bool`.
+
 C: `bool overright_span_int(const Span *s, int32 i)`
 """
 function overright_span_int(s, i)
-    result = @ccall libmeos.overright_span_int(s::Ptr{Span}, i::Int32)::Bool
+    answer = @ccall libmeos.overright_span_int(s::Ptr{Span}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7802,12 +9261,14 @@ end
 
 Return true if the first span does not extend to the left of the second one
 
+Answers `Bool`.
+
 C: `bool overright_span_span(const Span *s1, const Span *s2)`
 """
 function overright_span_span(s1, s2)
-    result = @ccall libmeos.overright_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.overright_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7815,12 +9276,14 @@ end
 
 Return true if a span does not extend to the left of a span set
 
+Answers `Bool`.
+
 C: `bool overright_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function overright_span_spanset(s, ss)
-    result = @ccall libmeos.overright_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overright_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7828,12 +9291,14 @@ end
 
 Return true if a span set does not extend to the left of a big integer
 
+Answers `Bool`.
+
 C: `bool overright_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function overright_spanset_bigint(ss, i)
-    result = @ccall libmeos.overright_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
+    answer = @ccall libmeos.overright_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7841,12 +9306,14 @@ end
 
 Return true if a span set does not extend to the left of a float
 
+Answers `Bool`.
+
 C: `bool overright_spanset_float(const SpanSet *ss, double d)`
 """
 function overright_spanset_float(ss, d)
-    result = @ccall libmeos.overright_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
+    answer = @ccall libmeos.overright_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7854,12 +9321,14 @@ end
 
 Return true if a span set does not extend to the left of an integer
 
+Answers `Bool`.
+
 C: `bool overright_spanset_int(const SpanSet *ss, int32 i)`
 """
 function overright_spanset_int(ss, i)
-    result = @ccall libmeos.overright_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
+    answer = @ccall libmeos.overright_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7867,12 +9336,14 @@ end
 
 Return true if a span set does not extend to the left of a span
 
+Answers `Bool`.
+
 C: `bool overright_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function overright_spanset_span(ss, s)
-    result = @ccall libmeos.overright_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overright_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7880,12 +9351,14 @@ end
 
 Return true if the first span set does not extend to the left of the second one
 
+Answers `Bool`.
+
 C: `bool overright_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function overright_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.overright_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overright_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7893,12 +9366,14 @@ end
 
 Return true if a text does not extend to the left of a set
 
+Answers `Bool`.
+
 C: `bool overright_text_set(const text *txt, const Set *s)`
 """
 function overright_text_set(txt, s)
-    result = @ccall libmeos.overright_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.overright_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7906,12 +9381,14 @@ end
 
 Return true if a big integer is to the right of a set
 
+Answers `Bool`.
+
 C: `bool right_bigint_set(int64 i, const Set *s)`
 """
 function right_bigint_set(i, s)
-    result = @ccall libmeos.right_bigint_set(i::Int64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.right_bigint_set(i::Int64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7919,12 +9396,14 @@ end
 
 Return true if a big integer is to the right of a span
 
+Answers `Bool`.
+
 C: `bool right_bigint_span(int64 i, const Span *s)`
 """
 function right_bigint_span(i, s)
-    result = @ccall libmeos.right_bigint_span(i::Int64, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.right_bigint_span(i::Int64, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7932,12 +9411,14 @@ end
 
 Return true if a big integer is to the right of a span set
 
+Answers `Bool`.
+
 C: `bool right_bigint_spanset(int64 i, const SpanSet *ss)`
 """
 function right_bigint_spanset(i, ss)
-    result = @ccall libmeos.right_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.right_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7945,12 +9426,14 @@ end
 
 Return true if a float is to the right of a set
 
+Answers `Bool`.
+
 C: `bool right_float_set(double d, const Set *s)`
 """
 function right_float_set(d, s)
-    result = @ccall libmeos.right_float_set(d::Cdouble, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.right_float_set(d::Cdouble, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7958,12 +9441,14 @@ end
 
 Return true if a float is to the right of a span
 
+Answers `Bool`.
+
 C: `bool right_float_span(double d, const Span *s)`
 """
 function right_float_span(d, s)
-    result = @ccall libmeos.right_float_span(d::Cdouble, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.right_float_span(d::Cdouble, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7971,12 +9456,14 @@ end
 
 Return true if a float is to the right of a span set
 
+Answers `Bool`.
+
 C: `bool right_float_spanset(double d, const SpanSet *ss)`
 """
 function right_float_spanset(d, ss)
-    result = @ccall libmeos.right_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.right_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7984,12 +9471,14 @@ end
 
 Return true if an integer is to the right of a set
 
+Answers `Bool`.
+
 C: `bool right_int_set(int32 i, const Set *s)`
 """
 function right_int_set(i, s)
-    result = @ccall libmeos.right_int_set(i::Int32, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.right_int_set(i::Int32, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -7997,12 +9486,14 @@ end
 
 Return true if an integer is to the right of a span
 
+Answers `Bool`.
+
 C: `bool right_int_span(int32 i, const Span *s)`
 """
 function right_int_span(i, s)
-    result = @ccall libmeos.right_int_span(i::Int32, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.right_int_span(i::Int32, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8010,12 +9501,14 @@ end
 
 Return true if an integer is to the right of a span set
 
+Answers `Bool`.
+
 C: `bool right_int_spanset(int32 i, const SpanSet *ss)`
 """
 function right_int_spanset(i, ss)
-    result = @ccall libmeos.right_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.right_int_spanset(i::Int32, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8023,12 +9516,14 @@ end
 
 Return true if a set is to the right of a big integer
 
+Answers `Bool`.
+
 C: `bool right_set_bigint(const Set *s, int64 i)`
 """
 function right_set_bigint(s, i)
-    result = @ccall libmeos.right_set_bigint(s::Ptr{Set}, i::Int64)::Bool
+    answer = @ccall libmeos.right_set_bigint(s::Ptr{Set}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8036,12 +9531,14 @@ end
 
 Return true if a set is to the right of a float
 
+Answers `Bool`.
+
 C: `bool right_set_float(const Set *s, double d)`
 """
 function right_set_float(s, d)
-    result = @ccall libmeos.right_set_float(s::Ptr{Set}, d::Cdouble)::Bool
+    answer = @ccall libmeos.right_set_float(s::Ptr{Set}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8049,12 +9546,14 @@ end
 
 Return true if a set is to the right of an integer
 
+Answers `Bool`.
+
 C: `bool right_set_int(const Set *s, int32 i)`
 """
 function right_set_int(s, i)
-    result = @ccall libmeos.right_set_int(s::Ptr{Set}, i::Int32)::Bool
+    answer = @ccall libmeos.right_set_int(s::Ptr{Set}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8062,12 +9561,14 @@ end
 
 Return true if the first set is to the right of the second one
 
+Answers `Bool`.
+
 C: `bool right_set_set(const Set *s1, const Set *s2)`
 """
 function right_set_set(s1, s2)
-    result = @ccall libmeos.right_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
+    answer = @ccall libmeos.right_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8075,12 +9576,14 @@ end
 
 Return true if a set is to the right of a text
 
+Answers `Bool`.
+
 C: `bool right_set_text(const Set *s, text *txt)`
 """
 function right_set_text(s, txt)
-    result = @ccall libmeos.right_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Bool
+    answer = @ccall libmeos.right_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8088,12 +9591,14 @@ end
 
 Return true if a span is to the right of a big integer
 
+Answers `Bool`.
+
 C: `bool right_span_bigint(const Span *s, int64 i)`
 """
 function right_span_bigint(s, i)
-    result = @ccall libmeos.right_span_bigint(s::Ptr{Span}, i::Int64)::Bool
+    answer = @ccall libmeos.right_span_bigint(s::Ptr{Span}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8101,12 +9606,14 @@ end
 
 Return true if a span is to the right of a float
 
+Answers `Bool`.
+
 C: `bool right_span_float(const Span *s, double d)`
 """
 function right_span_float(s, d)
-    result = @ccall libmeos.right_span_float(s::Ptr{Span}, d::Cdouble)::Bool
+    answer = @ccall libmeos.right_span_float(s::Ptr{Span}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8114,12 +9621,14 @@ end
 
 Return true if a span is to the right of an integer
 
+Answers `Bool`.
+
 C: `bool right_span_int(const Span *s, int32 i)`
 """
 function right_span_int(s, i)
-    result = @ccall libmeos.right_span_int(s::Ptr{Span}, i::Int32)::Bool
+    answer = @ccall libmeos.right_span_int(s::Ptr{Span}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8127,12 +9636,14 @@ end
 
 Return true if the first span is to right the of the second one
 
+Answers `Bool`.
+
 C: `bool right_span_span(const Span *s1, const Span *s2)`
 """
 function right_span_span(s1, s2)
-    result = @ccall libmeos.right_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
+    answer = @ccall libmeos.right_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8140,12 +9651,14 @@ end
 
 Return true if a span is to the right of a span set
 
+Answers `Bool`.
+
 C: `bool right_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function right_span_spanset(s, ss)
-    result = @ccall libmeos.right_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.right_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8153,12 +9666,14 @@ end
 
 Return true if a span set is to the right of a big integer
 
+Answers `Bool`.
+
 C: `bool right_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function right_spanset_bigint(ss, i)
-    result = @ccall libmeos.right_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
+    answer = @ccall libmeos.right_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8166,12 +9681,14 @@ end
 
 Return true if a span set is to the right of a float
 
+Answers `Bool`.
+
 C: `bool right_spanset_float(const SpanSet *ss, double d)`
 """
 function right_spanset_float(ss, d)
-    result = @ccall libmeos.right_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
+    answer = @ccall libmeos.right_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8179,12 +9696,14 @@ end
 
 Return true if a span set is to the right of an integer
 
+Answers `Bool`.
+
 C: `bool right_spanset_int(const SpanSet *ss, int32 i)`
 """
 function right_spanset_int(ss, i)
-    result = @ccall libmeos.right_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
+    answer = @ccall libmeos.right_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8192,12 +9711,14 @@ end
 
 Return true if a span set is to the right of a span
 
+Answers `Bool`.
+
 C: `bool right_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function right_spanset_span(ss, s)
-    result = @ccall libmeos.right_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.right_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8205,12 +9726,14 @@ end
 
 Return true if the first span set is to the right of the second one
 
+Answers `Bool`.
+
 C: `bool right_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function right_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.right_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.right_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8218,12 +9741,14 @@ end
 
 Return true if a text is to the right of a set
 
+Answers `Bool`.
+
 C: `bool right_text_set(const text *txt, const Set *s)`
 """
 function right_text_set(txt, s)
-    result = @ccall libmeos.right_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.right_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -8231,12 +9756,15 @@ end
 
 Return the intersection of a big integer and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_bigint_set(int64 i, const Set *s)`
 """
 function intersection_bigint_set(i, s)
-    result = @ccall libmeos.intersection_bigint_set(i::Int64, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_bigint_set(i::Int64, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8244,12 +9772,15 @@ end
 
 Return the intersection of a big integer and a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_bigint_span(int64 i, const Span *s)`
 """
 function intersection_bigint_span(i, s)
-    result = @ccall libmeos.intersection_bigint_span(i::Int64, s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.intersection_bigint_span(i::Int64, s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8257,12 +9788,15 @@ end
 
 Return the intersection of a big integer and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_bigint_spanset(int64 i, const SpanSet *ss)`
 """
 function intersection_bigint_spanset(i, ss)
-    result = @ccall libmeos.intersection_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8270,12 +9804,15 @@ end
 
 Return the intersection of a date and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_date_set(DateADT d, const Set *s)`
 """
 function intersection_date_set(d, s)
-    result = @ccall libmeos.intersection_date_set(d::Int32, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_date_set(d::Int32, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8283,12 +9820,15 @@ end
 
 Return the intersection of a date and a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_date_span(DateADT d, const Span *s)`
 """
 function intersection_date_span(d, s)
-    result = @ccall libmeos.intersection_date_span(d::Int32, s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.intersection_date_span(d::Int32, s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8296,12 +9836,15 @@ end
 
 Return the intersection of a date and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_date_spanset(DateADT d, const SpanSet *ss)`
 """
 function intersection_date_spanset(d, ss)
-    result = @ccall libmeos.intersection_date_spanset(d::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_date_spanset(d::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8309,12 +9852,15 @@ end
 
 Return the intersection of a float and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_float_set(double d, const Set *s)`
 """
 function intersection_float_set(d, s)
-    result = @ccall libmeos.intersection_float_set(d::Cdouble, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_float_set(d::Cdouble, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8322,12 +9868,15 @@ end
 
 Return the intersection of a float and a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_float_span(double d, const Span *s)`
 """
 function intersection_float_span(d, s)
-    result = @ccall libmeos.intersection_float_span(d::Cdouble, s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.intersection_float_span(d::Cdouble, s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8335,12 +9884,15 @@ end
 
 Return the intersection of a float and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_float_spanset(double d, const SpanSet *ss)`
 """
 function intersection_float_spanset(d, ss)
-    result = @ccall libmeos.intersection_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8348,12 +9900,15 @@ end
 
 Return the intersection of an integer and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_int_set(int32 i, const Set *s)`
 """
 function intersection_int_set(i, s)
-    result = @ccall libmeos.intersection_int_set(i::Int32, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_int_set(i::Int32, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8361,12 +9916,15 @@ end
 
 Return the intersection of an integer and a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_int_span(int32 i, const Span *s)`
 """
 function intersection_int_span(i, s)
-    result = @ccall libmeos.intersection_int_span(i::Int32, s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.intersection_int_span(i::Int32, s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8374,12 +9932,15 @@ end
 
 Return the intersection of an integer and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_int_spanset(int32 i, const SpanSet *ss)`
 """
 function intersection_int_spanset(i, ss)
-    result = @ccall libmeos.intersection_int_spanset(i::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_int_spanset(i::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8387,12 +9948,15 @@ end
 
 Return the intersection of a set and a big integer
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_bigint(const Set *s, int64 i)`
 """
 function intersection_set_bigint(s, i)
-    result = @ccall libmeos.intersection_set_bigint(s::Ptr{Set}, i::Int64)::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_bigint(s::Ptr{Set}, i::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8400,12 +9964,15 @@ end
 
 Return the intersection of a set and a date
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_date(const Set *s, DateADT d)`
 """
 function intersection_set_date(s, d)
-    result = @ccall libmeos.intersection_set_date(s::Ptr{Set}, d::Int32)::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_date(s::Ptr{Set}, d::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8413,12 +9980,15 @@ end
 
 Return the intersection of a set and a float
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_float(const Set *s, double d)`
 """
 function intersection_set_float(s, d)
-    result = @ccall libmeos.intersection_set_float(s::Ptr{Set}, d::Cdouble)::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_float(s::Ptr{Set}, d::Cdouble)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8426,12 +9996,15 @@ end
 
 Return the intersection of a set and an integer
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_int(const Set *s, int32 i)`
 """
 function intersection_set_int(s, i)
-    result = @ccall libmeos.intersection_set_int(s::Ptr{Set}, i::Int32)::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_int(s::Ptr{Set}, i::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8439,12 +10012,15 @@ end
 
 Return the intersection of two sets
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_set(const Set *s1, const Set *s2)`
 """
 function intersection_set_set(s1, s2)
-    result = @ccall libmeos.intersection_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8452,12 +10028,15 @@ end
 
 Return the intersection of a set and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_set_span(const Set *set, const Span *s)`
 """
 function intersection_set_span(set, s)
-    result = @ccall libmeos.intersection_set_span(set::Ptr{Set}, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_set_span(set::Ptr{Set}, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8465,12 +10044,15 @@ end
 
 Return the intersection of a set and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_set_spanset(const Set *set, const SpanSet *ss)`
 """
 function intersection_set_spanset(set, ss)
-    result = @ccall libmeos.intersection_set_spanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_set_spanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8478,12 +10060,15 @@ end
 
 Return the intersection of a set and a text
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_text(const Set *s, const text *txt)`
 """
 function intersection_set_text(s, txt)
-    result = @ccall libmeos.intersection_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8491,12 +10076,15 @@ end
 
 Return the intersection of a set and a timestamptz
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_timestamptz(const Set *s, TimestampTz t)`
 """
 function intersection_set_timestamptz(s, t)
-    result = @ccall libmeos.intersection_set_timestamptz(s::Ptr{Set}, t::Int64)::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_timestamptz(s::Ptr{Set}, t::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8504,12 +10092,15 @@ end
 
 Return the intersection of a span and a big integer
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_span_bigint(const Span *s, int64 i)`
 """
 function intersection_span_bigint(s, i)
-    result = @ccall libmeos.intersection_span_bigint(s::Ptr{Span}, i::Int64)::Ptr{Span}
+    answer = @ccall libmeos.intersection_span_bigint(s::Ptr{Span}, i::Int64)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8517,12 +10108,15 @@ end
 
 Return the intersection of a span and a date
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_span_date(const Span *s, DateADT d)`
 """
 function intersection_span_date(s, d)
-    result = @ccall libmeos.intersection_span_date(s::Ptr{Span}, d::Int32)::Ptr{Span}
+    answer = @ccall libmeos.intersection_span_date(s::Ptr{Span}, d::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8530,12 +10124,15 @@ end
 
 Return the intersection of a span and a float
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_span_float(const Span *s, double d)`
 """
 function intersection_span_float(s, d)
-    result = @ccall libmeos.intersection_span_float(s::Ptr{Span}, d::Cdouble)::Ptr{Span}
+    answer = @ccall libmeos.intersection_span_float(s::Ptr{Span}, d::Cdouble)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8543,12 +10140,15 @@ end
 
 Return the intersection of a span and an integer
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_span_int(const Span *s, int32 i)`
 """
 function intersection_span_int(s, i)
-    result = @ccall libmeos.intersection_span_int(s::Ptr{Span}, i::Int32)::Ptr{Span}
+    answer = @ccall libmeos.intersection_span_int(s::Ptr{Span}, i::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8556,12 +10156,15 @@ end
 
 Return the intersection of a span and a set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_span_set(const Span *s, const Set *set)`
 """
 function intersection_span_set(s, set)
-    result = @ccall libmeos.intersection_span_set(s::Ptr{Span}, set::Ptr{Set})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_span_set(s::Ptr{Span}, set::Ptr{Set})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8569,12 +10172,15 @@ end
 
 Return the intersection of two spans
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_span_span(const Span *s1, const Span *s2)`
 """
 function intersection_span_span(s1, s2)
-    result = @ccall libmeos.intersection_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.intersection_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8582,12 +10188,15 @@ end
 
 Return the intersection of a span and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function intersection_span_spanset(s, ss)
-    result = @ccall libmeos.intersection_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8595,12 +10204,15 @@ end
 
 Return the intersection of a span and a timestamptz
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function intersection_span_timestamptz(s, t)
-    result = @ccall libmeos.intersection_span_timestamptz(s::Ptr{Span}, t::Int64)::Ptr{Span}
+    answer = @ccall libmeos.intersection_span_timestamptz(s::Ptr{Span}, t::Int64)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8608,12 +10220,15 @@ end
 
 Return the intersection of a span set and a big integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function intersection_spanset_bigint(ss, i)
-    result = @ccall libmeos.intersection_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8621,12 +10236,15 @@ end
 
 Return the intersection of a span set and a date
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function intersection_spanset_date(ss, d)
-    result = @ccall libmeos.intersection_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8634,12 +10252,15 @@ end
 
 Return the intersection of a span set and a float
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_spanset_float(const SpanSet *ss, double d)`
 """
 function intersection_spanset_float(ss, d)
-    result = @ccall libmeos.intersection_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8647,12 +10268,15 @@ end
 
 Return the intersection of a span set and an integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_spanset_int(const SpanSet *ss, int32 i)`
 """
 function intersection_spanset_int(ss, i)
-    result = @ccall libmeos.intersection_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8660,12 +10284,15 @@ end
 
 Return the intersection of a span set and a set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_spanset_set(const SpanSet *ss, const Set *set)`
 """
 function intersection_spanset_set(ss, set)
-    result = @ccall libmeos.intersection_spanset_set(ss::Ptr{SpanSet}, set::Ptr{Set})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_spanset_set(ss::Ptr{SpanSet}, set::Ptr{Set})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8673,12 +10300,15 @@ end
 
 Return the intersection of a span set and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function intersection_spanset_span(ss, s)
-    result = @ccall libmeos.intersection_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8686,12 +10316,15 @@ end
 
 Return the intersection of two span sets
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function intersection_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.intersection_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8699,12 +10332,15 @@ end
 
 Return the intersection of a span set and a timestamptz
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function intersection_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.intersection_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8712,12 +10348,15 @@ end
 
 Return the intersection of a text and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_text_set(const text *txt, const Set *s)`
 """
 function intersection_text_set(txt, s)
-    result = @ccall libmeos.intersection_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8725,12 +10364,15 @@ end
 
 Return the intersection of a timestamptz and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_timestamptz_set(TimestampTz t, const Set *s)`
 """
 function intersection_timestamptz_set(t, s)
-    result = @ccall libmeos.intersection_timestamptz_set(t::Int64, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_timestamptz_set(t::Int64, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8738,12 +10380,15 @@ end
 
 Return the intersection of a timestamptz and a span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intersection_timestamptz_span(TimestampTz t, const Span *s)`
 """
 function intersection_timestamptz_span(t, s)
-    result = @ccall libmeos.intersection_timestamptz_span(t::Int64, s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.intersection_timestamptz_span(t::Int64, s::Ptr{Span})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8751,12 +10396,15 @@ end
 
 Return the intersection of a timestamptz and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *intersection_timestamptz_spanset(TimestampTz t, const SpanSet *ss)`
 """
 function intersection_timestamptz_spanset(t, ss)
-    result = @ccall libmeos.intersection_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.intersection_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8764,12 +10412,15 @@ end
 
 Return the difference of a big integer and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_bigint_set(int64 i, const Set *s)`
 """
 function minus_bigint_set(i, s)
-    result = @ccall libmeos.minus_bigint_set(i::Int64, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_bigint_set(i::Int64, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8777,12 +10428,15 @@ end
 
 Return the difference of a big integer and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_bigint_span(int64 i, const Span *s)`
 """
 function minus_bigint_span(i, s)
-    result = @ccall libmeos.minus_bigint_span(i::Int64, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_bigint_span(i::Int64, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8790,12 +10444,15 @@ end
 
 Return the difference of a big integer and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_bigint_spanset(int64 i, const SpanSet *ss)`
 """
 function minus_bigint_spanset(i, ss)
-    result = @ccall libmeos.minus_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8803,12 +10460,15 @@ end
 
 Return the difference of a date and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_date_set(DateADT d, const Set *s)`
 """
 function minus_date_set(d, s)
-    result = @ccall libmeos.minus_date_set(d::Int32, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_date_set(d::Int32, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8816,12 +10476,15 @@ end
 
 Return the difference of a date and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_date_span(DateADT d, const Span *s)`
 """
 function minus_date_span(d, s)
-    result = @ccall libmeos.minus_date_span(d::Int32, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_date_span(d::Int32, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8829,12 +10492,15 @@ end
 
 Return the difference of a date and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_date_spanset(DateADT d, const SpanSet *ss)`
 """
 function minus_date_spanset(d, ss)
-    result = @ccall libmeos.minus_date_spanset(d::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_date_spanset(d::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8842,12 +10508,15 @@ end
 
 Return the difference of a float and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_float_set(double d, const Set *s)`
 """
 function minus_float_set(d, s)
-    result = @ccall libmeos.minus_float_set(d::Cdouble, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_float_set(d::Cdouble, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8855,12 +10524,15 @@ end
 
 Return the difference of a float and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_float_span(double d, const Span *s)`
 """
 function minus_float_span(d, s)
-    result = @ccall libmeos.minus_float_span(d::Cdouble, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_float_span(d::Cdouble, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8868,12 +10540,15 @@ end
 
 Return the difference of a float and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_float_spanset(double d, const SpanSet *ss)`
 """
 function minus_float_spanset(d, ss)
-    result = @ccall libmeos.minus_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8881,12 +10556,15 @@ end
 
 Return the difference of an integer and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_int_set(int32 i, const Set *s)`
 """
 function minus_int_set(i, s)
-    result = @ccall libmeos.minus_int_set(i::Int32, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_int_set(i::Int32, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8894,12 +10572,15 @@ end
 
 Return the difference of an integer and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_int_span(int32 i, const Span *s)`
 """
 function minus_int_span(i, s)
-    result = @ccall libmeos.minus_int_span(i::Int32, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_int_span(i::Int32, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8907,12 +10588,15 @@ end
 
 Return the difference of an integer and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_int_spanset(int32 i, const SpanSet *ss)`
 """
 function minus_int_spanset(i, ss)
-    result = @ccall libmeos.minus_int_spanset(i::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_int_spanset(i::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8920,12 +10604,15 @@ end
 
 Return the difference of a set and a big integer
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_bigint(const Set *s, int64 i)`
 """
 function minus_set_bigint(s, i)
-    result = @ccall libmeos.minus_set_bigint(s::Ptr{Set}, i::Int64)::Ptr{Set}
+    answer = @ccall libmeos.minus_set_bigint(s::Ptr{Set}, i::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8933,12 +10620,15 @@ end
 
 Return the difference of a set and a date
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_date(const Set *s, DateADT d)`
 """
 function minus_set_date(s, d)
-    result = @ccall libmeos.minus_set_date(s::Ptr{Set}, d::Int32)::Ptr{Set}
+    answer = @ccall libmeos.minus_set_date(s::Ptr{Set}, d::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8946,12 +10636,15 @@ end
 
 Return the difference of a set and a float
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_float(const Set *s, double d)`
 """
 function minus_set_float(s, d)
-    result = @ccall libmeos.minus_set_float(s::Ptr{Set}, d::Cdouble)::Ptr{Set}
+    answer = @ccall libmeos.minus_set_float(s::Ptr{Set}, d::Cdouble)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8959,12 +10652,15 @@ end
 
 Return the difference of a set and an integer
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_int(const Set *s, int32 i)`
 """
 function minus_set_int(s, i)
-    result = @ccall libmeos.minus_set_int(s::Ptr{Set}, i::Int32)::Ptr{Set}
+    answer = @ccall libmeos.minus_set_int(s::Ptr{Set}, i::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8972,12 +10668,15 @@ end
 
 Return the difference of two sets
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_set(const Set *s1, const Set *s2)`
 """
 function minus_set_set(s1, s2)
-    result = @ccall libmeos.minus_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8985,12 +10684,15 @@ end
 
 Return the difference of a set and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_set_span(const Set *set, const Span *s)`
 """
 function minus_set_span(set, s)
-    result = @ccall libmeos.minus_set_span(set::Ptr{Set}, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_set_span(set::Ptr{Set}, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -8998,12 +10700,15 @@ end
 
 Return the difference of a set and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_set_spanset(const Set *set, const SpanSet *ss)`
 """
 function minus_set_spanset(set, ss)
-    result = @ccall libmeos.minus_set_spanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_set_spanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9011,12 +10716,15 @@ end
 
 Return the difference of a set and a text
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_text(const Set *s, const text *txt)`
 """
 function minus_set_text(s, txt)
-    result = @ccall libmeos.minus_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.minus_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9024,12 +10732,15 @@ end
 
 Return the difference of a set and a timestamptz
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_timestamptz(const Set *s, TimestampTz t)`
 """
 function minus_set_timestamptz(s, t)
-    result = @ccall libmeos.minus_set_timestamptz(s::Ptr{Set}, t::Int64)::Ptr{Set}
+    answer = @ccall libmeos.minus_set_timestamptz(s::Ptr{Set}, t::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9037,12 +10748,15 @@ end
 
 Return the difference of a span and a big integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_span_bigint(const Span *s, int64 i)`
 """
 function minus_span_bigint(s, i)
-    result = @ccall libmeos.minus_span_bigint(s::Ptr{Span}, i::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_span_bigint(s::Ptr{Span}, i::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9050,12 +10764,15 @@ end
 
 Return the difference of a span and a date
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_span_date(const Span *s, DateADT d)`
 """
 function minus_span_date(s, d)
-    result = @ccall libmeos.minus_span_date(s::Ptr{Span}, d::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_span_date(s::Ptr{Span}, d::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9063,12 +10780,15 @@ end
 
 Return the difference of a span and a float
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_span_float(const Span *s, double d)`
 """
 function minus_span_float(s, d)
-    result = @ccall libmeos.minus_span_float(s::Ptr{Span}, d::Cdouble)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_span_float(s::Ptr{Span}, d::Cdouble)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9076,12 +10796,15 @@ end
 
 Return the difference of a span and an integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_span_int(const Span *s, int32 i)`
 """
 function minus_span_int(s, i)
-    result = @ccall libmeos.minus_span_int(s::Ptr{Span}, i::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_span_int(s::Ptr{Span}, i::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9089,12 +10812,15 @@ end
 
 Return the difference of a span and a set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_span_set(const Span *s, const Set *set)`
 """
 function minus_span_set(s, set)
-    result = @ccall libmeos.minus_span_set(s::Ptr{Span}, set::Ptr{Set})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_span_set(s::Ptr{Span}, set::Ptr{Set})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9102,12 +10828,15 @@ end
 
 Return the difference of two spans
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_span_span(const Span *s1, const Span *s2)`
 """
 function minus_span_span(s1, s2)
-    result = @ccall libmeos.minus_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9115,12 +10844,15 @@ end
 
 Return the difference of a span and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function minus_span_spanset(s, ss)
-    result = @ccall libmeos.minus_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9128,12 +10860,15 @@ end
 
 Return the difference of a span and a timestamptz
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function minus_span_timestamptz(s, t)
-    result = @ccall libmeos.minus_span_timestamptz(s::Ptr{Span}, t::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_span_timestamptz(s::Ptr{Span}, t::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9141,12 +10876,15 @@ end
 
 Return the difference of a span set and a big integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function minus_spanset_bigint(ss, i)
-    result = @ccall libmeos.minus_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9154,12 +10892,15 @@ end
 
 Return the difference of a span set and a date
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function minus_spanset_date(ss, d)
-    result = @ccall libmeos.minus_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9167,12 +10908,15 @@ end
 
 Return the difference of a span set and a float
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_spanset_float(const SpanSet *ss, double d)`
 """
 function minus_spanset_float(ss, d)
-    result = @ccall libmeos.minus_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9180,12 +10924,15 @@ end
 
 Return the difference of a span set and an integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_spanset_int(const SpanSet *ss, int32 i)`
 """
 function minus_spanset_int(ss, i)
-    result = @ccall libmeos.minus_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9193,12 +10940,15 @@ end
 
 Return the difference of a span set and a set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_spanset_set(const SpanSet *ss, const Set *set)`
 """
 function minus_spanset_set(ss, set)
-    result = @ccall libmeos.minus_spanset_set(ss::Ptr{SpanSet}, set::Ptr{Set})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_spanset_set(ss::Ptr{SpanSet}, set::Ptr{Set})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9206,12 +10956,15 @@ end
 
 Return the difference of a span set and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function minus_spanset_span(ss, s)
-    result = @ccall libmeos.minus_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9219,12 +10972,15 @@ end
 
 Return the difference of two span sets
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function minus_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.minus_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9232,12 +10988,15 @@ end
 
 Return the difference of a span set and a timestamptz
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function minus_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.minus_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9245,12 +11004,15 @@ end
 
 Return the difference of a text and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_text_set(const text *txt, const Set *s)`
 """
 function minus_text_set(txt, s)
-    result = @ccall libmeos.minus_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9258,12 +11020,15 @@ end
 
 Return the difference of a timestamptz and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_timestamptz_set(TimestampTz t, const Set *s)`
 """
 function minus_timestamptz_set(t, s)
-    result = @ccall libmeos.minus_timestamptz_set(t::Int64, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_timestamptz_set(t::Int64, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9271,12 +11036,15 @@ end
 
 Return the difference of a timestamptz and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_timestamptz_span(TimestampTz t, const Span *s)`
 """
 function minus_timestamptz_span(t, s)
-    result = @ccall libmeos.minus_timestamptz_span(t::Int64, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_timestamptz_span(t::Int64, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9284,12 +11052,15 @@ end
 
 Return the difference of a timestamptz and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *minus_timestamptz_spanset(TimestampTz t, const SpanSet *ss)`
 """
 function minus_timestamptz_spanset(t, ss)
-    result = @ccall libmeos.minus_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.minus_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9297,12 +11068,15 @@ end
 
 Return the union of a big integer and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_bigint_set(int64 i, const Set *s)`
 """
 function union_bigint_set(i, s)
-    result = @ccall libmeos.union_bigint_set(i::Int64, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_bigint_set(i::Int64, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9310,12 +11084,15 @@ end
 
 Return the union of a big integer and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_bigint_span(int64 i, const Span *s)`
 """
 function union_bigint_span(i, s)
-    result = @ccall libmeos.union_bigint_span(i::Int64, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_bigint_span(i::Int64, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9323,12 +11100,15 @@ end
 
 Return the union of a big integer and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_bigint_spanset(int64 i, SpanSet *ss)`
 """
 function union_bigint_spanset(i, ss)
-    result = @ccall libmeos.union_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_bigint_spanset(i::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9336,12 +11116,15 @@ end
 
 Return the union of a date and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_date_set(DateADT d, const Set *s)`
 """
 function union_date_set(d, s)
-    result = @ccall libmeos.union_date_set(d::Int32, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_date_set(d::Int32, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9349,12 +11132,15 @@ end
 
 Return the union of a date and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_date_span(DateADT d, const Span *s)`
 """
 function union_date_span(d, s)
-    result = @ccall libmeos.union_date_span(d::Int32, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_date_span(d::Int32, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9362,12 +11148,15 @@ end
 
 Return the union of a date and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_date_spanset(DateADT d, SpanSet *ss)`
 """
 function union_date_spanset(d, ss)
-    result = @ccall libmeos.union_date_spanset(d::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_date_spanset(d::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9375,12 +11164,15 @@ end
 
 Return the union of a float and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_float_set(double d, const Set *s)`
 """
 function union_float_set(d, s)
-    result = @ccall libmeos.union_float_set(d::Cdouble, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_float_set(d::Cdouble, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9388,12 +11180,15 @@ end
 
 Return the union of a float and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_float_span(double d, const Span *s)`
 """
 function union_float_span(d, s)
-    result = @ccall libmeos.union_float_span(d::Cdouble, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_float_span(d::Cdouble, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9401,12 +11196,15 @@ end
 
 Return the union of a float and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_float_spanset(double d, SpanSet *ss)`
 """
 function union_float_spanset(d, ss)
-    result = @ccall libmeos.union_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_float_spanset(d::Cdouble, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9414,12 +11212,15 @@ end
 
 Return the union of an integer and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_int_set(int32 i, const Set *s)`
 """
 function union_int_set(i, s)
-    result = @ccall libmeos.union_int_set(i::Int32, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_int_set(i::Int32, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9427,12 +11228,15 @@ end
 
 Return the union of an integer and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_int_span(int32 i, const Span *s)`
 """
 function union_int_span(i, s)
-    result = @ccall libmeos.union_int_span(i::Int32, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_int_span(i::Int32, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9440,12 +11244,15 @@ end
 
 Return the union of an integer and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_int_spanset(int32 i, SpanSet *ss)`
 """
 function union_int_spanset(i, ss)
-    result = @ccall libmeos.union_int_spanset(i::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_int_spanset(i::Int32, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9453,12 +11260,15 @@ end
 
 Return the union of a set and a big integer
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_bigint(const Set *s, int64 i)`
 """
 function union_set_bigint(s, i)
-    result = @ccall libmeos.union_set_bigint(s::Ptr{Set}, i::Int64)::Ptr{Set}
+    answer = @ccall libmeos.union_set_bigint(s::Ptr{Set}, i::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9466,12 +11276,15 @@ end
 
 Return the union of a set and a date
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_date(const Set *s, DateADT d)`
 """
 function union_set_date(s, d)
-    result = @ccall libmeos.union_set_date(s::Ptr{Set}, d::Int32)::Ptr{Set}
+    answer = @ccall libmeos.union_set_date(s::Ptr{Set}, d::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9479,12 +11292,15 @@ end
 
 Return the union of a set and a float
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_float(const Set *s, double d)`
 """
 function union_set_float(s, d)
-    result = @ccall libmeos.union_set_float(s::Ptr{Set}, d::Cdouble)::Ptr{Set}
+    answer = @ccall libmeos.union_set_float(s::Ptr{Set}, d::Cdouble)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9492,12 +11308,15 @@ end
 
 Return the union of a set and an integer
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_int(const Set *s, int32 i)`
 """
 function union_set_int(s, i)
-    result = @ccall libmeos.union_set_int(s::Ptr{Set}, i::Int32)::Ptr{Set}
+    answer = @ccall libmeos.union_set_int(s::Ptr{Set}, i::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9505,12 +11324,15 @@ end
 
 Return the union of two sets
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_set(const Set *s1, const Set *s2)`
 """
 function union_set_set(s1, s2)
-    result = @ccall libmeos.union_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_set_set(s1::Ptr{Set}, s2::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9518,12 +11340,15 @@ end
 
 Return the union of a set and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_set_span(const Set *set, const Span *s)`
 """
 function union_set_span(set, s)
-    result = @ccall libmeos.union_set_span(set::Ptr{Set}, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_set_span(set::Ptr{Set}, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9531,12 +11356,15 @@ end
 
 Return the union of a set and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_set_spanset(const Set *set, const SpanSet *ss)`
 """
 function union_set_spanset(set, ss)
-    result = @ccall libmeos.union_set_spanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_set_spanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9544,12 +11372,15 @@ end
 
 Return the union of a set and a text
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_text(const Set *s, const text *txt)`
 """
 function union_set_text(s, txt)
-    result = @ccall libmeos.union_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.union_set_text(s::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9557,12 +11388,15 @@ end
 
 Return the union of a set and a timestamptz
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_timestamptz(const Set *s, TimestampTz t)`
 """
 function union_set_timestamptz(s, t)
-    result = @ccall libmeos.union_set_timestamptz(s::Ptr{Set}, t::Int64)::Ptr{Set}
+    answer = @ccall libmeos.union_set_timestamptz(s::Ptr{Set}, t::Int64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9570,12 +11404,15 @@ end
 
 Return the union of a span and a big integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_span_bigint(const Span *s, int64 i)`
 """
 function union_span_bigint(s, i)
-    result = @ccall libmeos.union_span_bigint(s::Ptr{Span}, i::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_span_bigint(s::Ptr{Span}, i::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9583,12 +11420,15 @@ end
 
 Return the union of a span and a date
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_span_date(const Span *s, DateADT d)`
 """
 function union_span_date(s, d)
-    result = @ccall libmeos.union_span_date(s::Ptr{Span}, d::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_span_date(s::Ptr{Span}, d::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9596,12 +11436,15 @@ end
 
 Return the union of a span and a float
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_span_float(const Span *s, double d)`
 """
 function union_span_float(s, d)
-    result = @ccall libmeos.union_span_float(s::Ptr{Span}, d::Cdouble)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_span_float(s::Ptr{Span}, d::Cdouble)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9609,12 +11452,15 @@ end
 
 Return the union of a span and an integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_span_int(const Span *s, int32 i)`
 """
 function union_span_int(s, i)
-    result = @ccall libmeos.union_span_int(s::Ptr{Span}, i::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_span_int(s::Ptr{Span}, i::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9622,12 +11468,15 @@ end
 
 Return the union of a span and a set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_span_set(const Span *s, const Set *set)`
 """
 function union_span_set(s, set)
-    result = @ccall libmeos.union_span_set(s::Ptr{Span}, set::Ptr{Set})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_span_set(s::Ptr{Span}, set::Ptr{Set})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9635,12 +11484,15 @@ end
 
 Return the union of two spans
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_span_span(const Span *s1, const Span *s2)`
 """
 function union_span_span(s1, s2)
-    result = @ccall libmeos.union_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_span_span(s1::Ptr{Span}, s2::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9648,12 +11500,15 @@ end
 
 Return the union of a span and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_span_spanset(const Span *s, const SpanSet *ss)`
 """
 function union_span_spanset(s, ss)
-    result = @ccall libmeos.union_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_span_spanset(s::Ptr{Span}, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9661,12 +11516,15 @@ end
 
 Return the union of a span and a timestamptz
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function union_span_timestamptz(s, t)
-    result = @ccall libmeos.union_span_timestamptz(s::Ptr{Span}, t::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_span_timestamptz(s::Ptr{Span}, t::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9674,12 +11532,15 @@ end
 
 Return the union of a span set and a big integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function union_spanset_bigint(ss, i)
-    result = @ccall libmeos.union_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9687,12 +11548,15 @@ end
 
 Return the union of a span set and a date
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function union_spanset_date(ss, d)
-    result = @ccall libmeos.union_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9700,12 +11564,15 @@ end
 
 Return the union of a span set and a float
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_spanset_float(const SpanSet *ss, double d)`
 """
 function union_spanset_float(ss, d)
-    result = @ccall libmeos.union_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9713,12 +11580,15 @@ end
 
 Return the union of a span set and an integer
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_spanset_int(const SpanSet *ss, int32 i)`
 """
 function union_spanset_int(ss, i)
-    result = @ccall libmeos.union_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9726,12 +11596,15 @@ end
 
 Return the union of a span set and a set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_spanset_set(const SpanSet *ss, const Set *set)`
 """
 function union_spanset_set(ss, set)
-    result = @ccall libmeos.union_spanset_set(ss::Ptr{SpanSet}, set::Ptr{Set})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_spanset_set(ss::Ptr{SpanSet}, set::Ptr{Set})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9739,12 +11612,15 @@ end
 
 Return the union of a span set and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_spanset_span(const SpanSet *ss, const Span *s)`
 """
 function union_spanset_span(ss, s)
-    result = @ccall libmeos.union_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_spanset_span(ss::Ptr{SpanSet}, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9752,12 +11628,15 @@ end
 
 Return the union of two span sets
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_spanset_spanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function union_spanset_spanset(ss1, ss2)
-    result = @ccall libmeos.union_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_spanset_spanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9765,12 +11644,15 @@ end
 
 Return the union of a span set and a timestamptz
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function union_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.union_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Ptr{SpanSet}
+    answer = @ccall libmeos.union_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9778,12 +11660,15 @@ end
 
 Return the union of a text and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_text_set(const text *txt, const Set *s)`
 """
 function union_text_set(txt, s)
-    result = @ccall libmeos.union_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_text_set(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9791,12 +11676,15 @@ end
 
 Return the union of a timestamptz and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_timestamptz_set(TimestampTz t, const Set *s)`
 """
 function union_timestamptz_set(t, s)
-    result = @ccall libmeos.union_timestamptz_set(t::Int64, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_timestamptz_set(t::Int64, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9804,12 +11692,15 @@ end
 
 Return the union of a timestamptz and a span
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_timestamptz_span(TimestampTz t, const Span *s)`
 """
 function union_timestamptz_span(t, s)
-    result = @ccall libmeos.union_timestamptz_span(t::Int64, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_timestamptz_span(t::Int64, s::Ptr{Span})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9817,12 +11708,15 @@ end
 
 Return the union of a timestamptz and a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *union_timestamptz_spanset(TimestampTz t, SpanSet *ss)`
 """
 function union_timestamptz_spanset(t, ss)
-    result = @ccall libmeos.union_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.union_timestamptz_spanset(t::Int64, ss::Ptr{SpanSet})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -9830,12 +11724,14 @@ end
 
 Return the distance between two big integer sets
 
+Answers `Int64`.
+
 C: `int64 distance_bigintset_bigintset(const Set *s1, const Set *s2)`
 """
 function distance_bigintset_bigintset(s1, s2)
-    result = @ccall libmeos.distance_bigintset_bigintset(s1::Ptr{Set}, s2::Ptr{Set})::Int64
+    answer = @ccall libmeos.distance_bigintset_bigintset(s1::Ptr{Set}, s2::Ptr{Set})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9843,12 +11739,14 @@ end
 
 Return the distance between a big integer set and a span
 
+Answers `Int64`.
+
 C: `int64 distance_bigintset_bigintspan(const Set *set, const Span *s)`
 """
 function distance_bigintset_bigintspan(set, s)
-    result = @ccall libmeos.distance_bigintset_bigintspan(set::Ptr{Set}, s::Ptr{Span})::Int64
+    answer = @ccall libmeos.distance_bigintset_bigintspan(set::Ptr{Set}, s::Ptr{Span})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9856,12 +11754,14 @@ end
 
 Return the distance between a big integer set and a span set
 
+Answers `Int64`.
+
 C: `int64 distance_bigintset_bigintspanset(const Set *set, const SpanSet *ss)`
 """
 function distance_bigintset_bigintspanset(set, ss)
-    result = @ccall libmeos.distance_bigintset_bigintspanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Int64
+    answer = @ccall libmeos.distance_bigintset_bigintspanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9869,12 +11769,14 @@ end
 
 Return the distance between two big integer spans
 
+Answers `Int64`.
+
 C: `int64 distance_bigintspan_bigintspan(const Span *s1, const Span *s2)`
 """
 function distance_bigintspan_bigintspan(s1, s2)
-    result = @ccall libmeos.distance_bigintspan_bigintspan(s1::Ptr{Span}, s2::Ptr{Span})::Int64
+    answer = @ccall libmeos.distance_bigintspan_bigintspan(s1::Ptr{Span}, s2::Ptr{Span})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9882,12 +11784,14 @@ end
 
 Return the distance between a big integer span set and a span
 
+Answers `Int64`.
+
 C: `int64 distance_bigintspanset_bigintspan(const SpanSet *ss, const Span *s)`
 """
 function distance_bigintspanset_bigintspan(ss, s)
-    result = @ccall libmeos.distance_bigintspanset_bigintspan(ss::Ptr{SpanSet}, s::Ptr{Span})::Int64
+    answer = @ccall libmeos.distance_bigintspanset_bigintspan(ss::Ptr{SpanSet}, s::Ptr{Span})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9895,12 +11799,14 @@ end
 
 Return the distance between two big integer span sets
 
+Answers `Int64`.
+
 C: `int64 distance_bigintspanset_bigintspanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function distance_bigintspanset_bigintspanset(ss1, ss2)
-    result = @ccall libmeos.distance_bigintspanset_bigintspanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Int64
+    answer = @ccall libmeos.distance_bigintspanset_bigintspanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9908,12 +11814,14 @@ end
 
 Return the distance in days between two date sets
 
+Answers `Cint`.
+
 C: `int distance_dateset_dateset(const Set *s1, const Set *s2)`
 """
 function distance_dateset_dateset(s1, s2)
-    result = @ccall libmeos.distance_dateset_dateset(s1::Ptr{Set}, s2::Ptr{Set})::Cint
+    answer = @ccall libmeos.distance_dateset_dateset(s1::Ptr{Set}, s2::Ptr{Set})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9921,12 +11829,14 @@ end
 
 Return the distance in days between a date set and a span
 
+Answers `Cint`.
+
 C: `int distance_dateset_datespan(const Set *set, const Span *s)`
 """
 function distance_dateset_datespan(set, s)
-    result = @ccall libmeos.distance_dateset_datespan(set::Ptr{Set}, s::Ptr{Span})::Cint
+    answer = @ccall libmeos.distance_dateset_datespan(set::Ptr{Set}, s::Ptr{Span})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9934,12 +11844,14 @@ end
 
 Return the distance in days between a date set and a span set
 
+Answers `Cint`.
+
 C: `int distance_dateset_datespanset(const Set *set, const SpanSet *ss)`
 """
 function distance_dateset_datespanset(set, ss)
-    result = @ccall libmeos.distance_dateset_datespanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Cint
+    answer = @ccall libmeos.distance_dateset_datespanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9947,12 +11859,14 @@ end
 
 Return the distance between two date spans
 
+Answers `Cint`.
+
 C: `int distance_datespan_datespan(const Span *s1, const Span *s2)`
 """
 function distance_datespan_datespan(s1, s2)
-    result = @ccall libmeos.distance_datespan_datespan(s1::Ptr{Span}, s2::Ptr{Span})::Cint
+    answer = @ccall libmeos.distance_datespan_datespan(s1::Ptr{Span}, s2::Ptr{Span})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9960,12 +11874,14 @@ end
 
 Return the distance in days between a date span set and a span
 
+Answers `Cint`.
+
 C: `int distance_datespanset_datespan(const SpanSet *ss, const Span *s)`
 """
 function distance_datespanset_datespan(ss, s)
-    result = @ccall libmeos.distance_datespanset_datespan(ss::Ptr{SpanSet}, s::Ptr{Span})::Cint
+    answer = @ccall libmeos.distance_datespanset_datespan(ss::Ptr{SpanSet}, s::Ptr{Span})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9973,12 +11889,14 @@ end
 
 Return the distance in days between two date span sets
 
+Answers `Cint`.
+
 C: `int distance_datespanset_datespanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function distance_datespanset_datespanset(ss1, ss2)
-    result = @ccall libmeos.distance_datespanset_datespanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Cint
+    answer = @ccall libmeos.distance_datespanset_datespanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9986,12 +11904,14 @@ end
 
 Return the distance between two float sets
 
+Answers `Cdouble`.
+
 C: `double distance_floatset_floatset(const Set *s1, const Set *s2)`
 """
 function distance_floatset_floatset(s1, s2)
-    result = @ccall libmeos.distance_floatset_floatset(s1::Ptr{Set}, s2::Ptr{Set})::Cdouble
+    answer = @ccall libmeos.distance_floatset_floatset(s1::Ptr{Set}, s2::Ptr{Set})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -9999,12 +11919,14 @@ end
 
 Return the distance between a float set and a span
 
+Answers `Cdouble`.
+
 C: `double distance_floatset_floatspan(const Set *set, const Span *s)`
 """
 function distance_floatset_floatspan(set, s)
-    result = @ccall libmeos.distance_floatset_floatspan(set::Ptr{Set}, s::Ptr{Span})::Cdouble
+    answer = @ccall libmeos.distance_floatset_floatspan(set::Ptr{Set}, s::Ptr{Span})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10012,12 +11934,14 @@ end
 
 Return the distance between a float set and a span set
 
+Answers `Cdouble`.
+
 C: `double distance_floatset_floatspanset(const Set *set, const SpanSet *ss)`
 """
 function distance_floatset_floatspanset(set, ss)
-    result = @ccall libmeos.distance_floatset_floatspanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Cdouble
+    answer = @ccall libmeos.distance_floatset_floatspanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10025,12 +11949,14 @@ end
 
 Return the distance between two float spans
 
+Answers `Cdouble`.
+
 C: `double distance_floatspan_floatspan(const Span *s1, const Span *s2)`
 """
 function distance_floatspan_floatspan(s1, s2)
-    result = @ccall libmeos.distance_floatspan_floatspan(s1::Ptr{Span}, s2::Ptr{Span})::Cdouble
+    answer = @ccall libmeos.distance_floatspan_floatspan(s1::Ptr{Span}, s2::Ptr{Span})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10038,12 +11964,14 @@ end
 
 Return the distance between a float span set and a span
 
+Answers `Cdouble`.
+
 C: `double distance_floatspanset_floatspan(const SpanSet *ss, const Span *s)`
 """
 function distance_floatspanset_floatspan(ss, s)
-    result = @ccall libmeos.distance_floatspanset_floatspan(ss::Ptr{SpanSet}, s::Ptr{Span})::Cdouble
+    answer = @ccall libmeos.distance_floatspanset_floatspan(ss::Ptr{SpanSet}, s::Ptr{Span})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10051,12 +11979,14 @@ end
 
 Return the distance between two float span sets
 
+Answers `Cdouble`.
+
 C: `double distance_floatspanset_floatspanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function distance_floatspanset_floatspanset(ss1, ss2)
-    result = @ccall libmeos.distance_floatspanset_floatspanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Cdouble
+    answer = @ccall libmeos.distance_floatspanset_floatspanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10064,12 +11994,14 @@ end
 
 Return the distance between two integer sets
 
+Answers `Int32`.
+
 C: `int32 distance_intset_intset(const Set *s1, const Set *s2)`
 """
 function distance_intset_intset(s1, s2)
-    result = @ccall libmeos.distance_intset_intset(s1::Ptr{Set}, s2::Ptr{Set})::Int32
+    answer = @ccall libmeos.distance_intset_intset(s1::Ptr{Set}, s2::Ptr{Set})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10077,12 +12009,14 @@ end
 
 Return the distance between an integer set and a span
 
+Answers `Int32`.
+
 C: `int32 distance_intset_intspan(const Set *set, const Span *s)`
 """
 function distance_intset_intspan(set, s)
-    result = @ccall libmeos.distance_intset_intspan(set::Ptr{Set}, s::Ptr{Span})::Int32
+    answer = @ccall libmeos.distance_intset_intspan(set::Ptr{Set}, s::Ptr{Span})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10090,12 +12024,14 @@ end
 
 Return the distance between an integer set and a span set
 
+Answers `Int32`.
+
 C: `int32 distance_intset_intspanset(const Set *set, const SpanSet *ss)`
 """
 function distance_intset_intspanset(set, ss)
-    result = @ccall libmeos.distance_intset_intspanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Int32
+    answer = @ccall libmeos.distance_intset_intspanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10103,12 +12039,14 @@ end
 
 Return the distance between two integer spans
 
+Answers `Int32`.
+
 C: `int32 distance_intspan_intspan(const Span *s1, const Span *s2)`
 """
 function distance_intspan_intspan(s1, s2)
-    result = @ccall libmeos.distance_intspan_intspan(s1::Ptr{Span}, s2::Ptr{Span})::Int32
+    answer = @ccall libmeos.distance_intspan_intspan(s1::Ptr{Span}, s2::Ptr{Span})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10116,12 +12054,14 @@ end
 
 Return the distance between an integer span set and a span
 
+Answers `Int32`.
+
 C: `int32 distance_intspanset_intspan(const SpanSet *ss, const Span *s)`
 """
 function distance_intspanset_intspan(ss, s)
-    result = @ccall libmeos.distance_intspanset_intspan(ss::Ptr{SpanSet}, s::Ptr{Span})::Int32
+    answer = @ccall libmeos.distance_intspanset_intspan(ss::Ptr{SpanSet}, s::Ptr{Span})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10129,12 +12069,14 @@ end
 
 Return the distance between two integer span sets
 
+Answers `Int32`.
+
 C: `int32 distance_intspanset_intspanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function distance_intspanset_intspanset(ss1, ss2)
-    result = @ccall libmeos.distance_intspanset_intspanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Int32
+    answer = @ccall libmeos.distance_intspanset_intspanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10142,12 +12084,14 @@ end
 
 Return the distance between a set and a big integer
 
+Answers `Int64`.
+
 C: `int64 distance_set_bigint(const Set *s, int64 i)`
 """
 function distance_set_bigint(s, i)
-    result = @ccall libmeos.distance_set_bigint(s::Ptr{Set}, i::Int64)::Int64
+    answer = @ccall libmeos.distance_set_bigint(s::Ptr{Set}, i::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10155,12 +12099,14 @@ end
 
 Return the distance in days between a set and a date
 
+Answers `Cint`.
+
 C: `int distance_set_date(const Set *s, DateADT d)`
 """
 function distance_set_date(s, d)
-    result = @ccall libmeos.distance_set_date(s::Ptr{Set}, d::Int32)::Cint
+    answer = @ccall libmeos.distance_set_date(s::Ptr{Set}, d::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10168,12 +12114,14 @@ end
 
 Return the distance between a set and a float
 
+Answers `Cdouble`.
+
 C: `double distance_set_float(const Set *s, double d)`
 """
 function distance_set_float(s, d)
-    result = @ccall libmeos.distance_set_float(s::Ptr{Set}, d::Cdouble)::Cdouble
+    answer = @ccall libmeos.distance_set_float(s::Ptr{Set}, d::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10181,12 +12129,14 @@ end
 
 Return the distance between a set and an integer
 
+Answers `Int32`.
+
 C: `int32 distance_set_int(const Set *s, int32 i)`
 """
 function distance_set_int(s, i)
-    result = @ccall libmeos.distance_set_int(s::Ptr{Set}, i::Int32)::Int32
+    answer = @ccall libmeos.distance_set_int(s::Ptr{Set}, i::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10194,12 +12144,15 @@ end
 
 Return the distance between a set and a timestamptz as an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_set_timestamptz(const Set *s, TimestampTz t)`
 """
 function distance_set_timestamptz(s, t)
-    result = @ccall libmeos.distance_set_timestamptz(s::Ptr{Set}, t::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.distance_set_timestamptz(s::Ptr{Set}, t::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10207,12 +12160,14 @@ end
 
 Return the distance between a span and a big integer as a double
 
+Answers `Int64`.
+
 C: `int64 distance_span_bigint(const Span *s, int64 i)`
 """
 function distance_span_bigint(s, i)
-    result = @ccall libmeos.distance_span_bigint(s::Ptr{Span}, i::Int64)::Int64
+    answer = @ccall libmeos.distance_span_bigint(s::Ptr{Span}, i::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10220,12 +12175,14 @@ end
 
 Return the distance in days between a span and a date as a double
 
+Answers `Cint`.
+
 C: `int distance_span_date(const Span *s, DateADT d)`
 """
 function distance_span_date(s, d)
-    result = @ccall libmeos.distance_span_date(s::Ptr{Span}, d::Int32)::Cint
+    answer = @ccall libmeos.distance_span_date(s::Ptr{Span}, d::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10233,12 +12190,14 @@ end
 
 Return the distance between a span and a float
 
+Answers `Cdouble`.
+
 C: `double distance_span_float(const Span *s, double d)`
 """
 function distance_span_float(s, d)
-    result = @ccall libmeos.distance_span_float(s::Ptr{Span}, d::Cdouble)::Cdouble
+    answer = @ccall libmeos.distance_span_float(s::Ptr{Span}, d::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10246,12 +12205,14 @@ end
 
 Return the distance between a span and an integer as a double
 
+Answers `Int32`.
+
 C: `int32 distance_span_int(const Span *s, int32 i)`
 """
 function distance_span_int(s, i)
-    result = @ccall libmeos.distance_span_int(s::Ptr{Span}, i::Int32)::Int32
+    answer = @ccall libmeos.distance_span_int(s::Ptr{Span}, i::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10259,12 +12220,15 @@ end
 
 Return the distance between a span and a timestamptz as an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_span_timestamptz(const Span *s, TimestampTz t)`
 """
 function distance_span_timestamptz(s, t)
-    result = @ccall libmeos.distance_span_timestamptz(s::Ptr{Span}, t::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.distance_span_timestamptz(s::Ptr{Span}, t::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10272,12 +12236,14 @@ end
 
 Return the distance between a span set and a big integer
 
+Answers `Int64`.
+
 C: `int64 distance_spanset_bigint(const SpanSet *ss, int64 i)`
 """
 function distance_spanset_bigint(ss, i)
-    result = @ccall libmeos.distance_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Int64
+    answer = @ccall libmeos.distance_spanset_bigint(ss::Ptr{SpanSet}, i::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10285,12 +12251,14 @@ end
 
 Return the distance in seconds between a span set and a date as a double
 
+Answers `Cint`.
+
 C: `int distance_spanset_date(const SpanSet *ss, DateADT d)`
 """
 function distance_spanset_date(ss, d)
-    result = @ccall libmeos.distance_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Cint
+    answer = @ccall libmeos.distance_spanset_date(ss::Ptr{SpanSet}, d::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10298,12 +12266,14 @@ end
 
 Return the distance between a span set and a float
 
+Answers `Cdouble`.
+
 C: `double distance_spanset_float(const SpanSet *ss, double d)`
 """
 function distance_spanset_float(ss, d)
-    result = @ccall libmeos.distance_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Cdouble
+    answer = @ccall libmeos.distance_spanset_float(ss::Ptr{SpanSet}, d::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10311,12 +12281,14 @@ end
 
 Return the distance between a span set and an integer
 
+Answers `Int32`.
+
 C: `int32 distance_spanset_int(const SpanSet *ss, int32 i)`
 """
 function distance_spanset_int(ss, i)
-    result = @ccall libmeos.distance_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Int32
+    answer = @ccall libmeos.distance_spanset_int(ss::Ptr{SpanSet}, i::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -10324,12 +12296,15 @@ end
 
 Return the distance between a span set and a timestamptz
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_spanset_timestamptz(const SpanSet *ss, TimestampTz t)`
 """
 function distance_spanset_timestamptz(ss, t)
-    result = @ccall libmeos.distance_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.distance_spanset_timestamptz(ss::Ptr{SpanSet}, t::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10337,12 +12312,15 @@ end
 
 Return the distance between two timestamptz sets
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzset_tstzset(const Set *s1, const Set *s2)`
 """
 function distance_tstzset_tstzset(s1, s2)
-    result = @ccall libmeos.distance_tstzset_tstzset(s1::Ptr{Set}, s2::Ptr{Set})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzset_tstzset(s1::Ptr{Set}, s2::Ptr{Set})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10350,12 +12328,15 @@ end
 
 Return the distance between a timestamptz set and a span
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzset_tstzspan(const Set *set, const Span *s)`
 """
 function distance_tstzset_tstzspan(set, s)
-    result = @ccall libmeos.distance_tstzset_tstzspan(set::Ptr{Set}, s::Ptr{Span})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzset_tstzspan(set::Ptr{Set}, s::Ptr{Span})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10363,12 +12344,15 @@ end
 
 Return the distance between a timestamptz set and a span set
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzset_tstzspanset(const Set *set, const SpanSet *ss)`
 """
 function distance_tstzset_tstzspanset(set, ss)
-    result = @ccall libmeos.distance_tstzset_tstzspanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzset_tstzspanset(set::Ptr{Set}, ss::Ptr{SpanSet})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10376,12 +12360,15 @@ end
 
 Return the distance between two timestamptz spans
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzspan_tstzspan(const Span *s1, const Span *s2)`
 """
 function distance_tstzspan_tstzspan(s1, s2)
-    result = @ccall libmeos.distance_tstzspan_tstzspan(s1::Ptr{Span}, s2::Ptr{Span})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzspan_tstzspan(s1::Ptr{Span}, s2::Ptr{Span})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10389,12 +12376,15 @@ end
 
 Return the distance between a timestamptz span set and a span
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzspanset_tstzspan(const SpanSet *ss, const Span *s)`
 """
 function distance_tstzspanset_tstzspan(ss, s)
-    result = @ccall libmeos.distance_tstzspanset_tstzspan(ss::Ptr{SpanSet}, s::Ptr{Span})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzspanset_tstzspan(ss::Ptr{SpanSet}, s::Ptr{Span})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10402,12 +12392,15 @@ end
 
 Return the distance between two timestamptz span sets
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzspanset_tstzspanset(const SpanSet *ss1, const SpanSet *ss2)`
 """
 function distance_tstzspanset_tstzspanset(ss1, ss2)
-    result = @ccall libmeos.distance_tstzspanset_tstzspanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzspanset_tstzspanset(ss1::Ptr{SpanSet}, ss2::Ptr{SpanSet})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10415,12 +12408,16 @@ end
 
 Transition function for span extent aggregate of big integers
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigint_extent_transfn(Span *state, int64 i)`
 """
 function bigint_extent_transfn(state, i)
-    result = @ccall libmeos.bigint_extent_transfn(state::Ptr{Span}, i::Int64)::Ptr{Span}
+    answer = @ccall libmeos.bigint_extent_transfn(something(state, C_NULL)::Ptr{Span}, i::Int64)::Ptr{Span}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10428,12 +12425,16 @@ end
 
 Transition function for set union aggregate of big integers
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *bigint_union_transfn(Set *state, int64 i)`
 """
 function bigint_union_transfn(state, i)
-    result = @ccall libmeos.bigint_union_transfn(state::Ptr{Set}, i::Int64)::Ptr{Set}
+    answer = @ccall libmeos.bigint_union_transfn(something(state, C_NULL)::Ptr{Set}, i::Int64)::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10441,12 +12442,16 @@ end
 
 Transition function for span extent aggregate of dates
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *date_extent_transfn(Span *state, DateADT d)`
 """
 function date_extent_transfn(state, d)
-    result = @ccall libmeos.date_extent_transfn(state::Ptr{Span}, d::Int32)::Ptr{Span}
+    answer = @ccall libmeos.date_extent_transfn(something(state, C_NULL)::Ptr{Span}, d::Int32)::Ptr{Span}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10454,12 +12459,16 @@ end
 
 Transition function for set union aggregate of dates
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *date_union_transfn(Set *state, DateADT d)`
 """
 function date_union_transfn(state, d)
-    result = @ccall libmeos.date_union_transfn(state::Ptr{Set}, d::Int32)::Ptr{Set}
+    answer = @ccall libmeos.date_union_transfn(something(state, C_NULL)::Ptr{Set}, d::Int32)::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10467,12 +12476,16 @@ end
 
 Transition function for span extent aggregate of floats
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *float_extent_transfn(Span *state, double d)`
 """
 function float_extent_transfn(state, d)
-    result = @ccall libmeos.float_extent_transfn(state::Ptr{Span}, d::Cdouble)::Ptr{Span}
+    answer = @ccall libmeos.float_extent_transfn(something(state, C_NULL)::Ptr{Span}, d::Cdouble)::Ptr{Span}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10480,12 +12493,16 @@ end
 
 Transition function for set union aggregate of floats
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *float_union_transfn(Set *state, double d)`
 """
 function float_union_transfn(state, d)
-    result = @ccall libmeos.float_union_transfn(state::Ptr{Set}, d::Cdouble)::Ptr{Set}
+    answer = @ccall libmeos.float_union_transfn(something(state, C_NULL)::Ptr{Set}, d::Cdouble)::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10493,12 +12510,16 @@ end
 
 Transition function for span extent aggregate of integers
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *int_extent_transfn(Span *state, int32 i)`
 """
 function int_extent_transfn(state, i)
-    result = @ccall libmeos.int_extent_transfn(state::Ptr{Span}, i::Int32)::Ptr{Span}
+    answer = @ccall libmeos.int_extent_transfn(something(state, C_NULL)::Ptr{Span}, i::Int32)::Ptr{Span}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10506,12 +12527,16 @@ end
 
 Transition function for set union aggregate of integers
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *int_union_transfn(Set *state, int32 i)`
 """
 function int_union_transfn(state, i)
-    result = @ccall libmeos.int_union_transfn(state::Ptr{Set}, i::Int32)::Ptr{Set}
+    answer = @ccall libmeos.int_union_transfn(something(state, C_NULL)::Ptr{Set}, i::Int32)::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10519,12 +12544,16 @@ end
 
 Transition function for span extent aggregate of sets
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *set_extent_transfn(Span *state, const Set *s)`
 """
 function set_extent_transfn(state, s)
-    result = @ccall libmeos.set_extent_transfn(state::Ptr{Span}, s::Ptr{Set})::Ptr{Span}
+    answer = @ccall libmeos.set_extent_transfn(something(state, C_NULL)::Ptr{Span}, something(s, C_NULL)::Ptr{Set})::Ptr{Span}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10532,12 +12561,16 @@ end
 
 Combine function for set union aggregate
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *set_union_combinefn(Set *state1, Set *state2)`
 """
 function set_union_combinefn(state1, state2)
-    result = @ccall libmeos.set_union_combinefn(state1::Ptr{Set}, state2::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.set_union_combinefn(something(state1, C_NULL)::Ptr{Set}, something(state2, C_NULL)::Ptr{Set})::Ptr{Set}
+    give(state1)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10545,12 +12578,16 @@ end
 
 Final function for set union aggregate
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *set_union_finalfn(Set *state)`
 """
 function set_union_finalfn(state)
-    result = @ccall libmeos.set_union_finalfn(state::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.set_union_finalfn(something(state, C_NULL)::Ptr{Set})::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10558,38 +12595,49 @@ end
 
 Transition function for set union aggregate of sets
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *set_union_transfn(Set *state, Set *s)`
 """
 function set_union_transfn(state, s)
-    result = @ccall libmeos.set_union_transfn(state::Ptr{Set}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.set_union_transfn(something(state, C_NULL)::Ptr{Set}, something(s, C_NULL)::Ptr{Set})::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    setstate_deserialize(bytes, size)
+    setstate_deserialize(bytes)
 
 Return the state of a set union aggregate written by #setstate_serialize
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *setstate_deserialize(const uint8 *bytes, size_t size)`
 """
-function setstate_deserialize(bytes, size)
-    result = @ccall libmeos.setstate_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{Set}
+function setstate_deserialize(bytes)
+    answer = @ccall libmeos.setstate_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    setstate_serialize(state, size_out)
+    setstate_serialize(state)
 
 Return the bytes of the state of a set union aggregate, read back by #setstate_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *setstate_serialize(const Set *state, size_t *size_out)`
 """
-function setstate_serialize(state, size_out)
-    result = @ccall libmeos.setstate_serialize(state::Ptr{Set}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function setstate_serialize(state)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.setstate_serialize(state::Ptr{Set}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -10597,12 +12645,16 @@ end
 
 Transition function for span extent aggregate of spans
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *span_extent_transfn(Span *state, const Span *s)`
 """
 function span_extent_transfn(state, s)
-    result = @ccall libmeos.span_extent_transfn(state::Ptr{Span}, s::Ptr{Span})::Ptr{Span}
+    answer = @ccall libmeos.span_extent_transfn(something(state, C_NULL)::Ptr{Span}, something(s, C_NULL)::Ptr{Span})::Ptr{Span}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10610,12 +12662,16 @@ end
 
 Transition function for span set aggregate union
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *span_union_transfn(SpanSet *state, const Span *s)`
 """
 function span_union_transfn(state, s)
-    result = @ccall libmeos.span_union_transfn(state::Ptr{SpanSet}, s::Ptr{Span})::Ptr{SpanSet}
+    answer = @ccall libmeos.span_union_transfn(something(state, C_NULL)::Ptr{SpanSet}, something(s, C_NULL)::Ptr{Span})::Ptr{SpanSet}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10623,12 +12679,16 @@ end
 
 Transition function for span extent aggregate of span sets
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *spanset_extent_transfn(Span *state, const SpanSet *ss)`
 """
 function spanset_extent_transfn(state, ss)
-    result = @ccall libmeos.spanset_extent_transfn(state::Ptr{Span}, ss::Ptr{SpanSet})::Ptr{Span}
+    answer = @ccall libmeos.spanset_extent_transfn(something(state, C_NULL)::Ptr{Span}, something(ss, C_NULL)::Ptr{SpanSet})::Ptr{Span}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10636,12 +12696,16 @@ end
 
 Combine function for span and span set union aggregates
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *spanset_union_combinefn(SpanSet *state1, const SpanSet *state2)`
 """
 function spanset_union_combinefn(state1, state2)
-    result = @ccall libmeos.spanset_union_combinefn(state1::Ptr{SpanSet}, state2::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.spanset_union_combinefn(something(state1, C_NULL)::Ptr{SpanSet}, something(state2, C_NULL)::Ptr{SpanSet})::Ptr{SpanSet}
+    give(state1)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10649,12 +12713,16 @@ end
 
 Final function for span and span set union aggregate
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *spanset_union_finalfn(SpanSet *state)`
 """
 function spanset_union_finalfn(state)
-    result = @ccall libmeos.spanset_union_finalfn(state::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.spanset_union_finalfn(something(state, C_NULL)::Ptr{SpanSet})::Ptr{SpanSet}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10662,38 +12730,49 @@ end
 
 Transition function for span set aggregate union
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *spanset_union_transfn(SpanSet *state, const SpanSet *ss)`
 """
 function spanset_union_transfn(state, ss)
-    result = @ccall libmeos.spanset_union_transfn(state::Ptr{SpanSet}, ss::Ptr{SpanSet})::Ptr{SpanSet}
+    answer = @ccall libmeos.spanset_union_transfn(something(state, C_NULL)::Ptr{SpanSet}, something(ss, C_NULL)::Ptr{SpanSet})::Ptr{SpanSet}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    spansetstate_deserialize(bytes, size)
+    spansetstate_deserialize(bytes)
 
 Return the state of a span or span set union aggregate written by #spansetstate_serialize
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *spansetstate_deserialize(const uint8 *bytes, size_t size)`
 """
-function spansetstate_deserialize(bytes, size)
-    result = @ccall libmeos.spansetstate_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{SpanSet}
+function spansetstate_deserialize(bytes)
+    answer = @ccall libmeos.spansetstate_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    spansetstate_serialize(state, size_out)
+    spansetstate_serialize(state)
 
 Return the bytes of the state of a span or span set union aggregate, read back by #spansetstate_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *spansetstate_serialize(const SpanSet *state, size_t *size_out)`
 """
-function spansetstate_serialize(state, size_out)
-    result = @ccall libmeos.spansetstate_serialize(state::Ptr{SpanSet}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function spansetstate_serialize(state)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.spansetstate_serialize(state::Ptr{SpanSet}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -10701,12 +12780,16 @@ end
 
 Transition function for set union aggregate of texts
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *text_union_transfn(Set *state, const text *txt)`
 """
 function text_union_transfn(state, txt)
-    result = @ccall libmeos.text_union_transfn(state::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
+    answer = @ccall libmeos.text_union_transfn(something(state, C_NULL)::Ptr{Set}, txt::Ptr{varlena})::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10714,12 +12797,16 @@ end
 
 Transition function for span extent aggregate of timestamptz
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *timestamptz_extent_transfn(Span *state, TimestampTz t)`
 """
 function timestamptz_extent_transfn(state, t)
-    result = @ccall libmeos.timestamptz_extent_transfn(state::Ptr{Span}, t::Int64)::Ptr{Span}
+    answer = @ccall libmeos.timestamptz_extent_transfn(something(state, C_NULL)::Ptr{Span}, t::Int64)::Ptr{Span}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10727,38 +12814,49 @@ end
 
 Transition function for set union aggregate of timestamptz
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *timestamptz_union_transfn(Set *state, TimestampTz t)`
 """
 function timestamptz_union_transfn(state, t)
-    result = @ccall libmeos.timestamptz_union_transfn(state::Ptr{Set}, t::Int64)::Ptr{Set}
+    answer = @ccall libmeos.timestamptz_union_transfn(something(state, C_NULL)::Ptr{Set}, t::Int64)::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    span_stats_bounds(stats, count)
+    span_stats_bounds(stats)
 
 Return a copy of the histogram of the bounds of the statistics of spans
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *span_stats_bounds(const SpanStats *stats, int *count)`
 """
-function span_stats_bounds(stats, count)
-    result = @ccall libmeos.span_stats_bounds(stats::Ptr{SpanStats}, count::Ptr{Cint})::Ptr{Span}
+function span_stats_bounds(stats)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.span_stats_bounds(stats::Ptr{SpanStats}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    span_stats_deserialize(bytes, size)
+    span_stats_deserialize(bytes)
 
 Return the statistics of spans written by #span_stats_serialize
 
+Answers `Owned{SpanStats}`, or `nothing` for no answer.
+
 C: `SpanStats *span_stats_deserialize(const uint8 *bytes, size_t size)`
 """
-function span_stats_deserialize(bytes, size)
-    result = @ccall libmeos.span_stats_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{SpanStats}
+function span_stats_deserialize(bytes)
+    answer = @ccall libmeos.span_stats_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{SpanStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:span_stats_free))
 end
 
 """
@@ -10766,12 +12864,15 @@ end
 
 Final function of the aggregate building the statistics of spans
 
+Answers `Owned{SpanStats}`, or `nothing` for no answer.
+
 C: `SpanStats *span_stats_finalfn(const StatsState *state)`
 """
 function span_stats_finalfn(state)
-    result = @ccall libmeos.span_stats_finalfn(state::Ptr{StatsState})::Ptr{SpanStats}
+    answer = @ccall libmeos.span_stats_finalfn(state::Ptr{StatsState})::Ptr{SpanStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:span_stats_free))
 end
 
 """
@@ -10782,9 +12883,10 @@ Free the statistics of an array of spans
 C: `void span_stats_free(SpanStats *stats)`
 """
 function span_stats_free(stats)
-    result = @ccall libmeos.span_stats_free(stats::Ptr{SpanStats})::Cvoid
+    answer = @ccall libmeos.span_stats_free(something(stats, C_NULL)::Ptr{SpanStats})::Cvoid
+    give(stats)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -10792,38 +12894,47 @@ end
 
 Return the fraction of the pairs of spans of two columns that satisfy an operator, estimated from the statistics of the columns
 
+Answers `Cdouble`.
+
 C: `double span_stats_joinsel(const SpanStats *stats1, MeosOper oper, const SpanStats *stats2)`
 """
 function span_stats_joinsel(stats1, oper, stats2)
-    result = @ccall libmeos.span_stats_joinsel(stats1::Ptr{SpanStats}, oper::MeosOper, stats2::Ptr{SpanStats})::Cdouble
+    answer = @ccall libmeos.span_stats_joinsel(stats1::Ptr{SpanStats}, oper::MeosOper, stats2::Ptr{SpanStats})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    span_stats_lengths(stats, count)
+    span_stats_lengths(stats)
 
 Return a copy of the histogram of the lengths of the statistics of spans
 
+Answers `Vector{Cdouble}`, or `nothing` for no answer.
+
 C: `double *span_stats_lengths(const SpanStats *stats, int *count)`
 """
-function span_stats_lengths(stats, count)
-    result = @ccall libmeos.span_stats_lengths(stats::Ptr{SpanStats}, count::Ptr{Cint})::Ptr{Cdouble}
+function span_stats_lengths(stats)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.span_stats_lengths(stats::Ptr{SpanStats}, count::Ptr{Cint})::Ptr{Cdouble}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    span_stats_make(spans, count, nbins)
+    span_stats_make(spans, nbins)
 
 Statistics of spans from which the selectivity of their operators is estimated
 
+Answers `Owned{SpanStats}`, or `nothing` for no answer.
+
 C: `SpanStats *span_stats_make(const Span *spans, int count, int nbins)`
 """
-function span_stats_make(spans, count, nbins)
-    result = @ccall libmeos.span_stats_make(spans::Ptr{Span}, count::Cint, nbins::Cint)::Ptr{SpanStats}
+function span_stats_make(spans, nbins)
+    answer = @ccall libmeos.span_stats_make(elements(Span, spans)::Ptr{Span}, count_of(spans)::Cint, nbins::Cint)::Ptr{SpanStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:span_stats_free))
 end
 
 """
@@ -10831,25 +12942,31 @@ end
 
 Return the fraction of the spans of a column that satisfy an operator with respect to a constant span, estimated from the statistics of the column
 
+Answers `Cdouble`.
+
 C: `double span_stats_sel(const SpanStats *stats, MeosOper oper, const Span *s)`
 """
 function span_stats_sel(stats, oper, s)
-    result = @ccall libmeos.span_stats_sel(stats::Ptr{SpanStats}, oper::MeosOper, s::Ptr{Span})::Cdouble
+    answer = @ccall libmeos.span_stats_sel(stats::Ptr{SpanStats}, oper::MeosOper, s::Ptr{Span})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    span_stats_serialize(stats, size_out)
+    span_stats_serialize(stats)
 
 Return the bytes of the statistics of spans, read back by #span_stats_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *span_stats_serialize(const SpanStats *stats, size_t *size_out)`
 """
-function span_stats_serialize(stats, size_out)
-    result = @ccall libmeos.span_stats_serialize(stats::Ptr{SpanStats}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function span_stats_serialize(stats)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.span_stats_serialize(stats::Ptr{SpanStats}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -10857,12 +12974,16 @@ end
 
 Transition function of the aggregate building the statistics of spans
 
+Answers `Owned{StatsState}`, or `nothing` for no answer.
+
 C: `StatsState *span_stats_transfn(StatsState *state, const Span *s, int nbins)`
 """
 function span_stats_transfn(state, s, nbins)
-    result = @ccall libmeos.span_stats_transfn(state::Ptr{StatsState}, s::Ptr{Span}, nbins::Cint)::Ptr{StatsState}
+    answer = @ccall libmeos.span_stats_transfn(something(state, C_NULL)::Ptr{StatsState}, s::Ptr{Span}, nbins::Cint)::Ptr{StatsState}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -10870,38 +12991,49 @@ end
 
 Combine function of the aggregates building statistics
 
+Answers `Owned{StatsState}`, or `nothing` for no answer.
+
 C: `StatsState *stats_combinefn(StatsState *state1, const StatsState *state2)`
 """
 function stats_combinefn(state1, state2)
-    result = @ccall libmeos.stats_combinefn(state1::Ptr{StatsState}, state2::Ptr{StatsState})::Ptr{StatsState}
+    answer = @ccall libmeos.stats_combinefn(something(state1, C_NULL)::Ptr{StatsState}, something(state2, C_NULL)::Ptr{StatsState})::Ptr{StatsState}
+    give(state1)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    statsstate_deserialize(bytes, size)
+    statsstate_deserialize(bytes)
 
 Return the state of an aggregate building statistics written by #statsstate_serialize
 
+Answers `Owned{StatsState}`, or `nothing` for no answer.
+
 C: `StatsState *statsstate_deserialize(const uint8 *bytes, size_t size)`
 """
-function statsstate_deserialize(bytes, size)
-    result = @ccall libmeos.statsstate_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{StatsState}
+function statsstate_deserialize(bytes)
+    answer = @ccall libmeos.statsstate_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{StatsState}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    statsstate_serialize(state, size_out)
+    statsstate_serialize(state)
 
 Return the bytes of the state of an aggregate building statistics, read back by #statsstate_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *statsstate_serialize(const StatsState *state, size_t *size_out)`
 """
-function statsstate_serialize(state, size_out)
-    result = @ccall libmeos.statsstate_serialize(state::Ptr{StatsState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function statsstate_serialize(state)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.statsstate_serialize(state::Ptr{StatsState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -10909,25 +13041,31 @@ end
 
 Return the initial value of the bin that contains an integer
 
+Answers `Int64`.
+
 C: `int64 bigint_get_bin(int64 value, int64 vsize, int64 vorigin)`
 """
 function bigint_get_bin(value, vsize, vorigin)
-    result = @ccall libmeos.bigint_get_bin(value::Int64, vsize::Int64, vorigin::Int64)::Int64
+    answer = @ccall libmeos.bigint_get_bin(value::Int64, vsize::Int64, vorigin::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    bigintspan_bins(s, vsize, vorigin, border_inc, count)
+    bigintspan_bins(s, vsize, vorigin, border_inc)
 
 Return the bins of a big integer span
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_bins(const Span *s, int64 vsize, int64 vorigin, bool border_inc, int *count)`
 """
-function bigintspan_bins(s, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.bigintspan_bins(s::Ptr{Span}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function bigintspan_bins(s, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.bigintspan_bins(s::Ptr{Span}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -10935,25 +13073,32 @@ end
 
 Return the bin that contains a big integer
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspan_get_bin(int64 value, int64 vsize, int64 vorigin)`
 """
 function bigintspan_get_bin(value, vsize, vorigin)
-    result = @ccall libmeos.bigintspan_get_bin(value::Int64, vsize::Int64, vorigin::Int64)::Ptr{Span}
+    answer = @ccall libmeos.bigintspan_get_bin(value::Int64, vsize::Int64, vorigin::Int64)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    bigintspanset_bins(ss, vsize, vorigin, border_inc, count)
+    bigintspanset_bins(ss, vsize, vorigin, border_inc)
 
 Return the bins of a big integer span set
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *bigintspanset_bins(const SpanSet *ss, int64 vsize, int64 vorigin, bool border_inc, int *count)`
 """
-function bigintspanset_bins(ss, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.bigintspanset_bins(ss::Ptr{SpanSet}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function bigintspanset_bins(ss, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.bigintspanset_bins(ss::Ptr{SpanSet}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -10961,25 +13106,31 @@ end
 
 Return the initial date of the bin that contains a date
 
+Answers `Int32`.
+
 C: `DateADT date_get_bin(DateADT d, const Interval *duration, DateADT torigin)`
 """
 function date_get_bin(d, duration, torigin)
-    result = @ccall libmeos.date_get_bin(d::Int32, duration::Ptr{Interval}, torigin::Int32)::Int32
+    answer = @ccall libmeos.date_get_bin(d::Int32, duration::Ptr{Interval}, torigin::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
-    datespan_bins(s, duration, torigin, border_inc, count)
+    datespan_bins(s, duration, torigin, border_inc)
 
 Return the bins of a date span
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *datespan_bins(const Span *s, const Interval *duration, DateADT torigin, bool border_inc, int *count)`
 """
-function datespan_bins(s, duration, torigin, border_inc, count)
-    result = @ccall libmeos.datespan_bins(s::Ptr{Span}, duration::Ptr{Interval}, torigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function datespan_bins(s, duration, torigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.datespan_bins(s::Ptr{Span}, duration::Ptr{Interval}, torigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -10987,25 +13138,32 @@ end
 
 Return the bin that contains a date
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *datespan_get_bin(DateADT d, const Interval *duration, DateADT torigin)`
 """
 function datespan_get_bin(d, duration, torigin)
-    result = @ccall libmeos.datespan_get_bin(d::Int32, duration::Ptr{Interval}, torigin::Int32)::Ptr{Span}
+    answer = @ccall libmeos.datespan_get_bin(d::Int32, duration::Ptr{Interval}, torigin::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    datespanset_bins(ss, duration, torigin, border_inc, count)
+    datespanset_bins(ss, duration, torigin, border_inc)
 
 Return the bins of a date span set
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *datespanset_bins(const SpanSet *ss, const Interval *duration, DateADT torigin, bool border_inc, int *count)`
 """
-function datespanset_bins(ss, duration, torigin, border_inc, count)
-    result = @ccall libmeos.datespanset_bins(ss::Ptr{SpanSet}, duration::Ptr{Interval}, torigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function datespanset_bins(ss, duration, torigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.datespanset_bins(ss::Ptr{SpanSet}, duration::Ptr{Interval}, torigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -11013,25 +13171,31 @@ end
 
 Return the initial value of the bin that contains a float
 
+Answers `Cdouble`.
+
 C: `double float_get_bin(double value, double vsize, double vorigin)`
 """
 function float_get_bin(value, vsize, vorigin)
-    result = @ccall libmeos.float_get_bin(value::Cdouble, vsize::Cdouble, vorigin::Cdouble)::Cdouble
+    answer = @ccall libmeos.float_get_bin(value::Cdouble, vsize::Cdouble, vorigin::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    floatspan_bins(s, vsize, vorigin, border_inc, count)
+    floatspan_bins(s, vsize, vorigin, border_inc)
 
 Return the bins of a float span
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_bins(const Span *s, double vsize, double vorigin, bool border_inc, int *count)`
 """
-function floatspan_bins(s, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.floatspan_bins(s::Ptr{Span}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function floatspan_bins(s, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.floatspan_bins(s::Ptr{Span}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -11039,25 +13203,32 @@ end
 
 Return the bin that contains a float
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspan_get_bin(double value, double vsize, double vorigin)`
 """
 function floatspan_get_bin(value, vsize, vorigin)
-    result = @ccall libmeos.floatspan_get_bin(value::Cdouble, vsize::Cdouble, vorigin::Cdouble)::Ptr{Span}
+    answer = @ccall libmeos.floatspan_get_bin(value::Cdouble, vsize::Cdouble, vorigin::Cdouble)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    floatspanset_bins(ss, vsize, vorigin, border_inc, count)
+    floatspanset_bins(ss, vsize, vorigin, border_inc)
 
 Return the bins of a float span set
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *floatspanset_bins(const SpanSet *ss, double vsize, double vorigin, bool border_inc, int *count)`
 """
-function floatspanset_bins(ss, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.floatspanset_bins(ss::Ptr{SpanSet}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function floatspanset_bins(ss, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.floatspanset_bins(ss::Ptr{SpanSet}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -11065,25 +13236,31 @@ end
 
 Bin and tile functions for temporal types
 
+Answers `Int32`.
+
 C: `int32 int_get_bin(int32 value, int32 vsize, int32 vorigin)`
 """
 function int_get_bin(value, vsize, vorigin)
-    result = @ccall libmeos.int_get_bin(value::Int32, vsize::Int32, vorigin::Int32)::Int32
+    answer = @ccall libmeos.int_get_bin(value::Int32, vsize::Int32, vorigin::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
-    intspan_bins(s, vsize, vorigin, border_inc, count)
+    intspan_bins(s, vsize, vorigin, border_inc)
 
 Return the bins of an integer span
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_bins(const Span *s, int32 vsize, int32 vorigin, bool border_inc, int *count)`
 """
-function intspan_bins(s, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.intspan_bins(s::Ptr{Span}, vsize::Int32, vorigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function intspan_bins(s, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.intspan_bins(s::Ptr{Span}, vsize::Int32, vorigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -11091,25 +13268,32 @@ end
 
 Return the bin that contains an integer
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *intspan_get_bin(int32 value, int32 vsize, int32 vorigin)`
 """
 function intspan_get_bin(value, vsize, vorigin)
-    result = @ccall libmeos.intspan_get_bin(value::Int32, vsize::Int32, vorigin::Int32)::Ptr{Span}
+    answer = @ccall libmeos.intspan_get_bin(value::Int32, vsize::Int32, vorigin::Int32)::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    intspanset_bins(ss, vsize, vorigin, border_inc, count)
+    intspanset_bins(ss, vsize, vorigin, border_inc)
 
 Return the bins of an integer span set
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *intspanset_bins(const SpanSet *ss, int32 vsize, int32 vorigin, bool border_inc, int *count)`
 """
-function intspanset_bins(ss, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.intspanset_bins(ss::Ptr{SpanSet}, vsize::Int32, vorigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function intspanset_bins(ss, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.intspanset_bins(ss::Ptr{SpanSet}, vsize::Int32, vorigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -11117,25 +13301,31 @@ end
 
 Return the initial timestamp of the bin that contains a timestamptz
 
+Answers `Int64`.
+
 C: `TimestampTz timestamptz_get_bin(TimestampTz t, const Interval *duration, TimestampTz torigin, const text *zone)`
 """
 function timestamptz_get_bin(t, duration, torigin, zone)
-    result = @ccall libmeos.timestamptz_get_bin(t::Int64, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Int64
+    answer = @ccall libmeos.timestamptz_get_bin(t::Int64, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tstzspan_bins(s, duration, torigin, border_inc, zone, count)
+    tstzspan_bins(s, duration, torigin, border_inc, zone)
 
 Return the bins of a timestamptz span
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_bins(const Span *s, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tstzspan_bins(s, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tstzspan_bins(s::Ptr{Span}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{Span}
+function tstzspan_bins(s, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tstzspan_bins(s::Ptr{Span}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -11143,51 +13333,66 @@ end
 
 Return the bin that contains a timestamptz
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspan_get_bin(TimestampTz t, const Interval *duration, TimestampTz torigin, const text *zone)`
 """
 function tstzspan_get_bin(t, duration, torigin, zone)
-    result = @ccall libmeos.tstzspan_get_bin(t::Int64, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{Span}
+    answer = @ccall libmeos.tstzspan_get_bin(t::Int64, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tstzspanset_bins(ss, duration, torigin, border_inc, zone, count)
+    tstzspanset_bins(ss, duration, torigin, border_inc, zone)
 
 Return the bins of a timestamptz span set
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *tstzspanset_bins(const SpanSet *ss, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tstzspanset_bins(ss, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tstzspanset_bins(ss::Ptr{SpanSet}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{Span}
+function tstzspanset_bins(ss, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tstzspanset_bins(ss::Ptr{SpanSet}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tbox_as_hexwkb(bbox, variant, size_out)
+    tbox_as_hexwkb(bbox, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal box
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *tbox_as_hexwkb(const TBox *bbox, uint8 variant, size_t *size_out)`
 """
-function tbox_as_hexwkb(bbox, variant, size_out)
-    result = @ccall libmeos.tbox_as_hexwkb(bbox::Ptr{TBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function tbox_as_hexwkb(bbox, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tbox_as_hexwkb(bbox::Ptr{TBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    tbox_as_wkb(bbox, variant, size_out)
+    tbox_as_wkb(bbox, variant)
 
 Return the Well-Known Binary (WKB) representation of a temporal box
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *tbox_as_wkb(const TBox *bbox, uint8 variant, size_t *size_out)`
 """
-function tbox_as_wkb(bbox, variant, size_out)
-    result = @ccall libmeos.tbox_as_wkb(bbox::Ptr{TBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function tbox_as_wkb(bbox, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tbox_as_wkb(bbox::Ptr{TBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -11195,25 +13400,31 @@ end
 
 Return a temporal box from its ASCII hex-encoded Well-Known Binary (WKB) representation
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_from_hexwkb(const char *hexwkb)`
 """
 function tbox_from_hexwkb(hexwkb)
-    result = @ccall libmeos.tbox_from_hexwkb(hexwkb::Cstring)::Ptr{TBox}
+    answer = @ccall libmeos.tbox_from_hexwkb(hexwkb::Cstring)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tbox_from_wkb(wkb, size)
+    tbox_from_wkb(wkb)
 
 Return a temporal box from its Well-Known Binary (WKB) representation
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_from_wkb(const uint8 *wkb, size_t size)`
 """
-function tbox_from_wkb(wkb, size)
-    result = @ccall libmeos.tbox_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{TBox}
+function tbox_from_wkb(wkb)
+    answer = @ccall libmeos.tbox_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11221,25 +13432,32 @@ end
 
 Return a temporal box from its Well-Known Text (WKT) representation
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_in(const char *str)`
 """
 function tbox_in(str)
-    result = @ccall libmeos.tbox_in(str::Cstring)::Ptr{TBox}
+    answer = @ccall libmeos.tbox_in(str::Cstring)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tbox_out(bbox, maxdd, size_out)
+    tbox_out(bbox, maxdd)
 
 Return the Well-Known Text (WKT) representation of a temporal box
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *tbox_out(const TBox *bbox, int maxdd, size_t *size_out)`
 """
-function tbox_out(bbox, maxdd, size_out)
-    result = @ccall libmeos.tbox_out(bbox::Ptr{TBox}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function tbox_out(bbox, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tbox_out(bbox::Ptr{TBox}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -11247,12 +13465,15 @@ end
 
 Return a temporal box from a float and a timestamptz
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *float_timestamptz_to_tbox(double d, TimestampTz t)`
 """
 function float_timestamptz_to_tbox(d, t)
-    result = @ccall libmeos.float_timestamptz_to_tbox(d::Cdouble, t::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.float_timestamptz_to_tbox(d::Cdouble, t::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11260,12 +13481,15 @@ end
 
 Return a temporal box from a float and a timestamptz span
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *float_tstzspan_to_tbox(double d, const Span *s)`
 """
 function float_tstzspan_to_tbox(d, s)
-    result = @ccall libmeos.float_tstzspan_to_tbox(d::Cdouble, s::Ptr{Span})::Ptr{TBox}
+    answer = @ccall libmeos.float_tstzspan_to_tbox(d::Cdouble, s::Ptr{Span})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11273,12 +13497,15 @@ end
 
 Return a temporal box from an integer and a timestamptz
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *int_timestamptz_to_tbox(int32 i, TimestampTz t)`
 """
 function int_timestamptz_to_tbox(i, t)
-    result = @ccall libmeos.int_timestamptz_to_tbox(i::Int32, t::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.int_timestamptz_to_tbox(i::Int32, t::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11286,12 +13513,15 @@ end
 
 Return a temporal box from a big integer and a timestamptz
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *bigint_timestamptz_to_tbox(int64 i, TimestampTz t)`
 """
 function bigint_timestamptz_to_tbox(i, t)
-    result = @ccall libmeos.bigint_timestamptz_to_tbox(i::Int64, t::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.bigint_timestamptz_to_tbox(i::Int64, t::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11299,12 +13529,15 @@ end
 
 Return a temporal box from an integer and a timestamptz span
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *int_tstzspan_to_tbox(int32 i, const Span *s)`
 """
 function int_tstzspan_to_tbox(i, s)
-    result = @ccall libmeos.int_tstzspan_to_tbox(i::Int32, s::Ptr{Span})::Ptr{TBox}
+    answer = @ccall libmeos.int_tstzspan_to_tbox(i::Int32, s::Ptr{Span})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11312,12 +13545,15 @@ end
 
 Return a temporal box from a big integer and a timestamptz span
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *bigint_tstzspan_to_tbox(int64 i, const Span *s)`
 """
 function bigint_tstzspan_to_tbox(i, s)
-    result = @ccall libmeos.bigint_tstzspan_to_tbox(i::Int64, s::Ptr{Span})::Ptr{TBox}
+    answer = @ccall libmeos.bigint_tstzspan_to_tbox(i::Int64, s::Ptr{Span})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11325,12 +13561,15 @@ end
 
 Return a temporal box from a number span and a timestamptz span
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *numspan_tstzspan_to_tbox(const Span *s, const Span *p)`
 """
 function numspan_tstzspan_to_tbox(s, p)
-    result = @ccall libmeos.numspan_tstzspan_to_tbox(s::Ptr{Span}, p::Ptr{Span})::Ptr{TBox}
+    answer = @ccall libmeos.numspan_tstzspan_to_tbox(s::Ptr{Span}, p::Ptr{Span})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11338,12 +13577,15 @@ end
 
 Return a temporal box from a number span and a timestamptz
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *numspan_timestamptz_to_tbox(const Span *span, TimestampTz t)`
 """
 function numspan_timestamptz_to_tbox(span, t)
-    result = @ccall libmeos.numspan_timestamptz_to_tbox(span::Ptr{Span}, t::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.numspan_timestamptz_to_tbox(span::Ptr{Span}, t::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11351,12 +13593,15 @@ end
 
 Return a copy of a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_copy(const TBox *bbox)`
 """
 function tbox_copy(bbox)
-    result = @ccall libmeos.tbox_copy(bbox::Ptr{TBox})::Ptr{TBox}
+    answer = @ccall libmeos.tbox_copy(bbox::Ptr{TBox})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11364,12 +13609,15 @@ end
 
 Return a temporal box from a number span and a timestamptz span
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_make(const Span *s, const Span *p)`
 """
 function tbox_make(s, p)
-    result = @ccall libmeos.tbox_make(s::Ptr{Span}, p::Ptr{Span})::Ptr{TBox}
+    answer = @ccall libmeos.tbox_make(something(s, C_NULL)::Ptr{Span}, something(p, C_NULL)::Ptr{Span})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11377,12 +13625,15 @@ end
 
 Convert a float into a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *float_to_tbox(double d)`
 """
 function float_to_tbox(d)
-    result = @ccall libmeos.float_to_tbox(d::Cdouble)::Ptr{TBox}
+    answer = @ccall libmeos.float_to_tbox(d::Cdouble)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11390,12 +13641,15 @@ end
 
 Convert an integer into a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *int_to_tbox(int32 i)`
 """
 function int_to_tbox(i)
-    result = @ccall libmeos.int_to_tbox(i::Int32)::Ptr{TBox}
+    answer = @ccall libmeos.int_to_tbox(i::Int32)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11403,12 +13657,15 @@ end
 
 Convert a big integer into a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *bigint_to_tbox(int64 i)`
 """
 function bigint_to_tbox(i)
-    result = @ccall libmeos.bigint_to_tbox(i::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.bigint_to_tbox(i::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11416,12 +13673,15 @@ end
 
 Convert a number or a timestamptz set into a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *set_to_tbox(const Set *s)`
 """
 function set_to_tbox(s)
-    result = @ccall libmeos.set_to_tbox(s::Ptr{Set})::Ptr{TBox}
+    answer = @ccall libmeos.set_to_tbox(s::Ptr{Set})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11429,12 +13689,15 @@ end
 
 Convert a number span into a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *span_to_tbox(const Span *s)`
 """
 function span_to_tbox(s)
-    result = @ccall libmeos.span_to_tbox(s::Ptr{Span})::Ptr{TBox}
+    answer = @ccall libmeos.span_to_tbox(s::Ptr{Span})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11442,12 +13705,15 @@ end
 
 Convert a number span set into a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *spanset_to_tbox(const SpanSet *ss)`
 """
 function spanset_to_tbox(ss)
-    result = @ccall libmeos.spanset_to_tbox(ss::Ptr{SpanSet})::Ptr{TBox}
+    answer = @ccall libmeos.spanset_to_tbox(ss::Ptr{SpanSet})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11455,12 +13721,15 @@ end
 
 Convert a temporal box into an integer span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tbox_to_intspan(const TBox *bbox)`
 """
 function tbox_to_intspan(bbox)
-    result = @ccall libmeos.tbox_to_intspan(bbox::Ptr{TBox})::Ptr{Span}
+    answer = @ccall libmeos.tbox_to_intspan(bbox::Ptr{TBox})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11468,12 +13737,15 @@ end
 
 Convert a temporal box into a big integer span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tbox_to_bigintspan(const TBox *bbox)`
 """
 function tbox_to_bigintspan(bbox)
-    result = @ccall libmeos.tbox_to_bigintspan(bbox::Ptr{TBox})::Ptr{Span}
+    answer = @ccall libmeos.tbox_to_bigintspan(bbox::Ptr{TBox})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11481,12 +13753,15 @@ end
 
 Convert a temporal box into a float span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tbox_to_floatspan(const TBox *bbox)`
 """
 function tbox_to_floatspan(bbox)
-    result = @ccall libmeos.tbox_to_floatspan(bbox::Ptr{TBox})::Ptr{Span}
+    answer = @ccall libmeos.tbox_to_floatspan(bbox::Ptr{TBox})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11494,12 +13769,15 @@ end
 
 Return the value span of a temporal box, an integer, a big integer or a float span as the box holds
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tbox_to_span(const TBox *bbox)`
 """
 function tbox_to_span(bbox)
-    result = @ccall libmeos.tbox_to_span(bbox::Ptr{TBox})::Ptr{Span}
+    answer = @ccall libmeos.tbox_to_span(bbox::Ptr{TBox})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11507,12 +13785,15 @@ end
 
 Convert a temporal box into a timestamptz span
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tbox_to_tstzspan(const TBox *bbox)`
 """
 function tbox_to_tstzspan(bbox)
-    result = @ccall libmeos.tbox_to_tstzspan(bbox::Ptr{TBox})::Ptr{Span}
+    answer = @ccall libmeos.tbox_to_tstzspan(bbox::Ptr{TBox})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11520,12 +13801,15 @@ end
 
 Convert a timestamptz into a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *timestamptz_to_tbox(TimestampTz t)`
 """
 function timestamptz_to_tbox(t)
-    result = @ccall libmeos.timestamptz_to_tbox(t::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.timestamptz_to_tbox(t::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11533,12 +13817,14 @@ end
 
 Return the 32-bit hash of a temporal box
 
+Answers `UInt32`.
+
 C: `uint32 tbox_hash(const TBox *bbox)`
 """
 function tbox_hash(bbox)
-    result = @ccall libmeos.tbox_hash(bbox::Ptr{TBox})::UInt32
+    answer = @ccall libmeos.tbox_hash(bbox::Ptr{TBox})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -11546,12 +13832,14 @@ end
 
 Return the 64-bit hash of a temporal box using a seed
 
+Answers `UInt64`.
+
 C: `uint64 tbox_hash_extended(const TBox *bbox, uint64 seed)`
 """
 function tbox_hash_extended(bbox, seed)
-    result = @ccall libmeos.tbox_hash_extended(bbox::Ptr{TBox}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.tbox_hash_extended(bbox::Ptr{TBox}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -11559,12 +13847,14 @@ end
 
 Return true if a temporal box has time dimension
 
+Answers `Bool`.
+
 C: `bool tbox_hast(const TBox *bbox)`
 """
 function tbox_hast(bbox)
-    result = @ccall libmeos.tbox_hast(bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.tbox_hast(bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -11572,194 +13862,252 @@ end
 
 Return true if a temporal box has value dimension
 
+Answers `Bool`.
+
 C: `bool tbox_hasx(const TBox *bbox)`
 """
 function tbox_hasx(bbox)
-    result = @ccall libmeos.tbox_hasx(bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.tbox_hasx(bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tbox_tmax(bbox, result)
+    tbox_tmax(bbox)
 
 Return in the last argument the maximum T value of a temporal box
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tbox_tmax(const TBox *bbox, TimestampTz *result)`
 """
-function tbox_tmax(bbox, result)
-    result = @ccall libmeos.tbox_tmax(bbox::Ptr{TBox}, result::Ptr{Int64})::Bool
+function tbox_tmax(bbox)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.tbox_tmax(bbox::Ptr{TBox}, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tbox_tmax_inc(bbox, result)
+    tbox_tmax_inc(bbox)
 
 Return in the last argument whether the maximum T value of a temporal box is inclusive
 
+Answers `Bool`, or `nothing` for no answer.
+
 C: `bool tbox_tmax_inc(const TBox *bbox, bool *result)`
 """
-function tbox_tmax_inc(bbox, result)
-    result = @ccall libmeos.tbox_tmax_inc(bbox::Ptr{TBox}, result::Ptr{Bool})::Bool
+function tbox_tmax_inc(bbox)
+    result = Ref{Bool}(0)
+    answer = @ccall libmeos.tbox_tmax_inc(bbox::Ptr{TBox}, result::Ptr{Bool})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tbox_tmin(bbox, result)
+    tbox_tmin(bbox)
 
 Return in the last argument the minimum T value of a temporal box
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tbox_tmin(const TBox *bbox, TimestampTz *result)`
 """
-function tbox_tmin(bbox, result)
-    result = @ccall libmeos.tbox_tmin(bbox::Ptr{TBox}, result::Ptr{Int64})::Bool
+function tbox_tmin(bbox)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.tbox_tmin(bbox::Ptr{TBox}, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tbox_tmin_inc(bbox, result)
+    tbox_tmin_inc(bbox)
 
 Return in the last argument whether the minimum T value of a temporal box is inclusive
 
+Answers `Bool`, or `nothing` for no answer.
+
 C: `bool tbox_tmin_inc(const TBox *bbox, bool *result)`
 """
-function tbox_tmin_inc(bbox, result)
-    result = @ccall libmeos.tbox_tmin_inc(bbox::Ptr{TBox}, result::Ptr{Bool})::Bool
+function tbox_tmin_inc(bbox)
+    result = Ref{Bool}(0)
+    answer = @ccall libmeos.tbox_tmin_inc(bbox::Ptr{TBox}, result::Ptr{Bool})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tbox_xmax(bbox, result)
+    tbox_xmax(bbox)
 
 Return in the last argument the maximum X value of a temporal box as a double
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tbox_xmax(const TBox *bbox, double *result)`
 """
-function tbox_xmax(bbox, result)
-    result = @ccall libmeos.tbox_xmax(bbox::Ptr{TBox}, result::Ptr{Cdouble})::Bool
+function tbox_xmax(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tbox_xmax(bbox::Ptr{TBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tbox_xmax_inc(bbox, result)
+    tbox_xmax_inc(bbox)
 
 Return in the last argument whether the maximum X value of a temporal box is inclusive
 
+Answers `Bool`, or `nothing` for no answer.
+
 C: `bool tbox_xmax_inc(const TBox *bbox, bool *result)`
 """
-function tbox_xmax_inc(bbox, result)
-    result = @ccall libmeos.tbox_xmax_inc(bbox::Ptr{TBox}, result::Ptr{Bool})::Bool
+function tbox_xmax_inc(bbox)
+    result = Ref{Bool}(0)
+    answer = @ccall libmeos.tbox_xmax_inc(bbox::Ptr{TBox}, result::Ptr{Bool})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tbox_xmin(bbox, result)
+    tbox_xmin(bbox)
 
 Return in the last argument the minimum X value of a temporal box as a double
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tbox_xmin(const TBox *bbox, double *result)`
 """
-function tbox_xmin(bbox, result)
-    result = @ccall libmeos.tbox_xmin(bbox::Ptr{TBox}, result::Ptr{Cdouble})::Bool
+function tbox_xmin(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tbox_xmin(bbox::Ptr{TBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tbox_xmin_inc(bbox, result)
+    tbox_xmin_inc(bbox)
 
 Return in the last argument whether the minimum X value of a temporal box is inclusive
 
+Answers `Bool`, or `nothing` for no answer.
+
 C: `bool tbox_xmin_inc(const TBox *bbox, bool *result)`
 """
-function tbox_xmin_inc(bbox, result)
-    result = @ccall libmeos.tbox_xmin_inc(bbox::Ptr{TBox}, result::Ptr{Bool})::Bool
+function tbox_xmin_inc(bbox)
+    result = Ref{Bool}(0)
+    answer = @ccall libmeos.tbox_xmin_inc(bbox::Ptr{TBox}, result::Ptr{Bool})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tboxfloat_xmax(bbox, result)
+    tboxfloat_xmax(bbox)
 
 Return in the last argument the maximum X value of a temporal box
+
+Answers `Cdouble`, or `nothing` for no answer.
 
 C: `bool tboxfloat_xmax(const TBox *bbox, double *result)`
 """
-function tboxfloat_xmax(bbox, result)
-    result = @ccall libmeos.tboxfloat_xmax(bbox::Ptr{TBox}, result::Ptr{Cdouble})::Bool
+function tboxfloat_xmax(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tboxfloat_xmax(bbox::Ptr{TBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tboxfloat_xmin(bbox, result)
+    tboxfloat_xmin(bbox)
 
 Return in the last argument the minimum X value of a temporal box
+
+Answers `Cdouble`, or `nothing` for no answer.
 
 C: `bool tboxfloat_xmin(const TBox *bbox, double *result)`
 """
-function tboxfloat_xmin(bbox, result)
-    result = @ccall libmeos.tboxfloat_xmin(bbox::Ptr{TBox}, result::Ptr{Cdouble})::Bool
+function tboxfloat_xmin(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tboxfloat_xmin(bbox::Ptr{TBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tboxint_xmax(bbox, result)
+    tboxint_xmax(bbox)
 
 Return in the last argument the maximum X value of a temporal box
+
+Answers `Cint`, or `nothing` for no answer.
 
 C: `bool tboxint_xmax(const TBox *bbox, int *result)`
 """
-function tboxint_xmax(bbox, result)
-    result = @ccall libmeos.tboxint_xmax(bbox::Ptr{TBox}, result::Ptr{Cint})::Bool
+function tboxint_xmax(bbox)
+    result = Ref{Cint}(0)
+    answer = @ccall libmeos.tboxint_xmax(bbox::Ptr{TBox}, result::Ptr{Cint})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tboxbigint_xmax(bbox, result)
+    tboxbigint_xmax(bbox)
 
 Return in the last argument the maximum X value of a temporal box
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tboxbigint_xmax(const TBox *bbox, int64 *result)`
 """
-function tboxbigint_xmax(bbox, result)
-    result = @ccall libmeos.tboxbigint_xmax(bbox::Ptr{TBox}, result::Ptr{Int64})::Bool
+function tboxbigint_xmax(bbox)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.tboxbigint_xmax(bbox::Ptr{TBox}, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tboxint_xmin(bbox, result)
+    tboxint_xmin(bbox)
 
 Return in the last argument the minimum X value of a temporal box
+
+Answers `Cint`, or `nothing` for no answer.
 
 C: `bool tboxint_xmin(const TBox *bbox, int *result)`
 """
-function tboxint_xmin(bbox, result)
-    result = @ccall libmeos.tboxint_xmin(bbox::Ptr{TBox}, result::Ptr{Cint})::Bool
+function tboxint_xmin(bbox)
+    result = Ref{Cint}(0)
+    answer = @ccall libmeos.tboxint_xmin(bbox::Ptr{TBox}, result::Ptr{Cint})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tboxbigint_xmin(bbox, result)
+    tboxbigint_xmin(bbox)
 
 Return in the last argument the minimum X value of a temporal box
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tboxbigint_xmin(const TBox *bbox, int64 *result)`
 """
-function tboxbigint_xmin(bbox, result)
-    result = @ccall libmeos.tboxbigint_xmin(bbox::Ptr{TBox}, result::Ptr{Int64})::Bool
+function tboxbigint_xmin(bbox)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.tboxbigint_xmin(bbox::Ptr{TBox}, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
@@ -11767,12 +14115,15 @@ end
 
 Return a temporal box with the value span expanded/decreased by a double
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tfloatbox_expand(const TBox *bbox, double d)`
 """
 function tfloatbox_expand(bbox, d)
-    result = @ccall libmeos.tfloatbox_expand(bbox::Ptr{TBox}, d::Cdouble)::Ptr{TBox}
+    answer = @ccall libmeos.tfloatbox_expand(bbox::Ptr{TBox}, d::Cdouble)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11780,12 +14131,15 @@ end
 
 Return a temporal box with the value span expanded/decreased by an integer
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tintbox_expand(const TBox *bbox, int i)`
 """
 function tintbox_expand(bbox, i)
-    result = @ccall libmeos.tintbox_expand(bbox::Ptr{TBox}, i::Cint)::Ptr{TBox}
+    answer = @ccall libmeos.tintbox_expand(bbox::Ptr{TBox}, i::Cint)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11793,12 +14147,15 @@ end
 
 Return a temporal box with the time span expanded/decreased by an interval
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_expand_time(const TBox *bbox, const Interval *interv)`
 """
 function tbox_expand_time(bbox, interv)
-    result = @ccall libmeos.tbox_expand_time(bbox::Ptr{TBox}, interv::Ptr{Interval})::Ptr{TBox}
+    answer = @ccall libmeos.tbox_expand_time(bbox::Ptr{TBox}, interv::Ptr{Interval})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11806,12 +14163,15 @@ end
 
 Return a temporal box with the precision of the value span set to a number of decimal places
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_round(const TBox *bbox, int maxdd)`
 """
 function tbox_round(bbox, maxdd)
-    result = @ccall libmeos.tbox_round(bbox::Ptr{TBox}, maxdd::Cint)::Ptr{TBox}
+    answer = @ccall libmeos.tbox_round(bbox::Ptr{TBox}, maxdd::Cint)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11819,12 +14179,15 @@ end
 
 Return a temporal float box with the value span scaled to a width
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tfloatbox_scale_value(const TBox *bbox, double width)`
 """
 function tfloatbox_scale_value(bbox, width)
-    result = @ccall libmeos.tfloatbox_scale_value(bbox::Ptr{TBox}, width::Cdouble)::Ptr{TBox}
+    answer = @ccall libmeos.tfloatbox_scale_value(bbox::Ptr{TBox}, width::Cdouble)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11832,12 +14195,15 @@ end
 
 Return a temporal float box with the value span shifted by a value and scaled to a width
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tfloatbox_shift_scale_value(const TBox *bbox, double shift, double width)`
 """
 function tfloatbox_shift_scale_value(bbox, shift, width)
-    result = @ccall libmeos.tfloatbox_shift_scale_value(bbox::Ptr{TBox}, shift::Cdouble, width::Cdouble)::Ptr{TBox}
+    answer = @ccall libmeos.tfloatbox_shift_scale_value(bbox::Ptr{TBox}, shift::Cdouble, width::Cdouble)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11845,12 +14211,15 @@ end
 
 Return a temporal float box with the value span shifted by a value
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tfloatbox_shift_value(const TBox *bbox, double shift)`
 """
 function tfloatbox_shift_value(bbox, shift)
-    result = @ccall libmeos.tfloatbox_shift_value(bbox::Ptr{TBox}, shift::Cdouble)::Ptr{TBox}
+    answer = @ccall libmeos.tfloatbox_shift_value(bbox::Ptr{TBox}, shift::Cdouble)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11858,12 +14227,15 @@ end
 
 Return a temporal integer box with the value span scaled to a width
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tintbox_scale_value(const TBox *bbox, int width)`
 """
 function tintbox_scale_value(bbox, width)
-    result = @ccall libmeos.tintbox_scale_value(bbox::Ptr{TBox}, width::Cint)::Ptr{TBox}
+    answer = @ccall libmeos.tintbox_scale_value(bbox::Ptr{TBox}, width::Cint)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11871,12 +14243,15 @@ end
 
 Return a temporal integer box with the value span shifted by a value and scaled to a width
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tintbox_shift_scale_value(const TBox *bbox, int shift, int width)`
 """
 function tintbox_shift_scale_value(bbox, shift, width)
-    result = @ccall libmeos.tintbox_shift_scale_value(bbox::Ptr{TBox}, shift::Cint, width::Cint)::Ptr{TBox}
+    answer = @ccall libmeos.tintbox_shift_scale_value(bbox::Ptr{TBox}, shift::Cint, width::Cint)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11884,12 +14259,15 @@ end
 
 Return a temporal integer box with the value span shifted by a value
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tintbox_shift_value(const TBox *bbox, int shift)`
 """
 function tintbox_shift_value(bbox, shift)
-    result = @ccall libmeos.tintbox_shift_value(bbox::Ptr{TBox}, shift::Cint)::Ptr{TBox}
+    answer = @ccall libmeos.tintbox_shift_value(bbox::Ptr{TBox}, shift::Cint)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11897,12 +14275,15 @@ end
 
 Return a temporal box with the time span scaled by an interval
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_scale_time(const TBox *bbox, const Interval *duration)`
 """
 function tbox_scale_time(bbox, duration)
-    result = @ccall libmeos.tbox_scale_time(bbox::Ptr{TBox}, duration::Ptr{Interval})::Ptr{TBox}
+    answer = @ccall libmeos.tbox_scale_time(bbox::Ptr{TBox}, duration::Ptr{Interval})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11910,12 +14291,15 @@ end
 
 Return a temporal box with the time span shifted and scaled by two intervals
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_shift_scale_time(const TBox *bbox, const Interval *shift, const Interval *duration)`
 """
 function tbox_shift_scale_time(bbox, shift, duration)
-    result = @ccall libmeos.tbox_shift_scale_time(bbox::Ptr{TBox}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{TBox}
+    answer = @ccall libmeos.tbox_shift_scale_time(bbox::Ptr{TBox}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11923,12 +14307,15 @@ end
 
 Return a temporal box with the time span shifted by an interval
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_shift_time(const TBox *bbox, const Interval *shift)`
 """
 function tbox_shift_time(bbox, shift)
-    result = @ccall libmeos.tbox_shift_time(bbox::Ptr{TBox}, shift::Ptr{Interval})::Ptr{TBox}
+    answer = @ccall libmeos.tbox_shift_time(bbox::Ptr{TBox}, shift::Ptr{Interval})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11936,12 +14323,15 @@ end
 
 Return a temporal box with the value span expanded/decreased by a big integer
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigintbox_expand(const TBox *bbox, int64 i)`
 """
 function tbigintbox_expand(bbox, i)
-    result = @ccall libmeos.tbigintbox_expand(bbox::Ptr{TBox}, i::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.tbigintbox_expand(bbox::Ptr{TBox}, i::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11949,12 +14339,15 @@ end
 
 Return a temporal big integer box with the value span scaled to a width
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigintbox_scale_value(const TBox *bbox, int64 width)`
 """
 function tbigintbox_scale_value(bbox, width)
-    result = @ccall libmeos.tbigintbox_scale_value(bbox::Ptr{TBox}, width::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.tbigintbox_scale_value(bbox::Ptr{TBox}, width::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11962,12 +14355,15 @@ end
 
 Return a temporal big integer box with the value span shifted by a value and scaled to a width
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigintbox_shift_scale_value(const TBox *bbox, int64 shift, int64 width)`
 """
 function tbigintbox_shift_scale_value(bbox, shift, width)
-    result = @ccall libmeos.tbigintbox_shift_scale_value(bbox::Ptr{TBox}, shift::Int64, width::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.tbigintbox_shift_scale_value(bbox::Ptr{TBox}, shift::Int64, width::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11975,12 +14371,15 @@ end
 
 Return a temporal big integer box with the value span shifted by a value
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigintbox_shift_value(const TBox *bbox, int64 shift)`
 """
 function tbigintbox_shift_value(bbox, shift)
-    result = @ccall libmeos.tbigintbox_shift_value(bbox::Ptr{TBox}, shift::Int64)::Ptr{TBox}
+    answer = @ccall libmeos.tbigintbox_shift_value(bbox::Ptr{TBox}, shift::Int64)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -11988,12 +14387,15 @@ end
 
 Return the union of two temporal boxes
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *union_tbox_tbox(const TBox *box1, const TBox *box2, bool strict)`
 """
 function union_tbox_tbox(box1, box2, strict)
-    result = @ccall libmeos.union_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox}, strict::Bool)::Ptr{TBox}
+    answer = @ccall libmeos.union_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox}, strict::Bool)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -12001,12 +14403,15 @@ end
 
 Return the intersection of two temporal boxes
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *intersection_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function intersection_tbox_tbox(box1, box2)
-    result = @ccall libmeos.intersection_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Ptr{TBox}
+    answer = @ccall libmeos.intersection_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -12014,12 +14419,14 @@ end
 
 Return true if two temporal boxes are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function adjacent_tbox_tbox(box1, box2)
-    result = @ccall libmeos.adjacent_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.adjacent_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12027,12 +14434,14 @@ end
 
 Return true if the first temporal box is contained in the second one
 
+Answers `Bool`.
+
 C: `bool contained_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function contained_tbox_tbox(box1, box2)
-    result = @ccall libmeos.contained_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contained_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12040,12 +14449,14 @@ end
 
 Return true if the first temporal box contains the second one
 
+Answers `Bool`.
+
 C: `bool contains_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function contains_tbox_tbox(box1, box2)
-    result = @ccall libmeos.contains_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contains_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12053,12 +14464,14 @@ end
 
 Return true if two temporal boxes overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function overlaps_tbox_tbox(box1, box2)
-    result = @ccall libmeos.overlaps_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overlaps_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12066,12 +14479,14 @@ end
 
 Return true if two temporal boxes are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function same_tbox_tbox(box1, box2)
-    result = @ccall libmeos.same_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.same_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12079,12 +14494,14 @@ end
 
 Return true if the first temporal box is after the second one
 
+Answers `Bool`.
+
 C: `bool after_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function after_tbox_tbox(box1, box2)
-    result = @ccall libmeos.after_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.after_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12092,12 +14509,14 @@ end
 
 Return true if the first temporal box is before the second one
 
+Answers `Bool`.
+
 C: `bool before_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function before_tbox_tbox(box1, box2)
-    result = @ccall libmeos.before_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.before_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12105,12 +14524,14 @@ end
 
 Return true if the first temporal box is to the left of the second one
 
+Answers `Bool`.
+
 C: `bool left_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function left_tbox_tbox(box1, box2)
-    result = @ccall libmeos.left_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.left_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12118,12 +14539,14 @@ end
 
 Return true if the first temporal box is not before the second one
 
+Answers `Bool`.
+
 C: `bool overafter_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function overafter_tbox_tbox(box1, box2)
-    result = @ccall libmeos.overafter_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overafter_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12131,12 +14554,14 @@ end
 
 Return true if the first temporal box is not after the second one
 
+Answers `Bool`.
+
 C: `bool overbefore_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function overbefore_tbox_tbox(box1, box2)
-    result = @ccall libmeos.overbefore_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overbefore_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12144,12 +14569,14 @@ end
 
 Return true if the first temporal box does not extend to the right of the second one
 
+Answers `Bool`.
+
 C: `bool overleft_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function overleft_tbox_tbox(box1, box2)
-    result = @ccall libmeos.overleft_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overleft_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12157,12 +14584,14 @@ end
 
 Return true if the first temporal box does not extend to the left of the second one
 
+Answers `Bool`.
+
 C: `bool overright_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function overright_tbox_tbox(box1, box2)
-    result = @ccall libmeos.overright_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overright_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12170,12 +14599,14 @@ end
 
 Return true if the first temporal box is to the right of the second one
 
+Answers `Bool`.
+
 C: `bool right_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function right_tbox_tbox(box1, box2)
-    result = @ccall libmeos.right_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.right_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12183,12 +14614,14 @@ end
 
 Return true if the box of a number span and a temporal box are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_numspan_tbox(const Span *s, const TBox *bbox)`
 """
 function adjacent_numspan_tbox(s, bbox)
-    result = @ccall libmeos.adjacent_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.adjacent_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12196,12 +14629,14 @@ end
 
 Return true if a temporal box and the box of a number span are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tbox_numspan(const TBox *bbox, const Span *s)`
 """
 function adjacent_tbox_numspan(bbox, s)
-    result = @ccall libmeos.adjacent_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12209,12 +14644,14 @@ end
 
 Return true if a temporal box and the box of a timestamptz span are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tbox_tstzspan(const TBox *bbox, const Span *s)`
 """
 function adjacent_tbox_tstzspan(bbox, s)
-    result = @ccall libmeos.adjacent_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12222,12 +14659,14 @@ end
 
 Return true if the box of a timestamptz span and a temporal box are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function adjacent_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.adjacent_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.adjacent_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12235,12 +14674,14 @@ end
 
 Return true if the box of a number span is contained in a temporal box
 
+Answers `Bool`.
+
 C: `bool contained_numspan_tbox(const Span *s, const TBox *bbox)`
 """
 function contained_numspan_tbox(s, bbox)
-    result = @ccall libmeos.contained_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contained_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12248,12 +14689,14 @@ end
 
 Return true if a temporal box is contained in the box of a number span
 
+Answers `Bool`.
+
 C: `bool contained_tbox_numspan(const TBox *bbox, const Span *s)`
 """
 function contained_tbox_numspan(bbox, s)
-    result = @ccall libmeos.contained_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12261,12 +14704,14 @@ end
 
 Return true if a temporal box is contained in the box of a timestamptz span
 
+Answers `Bool`.
+
 C: `bool contained_tbox_tstzspan(const TBox *bbox, const Span *s)`
 """
 function contained_tbox_tstzspan(bbox, s)
-    result = @ccall libmeos.contained_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12274,12 +14719,14 @@ end
 
 Return true if the box of a timestamptz span is contained in a temporal box
 
+Answers `Bool`.
+
 C: `bool contained_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function contained_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.contained_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contained_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12287,12 +14734,14 @@ end
 
 Return true if the box of a number span contains a temporal box
 
+Answers `Bool`.
+
 C: `bool contains_numspan_tbox(const Span *s, const TBox *bbox)`
 """
 function contains_numspan_tbox(s, bbox)
-    result = @ccall libmeos.contains_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contains_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12300,12 +14749,14 @@ end
 
 Return true if a temporal box contains the box of a number span
 
+Answers `Bool`.
+
 C: `bool contains_tbox_numspan(const TBox *bbox, const Span *s)`
 """
 function contains_tbox_numspan(bbox, s)
-    result = @ccall libmeos.contains_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contains_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12313,12 +14764,14 @@ end
 
 Return true if a temporal box contains the box of a timestamptz span
 
+Answers `Bool`.
+
 C: `bool contains_tbox_tstzspan(const TBox *bbox, const Span *s)`
 """
 function contains_tbox_tstzspan(bbox, s)
-    result = @ccall libmeos.contains_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contains_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12326,12 +14779,14 @@ end
 
 Return true if the box of a timestamptz span contains a temporal box
 
+Answers `Bool`.
+
 C: `bool contains_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function contains_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.contains_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contains_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12339,12 +14794,14 @@ end
 
 Return true if the box of a number span and a temporal box overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_numspan_tbox(const Span *s, const TBox *bbox)`
 """
 function overlaps_numspan_tbox(s, bbox)
-    result = @ccall libmeos.overlaps_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overlaps_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12352,12 +14809,14 @@ end
 
 Return true if a temporal box and the box of a number span overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tbox_numspan(const TBox *bbox, const Span *s)`
 """
 function overlaps_tbox_numspan(bbox, s)
-    result = @ccall libmeos.overlaps_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overlaps_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12365,12 +14824,14 @@ end
 
 Return true if a temporal box and the box of a timestamptz span overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tbox_tstzspan(const TBox *bbox, const Span *s)`
 """
 function overlaps_tbox_tstzspan(bbox, s)
-    result = @ccall libmeos.overlaps_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overlaps_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12378,12 +14839,14 @@ end
 
 Return true if the box of a timestamptz span and a temporal box overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function overlaps_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.overlaps_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overlaps_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12391,12 +14854,14 @@ end
 
 Return true if the box of a number span and a temporal box are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_numspan_tbox(const Span *s, const TBox *bbox)`
 """
 function same_numspan_tbox(s, bbox)
-    result = @ccall libmeos.same_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.same_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12404,12 +14869,14 @@ end
 
 Return true if a temporal box and the box of a number span are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_tbox_numspan(const TBox *bbox, const Span *s)`
 """
 function same_tbox_numspan(bbox, s)
-    result = @ccall libmeos.same_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.same_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12417,12 +14884,14 @@ end
 
 Return true if a temporal box and the box of a timestamptz span are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_tbox_tstzspan(const TBox *bbox, const Span *s)`
 """
 function same_tbox_tstzspan(bbox, s)
-    result = @ccall libmeos.same_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.same_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12430,12 +14899,14 @@ end
 
 Return true if the box of a timestamptz span and a temporal box are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function same_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.same_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.same_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12443,12 +14914,14 @@ end
 
 Return true if a temporal box is after the box of a timestamptz span
 
+Answers `Bool`.
+
 C: `bool after_tbox_tstzspan(const TBox *bbox, const Span *s)`
 """
 function after_tbox_tstzspan(bbox, s)
-    result = @ccall libmeos.after_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.after_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12456,12 +14929,14 @@ end
 
 Return true if the box of a timestamptz span is after a temporal box
 
+Answers `Bool`.
+
 C: `bool after_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function after_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.after_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.after_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12469,12 +14944,14 @@ end
 
 Return true if a temporal box is before the box of a timestamptz span
 
+Answers `Bool`.
+
 C: `bool before_tbox_tstzspan(const TBox *bbox, const Span *s)`
 """
 function before_tbox_tstzspan(bbox, s)
-    result = @ccall libmeos.before_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.before_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12482,12 +14959,14 @@ end
 
 Return true if the box of a timestamptz span is before a temporal box
 
+Answers `Bool`.
+
 C: `bool before_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function before_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.before_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.before_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12495,12 +14974,14 @@ end
 
 Return true if the box of a number span is to the left of a temporal box
 
+Answers `Bool`.
+
 C: `bool left_numspan_tbox(const Span *s, const TBox *bbox)`
 """
 function left_numspan_tbox(s, bbox)
-    result = @ccall libmeos.left_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.left_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12508,12 +14989,14 @@ end
 
 Return true if a temporal box is to the left of the box of a number span
 
+Answers `Bool`.
+
 C: `bool left_tbox_numspan(const TBox *bbox, const Span *s)`
 """
 function left_tbox_numspan(bbox, s)
-    result = @ccall libmeos.left_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.left_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12521,12 +15004,14 @@ end
 
 Return true if a temporal box is not before the box of a timestamptz span
 
+Answers `Bool`.
+
 C: `bool overafter_tbox_tstzspan(const TBox *bbox, const Span *s)`
 """
 function overafter_tbox_tstzspan(bbox, s)
-    result = @ccall libmeos.overafter_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overafter_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12534,12 +15019,14 @@ end
 
 Return true if the box of a timestamptz span is not before a temporal box
 
+Answers `Bool`.
+
 C: `bool overafter_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function overafter_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.overafter_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overafter_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12547,12 +15034,14 @@ end
 
 Return true if a temporal box is not after the box of a timestamptz span
 
+Answers `Bool`.
+
 C: `bool overbefore_tbox_tstzspan(const TBox *bbox, const Span *s)`
 """
 function overbefore_tbox_tstzspan(bbox, s)
-    result = @ccall libmeos.overbefore_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overbefore_tbox_tstzspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12560,12 +15049,14 @@ end
 
 Return true if the box of a timestamptz span is not after a temporal box
 
+Answers `Bool`.
+
 C: `bool overbefore_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function overbefore_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.overbefore_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overbefore_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12573,12 +15064,14 @@ end
 
 Return true if the box of a number span does not extend to the right of a temporal box
 
+Answers `Bool`.
+
 C: `bool overleft_numspan_tbox(const Span *s, const TBox *bbox)`
 """
 function overleft_numspan_tbox(s, bbox)
-    result = @ccall libmeos.overleft_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overleft_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12586,12 +15079,14 @@ end
 
 Return true if a temporal box does not extend to the right of the box of a number span
 
+Answers `Bool`.
+
 C: `bool overleft_tbox_numspan(const TBox *bbox, const Span *s)`
 """
 function overleft_tbox_numspan(bbox, s)
-    result = @ccall libmeos.overleft_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overleft_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12599,12 +15094,14 @@ end
 
 Return true if the box of a number span does not extend to the left of a temporal box
 
+Answers `Bool`.
+
 C: `bool overright_numspan_tbox(const Span *s, const TBox *bbox)`
 """
 function overright_numspan_tbox(s, bbox)
-    result = @ccall libmeos.overright_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overright_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12612,12 +15109,14 @@ end
 
 Return true if a temporal box does not extend to the left of the box of a number span
 
+Answers `Bool`.
+
 C: `bool overright_tbox_numspan(const TBox *bbox, const Span *s)`
 """
 function overright_tbox_numspan(bbox, s)
-    result = @ccall libmeos.overright_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overright_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12625,12 +15124,14 @@ end
 
 Return true if the box of a number span is to the right of a temporal box
 
+Answers `Bool`.
+
 C: `bool right_numspan_tbox(const Span *s, const TBox *bbox)`
 """
 function right_numspan_tbox(s, bbox)
-    result = @ccall libmeos.right_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.right_numspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12638,12 +15139,14 @@ end
 
 Return true if a temporal box is to the right of the box of a number span
 
+Answers `Bool`.
+
 C: `bool right_tbox_numspan(const TBox *bbox, const Span *s)`
 """
 function right_tbox_numspan(bbox, s)
-    result = @ccall libmeos.right_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.right_tbox_numspan(bbox::Ptr{TBox}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12651,12 +15154,14 @@ end
 
 Return true if a temporal box and the box of a timestamptz span set are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tbox_tstzspanset(const TBox *bbox, const SpanSet *ss)`
 """
 function adjacent_tbox_tstzspanset(bbox, ss)
-    result = @ccall libmeos.adjacent_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.adjacent_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12664,12 +15169,14 @@ end
 
 Return true if the box of a timestamptz span set and a temporal box are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function adjacent_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.adjacent_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.adjacent_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12677,12 +15184,14 @@ end
 
 Return true if a temporal box is contained in the box of a timestamptz span
 
+Answers `Bool`.
+
 C: `bool contained_tbox_tstzspanset(const TBox *bbox, const SpanSet *ss)`
 """
 function contained_tbox_tstzspanset(bbox, ss)
-    result = @ccall libmeos.contained_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contained_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12690,12 +15199,14 @@ end
 
 Return true if the box of a timestamptz span set is contained in a temporal box
 
+Answers `Bool`.
+
 C: `bool contained_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function contained_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.contained_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contained_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12703,12 +15214,14 @@ end
 
 Return true if a temporal box contains the box of a timestamptz span set
 
+Answers `Bool`.
+
 C: `bool contains_tbox_tstzspanset(const TBox *bbox, const SpanSet *ss)`
 """
 function contains_tbox_tstzspanset(bbox, ss)
-    result = @ccall libmeos.contains_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contains_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12716,12 +15229,14 @@ end
 
 Return true if the box of a timestamptz span set contains a temporal box
 
+Answers `Bool`.
+
 C: `bool contains_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function contains_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.contains_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contains_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12729,12 +15244,14 @@ end
 
 Return true if a temporal box and the box of a timestamptz span set overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tbox_tstzspanset(const TBox *bbox, const SpanSet *ss)`
 """
 function overlaps_tbox_tstzspanset(bbox, ss)
-    result = @ccall libmeos.overlaps_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overlaps_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12742,12 +15259,14 @@ end
 
 Return true if the box of a timestamptz span set and a temporal box overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function overlaps_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.overlaps_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overlaps_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12755,12 +15274,14 @@ end
 
 Return true if a temporal box and the box of a timestamptz span set are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_tbox_tstzspanset(const TBox *bbox, const SpanSet *ss)`
 """
 function same_tbox_tstzspanset(bbox, ss)
-    result = @ccall libmeos.same_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.same_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12768,12 +15289,14 @@ end
 
 Return true if the box of a timestamptz span set and a temporal box are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function same_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.same_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.same_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12781,12 +15304,14 @@ end
 
 Return true if a temporal box is after the box of a timestamptz span set
 
+Answers `Bool`.
+
 C: `bool after_tbox_tstzspanset(const TBox *bbox, const SpanSet *ss)`
 """
 function after_tbox_tstzspanset(bbox, ss)
-    result = @ccall libmeos.after_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.after_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12794,12 +15319,14 @@ end
 
 Return true if the box of a timestamptz span set is after a temporal box
 
+Answers `Bool`.
+
 C: `bool after_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function after_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.after_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.after_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12807,12 +15334,14 @@ end
 
 Return true if a temporal box is before the box of a timestamptz span set
 
+Answers `Bool`.
+
 C: `bool before_tbox_tstzspanset(const TBox *bbox, const SpanSet *ss)`
 """
 function before_tbox_tstzspanset(bbox, ss)
-    result = @ccall libmeos.before_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.before_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12820,12 +15349,14 @@ end
 
 Return true if the box of a timestamptz span set is before a temporal box
 
+Answers `Bool`.
+
 C: `bool before_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function before_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.before_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.before_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12833,12 +15364,14 @@ end
 
 Return true if a temporal box is not before the box of a timestamptz span
 
+Answers `Bool`.
+
 C: `bool overafter_tbox_tstzspanset(const TBox *bbox, const SpanSet *ss)`
 """
 function overafter_tbox_tstzspanset(bbox, ss)
-    result = @ccall libmeos.overafter_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overafter_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12846,12 +15379,14 @@ end
 
 Return true if the box of a timestamptz span set is not before a temporal box
 
+Answers `Bool`.
+
 C: `bool overafter_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function overafter_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.overafter_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overafter_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12859,12 +15394,14 @@ end
 
 Return true if a temporal box is not after the box of a timestamptz span
 
+Answers `Bool`.
+
 C: `bool overbefore_tbox_tstzspanset(const TBox *bbox, const SpanSet *ss)`
 """
 function overbefore_tbox_tstzspanset(bbox, ss)
-    result = @ccall libmeos.overbefore_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overbefore_tbox_tstzspanset(bbox::Ptr{TBox}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12872,12 +15409,14 @@ end
 
 Return true if the box of a timestamptz span set is not after a temporal box
 
+Answers `Bool`.
+
 C: `bool overbefore_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function overbefore_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.overbefore_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overbefore_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12885,12 +15424,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first temporal box is less than, equal to, or greater than the second one
 
+Answers `Cint`.
+
 C: `int tbox_cmp(const TBox *box1, const TBox *box2)`
 """
 function tbox_cmp(box1, box2)
-    result = @ccall libmeos.tbox_cmp(box1::Ptr{TBox}, box2::Ptr{TBox})::Cint
+    answer = @ccall libmeos.tbox_cmp(box1::Ptr{TBox}, box2::Ptr{TBox})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12898,12 +15439,14 @@ end
 
 Return true if two temporal boxes are equal
 
+Answers `Bool`.
+
 C: `bool tbox_eq(const TBox *box1, const TBox *box2)`
 """
 function tbox_eq(box1, box2)
-    result = @ccall libmeos.tbox_eq(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.tbox_eq(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12911,12 +15454,14 @@ end
 
 Return true if the first temporal box is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool tbox_ge(const TBox *box1, const TBox *box2)`
 """
 function tbox_ge(box1, box2)
-    result = @ccall libmeos.tbox_ge(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.tbox_ge(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12924,12 +15469,14 @@ end
 
 Return true if the first temporal box is greater than the second one
 
+Answers `Bool`.
+
 C: `bool tbox_gt(const TBox *box1, const TBox *box2)`
 """
 function tbox_gt(box1, box2)
-    result = @ccall libmeos.tbox_gt(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.tbox_gt(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12937,12 +15484,14 @@ end
 
 Return true if the first temporal box is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool tbox_le(const TBox *box1, const TBox *box2)`
 """
 function tbox_le(box1, box2)
-    result = @ccall libmeos.tbox_le(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.tbox_le(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12950,12 +15499,14 @@ end
 
 Return true if the first temporal box is less than the second one
 
+Answers `Bool`.
+
 C: `bool tbox_lt(const TBox *box1, const TBox *box2)`
 """
 function tbox_lt(box1, box2)
-    result = @ccall libmeos.tbox_lt(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.tbox_lt(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -12963,25 +15514,31 @@ end
 
 Return true if two temporal boxes are different
 
+Answers `Bool`.
+
 C: `bool tbox_ne(const TBox *box1, const TBox *box2)`
 """
 function tbox_ne(box1, box2)
-    result = @ccall libmeos.tbox_ne(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
+    answer = @ccall libmeos.tbox_ne(box1::Ptr{TBox}, box2::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tbox_sortkey(bbox, size)
+    tbox_sortkey(bbox)
 
 Return the sort key of a temporal box, the bytes whose unsigned byte order is the order of #tbox_cmp and whose byte equality is #tbox_eq
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *tbox_sortkey(const TBox *bbox, size_t *size)`
 """
-function tbox_sortkey(bbox, size)
-    result = @ccall libmeos.tbox_sortkey(bbox::Ptr{TBox}, size::Ptr{Csize_t})::Ptr{UInt8}
+function tbox_sortkey(bbox)
+    size = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tbox_sortkey(bbox::Ptr{TBox}, size::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size[])
 end
 
 """
@@ -12989,12 +15546,15 @@ end
 
 Return a temporal boolean from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbool_from_mfjson(const char *str)`
 """
 function tbool_from_mfjson(str)
-    result = @ccall libmeos.tbool_from_mfjson(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tbool_from_mfjson(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13002,51 +15562,66 @@ end
 
 Return a temporal boolean from its Well-Known Text (WKT) representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbool_in(const char *str)`
 """
 function tbool_in(str)
-    result = @ccall libmeos.tbool_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tbool_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_as_hexwkb(temp, variant, size_out)
+    temporal_as_hexwkb(temp, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal value
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *temporal_as_hexwkb(const Temporal *temp, uint8 variant, size_t *size_out)`
 """
-function temporal_as_hexwkb(temp, variant, size_out)
-    result = @ccall libmeos.temporal_as_hexwkb(temp::Ptr{Temporal}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function temporal_as_hexwkb(temp, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.temporal_as_hexwkb(temp::Ptr{Temporal}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    temporal_as_mfjson(temp, option, flags, maxdd, srs, size_out)
+    temporal_as_mfjson(temp, option, flags, maxdd, srs)
 
 Return the MF-JSON representation of a temporal value
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *temporal_as_mfjson(const Temporal *temp, int option, int flags, int maxdd, const char *srs, size_t *size_out)`
 """
-function temporal_as_mfjson(temp, option, flags, maxdd, srs, size_out)
-    result = @ccall libmeos.temporal_as_mfjson(temp::Ptr{Temporal}, option::Cint, flags::Cint, maxdd::Cint, srs::Cstring, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function temporal_as_mfjson(temp, option, flags, maxdd, srs)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.temporal_as_mfjson(temp::Ptr{Temporal}, option::Cint, flags::Cint, maxdd::Cint, something(srs, C_NULL)::Cstring, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    temporal_as_wkb(temp, variant, size_out)
+    temporal_as_wkb(temp, variant)
 
 Return the Well-Known Binary (WKB) representation of a temporal value
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *temporal_as_wkb(const Temporal *temp, uint8 variant, size_t *size_out)`
 """
-function temporal_as_wkb(temp, variant, size_out)
-    result = @ccall libmeos.temporal_as_wkb(temp::Ptr{Temporal}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function temporal_as_wkb(temp, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.temporal_as_wkb(temp::Ptr{Temporal}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -13054,12 +15629,14 @@ end
 
 Return the WKB output variant flag corresponding to an endian encoding string
 
+Answers `UInt8`.
+
 C: `uint8 wkb_variant_from_endian(const char *endian)`
 """
 function wkb_variant_from_endian(endian)
-    result = @ccall libmeos.wkb_variant_from_endian(endian::Cstring)::UInt8
+    answer = @ccall libmeos.wkb_variant_from_endian(something(endian, C_NULL)::Cstring)::UInt8
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -13067,12 +15644,15 @@ end
 
 Return the name of an interpolation: `None`, `Discrete`, `Step` or `Linear`
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *interptype_name(interpType interp)`
 """
 function interptype_name(interp)
-    result = @ccall libmeos.interptype_name(interp::interpType)::Ptr{Cchar}
+    answer = @ccall libmeos.interptype_name(interp::interpType)::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -13080,12 +15660,14 @@ end
 
 Return the interpolation corresponding to its name
 
+Answers `interpType`.
+
 C: `interpType interptype_from_string(const char *str)`
 """
 function interptype_from_string(str)
-    result = @ccall libmeos.interptype_from_string(str::Cstring)::interpType
+    answer = @ccall libmeos.interptype_from_string(str::Cstring)::interpType
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -13093,12 +15675,15 @@ end
 
 Return the name of a temporal subtype: `Any subtype`, `Instant`, `Sequence` or `SequenceSet`
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *tempsubtype_name(tempSubtype subtype)`
 """
 function tempsubtype_name(subtype)
-    result = @ccall libmeos.tempsubtype_name(subtype::tempSubtype)::Ptr{Cchar}
+    answer = @ccall libmeos.tempsubtype_name(subtype::tempSubtype)::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -13106,12 +15691,14 @@ end
 
 Return the temporal subtype corresponding to its name
 
+Answers `tempSubtype`.
+
 C: `tempSubtype tempsubtype_from_string(const char *str)`
 """
 function tempsubtype_from_string(str)
-    result = @ccall libmeos.tempsubtype_from_string(str::Cstring)::tempSubtype
+    answer = @ccall libmeos.tempsubtype_from_string(str::Cstring)::tempSubtype
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -13119,51 +15706,64 @@ end
 
 Return a temporal value from its ASCII hex-encoded Extended Well-Known Binary (EWKB) representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_from_hexwkb(const char *hexwkb)`
 """
 function temporal_from_hexwkb(hexwkb)
-    result = @ccall libmeos.temporal_from_hexwkb(hexwkb::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_from_hexwkb(hexwkb::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_from_wkb(wkb, size)
+    temporal_from_wkb(wkb)
 
 Return a temporal value from its Well-Known Binary (WKB) representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_from_wkb(const uint8 *wkb, size_t size)`
 """
-function temporal_from_wkb(wkb, size)
-    result = @ccall libmeos.temporal_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{Temporal}
+function temporal_from_wkb(wkb)
+    answer = @ccall libmeos.temporal_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_out(temp, maxdd, size_out)
+    temporal_out(temp, maxdd)
 
 Return the Well-Known Text (WKT) representation of a temporal value, the output of every temporal type, as #temporal_as_wkb writes its Well-Known Binary
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *temporal_out(const Temporal *temp, int maxdd, size_t *size_out)`
 """
-function temporal_out(temp, maxdd, size_out)
-    result = @ccall libmeos.temporal_out(temp::Ptr{Temporal}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function temporal_out(temp, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.temporal_out(temp::Ptr{Temporal}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    temparr_out(temparr, count, maxdd)
+    temparr_out(temparr, maxdd)
 
 Return the Well-Known Text (WKT) representation of an array of temporal values
 
+Answers `Vector{String}`, or `nothing` for no answer.
+
 C: `char **temparr_out(const Temporal **temparr, int count, int maxdd)`
 """
-function temparr_out(temparr, count, maxdd)
-    result = @ccall libmeos.temparr_out(temparr::Ptr{Ptr{Temporal}}, count::Cint, maxdd::Cint)::Ptr{Ptr{Cchar}}
+function temparr_out(temparr, maxdd)
+    answer = @ccall libmeos.temparr_out(pointers(Temporal, temparr)::Ptr{Ptr{Temporal}}, count_of(temparr)::Cint, maxdd::Cint)::Ptr{Ptr{Cchar}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count_of(temparr))
 end
 
 """
@@ -13171,12 +15771,15 @@ end
 
 Return a temporal float from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_from_mfjson(const char *str)`
 """
 function tfloat_from_mfjson(str)
-    result = @ccall libmeos.tfloat_from_mfjson(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_from_mfjson(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13184,12 +15787,15 @@ end
 
 Return a temporal float from its Well-Known Text (WKT) representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_in(const char *str)`
 """
 function tfloat_in(str)
-    result = @ccall libmeos.tfloat_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13197,12 +15803,15 @@ end
 
 Return a temporal integer from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_from_mfjson(const char *str)`
 """
 function tint_from_mfjson(str)
-    result = @ccall libmeos.tint_from_mfjson(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tint_from_mfjson(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13210,12 +15819,15 @@ end
 
 Return a temporal big integer from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_from_mfjson(const char *str)`
 """
 function tbigint_from_mfjson(str)
-    result = @ccall libmeos.tbigint_from_mfjson(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_from_mfjson(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13223,12 +15835,15 @@ end
 
 Return a temporal integer from its Well-Known Text (WKT) representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_in(const char *str)`
 """
 function tint_in(str)
-    result = @ccall libmeos.tint_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tint_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13236,12 +15851,15 @@ end
 
 Return a temporal big integer from its Well-Known Text (WKT) representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_in(const char *str)`
 """
 function tbigint_in(str)
-    result = @ccall libmeos.tbigint_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13249,12 +15867,15 @@ end
 
 Return a temporal text from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttext_from_mfjson(const char *str)`
 """
 function ttext_from_mfjson(str)
-    result = @ccall libmeos.ttext_from_mfjson(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.ttext_from_mfjson(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13262,12 +15883,15 @@ end
 
 Return a temporal text from its Well-Known Text (WKT) representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttext_in(const char *str)`
 """
 function ttext_in(str)
-    result = @ccall libmeos.ttext_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.ttext_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13275,12 +15899,15 @@ end
 
 Return a temporal boolean from a boolean and the time frame of another temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbool_from_base_temp(bool b, const Temporal *temp)`
 """
 function tbool_from_base_temp(b, temp)
-    result = @ccall libmeos.tbool_from_base_temp(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tbool_from_base_temp(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13288,12 +15915,15 @@ end
 
 Return a temporal boolean instant from a boolean and a timestamptz
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *tboolinst_make(bool b, TimestampTz t)`
 """
 function tboolinst_make(b, t)
-    result = @ccall libmeos.tboolinst_make(b::Bool, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.tboolinst_make(b::Bool, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13301,12 +15931,15 @@ end
 
 Return a temporal boolean discrete sequence from a boolean and a timestamptz set
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tboolseq_from_base_tstzset(bool b, const Set *s)`
 """
 function tboolseq_from_base_tstzset(b, s)
-    result = @ccall libmeos.tboolseq_from_base_tstzset(b::Bool, s::Ptr{Set})::Ptr{TSequence}
+    answer = @ccall libmeos.tboolseq_from_base_tstzset(b::Bool, s::Ptr{Set})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13314,12 +15947,15 @@ end
 
 Return a temporal boolean sequence from a boolean and a timestamptz span
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tboolseq_from_base_tstzspan(bool b, const Span *s)`
 """
 function tboolseq_from_base_tstzspan(b, s)
-    result = @ccall libmeos.tboolseq_from_base_tstzspan(b::Bool, s::Ptr{Span})::Ptr{TSequence}
+    answer = @ccall libmeos.tboolseq_from_base_tstzspan(b::Bool, s::Ptr{Span})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13327,12 +15963,15 @@ end
 
 Return a temporal boolean sequence set from a boolean and a timestamptz span set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *tboolseqset_from_base_tstzspanset(bool b, const SpanSet *ss)`
 """
 function tboolseqset_from_base_tstzspanset(b, ss)
-    result = @ccall libmeos.tboolseqset_from_base_tstzspanset(b::Bool, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tboolseqset_from_base_tstzspanset(b::Bool, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13340,12 +15979,15 @@ end
 
 Return a copy of a temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_copy(const Temporal *temp)`
 """
 function temporal_copy(temp)
-    result = @ccall libmeos.temporal_copy(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_copy(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13353,12 +15995,15 @@ end
 
 Return a temporal float from a float and the time frame of another temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_from_base_temp(double d, const Temporal *temp)`
 """
 function tfloat_from_base_temp(d, temp)
-    result = @ccall libmeos.tfloat_from_base_temp(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_from_base_temp(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13366,12 +16011,15 @@ end
 
 Return a temporal float instant from a float and a timestamptz
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *tfloatinst_make(double d, TimestampTz t)`
 """
 function tfloatinst_make(d, t)
-    result = @ccall libmeos.tfloatinst_make(d::Cdouble, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.tfloatinst_make(d::Cdouble, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13379,12 +16027,15 @@ end
 
 Return a temporal float discrete sequence from a float and a timestamptz set
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tfloatseq_from_base_tstzset(double d, const Set *s)`
 """
 function tfloatseq_from_base_tstzset(d, s)
-    result = @ccall libmeos.tfloatseq_from_base_tstzset(d::Cdouble, s::Ptr{Set})::Ptr{TSequence}
+    answer = @ccall libmeos.tfloatseq_from_base_tstzset(d::Cdouble, s::Ptr{Set})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13392,12 +16043,15 @@ end
 
 Return a temporal float sequence from a float and a timestamptz span
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tfloatseq_from_base_tstzspan(double d, const Span *s, interpType interp)`
 """
 function tfloatseq_from_base_tstzspan(d, s, interp)
-    result = @ccall libmeos.tfloatseq_from_base_tstzspan(d::Cdouble, s::Ptr{Span}, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tfloatseq_from_base_tstzspan(d::Cdouble, s::Ptr{Span}, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13405,12 +16059,15 @@ end
 
 Return a temporal float sequence set from a float and a timestamptz span set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *tfloatseqset_from_base_tstzspanset(double d, const SpanSet *ss, interpType interp)`
 """
 function tfloatseqset_from_base_tstzspanset(d, ss, interp)
-    result = @ccall libmeos.tfloatseqset_from_base_tstzspanset(d::Cdouble, ss::Ptr{SpanSet}, interp::interpType)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tfloatseqset_from_base_tstzspanset(d::Cdouble, ss::Ptr{SpanSet}, interp::interpType)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13418,12 +16075,15 @@ end
 
 Return a temporal integer from an integer and the time frame of another temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_from_base_temp(int32 i, const Temporal *temp)`
 """
 function tint_from_base_temp(i, temp)
-    result = @ccall libmeos.tint_from_base_temp(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tint_from_base_temp(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13431,12 +16091,15 @@ end
 
 Return a temporal big integer from an big integer and the time frame of another temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_from_base_temp(int64 i, const Temporal *temp)`
 """
 function tbigint_from_base_temp(i, temp)
-    result = @ccall libmeos.tbigint_from_base_temp(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_from_base_temp(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13444,12 +16107,15 @@ end
 
 Return a temporal integer instant from an integer and a timestamptz
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *tintinst_make(int i, TimestampTz t)`
 """
 function tintinst_make(i, t)
-    result = @ccall libmeos.tintinst_make(i::Cint, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.tintinst_make(i::Cint, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13457,12 +16123,15 @@ end
 
 Return a temporal big integer instant from a big integer and a timestamptz
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *tbigintinst_make(int64 i, TimestampTz t)`
 """
 function tbigintinst_make(i, t)
-    result = @ccall libmeos.tbigintinst_make(i::Int64, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.tbigintinst_make(i::Int64, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13470,12 +16139,15 @@ end
 
 Return a temporal integer discrete sequence from an integer and a timestamptz set
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tintseq_from_base_tstzset(int i, const Set *s)`
 """
 function tintseq_from_base_tstzset(i, s)
-    result = @ccall libmeos.tintseq_from_base_tstzset(i::Cint, s::Ptr{Set})::Ptr{TSequence}
+    answer = @ccall libmeos.tintseq_from_base_tstzset(i::Cint, s::Ptr{Set})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13483,12 +16155,15 @@ end
 
 Return a temporal big integer discrete sequence from a big integer and a timestamptz set
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tbigintseq_from_base_tstzset(int64 i, const Set *s)`
 """
 function tbigintseq_from_base_tstzset(i, s)
-    result = @ccall libmeos.tbigintseq_from_base_tstzset(i::Int64, s::Ptr{Set})::Ptr{TSequence}
+    answer = @ccall libmeos.tbigintseq_from_base_tstzset(i::Int64, s::Ptr{Set})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13496,12 +16171,15 @@ end
 
 Return a temporal integer sequence from an integer and a timestamptz span
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tintseq_from_base_tstzspan(int i, const Span *s)`
 """
 function tintseq_from_base_tstzspan(i, s)
-    result = @ccall libmeos.tintseq_from_base_tstzspan(i::Cint, s::Ptr{Span})::Ptr{TSequence}
+    answer = @ccall libmeos.tintseq_from_base_tstzspan(i::Cint, s::Ptr{Span})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13509,12 +16187,15 @@ end
 
 Return a temporal big integer sequence from a big integer and a timestamptz span
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tbigintseq_from_base_tstzspan(int64 i, const Span *s)`
 """
 function tbigintseq_from_base_tstzspan(i, s)
-    result = @ccall libmeos.tbigintseq_from_base_tstzspan(i::Int64, s::Ptr{Span})::Ptr{TSequence}
+    answer = @ccall libmeos.tbigintseq_from_base_tstzspan(i::Int64, s::Ptr{Span})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13522,12 +16203,15 @@ end
 
 Return a temporal integer sequence set from an integer and a timestamptz span set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *tintseqset_from_base_tstzspanset(int i, const SpanSet *ss)`
 """
 function tintseqset_from_base_tstzspanset(i, ss)
-    result = @ccall libmeos.tintseqset_from_base_tstzspanset(i::Cint, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tintseqset_from_base_tstzspanset(i::Cint, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13535,51 +16219,63 @@ end
 
 Return a temporal big integer sequence set from a big integer and a timestamptz span set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *tbigintseqset_from_base_tstzspanset(int64 i, const SpanSet *ss)`
 """
 function tbigintseqset_from_base_tstzspanset(i, ss)
-    result = @ccall libmeos.tbigintseqset_from_base_tstzspanset(i::Int64, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tbigintseqset_from_base_tstzspanset(i::Int64, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tsequence_make(instants, count, lower_inc, upper_inc, interp, normalize)
+    tsequence_make(instants, lower_inc, upper_inc, interp, normalize)
 
 Return a temporal sequence from an array of temporal instants
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tsequence_make(TInstant **instants, int count, bool lower_inc, bool upper_inc, interpType interp, bool normalize)`
 """
-function tsequence_make(instants, count, lower_inc, upper_inc, interp, normalize)
-    result = @ccall libmeos.tsequence_make(instants::Ptr{Ptr{TInstant}}, count::Cint, lower_inc::Bool, upper_inc::Bool, interp::interpType, normalize::Bool)::Ptr{TSequence}
+function tsequence_make(instants, lower_inc, upper_inc, interp, normalize)
+    answer = @ccall libmeos.tsequence_make(pointers(TInstant, instants)::Ptr{Ptr{TInstant}}, count_of(instants)::Cint, lower_inc::Bool, upper_inc::Bool, interp::interpType, normalize::Bool)::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tsequenceset_make(sequences, count, normalize)
+    tsequenceset_make(sequences, normalize)
 
 Return a temporal sequence set from an array of temporal sequences
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *tsequenceset_make(TSequence **sequences, int count, bool normalize)`
 """
-function tsequenceset_make(sequences, count, normalize)
-    result = @ccall libmeos.tsequenceset_make(sequences::Ptr{Ptr{TSequence}}, count::Cint, normalize::Bool)::Ptr{TSequenceSet}
+function tsequenceset_make(sequences, normalize)
+    answer = @ccall libmeos.tsequenceset_make(pointers(TSequence, sequences)::Ptr{Ptr{TSequence}}, count_of(sequences)::Cint, normalize::Bool)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tsequenceset_make_gaps(instants, count, interp, maxt, maxdist)
+    tsequenceset_make_gaps(instants, interp, maxt, maxdist)
 
 Return a temporal sequence set from an array of temporal instants introducing gaps
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *tsequenceset_make_gaps(TInstant **instants, int count, interpType interp, const Interval *maxt, double maxdist)`
 """
-function tsequenceset_make_gaps(instants, count, interp, maxt, maxdist)
-    result = @ccall libmeos.tsequenceset_make_gaps(instants::Ptr{Ptr{TInstant}}, count::Cint, interp::interpType, maxt::Ptr{Interval}, maxdist::Cdouble)::Ptr{TSequenceSet}
+function tsequenceset_make_gaps(instants, interp, maxt, maxdist)
+    answer = @ccall libmeos.tsequenceset_make_gaps(pointers(TInstant, instants)::Ptr{Ptr{TInstant}}, count_of(instants)::Cint, interp::interpType, something(maxt, C_NULL)::Ptr{Interval}, maxdist::Cdouble)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13587,12 +16283,15 @@ end
 
 Return a temporal text from a text and the time frame of another temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttext_from_base_temp(const text *txt, const Temporal *temp)`
 """
 function ttext_from_base_temp(txt, temp)
-    result = @ccall libmeos.ttext_from_base_temp(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.ttext_from_base_temp(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13600,12 +16299,15 @@ end
 
 Return a temporal text instant from a text and a timestamptz
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *ttextinst_make(const text *txt, TimestampTz t)`
 """
 function ttextinst_make(txt, t)
-    result = @ccall libmeos.ttextinst_make(txt::Ptr{varlena}, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.ttextinst_make(txt::Ptr{varlena}, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13613,12 +16315,15 @@ end
 
 Return a temporal text discrete sequence from a text and a timestamptz set
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *ttextseq_from_base_tstzset(const text *txt, const Set *s)`
 """
 function ttextseq_from_base_tstzset(txt, s)
-    result = @ccall libmeos.ttextseq_from_base_tstzset(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{TSequence}
+    answer = @ccall libmeos.ttextseq_from_base_tstzset(txt::Ptr{varlena}, s::Ptr{Set})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13626,12 +16331,15 @@ end
 
 Return a temporal text sequence from a text and a timestamptz span
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *ttextseq_from_base_tstzspan(const text *txt, const Span *s)`
 """
 function ttextseq_from_base_tstzspan(txt, s)
-    result = @ccall libmeos.ttextseq_from_base_tstzspan(txt::Ptr{varlena}, s::Ptr{Span})::Ptr{TSequence}
+    answer = @ccall libmeos.ttextseq_from_base_tstzspan(txt::Ptr{varlena}, s::Ptr{Span})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13639,12 +16347,15 @@ end
 
 Return a temporal text sequence set from a text and a timestamptz span set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *ttextseqset_from_base_tstzspanset(const text *txt, const SpanSet *ss)`
 """
 function ttextseqset_from_base_tstzspanset(txt, ss)
-    result = @ccall libmeos.ttextseqset_from_base_tstzspanset(txt::Ptr{varlena}, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.ttextseqset_from_base_tstzspanset(txt::Ptr{varlena}, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13652,12 +16363,15 @@ end
 
 Convert a temporal Boolean into a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbool_to_tint(const Temporal *temp)`
 """
 function tbool_to_tint(temp)
-    result = @ccall libmeos.tbool_to_tint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tbool_to_tint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13665,12 +16379,15 @@ end
 
 Return the bounding period of a temporal value
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *temporal_to_tstzspan(const Temporal *temp)`
 """
 function temporal_to_tstzspan(temp)
-    result = @ccall libmeos.temporal_to_tstzspan(temp::Ptr{Temporal})::Ptr{Span}
+    answer = @ccall libmeos.temporal_to_tstzspan(temp::Ptr{Temporal})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13678,12 +16395,15 @@ end
 
 Convert a temporal float into a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_to_tint(const Temporal *temp)`
 """
 function tfloat_to_tint(temp)
-    result = @ccall libmeos.tfloat_to_tint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_to_tint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13691,12 +16411,15 @@ end
 
 Convert a temporal float into a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_to_tbigint(const Temporal *temp)`
 """
 function tfloat_to_tbigint(temp)
-    result = @ccall libmeos.tfloat_to_tbigint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_to_tbigint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13704,12 +16427,15 @@ end
 
 Convert a temporal integer into a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_to_tfloat(const Temporal *temp)`
 """
 function tint_to_tfloat(temp)
-    result = @ccall libmeos.tint_to_tfloat(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tint_to_tfloat(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13717,12 +16443,15 @@ end
 
 Convert a temporal integer into a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_to_tbigint(const Temporal *temp)`
 """
 function tint_to_tbigint(temp)
-    result = @ccall libmeos.tint_to_tbigint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tint_to_tbigint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13730,12 +16459,15 @@ end
 
 Convert a temporal big integer into a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_to_tint(const Temporal *temp)`
 """
 function tbigint_to_tint(temp)
-    result = @ccall libmeos.tbigint_to_tint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_to_tint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13743,12 +16475,15 @@ end
 
 Convert a temporal big integer into a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_to_tfloat(const Temporal *temp)`
 """
 function tbigint_to_tfloat(temp)
-    result = @ccall libmeos.tbigint_to_tfloat(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_to_tfloat(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13756,12 +16491,15 @@ end
 
 Return the value span of a temporal number
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *tnumber_to_span(const Temporal *temp)`
 """
 function tnumber_to_span(temp)
-    result = @ccall libmeos.tnumber_to_span(temp::Ptr{Temporal})::Ptr{Span}
+    answer = @ccall libmeos.tnumber_to_span(temp::Ptr{Temporal})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13769,12 +16507,15 @@ end
 
 Convert a temporal number into a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tnumber_to_tbox(const Temporal *temp)`
 """
 function tnumber_to_tbox(temp)
-    result = @ccall libmeos.tnumber_to_tbox(temp::Ptr{Temporal})::Ptr{TBox}
+    answer = @ccall libmeos.tnumber_to_tbox(temp::Ptr{Temporal})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13782,12 +16523,14 @@ end
 
 Return the end value of a temporal boolean
 
+Answers `Bool`.
+
 C: `bool tbool_end_value(const Temporal *temp)`
 """
 function tbool_end_value(temp)
-    result = @ccall libmeos.tbool_end_value(temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.tbool_end_value(temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -13795,12 +16538,14 @@ end
 
 Return the start value of a temporal boolean
 
+Answers `Bool`.
+
 C: `bool tbool_start_value(const Temporal *temp)`
 """
 function tbool_start_value(temp)
-    result = @ccall libmeos.tbool_start_value(temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.tbool_start_value(temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -13808,64 +16553,83 @@ end
 
 Return the value of a temporal boolean instant
 
+Answers `Bool`.
+
 C: `bool tbool_value(const Temporal *temp)`
 """
 function tbool_value(temp)
-    result = @ccall libmeos.tbool_value(temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.tbool_value(temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tbool_value_at_timestamptz(temp, t, strict, value)
+    tbool_value_at_timestamptz(temp, t, strict)
 
 Return the value of a temporal boolean at a timestamptz
 
+Answers `Bool`, or `nothing` for no answer.
+
 C: `bool tbool_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, bool *value)`
 """
-function tbool_value_at_timestamptz(temp, t, strict, value)
-    result = @ccall libmeos.tbool_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Bool})::Bool
+function tbool_value_at_timestamptz(temp, t, strict)
+    value = Ref{Bool}(0)
+    answer = @ccall libmeos.tbool_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Bool})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return value[]
 end
 
 """
-    tbool_value_n(temp, n, result)
+    tbool_value_n(temp, n)
 
 Return the n-th value of a temporal boolean
 
+Answers `Bool`, or `nothing` for no answer.
+
 C: `bool tbool_value_n(const Temporal *temp, int n, bool *result)`
 """
-function tbool_value_n(temp, n, result)
-    result = @ccall libmeos.tbool_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Bool})::Bool
+function tbool_value_n(temp, n)
+    result = Ref{Bool}(0)
+    answer = @ccall libmeos.tbool_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Bool})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tbool_values(temp, count)
+    tbool_values(temp)
 
 Return the array of base values of a temporal boolean
 
+Answers `Vector{Bool}`, or `nothing` for no answer.
+
 C: `bool *tbool_values(const Temporal *temp, int *count)`
 """
-function tbool_values(temp, count)
-    result = @ccall libmeos.tbool_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Bool}
+function tbool_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbool_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Bool}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tbool_unnest(temp, values, count)
+    tbool_unnest(temp)
 
 Return the distinct values of a temporal boolean, each with the span set on which it is taken
 
+Answers `(Vector{Owned{SpanSet}}, Vector{Bool})`, or `nothing` for no answer.
+
 C: `SpanSet **tbool_unnest(const Temporal *temp, bool **values, int *count)`
 """
-function tbool_unnest(temp, values, count)
-    result = @ccall libmeos.tbool_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Bool}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function tbool_unnest(temp)
+    values = Ref{Ptr{Bool}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbool_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Bool}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
@@ -13873,12 +16637,15 @@ end
 
 Return the duration of a temporal value
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *temporal_duration(const Temporal *temp, bool boundspan)`
 """
 function temporal_duration(temp, boundspan)
-    result = @ccall libmeos.temporal_duration(temp::Ptr{Temporal}, boundspan::Bool)::Ptr{Interval}
+    answer = @ccall libmeos.temporal_duration(temp::Ptr{Temporal}, boundspan::Bool)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13886,12 +16653,15 @@ end
 
 Return a copy of the end instant of a temporal value
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *temporal_end_instant(const Temporal *temp)`
 """
 function temporal_end_instant(temp)
-    result = @ccall libmeos.temporal_end_instant(temp::Ptr{Temporal})::Ptr{TInstant}
+    answer = @ccall libmeos.temporal_end_instant(temp::Ptr{Temporal})::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13899,12 +16669,15 @@ end
 
 Return a copy of the end sequence of a temporal sequence (set)
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *temporal_end_sequence(const Temporal *temp)`
 """
 function temporal_end_sequence(temp)
-    result = @ccall libmeos.temporal_end_sequence(temp::Ptr{Temporal})::Ptr{TSequence}
+    answer = @ccall libmeos.temporal_end_sequence(temp::Ptr{Temporal})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -13912,12 +16685,14 @@ end
 
 Return the end timestamptz of a temporal value
 
+Answers `Int64`.
+
 C: `TimestampTz temporal_end_timestamptz(const Temporal *temp)`
 """
 function temporal_end_timestamptz(temp)
-    result = @ccall libmeos.temporal_end_timestamptz(temp::Ptr{Temporal})::Int64
+    answer = @ccall libmeos.temporal_end_timestamptz(temp::Ptr{Temporal})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -13925,12 +16700,14 @@ end
 
 Return the 32-bit hash value of a temporal value
 
+Answers `UInt32`.
+
 C: `uint32 temporal_hash(const Temporal *temp)`
 """
 function temporal_hash(temp)
-    result = @ccall libmeos.temporal_hash(temp::Ptr{Temporal})::UInt32
+    answer = @ccall libmeos.temporal_hash(temp::Ptr{Temporal})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -13938,12 +16715,14 @@ end
 
 Return the 64-bit hash value of a temporal value using a seed
 
+Answers `UInt64`.
+
 C: `uint64 temporal_hash_extended(const Temporal *temp, uint64 seed)`
 """
 function temporal_hash_extended(temp, seed)
-    result = @ccall libmeos.temporal_hash_extended(temp::Ptr{Temporal}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.temporal_hash_extended(temp::Ptr{Temporal}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -13951,25 +16730,32 @@ end
 
 Return a copy of the n-th instant of a temporal value
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *temporal_instant_n(const Temporal *temp, int n)`
 """
 function temporal_instant_n(temp, n)
-    result = @ccall libmeos.temporal_instant_n(temp::Ptr{Temporal}, n::Cint)::Ptr{TInstant}
+    answer = @ccall libmeos.temporal_instant_n(temp::Ptr{Temporal}, n::Cint)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_instants(temp, count)
+    temporal_instants(temp)
 
 Return a copy of the distinct instants of a temporal value
 
+Answers `Vector{Owned{TInstant}}`, or `nothing` for no answer.
+
 C: `TInstant **temporal_instants(const Temporal *temp, int *count)`
 """
-function temporal_instants(temp, count)
-    result = @ccall libmeos.temporal_instants(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{TInstant}}
+function temporal_instants(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_instants(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{TInstant}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -13977,12 +16763,15 @@ end
 
 Return the string representation of the interpolation of a temporal value
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *temporal_interp(const Temporal *temp)`
 """
 function temporal_interp(temp)
-    result = @ccall libmeos.temporal_interp(temp::Ptr{Temporal})::Ptr{Cchar}
+    answer = @ccall libmeos.temporal_interp(temp::Ptr{Temporal})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -13990,12 +16779,14 @@ end
 
 Return true if the start instant of a temporal value is inclusive
 
+Answers `Bool`.
+
 C: `bool temporal_lower_inc(const Temporal *temp)`
 """
 function temporal_lower_inc(temp)
-    result = @ccall libmeos.temporal_lower_inc(temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.temporal_lower_inc(temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14003,12 +16794,15 @@ end
 
 Return a copy of the instant with maximum base value of a temporal value
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *temporal_max_instant(const Temporal *temp)`
 """
 function temporal_max_instant(temp)
-    result = @ccall libmeos.temporal_max_instant(temp::Ptr{Temporal})::Ptr{TInstant}
+    answer = @ccall libmeos.temporal_max_instant(temp::Ptr{Temporal})::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14016,12 +16810,14 @@ end
 
 Return the size in bytes of a temporal value
 
+Answers `Cint`.
+
 C: `int temporal_mem_size(const Temporal *temp)`
 """
 function temporal_mem_size(temp)
-    result = @ccall libmeos.temporal_mem_size(temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.temporal_mem_size(temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14029,12 +16825,15 @@ end
 
 Return a copy of the instant with minimum base value of a temporal value
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *temporal_min_instant(const Temporal *temp)`
 """
 function temporal_min_instant(temp)
-    result = @ccall libmeos.temporal_min_instant(temp::Ptr{Temporal})::Ptr{TInstant}
+    answer = @ccall libmeos.temporal_min_instant(temp::Ptr{Temporal})::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14042,12 +16841,14 @@ end
 
 Return the number of distinct instants of a temporal value
 
+Answers `Cint`.
+
 C: `int temporal_num_instants(const Temporal *temp)`
 """
 function temporal_num_instants(temp)
-    result = @ccall libmeos.temporal_num_instants(temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.temporal_num_instants(temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14055,12 +16856,14 @@ end
 
 Return the number of sequences of a temporal sequence (set)
 
+Answers `Cint`.
+
 C: `int temporal_num_sequences(const Temporal *temp)`
 """
 function temporal_num_sequences(temp)
-    result = @ccall libmeos.temporal_num_sequences(temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.temporal_num_sequences(temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14068,12 +16871,14 @@ end
 
 Return the number of distinct timestamps of a temporal value
 
+Answers `Cint`.
+
 C: `int temporal_num_timestamps(const Temporal *temp)`
 """
 function temporal_num_timestamps(temp)
-    result = @ccall libmeos.temporal_num_timestamps(temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.temporal_num_timestamps(temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14081,12 +16886,15 @@ end
 
 Return the segments that have at most a given duration
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *temporal_segment_max_duration(const Temporal *temp, const Interval *duration, bool strict)`
 """
 function temporal_segment_max_duration(temp, duration, strict)
-    result = @ccall libmeos.temporal_segment_max_duration(temp::Ptr{Temporal}, duration::Ptr{Interval}, strict::Bool)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.temporal_segment_max_duration(temp::Ptr{Temporal}, duration::Ptr{Interval}, strict::Bool)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14094,25 +16902,32 @@ end
 
 Return the segments that have at least a given duration
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *temporal_segment_min_duration(const Temporal *temp, const Interval *duration, bool strict)`
 """
 function temporal_segment_min_duration(temp, duration, strict)
-    result = @ccall libmeos.temporal_segment_min_duration(temp::Ptr{Temporal}, duration::Ptr{Interval}, strict::Bool)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.temporal_segment_min_duration(temp::Ptr{Temporal}, duration::Ptr{Interval}, strict::Bool)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_segments(temp, count)
+    temporal_segments(temp)
 
 Return the array of segments of a temporal value
 
+Answers `Vector{Owned{TSequence}}`, or `nothing` for no answer.
+
 C: `TSequence **temporal_segments(const Temporal *temp, int *count)`
 """
-function temporal_segments(temp, count)
-    result = @ccall libmeos.temporal_segments(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{TSequence}}
+function temporal_segments(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_segments(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{TSequence}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -14120,25 +16935,32 @@ end
 
 Return a copy of the n-th sequence of a temporal sequence (set)
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *temporal_sequence_n(const Temporal *temp, int i)`
 """
 function temporal_sequence_n(temp, i)
-    result = @ccall libmeos.temporal_sequence_n(temp::Ptr{Temporal}, i::Cint)::Ptr{TSequence}
+    answer = @ccall libmeos.temporal_sequence_n(temp::Ptr{Temporal}, i::Cint)::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_sequences(temp, count)
+    temporal_sequences(temp)
 
 Return an array of copies of the sequences of a temporal sequence (set)
 
+Answers `Vector{Owned{TSequence}}`, or `nothing` for no answer.
+
 C: `TSequence **temporal_sequences(const Temporal *temp, int *count)`
 """
-function temporal_sequences(temp, count)
-    result = @ccall libmeos.temporal_sequences(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{TSequence}}
+function temporal_sequences(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_sequences(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{TSequence}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -14146,12 +16968,15 @@ end
 
 Return a copy of the start instant of a temporal value
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *temporal_start_instant(const Temporal *temp)`
 """
 function temporal_start_instant(temp)
-    result = @ccall libmeos.temporal_start_instant(temp::Ptr{Temporal})::Ptr{TInstant}
+    answer = @ccall libmeos.temporal_start_instant(temp::Ptr{Temporal})::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14159,12 +16984,15 @@ end
 
 Return a copy of the start sequence of a temporal sequence (set)
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *temporal_start_sequence(const Temporal *temp)`
 """
 function temporal_start_sequence(temp)
-    result = @ccall libmeos.temporal_start_sequence(temp::Ptr{Temporal})::Ptr{TSequence}
+    answer = @ccall libmeos.temporal_start_sequence(temp::Ptr{Temporal})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14172,12 +17000,14 @@ end
 
 Return the start timestamptz of a temporal value
 
+Answers `Int64`.
+
 C: `TimestampTz temporal_start_timestamptz(const Temporal *temp)`
 """
 function temporal_start_timestamptz(temp)
-    result = @ccall libmeos.temporal_start_timestamptz(temp::Ptr{Temporal})::Int64
+    answer = @ccall libmeos.temporal_start_timestamptz(temp::Ptr{Temporal})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14185,12 +17015,15 @@ end
 
 Return the subsequences where a temporal value stays within a given distance for at least a given duration
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *temporal_stops(const Temporal *temp, double maxdist, const Interval *minduration)`
 """
 function temporal_stops(temp, maxdist, minduration)
-    result = @ccall libmeos.temporal_stops(temp::Ptr{Temporal}, maxdist::Cdouble, minduration::Ptr{Interval})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.temporal_stops(temp::Ptr{Temporal}, maxdist::Cdouble, minduration::Ptr{Interval})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14198,12 +17031,15 @@ end
 
 Return the string representation of the subtype of a temporal value
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *temporal_subtype(const Temporal *temp)`
 """
 function temporal_subtype(temp)
-    result = @ccall libmeos.temporal_subtype(temp::Ptr{Temporal})::Ptr{Cchar}
+    answer = @ccall libmeos.temporal_subtype(temp::Ptr{Temporal})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -14211,12 +17047,15 @@ end
 
 Return the string representation of the base type of a temporal value
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *temporal_basetype_name(const Temporal *temp)`
 """
 function temporal_basetype_name(temp)
-    result = @ccall libmeos.temporal_basetype_name(temp::Ptr{Temporal})::Ptr{Cchar}
+    answer = @ccall libmeos.temporal_basetype_name(temp::Ptr{Temporal})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -14224,38 +17063,49 @@ end
 
 Return the time frame of a temporal value as a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *temporal_time(const Temporal *temp)`
 """
 function temporal_time(temp)
-    result = @ccall libmeos.temporal_time(temp::Ptr{Temporal})::Ptr{SpanSet}
+    answer = @ccall libmeos.temporal_time(temp::Ptr{Temporal})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_timestamps(temp, count)
+    temporal_timestamps(temp)
 
 Return the array of distinct timestamps of a temporal value
 
+Answers `Vector{Int64}`, or `nothing` for no answer.
+
 C: `TimestampTz *temporal_timestamps(const Temporal *temp, int *count)`
 """
-function temporal_timestamps(temp, count)
-    result = @ccall libmeos.temporal_timestamps(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Int64}
+function temporal_timestamps(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_timestamps(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Int64}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    temporal_timestamptz_n(temp, n, result)
+    temporal_timestamptz_n(temp, n)
 
 Return in last argument the n-th distinct timestamptz of a temporal value
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool temporal_timestamptz_n(const Temporal *temp, int n, TimestampTz *result)`
 """
-function temporal_timestamptz_n(temp, n, result)
-    result = @ccall libmeos.temporal_timestamptz_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Int64})::Bool
+function temporal_timestamptz_n(temp, n)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.temporal_timestamptz_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
@@ -14263,12 +17113,14 @@ end
 
 Return true if the end instant of a temporal value is inclusive
 
+Answers `Bool`.
+
 C: `bool temporal_upper_inc(const Temporal *temp)`
 """
 function temporal_upper_inc(temp)
-    result = @ccall libmeos.temporal_upper_inc(temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.temporal_upper_inc(temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14276,12 +17128,15 @@ end
 
 Return the base values of a temporal value as a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *temporal_valueset(const Temporal *temp)`
 """
 function temporal_valueset(temp)
-    result = @ccall libmeos.temporal_valueset(temp::Ptr{Temporal})::Ptr{Set}
+    answer = @ccall libmeos.temporal_valueset(temp::Ptr{Temporal})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14289,12 +17144,14 @@ end
 
 Return the end value of a temporal float
 
+Answers `Cdouble`.
+
 C: `double tfloat_end_value(const Temporal *temp)`
 """
 function tfloat_end_value(temp)
-    result = @ccall libmeos.tfloat_end_value(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.tfloat_end_value(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14302,12 +17159,14 @@ end
 
 Return the minimum value of a temporal float
 
+Answers `Cdouble`.
+
 C: `double tfloat_min_value(const Temporal *temp)`
 """
 function tfloat_min_value(temp)
-    result = @ccall libmeos.tfloat_min_value(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.tfloat_min_value(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14315,12 +17174,14 @@ end
 
 Return the maximum value of a temporal float
 
+Answers `Cdouble`.
+
 C: `double tfloat_max_value(const Temporal *temp)`
 """
 function tfloat_max_value(temp)
-    result = @ccall libmeos.tfloat_max_value(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.tfloat_max_value(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14328,12 +17189,14 @@ end
 
 Return the start value of a temporal float
 
+Answers `Cdouble`.
+
 C: `double tfloat_start_value(const Temporal *temp)`
 """
 function tfloat_start_value(temp)
-    result = @ccall libmeos.tfloat_start_value(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.tfloat_start_value(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14341,64 +17204,83 @@ end
 
 Return the value of a temporal float instant
 
+Answers `Cdouble`.
+
 C: `double tfloat_value(const Temporal *temp)`
 """
 function tfloat_value(temp)
-    result = @ccall libmeos.tfloat_value(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.tfloat_value(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tfloat_value_at_timestamptz(temp, t, strict, value)
+    tfloat_value_at_timestamptz(temp, t, strict)
 
 Return the value of a temporal integer at a timestamptz
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tfloat_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, double *value)`
 """
-function tfloat_value_at_timestamptz(temp, t, strict, value)
-    result = @ccall libmeos.tfloat_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Cdouble})::Bool
+function tfloat_value_at_timestamptz(temp, t, strict)
+    value = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tfloat_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return value[]
 end
 
 """
-    tfloat_value_n(temp, n, result)
+    tfloat_value_n(temp, n)
 
 Return the n-th value of a temporal float
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tfloat_value_n(const Temporal *temp, int n, double *result)`
 """
-function tfloat_value_n(temp, n, result)
-    result = @ccall libmeos.tfloat_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Cdouble})::Bool
+function tfloat_value_n(temp, n)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tfloat_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tfloat_values(temp, count)
+    tfloat_values(temp)
 
 Return the array of base values of a temporal float
 
+Answers `Vector{Cdouble}`, or `nothing` for no answer.
+
 C: `double *tfloat_values(const Temporal *temp, int *count)`
 """
-function tfloat_values(temp, count)
-    result = @ccall libmeos.tfloat_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Cdouble}
+function tfloat_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloat_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Cdouble}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tfloat_unnest(temp, values, count)
+    tfloat_unnest(temp)
 
 Return the distinct values of a temporal float, each with the span set on which it is taken
 
+Answers `(Vector{Owned{SpanSet}}, Vector{Cdouble})`, or `nothing` for no answer.
+
 C: `SpanSet **tfloat_unnest(const Temporal *temp, double **values, int *count)`
 """
-function tfloat_unnest(temp, values, count)
-    result = @ccall libmeos.tfloat_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Cdouble}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function tfloat_unnest(temp)
+    values = Ref{Ptr{Cdouble}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloat_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Cdouble}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
@@ -14406,12 +17288,14 @@ end
 
 Return the timestamptz of a temporal instant
 
+Answers `Int64`.
+
 C: `TimestampTz tinstant_timestamptz(const TInstant *inst)`
 """
 function tinstant_timestamptz(inst)
-    result = @ccall libmeos.tinstant_timestamptz(inst::Ptr{TInstant})::Int64
+    answer = @ccall libmeos.tinstant_timestamptz(inst::Ptr{TInstant})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14419,12 +17303,14 @@ end
 
 Return the end value of a temporal integer
 
+Answers `Int32`.
+
 C: `int32 tint_end_value(const Temporal *temp)`
 """
 function tint_end_value(temp)
-    result = @ccall libmeos.tint_end_value(temp::Ptr{Temporal})::Int32
+    answer = @ccall libmeos.tint_end_value(temp::Ptr{Temporal})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14432,12 +17318,14 @@ end
 
 Return the end value of a temporal big integer
 
+Answers `Int64`.
+
 C: `int64 tbigint_end_value(const Temporal *temp)`
 """
 function tbigint_end_value(temp)
-    result = @ccall libmeos.tbigint_end_value(temp::Ptr{Temporal})::Int64
+    answer = @ccall libmeos.tbigint_end_value(temp::Ptr{Temporal})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14445,12 +17333,14 @@ end
 
 Return the maximum value of a temporal integer
 
+Answers `Int32`.
+
 C: `int32 tint_max_value(const Temporal *temp)`
 """
 function tint_max_value(temp)
-    result = @ccall libmeos.tint_max_value(temp::Ptr{Temporal})::Int32
+    answer = @ccall libmeos.tint_max_value(temp::Ptr{Temporal})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14458,12 +17348,14 @@ end
 
 Return the maximum value of a temporal big integer
 
+Answers `Int64`.
+
 C: `int64 tbigint_max_value(const Temporal *temp)`
 """
 function tbigint_max_value(temp)
-    result = @ccall libmeos.tbigint_max_value(temp::Ptr{Temporal})::Int64
+    answer = @ccall libmeos.tbigint_max_value(temp::Ptr{Temporal})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14471,12 +17363,14 @@ end
 
 Return the minimum value of a temporal integer
 
+Answers `Int32`.
+
 C: `int32 tint_min_value(const Temporal *temp)`
 """
 function tint_min_value(temp)
-    result = @ccall libmeos.tint_min_value(temp::Ptr{Temporal})::Int32
+    answer = @ccall libmeos.tint_min_value(temp::Ptr{Temporal})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14484,12 +17378,14 @@ end
 
 Return the minimum value of a temporal big integer
 
+Answers `Int64`.
+
 C: `int64 tbigint_min_value(const Temporal *temp)`
 """
 function tbigint_min_value(temp)
-    result = @ccall libmeos.tbigint_min_value(temp::Ptr{Temporal})::Int64
+    answer = @ccall libmeos.tbigint_min_value(temp::Ptr{Temporal})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14497,12 +17393,14 @@ end
 
 Return the start value of a temporal integer
 
+Answers `Int32`.
+
 C: `int32 tint_start_value(const Temporal *temp)`
 """
 function tint_start_value(temp)
-    result = @ccall libmeos.tint_start_value(temp::Ptr{Temporal})::Int32
+    answer = @ccall libmeos.tint_start_value(temp::Ptr{Temporal})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14510,12 +17408,14 @@ end
 
 Return the start value of a temporal big integer
 
+Answers `Int64`.
+
 C: `int64 tbigint_start_value(const Temporal *temp)`
 """
 function tbigint_start_value(temp)
-    result = @ccall libmeos.tbigint_start_value(temp::Ptr{Temporal})::Int64
+    answer = @ccall libmeos.tbigint_start_value(temp::Ptr{Temporal})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14523,12 +17423,14 @@ end
 
 Return the value of a temporal integer instant
 
+Answers `Int32`.
+
 C: `int32 tint_value(const Temporal *temp)`
 """
 function tint_value(temp)
-    result = @ccall libmeos.tint_value(temp::Ptr{Temporal})::Int32
+    answer = @ccall libmeos.tint_value(temp::Ptr{Temporal})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14536,116 +17438,152 @@ end
 
 Return the value of a temporal big integer instant
 
+Answers `Int64`.
+
 C: `int64 tbigint_value(const Temporal *temp)`
 """
 function tbigint_value(temp)
-    result = @ccall libmeos.tbigint_value(temp::Ptr{Temporal})::Int64
+    answer = @ccall libmeos.tbigint_value(temp::Ptr{Temporal})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tbigint_value_at_timestamptz(temp, t, strict, value)
+    tbigint_value_at_timestamptz(temp, t, strict)
 
 Return the value of a temporal big integer at a timestamptz
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tbigint_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, int64 *value)`
 """
-function tbigint_value_at_timestamptz(temp, t, strict, value)
-    result = @ccall libmeos.tbigint_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Int64})::Bool
+function tbigint_value_at_timestamptz(temp, t, strict)
+    value = Ref{Int64}(0)
+    answer = @ccall libmeos.tbigint_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return value[]
 end
 
 """
-    tint_value_at_timestamptz(temp, t, strict, value)
+    tint_value_at_timestamptz(temp, t, strict)
 
 Return the value of a temporal integer at a timestamptz
 
+Answers `Int32`, or `nothing` for no answer.
+
 C: `bool tint_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, int32 *value)`
 """
-function tint_value_at_timestamptz(temp, t, strict, value)
-    result = @ccall libmeos.tint_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Int32})::Bool
+function tint_value_at_timestamptz(temp, t, strict)
+    value = Ref{Int32}(0)
+    answer = @ccall libmeos.tint_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Int32})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return value[]
 end
 
 """
-    tint_value_n(temp, n, result)
+    tint_value_n(temp, n)
 
 Return the n-th value of a temporal integer
 
+Answers `Int32`, or `nothing` for no answer.
+
 C: `bool tint_value_n(const Temporal *temp, int n, int32 *result)`
 """
-function tint_value_n(temp, n, result)
-    result = @ccall libmeos.tint_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Int32})::Bool
+function tint_value_n(temp, n)
+    result = Ref{Int32}(0)
+    answer = @ccall libmeos.tint_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Int32})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tbigint_value_n(temp, n, result)
+    tbigint_value_n(temp, n)
 
 Return the n-th value of a temporal big integer
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tbigint_value_n(const Temporal *temp, int n, int64 *result)`
 """
-function tbigint_value_n(temp, n, result)
-    result = @ccall libmeos.tbigint_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Int64})::Bool
+function tbigint_value_n(temp, n)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.tbigint_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tint_values(temp, count)
+    tint_values(temp)
 
 Return the array of base values of a temporal integer
 
+Answers `Vector{Int32}`, or `nothing` for no answer.
+
 C: `int32 *tint_values(const Temporal *temp, int *count)`
 """
-function tint_values(temp, count)
-    result = @ccall libmeos.tint_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Int32}
+function tint_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tint_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Int32}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tint_unnest(temp, values, count)
+    tint_unnest(temp)
 
 Return the distinct values of a temporal integer, each with the span set on which it is taken
 
+Answers `(Vector{Owned{SpanSet}}, Vector{Int32})`, or `nothing` for no answer.
+
 C: `SpanSet **tint_unnest(const Temporal *temp, int32 **values, int *count)`
 """
-function tint_unnest(temp, values, count)
-    result = @ccall libmeos.tint_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Int32}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function tint_unnest(temp)
+    values = Ref{Ptr{Int32}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tint_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Int32}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
-    tbigint_values(temp, count)
+    tbigint_values(temp)
 
 Return the array of base values of a temporal big integer
 
+Answers `Vector{Int64}`, or `nothing` for no answer.
+
 C: `int64 *tbigint_values(const Temporal *temp, int *count)`
 """
-function tbigint_values(temp, count)
-    result = @ccall libmeos.tbigint_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Int64}
+function tbigint_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigint_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Int64}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tbigint_unnest(temp, values, count)
+    tbigint_unnest(temp)
 
 Return the distinct values of a temporal big integer, each with the span set on which it is taken
 
+Answers `(Vector{Owned{SpanSet}}, Vector{Int64})`, or `nothing` for no answer.
+
 C: `SpanSet **tbigint_unnest(const Temporal *temp, int64 **values, int *count)`
 """
-function tbigint_unnest(temp, values, count)
-    result = @ccall libmeos.tbigint_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function tbigint_unnest(temp)
+    values = Ref{Ptr{Int64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigint_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
@@ -14653,12 +17591,14 @@ end
 
 Return the average value of a temporal number
 
+Answers `Cdouble`.
+
 C: `double tnumber_avg_value(const Temporal *temp)`
 """
 function tnumber_avg_value(temp)
-    result = @ccall libmeos.tnumber_avg_value(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.tnumber_avg_value(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14666,12 +17606,14 @@ end
 
 Return the integral (area under the curve) of a temporal number
 
+Answers `Cdouble`.
+
 C: `double tnumber_integral(const Temporal *temp)`
 """
 function tnumber_integral(temp)
-    result = @ccall libmeos.tnumber_integral(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.tnumber_integral(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14679,12 +17621,14 @@ end
 
 Return the time-weighted average of a temporal number
 
+Answers `Cdouble`.
+
 C: `double tnumber_twavg(const Temporal *temp)`
 """
 function tnumber_twavg(temp)
-    result = @ccall libmeos.tnumber_twavg(temp::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.tnumber_twavg(temp::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14692,12 +17636,15 @@ end
 
 Return the base values of a temporal number as a span set
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *tnumber_valuespans(const Temporal *temp)`
 """
 function tnumber_valuespans(temp)
-    result = @ccall libmeos.tnumber_valuespans(temp::Ptr{Temporal})::Ptr{SpanSet}
+    answer = @ccall libmeos.tnumber_valuespans(temp::Ptr{Temporal})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14705,12 +17652,15 @@ end
 
 Return a copy of the end value of a temporal text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *ttext_end_value(const Temporal *temp)`
 """
 function ttext_end_value(temp)
-    result = @ccall libmeos.ttext_end_value(temp::Ptr{Temporal})::Ptr{varlena}
+    answer = @ccall libmeos.ttext_end_value(temp::Ptr{Temporal})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14718,12 +17668,15 @@ end
 
 Return a copy of the maximum value of a temporal text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *ttext_max_value(const Temporal *temp)`
 """
 function ttext_max_value(temp)
-    result = @ccall libmeos.ttext_max_value(temp::Ptr{Temporal})::Ptr{varlena}
+    answer = @ccall libmeos.ttext_max_value(temp::Ptr{Temporal})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14731,12 +17684,15 @@ end
 
 Return a copy of the minimum value of a temporal text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *ttext_min_value(const Temporal *temp)`
 """
 function ttext_min_value(temp)
-    result = @ccall libmeos.ttext_min_value(temp::Ptr{Temporal})::Ptr{varlena}
+    answer = @ccall libmeos.ttext_min_value(temp::Ptr{Temporal})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14744,12 +17700,15 @@ end
 
 Return a copy of the start value of a temporal text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *ttext_start_value(const Temporal *temp)`
 """
 function ttext_start_value(temp)
-    result = @ccall libmeos.ttext_start_value(temp::Ptr{Temporal})::Ptr{varlena}
+    answer = @ccall libmeos.ttext_start_value(temp::Ptr{Temporal})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14757,64 +17716,84 @@ end
 
 Return a copy of the value of a temporal text instant
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *ttext_value(const Temporal *temp)`
 """
 function ttext_value(temp)
-    result = @ccall libmeos.ttext_value(temp::Ptr{Temporal})::Ptr{varlena}
+    answer = @ccall libmeos.ttext_value(temp::Ptr{Temporal})::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    ttext_value_at_timestamptz(temp, t, strict, value)
+    ttext_value_at_timestamptz(temp, t, strict)
 
 Return the value of a temporal integer at a timestamptz
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `bool ttext_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, text **value)`
 """
-function ttext_value_at_timestamptz(temp, t, strict, value)
-    result = @ccall libmeos.ttext_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Ptr{varlena}})::Bool
+function ttext_value_at_timestamptz(temp, t, strict)
+    value = Ref{Ptr{varlena}}(C_NULL)
+    answer = @ccall libmeos.ttext_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Ptr{varlena}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(value[], Val(:meos_free))
 end
 
 """
-    ttext_value_n(temp, n, result)
+    ttext_value_n(temp, n)
 
 Return a copy of the n-th value of a temporal text
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `bool ttext_value_n(const Temporal *temp, int n, text **result)`
 """
-function ttext_value_n(temp, n, result)
-    result = @ccall libmeos.ttext_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{varlena}})::Bool
+function ttext_value_n(temp, n)
+    result = Ref{Ptr{varlena}}(C_NULL)
+    answer = @ccall libmeos.ttext_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{varlena}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
-    ttext_values(temp, count)
+    ttext_values(temp)
 
 Return the array of copies of base values of a temporal text
 
+Answers `Vector{Owned{varlena}}`, or `nothing` for no answer.
+
 C: `text **ttext_values(const Temporal *temp, int *count)`
 """
-function ttext_values(temp, count)
-    result = @ccall libmeos.ttext_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
+function ttext_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.ttext_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{varlena}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    ttext_unnest(temp, values, count)
+    ttext_unnest(temp)
 
 Return the distinct values of a temporal text, each with the span set on which it is taken
 
+Answers `(Vector{Owned{SpanSet}}, Vector{Owned{varlena}})`, or `nothing` for no answer.
+
 C: `SpanSet **ttext_unnest(const Temporal *temp, text ***values, int *count)`
 """
-function ttext_unnest(temp, values, count)
-    result = @ccall libmeos.ttext_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function ttext_unnest(temp)
+    values = Ref{Ptr{Ptr{varlena}}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.ttext_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{varlena}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
@@ -14822,12 +17801,14 @@ end
 
 Return a float converted from radians to degrees
 
+Answers `Cdouble`.
+
 C: `double float_degrees(double value, bool normalize)`
 """
 function float_degrees(value, normalize)
-    result = @ccall libmeos.float_degrees(value::Cdouble, normalize::Bool)::Cdouble
+    answer = @ccall libmeos.float_degrees(value::Cdouble, normalize::Bool)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14835,25 +17816,30 @@ end
 
 Return a float number rounded to a given number of decimal places
 
+Answers `Cdouble`.
+
 C: `double float_round(double d, int maxdd)`
 """
 function float_round(d, maxdd)
-    result = @ccall libmeos.float_round(d::Cdouble, maxdd::Cint)::Cdouble
+    answer = @ccall libmeos.float_round(d::Cdouble, maxdd::Cint)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    temparr_round(temparr, count, maxdd)
+    temparr_round(temparr, maxdd)
 
 Return an array of temporal values rounded to a given number of decimal places
 
+Answers `Vector{Owned{Temporal}}`, or `nothing` for no answer.
+
 C: `Temporal **temparr_round(const Temporal **temparr, int count, int maxdd)`
 """
-function temparr_round(temparr, count, maxdd)
-    result = @ccall libmeos.temparr_round(temparr::Ptr{Ptr{Temporal}}, count::Cint, maxdd::Cint)::Ptr{Ptr{Temporal}}
+function temparr_round(temparr, maxdd)
+    answer = @ccall libmeos.temparr_round(pointers(Temporal, temparr)::Ptr{Ptr{Temporal}}, count_of(temparr)::Cint, maxdd::Cint)::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count_of(temparr))
 end
 
 """
@@ -14861,12 +17847,15 @@ end
 
 Return the occurrence of a temporal value at an origin
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_occurrence(const Temporal *temp, TimestampTz reference, TimestampTz origin)`
 """
 function temporal_occurrence(temp, reference, origin)
-    result = @ccall libmeos.temporal_occurrence(temp::Ptr{Temporal}, reference::Int64, origin::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_occurrence(temp::Ptr{Temporal}, reference::Int64, origin::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14874,25 +17863,33 @@ end
 
 Return the origins at which the occurrence of a temporal value meets a period
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *temporal_occurrence_origins(const Temporal *temp, TimestampTz reference, const Set *origins, const Span *s)`
 """
 function temporal_occurrence_origins(temp, reference, origins, s)
-    result = @ccall libmeos.temporal_occurrence_origins(temp::Ptr{Temporal}, reference::Int64, origins::Ptr{Set}, s::Ptr{Span})::Ptr{Set}
+    answer = @ccall libmeos.temporal_occurrence_origins(temp::Ptr{Temporal}, reference::Int64, origins::Ptr{Set}, s::Ptr{Span})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_occurrences(temp, reference, origins, s, occ_origins, count)
+    temporal_occurrences(temp, reference, origins, s)
 
 Return the occurrences of a temporal value that meet a period, with their origins
 
+Answers `(Vector{Owned{Temporal}}, Vector{Int64})`, or `nothing` for no answer.
+
 C: `Temporal **temporal_occurrences(const Temporal *temp, TimestampTz reference, const Set *origins, const Span *s, TimestampTz **occ_origins, int *count)`
 """
-function temporal_occurrences(temp, reference, origins, s, occ_origins, count)
-    result = @ccall libmeos.temporal_occurrences(temp::Ptr{Temporal}, reference::Int64, origins::Ptr{Set}, s::Ptr{Span}, occ_origins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function temporal_occurrences(temp, reference, origins, s)
+    occ_origins = Ref{Ptr{Int64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_occurrences(temp::Ptr{Temporal}, reference::Int64, origins::Ptr{Set}, s::Ptr{Span}, occ_origins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(occ_origins[], count[]))
 end
 
 """
@@ -14900,12 +17897,14 @@ end
 
 Return the estimated number of occurrences of a periodic temporal value that meet a period, from the means of the statistics of its origins and template
 
+Answers `Cdouble`.
+
 C: `double temporal_occurrences_rows(double origins, double origins_length, double duration, const Span *s)`
 """
 function temporal_occurrences_rows(origins, origins_length, duration, s)
-    result = @ccall libmeos.temporal_occurrences_rows(origins::Cdouble, origins_length::Cdouble, duration::Cdouble, s::Ptr{Span})::Cdouble
+    answer = @ccall libmeos.temporal_occurrences_rows(origins::Cdouble, origins_length::Cdouble, duration::Cdouble, s::Ptr{Span})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -14913,12 +17912,15 @@ end
 
 Return a temporal value rounded to a given number of decimal places
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_round(const Temporal *temp, int maxdd)`
 """
 function temporal_round(temp, maxdd)
-    result = @ccall libmeos.temporal_round(temp::Ptr{Temporal}, maxdd::Cint)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_round(temp::Ptr{Temporal}, maxdd::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14926,12 +17928,15 @@ end
 
 Return a temporal value scaled by an interval
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_scale_time(const Temporal *temp, const Interval *duration)`
 """
 function temporal_scale_time(temp, duration)
-    result = @ccall libmeos.temporal_scale_time(temp::Ptr{Temporal}, duration::Ptr{Interval})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_scale_time(temp::Ptr{Temporal}, duration::Ptr{Interval})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14939,12 +17944,15 @@ end
 
 Return a temporal value transformed to an interpolation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_set_interp(const Temporal *temp, interpType interp)`
 """
 function temporal_set_interp(temp, interp)
-    result = @ccall libmeos.temporal_set_interp(temp::Ptr{Temporal}, interp::interpType)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_set_interp(temp::Ptr{Temporal}, interp::interpType)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14952,12 +17960,15 @@ end
 
 Return a temporal value shifted and scaled by two intervals
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_shift_scale_time(const Temporal *temp, const Interval *shift, const Interval *duration)`
 """
 function temporal_shift_scale_time(temp, shift, duration)
-    result = @ccall libmeos.temporal_shift_scale_time(temp::Ptr{Temporal}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_shift_scale_time(temp::Ptr{Temporal}, shift::Ptr{Interval}, duration::Ptr{Interval})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14965,12 +17976,15 @@ end
 
 Return a temporal value shifted by an interval
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_shift_time(const Temporal *temp, const Interval *shift)`
 """
 function temporal_shift_time(temp, shift)
-    result = @ccall libmeos.temporal_shift_time(temp::Ptr{Temporal}, shift::Ptr{Interval})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_shift_time(temp::Ptr{Temporal}, shift::Ptr{Interval})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14978,12 +17992,15 @@ end
 
 Return a temporal value transformed to a temporal instant
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *temporal_as_tinstant(const Temporal *temp)`
 """
 function temporal_as_tinstant(temp)
-    result = @ccall libmeos.temporal_as_tinstant(temp::Ptr{Temporal})::Ptr{TInstant}
+    answer = @ccall libmeos.temporal_as_tinstant(temp::Ptr{Temporal})::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -14991,12 +18008,15 @@ end
 
 Return a temporal value transformed to a temporal sequence
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *temporal_as_tsequence(const Temporal *temp, interpType interp)`
 """
 function temporal_as_tsequence(temp, interp)
-    result = @ccall libmeos.temporal_as_tsequence(temp::Ptr{Temporal}, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.temporal_as_tsequence(temp::Ptr{Temporal}, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15004,12 +18024,15 @@ end
 
 Return a temporal value transformed to a temporal sequence set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *temporal_as_tsequenceset(const Temporal *temp, interpType interp)`
 """
 function temporal_as_tsequenceset(temp, interp)
-    result = @ccall libmeos.temporal_as_tsequenceset(temp::Ptr{Temporal}, interp::interpType)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.temporal_as_tsequenceset(temp::Ptr{Temporal}, interp::interpType)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15017,12 +18040,15 @@ end
 
 Return a temporal float rounded up to the nearest temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_ceil(const Temporal *temp)`
 """
 function tfloat_ceil(temp)
-    result = @ccall libmeos.tfloat_ceil(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_ceil(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15030,12 +18056,15 @@ end
 
 Return a temporal float transformed from radians to degrees
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_degrees(const Temporal *temp, bool normalize)`
 """
 function tfloat_degrees(temp, normalize)
-    result = @ccall libmeos.tfloat_degrees(temp::Ptr{Temporal}, normalize::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_degrees(temp::Ptr{Temporal}, normalize::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15043,12 +18072,15 @@ end
 
 Return a temporal float rounded down to the nearest temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_floor(const Temporal *temp)`
 """
 function tfloat_floor(temp)
-    result = @ccall libmeos.tfloat_floor(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_floor(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15056,12 +18088,15 @@ end
 
 Return a temporal float transformed from degrees to radians
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_radians(const Temporal *temp)`
 """
 function tfloat_radians(temp)
-    result = @ccall libmeos.tfloat_radians(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_radians(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15069,12 +18104,15 @@ end
 
 Return a temporal float whose value dimension is scaled by a value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_scale_value(const Temporal *temp, double width)`
 """
 function tfloat_scale_value(temp, width)
-    result = @ccall libmeos.tfloat_scale_value(temp::Ptr{Temporal}, width::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_scale_value(temp::Ptr{Temporal}, width::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15082,12 +18120,15 @@ end
 
 Return a temporal number whose value dimension is shifted and scaled by two values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_shift_scale_value(const Temporal *temp, double shift, double width)`
 """
 function tfloat_shift_scale_value(temp, shift, width)
-    result = @ccall libmeos.tfloat_shift_scale_value(temp::Ptr{Temporal}, shift::Cdouble, width::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_shift_scale_value(temp::Ptr{Temporal}, shift::Cdouble, width::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15095,12 +18136,15 @@ end
 
 Return a temporal integer whose value dimension is shifted by a value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_shift_value(const Temporal *temp, double shift)`
 """
 function tfloat_shift_value(temp, shift)
-    result = @ccall libmeos.tfloat_shift_value(temp::Ptr{Temporal}, shift::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_shift_value(temp::Ptr{Temporal}, shift::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15108,12 +18152,15 @@ end
 
 Return a temporal integer whose value dimension is scaled by a value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_scale_value(const Temporal *temp, int32 width)`
 """
 function tint_scale_value(temp, width)
-    result = @ccall libmeos.tint_scale_value(temp::Ptr{Temporal}, width::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tint_scale_value(temp::Ptr{Temporal}, width::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15121,12 +18168,15 @@ end
 
 Return a temporal big integer whose value dimension is scaled by a value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_scale_value(const Temporal *temp, int64 width)`
 """
 function tbigint_scale_value(temp, width)
-    result = @ccall libmeos.tbigint_scale_value(temp::Ptr{Temporal}, width::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_scale_value(temp::Ptr{Temporal}, width::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15134,12 +18184,15 @@ end
 
 Return a temporal integer whose value dimension is shifted and scaled by two values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_shift_scale_value(const Temporal *temp, int32 shift, int32 width)`
 """
 function tint_shift_scale_value(temp, shift, width)
-    result = @ccall libmeos.tint_shift_scale_value(temp::Ptr{Temporal}, shift::Int32, width::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tint_shift_scale_value(temp::Ptr{Temporal}, shift::Int32, width::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15147,12 +18200,15 @@ end
 
 Return a temporal big integer whose value dimension is shifted and scaled by two values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_shift_scale_value(const Temporal *temp, int64 shift, int64 width)`
 """
 function tbigint_shift_scale_value(temp, shift, width)
-    result = @ccall libmeos.tbigint_shift_scale_value(temp::Ptr{Temporal}, shift::Int64, width::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_shift_scale_value(temp::Ptr{Temporal}, shift::Int64, width::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15160,12 +18216,15 @@ end
 
 Return a temporal integer whose value dimension is shifted by a value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_shift_value(const Temporal *temp, int32 shift)`
 """
 function tint_shift_value(temp, shift)
-    result = @ccall libmeos.tint_shift_value(temp::Ptr{Temporal}, shift::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tint_shift_value(temp::Ptr{Temporal}, shift::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15173,12 +18232,15 @@ end
 
 Return a temporal big integer whose value dimension is shifted by a value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_shift_value(const Temporal *temp, int64 shift)`
 """
 function tbigint_shift_value(temp, shift)
-    result = @ccall libmeos.tbigint_shift_value(temp::Ptr{Temporal}, shift::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_shift_value(temp::Ptr{Temporal}, shift::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15186,12 +18248,16 @@ end
 
 Append an instant to a temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_append_tinstant(Temporal *temp, const TInstant *inst, interpType interp, double maxdist, const Interval *maxt, bool expand)`
 """
 function temporal_append_tinstant(temp, inst, interp, maxdist, maxt, expand)
-    result = @ccall libmeos.temporal_append_tinstant(temp::Ptr{Temporal}, inst::Ptr{TInstant}, interp::interpType, maxdist::Cdouble, maxt::Ptr{Interval}, expand::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_append_tinstant(temp::Ptr{Temporal}, inst::Ptr{TInstant}, interp::interpType, maxdist::Cdouble, something(maxt, C_NULL)::Ptr{Interval}, expand::Bool)::Ptr{Temporal}
+    expand && give(temp)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15199,12 +18265,16 @@ end
 
 Append a sequence to a temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_append_tsequence(Temporal *temp, const TSequence *seq, bool expand)`
 """
 function temporal_append_tsequence(temp, seq, expand)
-    result = @ccall libmeos.temporal_append_tsequence(temp::Ptr{Temporal}, seq::Ptr{TSequence}, expand::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_append_tsequence(temp::Ptr{Temporal}, seq::Ptr{TSequence}, expand::Bool)::Ptr{Temporal}
+    expand && give(temp)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15212,12 +18282,15 @@ end
 
 Delete a timestamp from a temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_delete_timestamptz(const Temporal *temp, TimestampTz t, bool connect)`
 """
 function temporal_delete_timestamptz(temp, t, connect)
-    result = @ccall libmeos.temporal_delete_timestamptz(temp::Ptr{Temporal}, t::Int64, connect::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_delete_timestamptz(temp::Ptr{Temporal}, t::Int64, connect::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15225,12 +18298,15 @@ end
 
 Delete a timestamp set from a temporal value connecting the instants before and after the given timestamp, if any
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_delete_tstzset(const Temporal *temp, const Set *s, bool connect)`
 """
 function temporal_delete_tstzset(temp, s, connect)
-    result = @ccall libmeos.temporal_delete_tstzset(temp::Ptr{Temporal}, s::Ptr{Set}, connect::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_delete_tstzset(temp::Ptr{Temporal}, s::Ptr{Set}, connect::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15238,12 +18314,15 @@ end
 
 Delete a timestamptz span from a temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_delete_tstzspan(const Temporal *temp, const Span *s, bool connect)`
 """
 function temporal_delete_tstzspan(temp, s, connect)
-    result = @ccall libmeos.temporal_delete_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span}, connect::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_delete_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span}, connect::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15251,12 +18330,15 @@ end
 
 Delete a timestamptz span set from a temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_delete_tstzspanset(const Temporal *temp, const SpanSet *ss, bool connect)`
 """
 function temporal_delete_tstzspanset(temp, ss, connect)
-    result = @ccall libmeos.temporal_delete_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet}, connect::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_delete_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet}, connect::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15264,12 +18346,15 @@ end
 
 Insert the second temporal value into the first one
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_insert(const Temporal *temp1, const Temporal *temp2, bool connect)`
 """
 function temporal_insert(temp1, temp2, connect)
-    result = @ccall libmeos.temporal_insert(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, connect::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_insert(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, connect::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15277,25 +18362,31 @@ end
 
 Merge two temporal values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_merge(const Temporal *temp1, const Temporal *temp2)`
 """
 function temporal_merge(temp1, temp2)
-    result = @ccall libmeos.temporal_merge(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_merge(something(temp1, C_NULL)::Ptr{Temporal}, something(temp2, C_NULL)::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_merge_array(temparr, count)
+    temporal_merge_array(temparr)
 
 Merge an array of temporal values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_merge_array(Temporal **temparr, int count)`
 """
-function temporal_merge_array(temparr, count)
-    result = @ccall libmeos.temporal_merge_array(temparr::Ptr{Ptr{Temporal}}, count::Cint)::Ptr{Temporal}
+function temporal_merge_array(temparr)
+    answer = @ccall libmeos.temporal_merge_array(pointers(Temporal, temparr)::Ptr{Ptr{Temporal}}, count_of(temparr)::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15303,12 +18394,15 @@ end
 
 Update the first temporal value with the second one
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_update(const Temporal *temp1, const Temporal *temp2, bool connect)`
 """
 function temporal_update(temp1, temp2, connect)
-    result = @ccall libmeos.temporal_update(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, connect::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_update(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, connect::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15316,12 +18410,15 @@ end
 
 Return a temporal big integer restricted to a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_at_value(const Temporal *temp, int64 i)`
 """
 function tbigint_at_value(temp, i)
-    result = @ccall libmeos.tbigint_at_value(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_at_value(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15329,12 +18426,15 @@ end
 
 Return a temporal big integer restricted to the complement of a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_minus_value(const Temporal *temp, int64 i)`
 """
 function tbigint_minus_value(temp, i)
-    result = @ccall libmeos.tbigint_minus_value(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_minus_value(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15342,12 +18442,15 @@ end
 
 Return a temporal boolean restricted to a boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbool_at_value(const Temporal *temp, bool b)`
 """
 function tbool_at_value(temp, b)
-    result = @ccall libmeos.tbool_at_value(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tbool_at_value(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15355,12 +18458,15 @@ end
 
 Return a temporal boolean restricted to the complement of a boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbool_minus_value(const Temporal *temp, bool b)`
 """
 function tbool_minus_value(temp, b)
-    result = @ccall libmeos.tbool_minus_value(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tbool_minus_value(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15368,12 +18474,15 @@ end
 
 Restrict a temporal value to the instants after or equal a timestamptz
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_after_timestamptz(const Temporal *temp, TimestampTz t, bool strict)`
 """
 function temporal_after_timestamptz(temp, t, strict)
-    result = @ccall libmeos.temporal_after_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_after_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15381,12 +18490,15 @@ end
 
 Return a temporal value restricted to its maximum base value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_at_max(const Temporal *temp)`
 """
 function temporal_at_max(temp)
-    result = @ccall libmeos.temporal_at_max(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_at_max(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15394,12 +18506,15 @@ end
 
 Return a temporal value restricted to its minimum base value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_at_min(const Temporal *temp)`
 """
 function temporal_at_min(temp)
-    result = @ccall libmeos.temporal_at_min(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_at_min(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15407,12 +18522,15 @@ end
 
 Return a temporal value restricted to a timestamptz
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_at_timestamptz(const Temporal *temp, TimestampTz t)`
 """
 function temporal_at_timestamptz(temp, t)
-    result = @ccall libmeos.temporal_at_timestamptz(temp::Ptr{Temporal}, t::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_at_timestamptz(temp::Ptr{Temporal}, t::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15420,12 +18538,15 @@ end
 
 Return a temporal value restricted to a timestamptz set
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_at_tstzset(const Temporal *temp, const Set *s)`
 """
 function temporal_at_tstzset(temp, s)
-    result = @ccall libmeos.temporal_at_tstzset(temp::Ptr{Temporal}, s::Ptr{Set})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_at_tstzset(temp::Ptr{Temporal}, s::Ptr{Set})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15433,12 +18554,15 @@ end
 
 Return a temporal value restricted to a timestamptz span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_at_tstzspan(const Temporal *temp, const Span *s)`
 """
 function temporal_at_tstzspan(temp, s)
-    result = @ccall libmeos.temporal_at_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_at_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15446,12 +18570,15 @@ end
 
 Return a temporal value restricted to a timestamptz span set
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_at_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function temporal_at_tstzspanset(temp, ss)
-    result = @ccall libmeos.temporal_at_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_at_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15459,12 +18586,15 @@ end
 
 Return a temporal value restricted to a set of values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_at_values(const Temporal *temp, const Set *set)`
 """
 function temporal_at_values(temp, set)
-    result = @ccall libmeos.temporal_at_values(temp::Ptr{Temporal}, set::Ptr{Set})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_at_values(temp::Ptr{Temporal}, set::Ptr{Set})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15472,12 +18602,15 @@ end
 
 Restrict a temporal value to the instants before or equal a timestamptz
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_before_timestamptz(const Temporal *temp, TimestampTz t, bool strict)`
 """
 function temporal_before_timestamptz(temp, t, strict)
-    result = @ccall libmeos.temporal_before_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_before_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15485,12 +18618,15 @@ end
 
 Return a temporal value restricted to the complement of its maximum base value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_minus_max(const Temporal *temp)`
 """
 function temporal_minus_max(temp)
-    result = @ccall libmeos.temporal_minus_max(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_minus_max(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15498,12 +18634,15 @@ end
 
 Return a temporal value restricted to the complement of its minimum base value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_minus_min(const Temporal *temp)`
 """
 function temporal_minus_min(temp)
-    result = @ccall libmeos.temporal_minus_min(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_minus_min(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15511,12 +18650,15 @@ end
 
 Return a temporal value restricted to the complement of a timestamptz
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_minus_timestamptz(const Temporal *temp, TimestampTz t)`
 """
 function temporal_minus_timestamptz(temp, t)
-    result = @ccall libmeos.temporal_minus_timestamptz(temp::Ptr{Temporal}, t::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_minus_timestamptz(temp::Ptr{Temporal}, t::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15524,12 +18666,15 @@ end
 
 Return a temporal value restricted to the complement of a timestamptz set
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_minus_tstzset(const Temporal *temp, const Set *s)`
 """
 function temporal_minus_tstzset(temp, s)
-    result = @ccall libmeos.temporal_minus_tstzset(temp::Ptr{Temporal}, s::Ptr{Set})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_minus_tstzset(temp::Ptr{Temporal}, s::Ptr{Set})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15537,12 +18682,15 @@ end
 
 Return a temporal value restricted to the complement of a timestamptz span
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_minus_tstzspan(const Temporal *temp, const Span *s)`
 """
 function temporal_minus_tstzspan(temp, s)
-    result = @ccall libmeos.temporal_minus_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_minus_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15550,12 +18698,15 @@ end
 
 Return a temporal value restricted to the complement of a timestamptz span set
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_minus_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function temporal_minus_tstzspanset(temp, ss)
-    result = @ccall libmeos.temporal_minus_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_minus_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15563,12 +18714,15 @@ end
 
 Return a temporal value restricted to the complement of a set of values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_minus_values(const Temporal *temp, const Set *set)`
 """
 function temporal_minus_values(temp, set)
-    result = @ccall libmeos.temporal_minus_values(temp::Ptr{Temporal}, set::Ptr{Set})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_minus_values(temp::Ptr{Temporal}, set::Ptr{Set})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15576,12 +18730,15 @@ end
 
 Return a temporal float restricted to a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_at_value(const Temporal *temp, double d)`
 """
 function tfloat_at_value(temp, d)
-    result = @ccall libmeos.tfloat_at_value(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_at_value(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15589,12 +18746,15 @@ end
 
 Return a temporal float restricted to the complement of a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_minus_value(const Temporal *temp, double d)`
 """
 function tfloat_minus_value(temp, d)
-    result = @ccall libmeos.tfloat_minus_value(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_minus_value(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15602,12 +18762,15 @@ end
 
 Return a temporal integer restricted to an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_at_value(const Temporal *temp, int32 i)`
 """
 function tint_at_value(temp, i)
-    result = @ccall libmeos.tint_at_value(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tint_at_value(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15615,12 +18778,15 @@ end
 
 Return a temporal integer restricted to the complement of an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tint_minus_value(const Temporal *temp, int32 i)`
 """
 function tint_minus_value(temp, i)
-    result = @ccall libmeos.tint_minus_value(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tint_minus_value(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15628,12 +18794,15 @@ end
 
 Return a temporal value restricted to a span of base values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_at_span(const Temporal *temp, const Span *span)`
 """
 function tnumber_at_span(temp, span)
-    result = @ccall libmeos.tnumber_at_span(temp::Ptr{Temporal}, span::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_at_span(temp::Ptr{Temporal}, span::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15641,12 +18810,15 @@ end
 
 Return a temporal value restricted to an array of spans of base values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_at_spanset(const Temporal *temp, const SpanSet *ss)`
 """
 function tnumber_at_spanset(temp, ss)
-    result = @ccall libmeos.tnumber_at_spanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_at_spanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15654,12 +18826,15 @@ end
 
 Return a temporal number restricted to a temporal box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_at_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function tnumber_at_tbox(temp, bbox)
-    result = @ccall libmeos.tnumber_at_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_at_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15667,12 +18842,15 @@ end
 
 Return a temporal value restricted to the complement of a span of base values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_minus_span(const Temporal *temp, const Span *span)`
 """
 function tnumber_minus_span(temp, span)
-    result = @ccall libmeos.tnumber_minus_span(temp::Ptr{Temporal}, span::Ptr{Span})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_minus_span(temp::Ptr{Temporal}, span::Ptr{Span})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15680,12 +18858,15 @@ end
 
 Return a temporal value restricted to the complement of a span set of base values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_minus_spanset(const Temporal *temp, const SpanSet *ss)`
 """
 function tnumber_minus_spanset(temp, ss)
-    result = @ccall libmeos.tnumber_minus_spanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_minus_spanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15693,12 +18874,15 @@ end
 
 Return a temporal number restricted to the complement of a temporal box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_minus_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function tnumber_minus_tbox(temp, bbox)
-    result = @ccall libmeos.tnumber_minus_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_minus_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15706,12 +18890,15 @@ end
 
 Return a temporal text restricted to a text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttext_at_value(const Temporal *temp, text *txt)`
 """
 function ttext_at_value(temp, txt)
-    result = @ccall libmeos.ttext_at_value(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.ttext_at_value(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15719,12 +18906,15 @@ end
 
 Return a temporal text restricted to the complement of a text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttext_minus_value(const Temporal *temp, text *txt)`
 """
 function ttext_minus_value(temp, txt)
-    result = @ccall libmeos.ttext_minus_value(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.ttext_minus_value(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -15732,12 +18922,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first temporal value is less than, equal to, or greater than the second one
 
+Answers `Cint`.
+
 C: `int temporal_cmp(const Temporal *temp1, const Temporal *temp2)`
 """
 function temporal_cmp(temp1, temp2)
-    result = @ccall libmeos.temporal_cmp(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.temporal_cmp(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15745,12 +18937,14 @@ end
 
 Returns the temporal equality between two temporal values.
 
+Answers `Bool`.
+
 C: `bool temporal_eq(const Temporal *temp1, const Temporal *temp2)`
 """
 function temporal_eq(temp1, temp2)
-    result = @ccall libmeos.temporal_eq(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.temporal_eq(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15758,12 +18952,14 @@ end
 
 Return true if the first temporal value is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool temporal_ge(const Temporal *temp1, const Temporal *temp2)`
 """
 function temporal_ge(temp1, temp2)
-    result = @ccall libmeos.temporal_ge(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.temporal_ge(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15771,12 +18967,14 @@ end
 
 Return true if the first temporal value is greater than the second one
 
+Answers `Bool`.
+
 C: `bool temporal_gt(const Temporal *temp1, const Temporal *temp2)`
 """
 function temporal_gt(temp1, temp2)
-    result = @ccall libmeos.temporal_gt(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.temporal_gt(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15784,12 +18982,14 @@ end
 
 Return true if the first temporal value is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool temporal_le(const Temporal *temp1, const Temporal *temp2)`
 """
 function temporal_le(temp1, temp2)
-    result = @ccall libmeos.temporal_le(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.temporal_le(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15797,12 +18997,14 @@ end
 
 Return true if the first temporal value is less than the second one
 
+Answers `Bool`.
+
 C: `bool temporal_lt(const Temporal *temp1, const Temporal *temp2)`
 """
 function temporal_lt(temp1, temp2)
-    result = @ccall libmeos.temporal_lt(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.temporal_lt(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15810,25 +19012,31 @@ end
 
 Return true if two temporal values are different
 
+Answers `Bool`.
+
 C: `bool temporal_ne(const Temporal *temp1, const Temporal *temp2)`
 """
 function temporal_ne(temp1, temp2)
-    result = @ccall libmeos.temporal_ne(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.temporal_ne(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    temporal_sortkey(temp, size)
+    temporal_sortkey(temp)
 
 Return the sort key of a temporal value
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *temporal_sortkey(const Temporal *temp, size_t *size)`
 """
-function temporal_sortkey(temp, size)
-    result = @ccall libmeos.temporal_sortkey(temp::Ptr{Temporal}, size::Ptr{Csize_t})::Ptr{UInt8}
+function temporal_sortkey(temp)
+    size = Ref{Csize_t}(0)
+    answer = @ccall libmeos.temporal_sortkey(temp::Ptr{Temporal}, size::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size[])
 end
 
 """
@@ -15836,12 +19044,14 @@ end
 
 Return true if a boolean is always equal to a temporal boolean
 
+Answers `Cint`.
+
 C: `int always_eq_bool_tbool(bool b, const Temporal *temp)`
 """
 function always_eq_bool_tbool(b, temp)
-    result = @ccall libmeos.always_eq_bool_tbool(b::Bool, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_bool_tbool(b::Bool, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15849,12 +19059,14 @@ end
 
 Return true if a float is always equal to a temporal float
 
+Answers `Cint`.
+
 C: `int always_eq_float_tfloat(double d, const Temporal *temp)`
 """
 function always_eq_float_tfloat(d, temp)
-    result = @ccall libmeos.always_eq_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15862,12 +19074,14 @@ end
 
 Return true if an integer is always equal to a temporal integer
 
+Answers `Cint`.
+
 C: `int always_eq_int_tint(int32 i, const Temporal *temp)`
 """
 function always_eq_int_tint(i, temp)
-    result = @ccall libmeos.always_eq_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15875,12 +19089,14 @@ end
 
 Return true if a temporal boolean is always equal to a boolean
 
+Answers `Cint`.
+
 C: `int always_eq_tbool_bool(const Temporal *temp, bool b)`
 """
 function always_eq_tbool_bool(temp, b)
-    result = @ccall libmeos.always_eq_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Cint
+    answer = @ccall libmeos.always_eq_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15888,12 +19104,15 @@ end
 
 Return true if two temporal values are always equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_eq_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.always_eq_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -15901,12 +19120,14 @@ end
 
 Return true if a text is always equal to a temporal text
 
+Answers `Cint`.
+
 C: `int always_eq_text_ttext(const text *txt, const Temporal *temp)`
 """
 function always_eq_text_ttext(txt, temp)
-    result = @ccall libmeos.always_eq_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15914,12 +19135,14 @@ end
 
 Return true if a temporal float is always equal to a float
 
+Answers `Cint`.
+
 C: `int always_eq_tfloat_float(const Temporal *temp, double d)`
 """
 function always_eq_tfloat_float(temp, d)
-    result = @ccall libmeos.always_eq_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.always_eq_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15927,12 +19150,14 @@ end
 
 Return true if a temporal integer is always equal to an integer
 
+Answers `Cint`.
+
 C: `int always_eq_tint_int(const Temporal *temp, int32 i)`
 """
 function always_eq_tint_int(temp, i)
-    result = @ccall libmeos.always_eq_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.always_eq_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15940,12 +19165,14 @@ end
 
 Return true if a big integer is always equal to a temporal big integer
 
+Answers `Cint`.
+
 C: `int always_eq_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function always_eq_bigint_tbigint(i, temp)
-    result = @ccall libmeos.always_eq_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15953,12 +19180,14 @@ end
 
 Return true if a temporal boolean is always equal to a boolean
 
+Answers `Cint`.
+
 C: `int always_eq_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function always_eq_tbigint_bigint(temp, i)
-    result = @ccall libmeos.always_eq_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.always_eq_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15966,12 +19195,14 @@ end
 
 Return true if a temporal text is always equal to a text
 
+Answers `Cint`.
+
 C: `int always_eq_ttext_text(const Temporal *temp, const text *txt)`
 """
 function always_eq_ttext_text(temp, txt)
-    result = @ccall libmeos.always_eq_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.always_eq_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15979,12 +19210,14 @@ end
 
 Return true if a float is always less than or equal to a float
 
+Answers `Cint`.
+
 C: `int always_ge_float_tfloat(double d, const Temporal *temp)`
 """
 function always_ge_float_tfloat(d, temp)
-    result = @ccall libmeos.always_ge_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ge_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -15992,12 +19225,14 @@ end
 
 Return true if an integer is always less than or equal to an integer
 
+Answers `Cint`.
+
 C: `int always_ge_int_tint(int32 i, const Temporal *temp)`
 """
 function always_ge_int_tint(i, temp)
-    result = @ccall libmeos.always_ge_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ge_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16005,12 +19240,15 @@ end
 
 Return true if the first temporal value is always greater than or equal to the second one
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ge_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_ge_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.always_ge_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ge_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16018,12 +19256,14 @@ end
 
 Return true if a text is always less than or equal to a text
 
+Answers `Cint`.
+
 C: `int always_ge_text_ttext(const text *txt, const Temporal *temp)`
 """
 function always_ge_text_ttext(txt, temp)
-    result = @ccall libmeos.always_ge_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ge_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16031,12 +19271,14 @@ end
 
 Return true if a temporal float is always less than or equal to a float
 
+Answers `Cint`.
+
 C: `int always_ge_tfloat_float(const Temporal *temp, double d)`
 """
 function always_ge_tfloat_float(temp, d)
-    result = @ccall libmeos.always_ge_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.always_ge_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16044,12 +19286,14 @@ end
 
 Return true if a temporal integer is always less than or equal to an integer
 
+Answers `Cint`.
+
 C: `int always_ge_tint_int(const Temporal *temp, int32 i)`
 """
 function always_ge_tint_int(temp, i)
-    result = @ccall libmeos.always_ge_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.always_ge_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16057,12 +19301,14 @@ end
 
 Return true if a big integer is always less than or equal to a temporal big integer
 
+Answers `Cint`.
+
 C: `int always_ge_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function always_ge_bigint_tbigint(i, temp)
-    result = @ccall libmeos.always_ge_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ge_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16070,12 +19316,14 @@ end
 
 Return true if a temporal big integer is always less than or equal to a big integer
 
+Answers `Cint`.
+
 C: `int always_ge_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function always_ge_tbigint_bigint(temp, i)
-    result = @ccall libmeos.always_ge_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.always_ge_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16083,12 +19331,14 @@ end
 
 Return true if a temporal text is always less than or equal to a text
 
+Answers `Cint`.
+
 C: `int always_ge_ttext_text(const Temporal *temp, const text *txt)`
 """
 function always_ge_ttext_text(temp, txt)
-    result = @ccall libmeos.always_ge_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.always_ge_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16096,12 +19346,14 @@ end
 
 Return true if a float is always less than a temporal float
 
+Answers `Cint`.
+
 C: `int always_gt_float_tfloat(double d, const Temporal *temp)`
 """
 function always_gt_float_tfloat(d, temp)
-    result = @ccall libmeos.always_gt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_gt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16109,12 +19361,14 @@ end
 
 Return true if an integer is always less than a temporal integer
 
+Answers `Cint`.
+
 C: `int always_gt_int_tint(int32 i, const Temporal *temp)`
 """
 function always_gt_int_tint(i, temp)
-    result = @ccall libmeos.always_gt_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_gt_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16122,12 +19376,15 @@ end
 
 Return true if the first temporal value is always greater than the second one
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_gt_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_gt_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.always_gt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_gt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16135,12 +19392,14 @@ end
 
 Return true if a text is always less than a temporal text
 
+Answers `Cint`.
+
 C: `int always_gt_text_ttext(const text *txt, const Temporal *temp)`
 """
 function always_gt_text_ttext(txt, temp)
-    result = @ccall libmeos.always_gt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_gt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16148,12 +19407,14 @@ end
 
 Return true if a temporal float is always less than a float
 
+Answers `Cint`.
+
 C: `int always_gt_tfloat_float(const Temporal *temp, double d)`
 """
 function always_gt_tfloat_float(temp, d)
-    result = @ccall libmeos.always_gt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.always_gt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16161,12 +19422,14 @@ end
 
 Return true if a temporal integer is always less than an integer
 
+Answers `Cint`.
+
 C: `int always_gt_tint_int(const Temporal *temp, int32 i)`
 """
 function always_gt_tint_int(temp, i)
-    result = @ccall libmeos.always_gt_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.always_gt_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16174,12 +19437,14 @@ end
 
 Return true if a big integer is always less than a temporal big integer
 
+Answers `Cint`.
+
 C: `int always_gt_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function always_gt_bigint_tbigint(i, temp)
-    result = @ccall libmeos.always_gt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_gt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16187,12 +19452,14 @@ end
 
 Return true if a temporal integer is always less than an integer
 
+Answers `Cint`.
+
 C: `int always_gt_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function always_gt_tbigint_bigint(temp, i)
-    result = @ccall libmeos.always_gt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.always_gt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16200,12 +19467,14 @@ end
 
 Return true if a temporal text is always less than a text
 
+Answers `Cint`.
+
 C: `int always_gt_ttext_text(const Temporal *temp, const text *txt)`
 """
 function always_gt_ttext_text(temp, txt)
-    result = @ccall libmeos.always_gt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.always_gt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16213,12 +19482,14 @@ end
 
 Return true if a float is always less than or equal to a temporal float
 
+Answers `Cint`.
+
 C: `int always_le_float_tfloat(double d, const Temporal *temp)`
 """
 function always_le_float_tfloat(d, temp)
-    result = @ccall libmeos.always_le_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_le_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16226,12 +19497,14 @@ end
 
 Return true if an integer is always less than or equal to a temporal integer
 
+Answers `Cint`.
+
 C: `int always_le_int_tint(int32 i, const Temporal *temp)`
 """
 function always_le_int_tint(i, temp)
-    result = @ccall libmeos.always_le_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_le_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16239,12 +19512,15 @@ end
 
 Return true if the first temporal value is always less than or equal to the second one
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_le_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_le_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.always_le_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_le_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16252,12 +19528,14 @@ end
 
 Return true if a text is always less than or equal to a temporal text
 
+Answers `Cint`.
+
 C: `int always_le_text_ttext(const text *txt, const Temporal *temp)`
 """
 function always_le_text_ttext(txt, temp)
-    result = @ccall libmeos.always_le_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_le_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16265,12 +19543,14 @@ end
 
 Return true if a temporal float is always less than or equal to a float
 
+Answers `Cint`.
+
 C: `int always_le_tfloat_float(const Temporal *temp, double d)`
 """
 function always_le_tfloat_float(temp, d)
-    result = @ccall libmeos.always_le_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.always_le_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16278,12 +19558,14 @@ end
 
 Return true if a temporal integer is always less than or equal to an integer
 
+Answers `Cint`.
+
 C: `int always_le_tint_int(const Temporal *temp, int32 i)`
 """
 function always_le_tint_int(temp, i)
-    result = @ccall libmeos.always_le_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.always_le_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16291,12 +19573,14 @@ end
 
 Return true if a big integer is always less than or equal to a temporal integer
 
+Answers `Cint`.
+
 C: `int always_le_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function always_le_bigint_tbigint(i, temp)
-    result = @ccall libmeos.always_le_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_le_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16304,12 +19588,14 @@ end
 
 Return true if a temporal big integer is always less than or equal to a big integer
 
+Answers `Cint`.
+
 C: `int always_le_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function always_le_tbigint_bigint(temp, i)
-    result = @ccall libmeos.always_le_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.always_le_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16317,12 +19603,14 @@ end
 
 Return true if a temporal text is always less than or equal to a text
 
+Answers `Cint`.
+
 C: `int always_le_ttext_text(const Temporal *temp, const text *txt)`
 """
 function always_le_ttext_text(temp, txt)
-    result = @ccall libmeos.always_le_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.always_le_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16330,12 +19618,14 @@ end
 
 Return true if a float is always less than a temporal float
 
+Answers `Cint`.
+
 C: `int always_lt_float_tfloat(double d, const Temporal *temp)`
 """
 function always_lt_float_tfloat(d, temp)
-    result = @ccall libmeos.always_lt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_lt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16343,12 +19633,14 @@ end
 
 Return true if an integer is always less than a temporal integer
 
+Answers `Cint`.
+
 C: `int always_lt_int_tint(int32 i, const Temporal *temp)`
 """
 function always_lt_int_tint(i, temp)
-    result = @ccall libmeos.always_lt_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_lt_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16356,12 +19648,15 @@ end
 
 Return true if the first temporal value is always less than the second one
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_lt_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_lt_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.always_lt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_lt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16369,12 +19664,14 @@ end
 
 Return true if a text is always less than a temporal text
 
+Answers `Cint`.
+
 C: `int always_lt_text_ttext(const text *txt, const Temporal *temp)`
 """
 function always_lt_text_ttext(txt, temp)
-    result = @ccall libmeos.always_lt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_lt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16382,12 +19679,14 @@ end
 
 Return true if a temporal float is always less than a float
 
+Answers `Cint`.
+
 C: `int always_lt_tfloat_float(const Temporal *temp, double d)`
 """
 function always_lt_tfloat_float(temp, d)
-    result = @ccall libmeos.always_lt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.always_lt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16395,12 +19694,14 @@ end
 
 Return true if a temporal integer is always less than an integer
 
+Answers `Cint`.
+
 C: `int always_lt_tint_int(const Temporal *temp, int32 i)`
 """
 function always_lt_tint_int(temp, i)
-    result = @ccall libmeos.always_lt_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.always_lt_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16408,12 +19709,14 @@ end
 
 Return true if a big integer is always less than a temporal big integer
 
+Answers `Cint`.
+
 C: `int always_lt_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function always_lt_bigint_tbigint(i, temp)
-    result = @ccall libmeos.always_lt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_lt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16421,12 +19724,14 @@ end
 
 Return true if a temporal integer is always less than an integer
 
+Answers `Cint`.
+
 C: `int always_lt_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function always_lt_tbigint_bigint(temp, i)
-    result = @ccall libmeos.always_lt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.always_lt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16434,12 +19739,14 @@ end
 
 Return true if a temporal text is always less than a text
 
+Answers `Cint`.
+
 C: `int always_lt_ttext_text(const Temporal *temp, const text *txt)`
 """
 function always_lt_ttext_text(temp, txt)
-    result = @ccall libmeos.always_lt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.always_lt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16447,12 +19754,14 @@ end
 
 Return true if a boolean is always different from a temporal boolean
 
+Answers `Cint`.
+
 C: `int always_ne_bool_tbool(bool b, const Temporal *temp)`
 """
 function always_ne_bool_tbool(b, temp)
-    result = @ccall libmeos.always_ne_bool_tbool(b::Bool, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_bool_tbool(b::Bool, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16460,12 +19769,14 @@ end
 
 Return true if a float is always different from a temporal float
 
+Answers `Cint`.
+
 C: `int always_ne_float_tfloat(double d, const Temporal *temp)`
 """
 function always_ne_float_tfloat(d, temp)
-    result = @ccall libmeos.always_ne_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16473,12 +19784,14 @@ end
 
 Return true if an integer is always different from a temporal integer
 
+Answers `Cint`.
+
 C: `int always_ne_int_tint(int32 i, const Temporal *temp)`
 """
 function always_ne_int_tint(i, temp)
-    result = @ccall libmeos.always_ne_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16486,12 +19799,14 @@ end
 
 Return true if a temporal boolean is always different from a boolean
 
+Answers `Cint`.
+
 C: `int always_ne_tbool_bool(const Temporal *temp, bool b)`
 """
 function always_ne_tbool_bool(temp, b)
-    result = @ccall libmeos.always_ne_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Cint
+    answer = @ccall libmeos.always_ne_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16499,12 +19814,15 @@ end
 
 Return true if two temporal values are always different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_ne_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.always_ne_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16512,12 +19830,14 @@ end
 
 Return true if a text is always different from a temporal text
 
+Answers `Cint`.
+
 C: `int always_ne_text_ttext(const text *txt, const Temporal *temp)`
 """
 function always_ne_text_ttext(txt, temp)
-    result = @ccall libmeos.always_ne_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16525,12 +19845,14 @@ end
 
 Return true if a temporal float is always different from a float
 
+Answers `Cint`.
+
 C: `int always_ne_tfloat_float(const Temporal *temp, double d)`
 """
 function always_ne_tfloat_float(temp, d)
-    result = @ccall libmeos.always_ne_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.always_ne_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16538,12 +19860,14 @@ end
 
 Return true if a temporal integer is always different from an integer
 
+Answers `Cint`.
+
 C: `int always_ne_tint_int(const Temporal *temp, int32 i)`
 """
 function always_ne_tint_int(temp, i)
-    result = @ccall libmeos.always_ne_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.always_ne_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16551,12 +19875,14 @@ end
 
 Return true if a big integer is always different from a temporal big integer
 
+Answers `Cint`.
+
 C: `int always_ne_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function always_ne_bigint_tbigint(i, temp)
-    result = @ccall libmeos.always_ne_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16564,12 +19890,14 @@ end
 
 Return true if a temporal big integer is always different from a big integer
 
+Answers `Cint`.
+
 C: `int always_ne_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function always_ne_tbigint_bigint(temp, i)
-    result = @ccall libmeos.always_ne_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.always_ne_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16577,12 +19905,14 @@ end
 
 Return true if a temporal text is always different from a text
 
+Answers `Cint`.
+
 C: `int always_ne_ttext_text(const Temporal *temp, const text *txt)`
 """
 function always_ne_ttext_text(temp, txt)
-    result = @ccall libmeos.always_ne_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.always_ne_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16590,12 +19920,15 @@ end
 
 Return 1 if a temporal number always lies in a temporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function always_overlaps_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.always_overlaps_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_overlaps_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16603,12 +19936,15 @@ end
 
 Return 1 if the values of two temporal values always have overlapping bounding boxes at the instants they share, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_overlaps_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.always_overlaps_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_overlaps_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16616,12 +19952,15 @@ end
 
 Return 1 if a temporal value is always defined in a timestamptz span, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function always_overlaps_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.always_overlaps_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Cint
+    answer = @ccall libmeos.always_overlaps_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16629,12 +19968,15 @@ end
 
 Return 1 if a temporal value is always defined in a timestamptz span set, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function always_overlaps_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.always_overlaps_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Cint
+    answer = @ccall libmeos.always_overlaps_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16642,12 +19984,15 @@ end
 
 Return 1 if a temporal number always lies in a temporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function always_overlaps_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.always_overlaps_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Cint
+    answer = @ccall libmeos.always_overlaps_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16655,12 +20000,15 @@ end
 
 Return 1 if a temporal value is always defined in a timestamptz span, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function always_overlaps_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.always_overlaps_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_overlaps_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16668,12 +20016,15 @@ end
 
 Return 1 if a temporal value is always defined in a timestamptz span set, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function always_overlaps_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.always_overlaps_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_overlaps_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16681,12 +20032,14 @@ end
 
 Return true if a boolean is ever equal to a temporal boolean
 
+Answers `Cint`.
+
 C: `int ever_eq_bool_tbool(bool b, const Temporal *temp)`
 """
 function ever_eq_bool_tbool(b, temp)
-    result = @ccall libmeos.ever_eq_bool_tbool(b::Bool, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_bool_tbool(b::Bool, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16694,12 +20047,14 @@ end
 
 Return true if a float is ever equal to a temporal float
 
+Answers `Cint`.
+
 C: `int ever_eq_float_tfloat(double d, const Temporal *temp)`
 """
 function ever_eq_float_tfloat(d, temp)
-    result = @ccall libmeos.ever_eq_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16707,12 +20062,14 @@ end
 
 Return true if an integer is ever equal to a temporal integer
 
+Answers `Cint`.
+
 C: `int ever_eq_int_tint(int32 i, const Temporal *temp)`
 """
 function ever_eq_int_tint(i, temp)
-    result = @ccall libmeos.ever_eq_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16720,12 +20077,14 @@ end
 
 Return true if a temporal boolean is ever equal to a boolean
 
+Answers `Cint`.
+
 C: `int ever_eq_tbool_bool(const Temporal *temp, bool b)`
 """
 function ever_eq_tbool_bool(temp, b)
-    result = @ccall libmeos.ever_eq_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Cint
+    answer = @ccall libmeos.ever_eq_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16733,12 +20092,15 @@ end
 
 Return true if two temporal values are ever equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_eq_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.ever_eq_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16746,12 +20108,14 @@ end
 
 Return true if a text is ever equal to a temporal text
 
+Answers `Cint`.
+
 C: `int ever_eq_text_ttext(const text *txt, const Temporal *temp)`
 """
 function ever_eq_text_ttext(txt, temp)
-    result = @ccall libmeos.ever_eq_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16759,12 +20123,14 @@ end
 
 Return true if a temporal float is ever equal to a float
 
+Answers `Cint`.
+
 C: `int ever_eq_tfloat_float(const Temporal *temp, double d)`
 """
 function ever_eq_tfloat_float(temp, d)
-    result = @ccall libmeos.ever_eq_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.ever_eq_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16772,12 +20138,14 @@ end
 
 Return true if a temporal integer is ever equal to an integer
 
+Answers `Cint`.
+
 C: `int ever_eq_tint_int(const Temporal *temp, int32 i)`
 """
 function ever_eq_tint_int(temp, i)
-    result = @ccall libmeos.ever_eq_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.ever_eq_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16785,12 +20153,14 @@ end
 
 Return true if a big integer is ever equal to a temporal big integer
 
+Answers `Cint`.
+
 C: `int ever_eq_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function ever_eq_bigint_tbigint(i, temp)
-    result = @ccall libmeos.ever_eq_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16798,12 +20168,14 @@ end
 
 Return true if a temporal big integer is ever equal to a big integer
 
+Answers `Cint`.
+
 C: `int ever_eq_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function ever_eq_tbigint_bigint(temp, i)
-    result = @ccall libmeos.ever_eq_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.ever_eq_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16811,12 +20183,14 @@ end
 
 Return true if a temporal text is ever equal to a text
 
+Answers `Cint`.
+
 C: `int ever_eq_ttext_text(const Temporal *temp, const text *txt)`
 """
 function ever_eq_ttext_text(temp, txt)
-    result = @ccall libmeos.ever_eq_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.ever_eq_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16824,12 +20198,14 @@ end
 
 Return true if a float is ever less than or equal to a float
 
+Answers `Cint`.
+
 C: `int ever_ge_float_tfloat(double d, const Temporal *temp)`
 """
 function ever_ge_float_tfloat(d, temp)
-    result = @ccall libmeos.ever_ge_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ge_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16837,12 +20213,14 @@ end
 
 Return true if an integer is ever less than or equal to an integer
 
+Answers `Cint`.
+
 C: `int ever_ge_int_tint(int32 i, const Temporal *temp)`
 """
 function ever_ge_int_tint(i, temp)
-    result = @ccall libmeos.ever_ge_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ge_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16850,12 +20228,15 @@ end
 
 Return true if the first temporal value is ever greater than or equal to the second one
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ge_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_ge_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.ever_ge_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ge_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16863,12 +20244,14 @@ end
 
 Return true if a text is ever less than or equal to a text
 
+Answers `Cint`.
+
 C: `int ever_ge_text_ttext(const text *txt, const Temporal *temp)`
 """
 function ever_ge_text_ttext(txt, temp)
-    result = @ccall libmeos.ever_ge_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ge_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16876,12 +20259,14 @@ end
 
 Return true if a temporal float is ever less than or equal to a float
 
+Answers `Cint`.
+
 C: `int ever_ge_tfloat_float(const Temporal *temp, double d)`
 """
 function ever_ge_tfloat_float(temp, d)
-    result = @ccall libmeos.ever_ge_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.ever_ge_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16889,12 +20274,14 @@ end
 
 Return true if a temporal integer is ever less than or equal to an integer
 
+Answers `Cint`.
+
 C: `int ever_ge_tint_int(const Temporal *temp, int32 i)`
 """
 function ever_ge_tint_int(temp, i)
-    result = @ccall libmeos.ever_ge_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.ever_ge_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16902,12 +20289,14 @@ end
 
 Return true if a big integer is ever less than or equal to a big integer
 
+Answers `Cint`.
+
 C: `int ever_ge_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function ever_ge_bigint_tbigint(i, temp)
-    result = @ccall libmeos.ever_ge_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ge_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16915,12 +20304,14 @@ end
 
 Return true if a temporal big integer is ever less than or equal to a big integer
 
+Answers `Cint`.
+
 C: `int ever_ge_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function ever_ge_tbigint_bigint(temp, i)
-    result = @ccall libmeos.ever_ge_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.ever_ge_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16928,12 +20319,14 @@ end
 
 Return true if a temporal text is ever less than or equal to a text
 
+Answers `Cint`.
+
 C: `int ever_ge_ttext_text(const Temporal *temp, const text *txt)`
 """
 function ever_ge_ttext_text(temp, txt)
-    result = @ccall libmeos.ever_ge_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.ever_ge_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16941,12 +20334,14 @@ end
 
 Return true if a float is ever less than a temporal float
 
+Answers `Cint`.
+
 C: `int ever_gt_float_tfloat(double d, const Temporal *temp)`
 """
 function ever_gt_float_tfloat(d, temp)
-    result = @ccall libmeos.ever_gt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_gt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16954,12 +20349,14 @@ end
 
 Return true if an integer is ever less than a temporal integer
 
+Answers `Cint`.
+
 C: `int ever_gt_int_tint(int32 i, const Temporal *temp)`
 """
 function ever_gt_int_tint(i, temp)
-    result = @ccall libmeos.ever_gt_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_gt_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16967,12 +20364,15 @@ end
 
 Return true if the first temporal boolean is ever greater than the second one
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_gt_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_gt_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.ever_gt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_gt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -16980,12 +20380,14 @@ end
 
 Return true if a text is ever less than a temporal text
 
+Answers `Cint`.
+
 C: `int ever_gt_text_ttext(const text *txt, const Temporal *temp)`
 """
 function ever_gt_text_ttext(txt, temp)
-    result = @ccall libmeos.ever_gt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_gt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -16993,12 +20395,14 @@ end
 
 Return true if a temporal float is ever less than a float
 
+Answers `Cint`.
+
 C: `int ever_gt_tfloat_float(const Temporal *temp, double d)`
 """
 function ever_gt_tfloat_float(temp, d)
-    result = @ccall libmeos.ever_gt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.ever_gt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17006,12 +20410,14 @@ end
 
 Return true if a temporal integer is ever less than an integer
 
+Answers `Cint`.
+
 C: `int ever_gt_tint_int(const Temporal *temp, int32 i)`
 """
 function ever_gt_tint_int(temp, i)
-    result = @ccall libmeos.ever_gt_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.ever_gt_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17019,12 +20425,14 @@ end
 
 Return true if a big integer is ever less than a temporal big integer
 
+Answers `Cint`.
+
 C: `int ever_gt_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function ever_gt_bigint_tbigint(i, temp)
-    result = @ccall libmeos.ever_gt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_gt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17032,12 +20440,14 @@ end
 
 Return true if a temporal big integer is ever less than a big integer
 
+Answers `Cint`.
+
 C: `int ever_gt_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function ever_gt_tbigint_bigint(temp, i)
-    result = @ccall libmeos.ever_gt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.ever_gt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17045,12 +20455,14 @@ end
 
 Return true if a temporal text is ever less than a text
 
+Answers `Cint`.
+
 C: `int ever_gt_ttext_text(const Temporal *temp, const text *txt)`
 """
 function ever_gt_ttext_text(temp, txt)
-    result = @ccall libmeos.ever_gt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.ever_gt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17058,12 +20470,14 @@ end
 
 Return true if a float is ever less than or equal to a float
 
+Answers `Cint`.
+
 C: `int ever_le_float_tfloat(double d, const Temporal *temp)`
 """
 function ever_le_float_tfloat(d, temp)
-    result = @ccall libmeos.ever_le_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_le_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17071,12 +20485,14 @@ end
 
 Return true if an integer is ever less than or equal to an integer
 
+Answers `Cint`.
+
 C: `int ever_le_int_tint(int32 i, const Temporal *temp)`
 """
 function ever_le_int_tint(i, temp)
-    result = @ccall libmeos.ever_le_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_le_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17084,12 +20500,15 @@ end
 
 Return true if the first temporal boolean is ever less than or equal to the second one
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_le_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_le_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.ever_le_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_le_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17097,12 +20516,14 @@ end
 
 Return true if a text is ever less than or equal to a text
 
+Answers `Cint`.
+
 C: `int ever_le_text_ttext(const text *txt, const Temporal *temp)`
 """
 function ever_le_text_ttext(txt, temp)
-    result = @ccall libmeos.ever_le_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_le_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17110,12 +20531,14 @@ end
 
 Return true if a temporal float is ever less than or equal to a float
 
+Answers `Cint`.
+
 C: `int ever_le_tfloat_float(const Temporal *temp, double d)`
 """
 function ever_le_tfloat_float(temp, d)
-    result = @ccall libmeos.ever_le_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.ever_le_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17123,12 +20546,14 @@ end
 
 Return true if a temporal integer is ever less than or equal to an integer
 
+Answers `Cint`.
+
 C: `int ever_le_tint_int(const Temporal *temp, int32 i)`
 """
 function ever_le_tint_int(temp, i)
-    result = @ccall libmeos.ever_le_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.ever_le_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17136,12 +20561,14 @@ end
 
 Return true if a big integer is ever less than or equal to a big integer
 
+Answers `Cint`.
+
 C: `int ever_le_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function ever_le_bigint_tbigint(i, temp)
-    result = @ccall libmeos.ever_le_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_le_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17149,12 +20576,14 @@ end
 
 Return true if a temporal big integer is ever less than or equal to a big integer
 
+Answers `Cint`.
+
 C: `int ever_le_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function ever_le_tbigint_bigint(temp, i)
-    result = @ccall libmeos.ever_le_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.ever_le_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17162,12 +20591,14 @@ end
 
 Return true if a temporal text is ever less than or equal to a text
 
+Answers `Cint`.
+
 C: `int ever_le_ttext_text(const Temporal *temp, const text *txt)`
 """
 function ever_le_ttext_text(temp, txt)
-    result = @ccall libmeos.ever_le_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.ever_le_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17175,12 +20606,14 @@ end
 
 Return true if a float is ever less than a temporal float
 
+Answers `Cint`.
+
 C: `int ever_lt_float_tfloat(double d, const Temporal *temp)`
 """
 function ever_lt_float_tfloat(d, temp)
-    result = @ccall libmeos.ever_lt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_lt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17188,12 +20621,14 @@ end
 
 Return true if an integer is ever less than a temporal integer
 
+Answers `Cint`.
+
 C: `int ever_lt_int_tint(int32 i, const Temporal *temp)`
 """
 function ever_lt_int_tint(i, temp)
-    result = @ccall libmeos.ever_lt_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_lt_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17201,12 +20636,15 @@ end
 
 Return true if the first temporal boolean is ever less than the second one
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_lt_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_lt_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.ever_lt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_lt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17214,12 +20652,14 @@ end
 
 Return true if a text is ever less than a temporal text
 
+Answers `Cint`.
+
 C: `int ever_lt_text_ttext(const text *txt, const Temporal *temp)`
 """
 function ever_lt_text_ttext(txt, temp)
-    result = @ccall libmeos.ever_lt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_lt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17227,12 +20667,14 @@ end
 
 Return true if a temporal float is ever less than a float
 
+Answers `Cint`.
+
 C: `int ever_lt_tfloat_float(const Temporal *temp, double d)`
 """
 function ever_lt_tfloat_float(temp, d)
-    result = @ccall libmeos.ever_lt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.ever_lt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17240,12 +20682,14 @@ end
 
 Return true if a temporal integer is ever less than an integer
 
+Answers `Cint`.
+
 C: `int ever_lt_tint_int(const Temporal *temp, int32 i)`
 """
 function ever_lt_tint_int(temp, i)
-    result = @ccall libmeos.ever_lt_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.ever_lt_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17253,12 +20697,14 @@ end
 
 Return true if an integer is ever less than a temporal integer
 
+Answers `Cint`.
+
 C: `int ever_lt_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function ever_lt_bigint_tbigint(i, temp)
-    result = @ccall libmeos.ever_lt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_lt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17266,12 +20712,14 @@ end
 
 Return true if a temporal big integer is ever less than a big integer
 
+Answers `Cint`.
+
 C: `int ever_lt_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function ever_lt_tbigint_bigint(temp, i)
-    result = @ccall libmeos.ever_lt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.ever_lt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17279,12 +20727,14 @@ end
 
 Return true if a temporal text is ever less than a text
 
+Answers `Cint`.
+
 C: `int ever_lt_ttext_text(const Temporal *temp, const text *txt)`
 """
 function ever_lt_ttext_text(temp, txt)
-    result = @ccall libmeos.ever_lt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.ever_lt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17292,12 +20742,14 @@ end
 
 Return true if a boolean is ever different from a temporal boolean
 
+Answers `Cint`.
+
 C: `int ever_ne_bool_tbool(bool b, const Temporal *temp)`
 """
 function ever_ne_bool_tbool(b, temp)
-    result = @ccall libmeos.ever_ne_bool_tbool(b::Bool, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_bool_tbool(b::Bool, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17305,12 +20757,14 @@ end
 
 Return true if a float is ever different from a temporal float
 
+Answers `Cint`.
+
 C: `int ever_ne_float_tfloat(double d, const Temporal *temp)`
 """
 function ever_ne_float_tfloat(d, temp)
-    result = @ccall libmeos.ever_ne_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17318,12 +20772,14 @@ end
 
 Return true if an integer is ever different from a temporal integer
 
+Answers `Cint`.
+
 C: `int ever_ne_int_tint(int32 i, const Temporal *temp)`
 """
 function ever_ne_int_tint(i, temp)
-    result = @ccall libmeos.ever_ne_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_int_tint(i::Int32, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17331,12 +20787,14 @@ end
 
 Return true if a temporal boolean is ever different from a boolean
 
+Answers `Cint`.
+
 C: `int ever_ne_tbool_bool(const Temporal *temp, bool b)`
 """
 function ever_ne_tbool_bool(temp, b)
-    result = @ccall libmeos.ever_ne_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Cint
+    answer = @ccall libmeos.ever_ne_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17344,12 +20802,15 @@ end
 
 Return true if two temporal values are ever different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_ne_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.ever_ne_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17357,12 +20818,14 @@ end
 
 Return true if a text is ever different from a temporal text
 
+Answers `Cint`.
+
 C: `int ever_ne_text_ttext(const text *txt, const Temporal *temp)`
 """
 function ever_ne_text_ttext(txt, temp)
-    result = @ccall libmeos.ever_ne_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17370,12 +20833,14 @@ end
 
 Return true if a temporal float is ever different from a float
 
+Answers `Cint`.
+
 C: `int ever_ne_tfloat_float(const Temporal *temp, double d)`
 """
 function ever_ne_tfloat_float(temp, d)
-    result = @ccall libmeos.ever_ne_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
+    answer = @ccall libmeos.ever_ne_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17383,12 +20848,14 @@ end
 
 Return true if a temporal integer is ever different from an integer
 
+Answers `Cint`.
+
 C: `int ever_ne_tint_int(const Temporal *temp, int32 i)`
 """
 function ever_ne_tint_int(temp, i)
-    result = @ccall libmeos.ever_ne_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
+    answer = @ccall libmeos.ever_ne_tint_int(temp::Ptr{Temporal}, i::Int32)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17396,12 +20863,14 @@ end
 
 Return true if a big integer is ever different from a temporal big integer
 
+Answers `Cint`.
+
 C: `int ever_ne_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function ever_ne_bigint_tbigint(i, temp)
-    result = @ccall libmeos.ever_ne_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17409,12 +20878,14 @@ end
 
 Return true if a temporal big integer is ever different from a big integer
 
+Answers `Cint`.
+
 C: `int ever_ne_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function ever_ne_tbigint_bigint(temp, i)
-    result = @ccall libmeos.ever_ne_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
+    answer = @ccall libmeos.ever_ne_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17422,12 +20893,14 @@ end
 
 Return true if a temporal text is ever different from a text
 
+Answers `Cint`.
+
 C: `int ever_ne_ttext_text(const Temporal *temp, const text *txt)`
 """
 function ever_ne_ttext_text(temp, txt)
-    result = @ccall libmeos.ever_ne_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
+    answer = @ccall libmeos.ever_ne_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -17435,12 +20908,15 @@ end
 
 Return 1 if a temporal number ever lies in a temporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function ever_overlaps_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.ever_overlaps_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_overlaps_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17448,12 +20924,15 @@ end
 
 Return 1 if the values of two temporal values ever have overlapping bounding boxes at an instant they share, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_overlaps_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.ever_overlaps_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_overlaps_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17461,12 +20940,15 @@ end
 
 Return 1 if a temporal value is ever defined in a timestamptz span, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function ever_overlaps_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.ever_overlaps_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Cint
+    answer = @ccall libmeos.ever_overlaps_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17474,12 +20956,15 @@ end
 
 Return 1 if a temporal value is ever defined in a timestamptz span set, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function ever_overlaps_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.ever_overlaps_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Cint
+    answer = @ccall libmeos.ever_overlaps_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17487,12 +20972,15 @@ end
 
 Return 1 if a temporal number ever lies in a temporal box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function ever_overlaps_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.ever_overlaps_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Cint
+    answer = @ccall libmeos.ever_overlaps_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17500,12 +20988,15 @@ end
 
 Return 1 if a temporal value is ever defined in a timestamptz span, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function ever_overlaps_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.ever_overlaps_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_overlaps_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17513,12 +21004,15 @@ end
 
 Return 1 if a temporal value is ever defined in a timestamptz span set, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function ever_overlaps_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.ever_overlaps_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_overlaps_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -17526,12 +21020,15 @@ end
 
 Return the temporal equality of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function teq_bigint_tbigint(i, temp)
-    result = @ccall libmeos.teq_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17539,12 +21036,15 @@ end
 
 Return the temporal equality of a boolean and a temporal boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_bool_tbool(bool b, const Temporal *temp)`
 """
 function teq_bool_tbool(b, temp)
-    result = @ccall libmeos.teq_bool_tbool(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_bool_tbool(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17552,12 +21052,15 @@ end
 
 Return the temporal equality of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_float_tfloat(double d, const Temporal *temp)`
 """
 function teq_float_tfloat(d, temp)
-    result = @ccall libmeos.teq_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17565,12 +21068,15 @@ end
 
 Return the temporal equality of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_int_tint(int32 i, const Temporal *temp)`
 """
 function teq_int_tint(i, temp)
-    result = @ccall libmeos.teq_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17578,12 +21084,15 @@ end
 
 Return the temporal equality of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function teq_tbigint_bigint(temp, i)
-    result = @ccall libmeos.teq_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.teq_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17591,12 +21100,15 @@ end
 
 Return the temporal equality of a temporal boolean and a boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_tbool_bool(const Temporal *temp, bool b)`
 """
 function teq_tbool_bool(temp, b)
-    result = @ccall libmeos.teq_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.teq_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17604,12 +21116,15 @@ end
 
 Return the temporal equality of two temporal values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function teq_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.teq_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17617,12 +21132,15 @@ end
 
 Return the temporal equality of a text and a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_text_ttext(const text *txt, const Temporal *temp)`
 """
 function teq_text_ttext(txt, temp)
-    result = @ccall libmeos.teq_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17630,12 +21148,15 @@ end
 
 Return the temporal equality of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_tfloat_float(const Temporal *temp, double d)`
 """
 function teq_tfloat_float(temp, d)
-    result = @ccall libmeos.teq_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.teq_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17643,12 +21164,15 @@ end
 
 Return the temporal equality of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_tint_int(const Temporal *temp, int32 i)`
 """
 function teq_tint_int(temp, i)
-    result = @ccall libmeos.teq_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.teq_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17656,12 +21180,15 @@ end
 
 Return the temporal equality of a temporal text and a text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_ttext_text(const Temporal *temp, const text *txt)`
 """
 function teq_ttext_text(temp, txt)
-    result = @ccall libmeos.teq_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17669,12 +21196,15 @@ end
 
 Return the temporal greater than or equal to of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tge_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function tge_bigint_tbigint(i, temp)
-    result = @ccall libmeos.tge_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tge_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17682,12 +21212,15 @@ end
 
 Return the temporal greater than or equal to of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tge_float_tfloat(double d, const Temporal *temp)`
 """
 function tge_float_tfloat(d, temp)
-    result = @ccall libmeos.tge_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tge_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17695,12 +21228,15 @@ end
 
 Return the temporal greater than or equal to of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tge_int_tint(int32 i, const Temporal *temp)`
 """
 function tge_int_tint(i, temp)
-    result = @ccall libmeos.tge_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tge_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17708,12 +21244,15 @@ end
 
 Return the temporal greater than or equal to of two temporal values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tge_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function tge_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.tge_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tge_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17721,12 +21260,15 @@ end
 
 Return the temporal greater than or equal to of a text and a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tge_text_ttext(const text *txt, const Temporal *temp)`
 """
 function tge_text_ttext(txt, temp)
-    result = @ccall libmeos.tge_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tge_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17734,12 +21276,15 @@ end
 
 Return the temporal greater than or equal to of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tge_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function tge_tbigint_bigint(temp, i)
-    result = @ccall libmeos.tge_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tge_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17747,12 +21292,15 @@ end
 
 Return the temporal greater than or equal to of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tge_tfloat_float(const Temporal *temp, double d)`
 """
 function tge_tfloat_float(temp, d)
-    result = @ccall libmeos.tge_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tge_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17760,12 +21308,15 @@ end
 
 Return the temporal greater than or equal to of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tge_tint_int(const Temporal *temp, int32 i)`
 """
 function tge_tint_int(temp, i)
-    result = @ccall libmeos.tge_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tge_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17773,12 +21324,15 @@ end
 
 Return the temporal greater than or equal to of a temporal text and a text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tge_ttext_text(const Temporal *temp, const text *txt)`
 """
 function tge_ttext_text(temp, txt)
-    result = @ccall libmeos.tge_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tge_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17786,12 +21340,15 @@ end
 
 Return the temporal greater than of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgt_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function tgt_bigint_tbigint(i, temp)
-    result = @ccall libmeos.tgt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tgt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17799,12 +21356,15 @@ end
 
 Return the temporal greater than of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgt_float_tfloat(double d, const Temporal *temp)`
 """
 function tgt_float_tfloat(d, temp)
-    result = @ccall libmeos.tgt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tgt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17812,12 +21372,15 @@ end
 
 Return the temporal greater than of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgt_int_tint(int32 i, const Temporal *temp)`
 """
 function tgt_int_tint(i, temp)
-    result = @ccall libmeos.tgt_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tgt_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17825,12 +21388,15 @@ end
 
 Return the temporal greater than of two temporal values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgt_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function tgt_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.tgt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tgt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17838,12 +21404,15 @@ end
 
 Return the temporal greater than of a text and a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgt_text_ttext(const text *txt, const Temporal *temp)`
 """
 function tgt_text_ttext(txt, temp)
-    result = @ccall libmeos.tgt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tgt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17851,12 +21420,15 @@ end
 
 Return the temporal greater than of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgt_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function tgt_tbigint_bigint(temp, i)
-    result = @ccall libmeos.tgt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tgt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17864,12 +21436,15 @@ end
 
 Return the temporal greater than of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgt_tfloat_float(const Temporal *temp, double d)`
 """
 function tgt_tfloat_float(temp, d)
-    result = @ccall libmeos.tgt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tgt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17877,12 +21452,15 @@ end
 
 Return the temporal greater than of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgt_tint_int(const Temporal *temp, int32 i)`
 """
 function tgt_tint_int(temp, i)
-    result = @ccall libmeos.tgt_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tgt_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17890,12 +21468,15 @@ end
 
 Return the temporal greater than of a temporal text and a text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgt_ttext_text(const Temporal *temp, const text *txt)`
 """
 function tgt_ttext_text(temp, txt)
-    result = @ccall libmeos.tgt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tgt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17903,12 +21484,15 @@ end
 
 Return the temporal less than or equal to of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tle_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function tle_bigint_tbigint(i, temp)
-    result = @ccall libmeos.tle_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tle_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17916,12 +21500,15 @@ end
 
 Return the temporal less than or equal to of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tle_float_tfloat(double d, const Temporal *temp)`
 """
 function tle_float_tfloat(d, temp)
-    result = @ccall libmeos.tle_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tle_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17929,12 +21516,15 @@ end
 
 Return the temporal less than or equal to of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tle_int_tint(int32 i, const Temporal *temp)`
 """
 function tle_int_tint(i, temp)
-    result = @ccall libmeos.tle_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tle_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17942,12 +21532,15 @@ end
 
 Return the temporal less than or equal to of two temporal values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tle_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function tle_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.tle_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tle_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17955,12 +21548,15 @@ end
 
 Return the temporal less or equal to than of a text and a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tle_text_ttext(const text *txt, const Temporal *temp)`
 """
 function tle_text_ttext(txt, temp)
-    result = @ccall libmeos.tle_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tle_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17968,12 +21564,15 @@ end
 
 Return the temporal less than or equal to of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tle_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function tle_tbigint_bigint(temp, i)
-    result = @ccall libmeos.tle_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tle_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17981,12 +21580,15 @@ end
 
 Return the temporal less than or equal to of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tle_tfloat_float(const Temporal *temp, double d)`
 """
 function tle_tfloat_float(temp, d)
-    result = @ccall libmeos.tle_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tle_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -17994,12 +21596,15 @@ end
 
 Return the temporal less than or equal to of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tle_tint_int(const Temporal *temp, int32 i)`
 """
 function tle_tint_int(temp, i)
-    result = @ccall libmeos.tle_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tle_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18007,12 +21612,15 @@ end
 
 Return the temporal less than or equal to of a temporal text and a text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tle_ttext_text(const Temporal *temp, const text *txt)`
 """
 function tle_ttext_text(temp, txt)
-    result = @ccall libmeos.tle_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tle_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18020,12 +21628,15 @@ end
 
 Return the temporal less than of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tlt_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function tlt_bigint_tbigint(i, temp)
-    result = @ccall libmeos.tlt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tlt_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18033,12 +21644,15 @@ end
 
 Return the temporal less than of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tlt_float_tfloat(double d, const Temporal *temp)`
 """
 function tlt_float_tfloat(d, temp)
-    result = @ccall libmeos.tlt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tlt_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18046,12 +21660,15 @@ end
 
 Return the temporal less than of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tlt_int_tint(int32 i, const Temporal *temp)`
 """
 function tlt_int_tint(i, temp)
-    result = @ccall libmeos.tlt_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tlt_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18059,12 +21676,15 @@ end
 
 Return the temporal less than of two temporal values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tlt_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function tlt_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.tlt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tlt_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18072,12 +21692,15 @@ end
 
 Return the temporal less than of a text and a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tlt_text_ttext(const text *txt, const Temporal *temp)`
 """
 function tlt_text_ttext(txt, temp)
-    result = @ccall libmeos.tlt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tlt_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18085,12 +21708,15 @@ end
 
 Return the temporal less than of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tlt_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function tlt_tbigint_bigint(temp, i)
-    result = @ccall libmeos.tlt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tlt_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18098,12 +21724,15 @@ end
 
 Return the temporal less than of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tlt_tfloat_float(const Temporal *temp, double d)`
 """
 function tlt_tfloat_float(temp, d)
-    result = @ccall libmeos.tlt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tlt_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18111,12 +21740,15 @@ end
 
 Return the temporal less than of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tlt_tint_int(const Temporal *temp, int32 i)`
 """
 function tlt_tint_int(temp, i)
-    result = @ccall libmeos.tlt_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tlt_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18124,12 +21756,15 @@ end
 
 Return the temporal less than of a temporal text and a text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tlt_ttext_text(const Temporal *temp, const text *txt)`
 """
 function tlt_ttext_text(temp, txt)
-    result = @ccall libmeos.tlt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tlt_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18137,12 +21772,15 @@ end
 
 Return the temporal difference of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_bigint_tbigint(int64 i, const Temporal *temp)`
 """
 function tne_bigint_tbigint(i, temp)
-    result = @ccall libmeos.tne_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_bigint_tbigint(i::Int64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18150,12 +21788,15 @@ end
 
 Return the temporal inequality of a boolean and a temporal boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_bool_tbool(bool b, const Temporal *temp)`
 """
 function tne_bool_tbool(b, temp)
-    result = @ccall libmeos.tne_bool_tbool(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_bool_tbool(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18163,12 +21804,15 @@ end
 
 Return the temporal inequality of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_float_tfloat(double d, const Temporal *temp)`
 """
 function tne_float_tfloat(d, temp)
-    result = @ccall libmeos.tne_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_float_tfloat(d::Cdouble, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18176,12 +21820,15 @@ end
 
 Return the temporal inequality of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_int_tint(int32 i, const Temporal *temp)`
 """
 function tne_int_tint(i, temp)
-    result = @ccall libmeos.tne_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_int_tint(i::Int32, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18189,12 +21836,15 @@ end
 
 Return the temporal difference of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function tne_tbigint_bigint(temp, i)
-    result = @ccall libmeos.tne_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tne_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18202,12 +21852,15 @@ end
 
 Return the temporal inequality of a temporal boolean and a boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_tbool_bool(const Temporal *temp, bool b)`
 """
 function tne_tbool_bool(temp, b)
-    result = @ccall libmeos.tne_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tne_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18215,12 +21868,15 @@ end
 
 Return the temporal inequality of two temporal values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function tne_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.tne_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18228,12 +21884,15 @@ end
 
 Return the temporal inequality of a text and a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_text_ttext(const text *txt, const Temporal *temp)`
 """
 function tne_text_ttext(txt, temp)
-    result = @ccall libmeos.tne_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18241,12 +21900,15 @@ end
 
 Return the temporal inequality of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_tfloat_float(const Temporal *temp, double d)`
 """
 function tne_tfloat_float(temp, d)
-    result = @ccall libmeos.tne_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tne_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18254,12 +21916,15 @@ end
 
 Return the temporal inequality of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_tint_int(const Temporal *temp, int32 i)`
 """
 function tne_tint_int(temp, i)
-    result = @ccall libmeos.tne_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.tne_tint_int(temp::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -18267,168 +21932,219 @@ end
 
 Return the temporal inequality of a temporal text and a text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_ttext_text(const Temporal *temp, const text *txt)`
 """
 function tne_ttext_text(temp, txt)
-    result = @ccall libmeos.tne_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    temporal_spans(temp, count)
+    temporal_spans(temp)
 
 Return an array of spans from the instants or segments of a temporal value
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *temporal_spans(const Temporal *temp, int *count)`
 """
-function temporal_spans(temp, count)
-    result = @ccall libmeos.temporal_spans(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Span}
+function temporal_spans(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_spans(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    temporal_merge_each_n_spans(temp, elem_count, count)
+    temporal_merge_each_n_spans(temp, elem_count)
 
 Return an array of spans obtained by merging the boxes of the consecutive instants or segments of a temporal value, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *temporal_merge_each_n_spans(const Temporal *temp, int elem_count, int *count)`
 """
-function temporal_merge_each_n_spans(temp, elem_count, count)
-    result = @ccall libmeos.temporal_merge_each_n_spans(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{Span}
+function temporal_merge_each_n_spans(temp, elem_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_merge_each_n_spans(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    temporal_merge_n_spans(temp, span_count, count)
+    temporal_merge_n_spans(temp, span_count)
 
 Return an array of N spans obtained by merging the boxes of the consecutive instants or segments of a temporal value, each time the consecutive pair whose union adds the least size to theirs
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *temporal_merge_n_spans(const Temporal *temp, int span_count, int *count)`
 """
-function temporal_merge_n_spans(temp, span_count, count)
-    result = @ccall libmeos.temporal_merge_n_spans(temp::Ptr{Temporal}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
+function temporal_merge_n_spans(temp, span_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_merge_n_spans(temp::Ptr{Temporal}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    temporal_merge_query_spans(temp, query, count)
+    temporal_merge_query_spans(temp, query)
 
 Return an array of spans obtained by merging the boxes of the consecutive instants or segments of a temporal value into those a query of the extents of a query box is expected to read least
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *temporal_merge_query_spans(const Temporal *temp, const Span *query, int *count)`
 """
-function temporal_merge_query_spans(temp, query, count)
-    result = @ccall libmeos.temporal_merge_query_spans(temp::Ptr{Temporal}, query::Ptr{Span}, count::Ptr{Cint})::Ptr{Span}
+function temporal_merge_query_spans(temp, query)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_merge_query_spans(temp::Ptr{Temporal}, query::Ptr{Span}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    temporal_split_each_n_spans(temp, elem_count, count)
+    temporal_split_each_n_spans(temp, elem_count)
 
 Return an array of spans obtained by merging consecutive instants or segments of a temporal value
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *temporal_split_each_n_spans(const Temporal *temp, int elem_count, int *count)`
 """
-function temporal_split_each_n_spans(temp, elem_count, count)
-    result = @ccall libmeos.temporal_split_each_n_spans(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{Span}
+function temporal_split_each_n_spans(temp, elem_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_split_each_n_spans(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    temporal_split_n_spans(temp, span_count, count)
+    temporal_split_n_spans(temp, span_count)
 
 Return an array of N spans obtained by merging consecutive instants or segments of a temporal value
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *temporal_split_n_spans(const Temporal *temp, int span_count, int *count)`
 """
-function temporal_split_n_spans(temp, span_count, count)
-    result = @ccall libmeos.temporal_split_n_spans(temp::Ptr{Temporal}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
+function temporal_split_n_spans(temp, span_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_split_n_spans(temp::Ptr{Temporal}, span_count::Cint, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tnumber_merge_each_n_tboxes(temp, elem_count, count)
+    tnumber_merge_each_n_tboxes(temp, elem_count)
 
 Return an array of temporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal number, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tnumber_merge_each_n_tboxes(const Temporal *temp, int elem_count, int *count)`
 """
-function tnumber_merge_each_n_tboxes(temp, elem_count, count)
-    result = @ccall libmeos.tnumber_merge_each_n_tboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{TBox}
+function tnumber_merge_each_n_tboxes(temp, elem_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tnumber_merge_each_n_tboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tnumber_merge_n_tboxes(temp, box_count, count)
+    tnumber_merge_n_tboxes(temp, box_count)
 
 Return an array of N temporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal number, each time the consecutive pair whose union adds the least size to theirs
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tnumber_merge_n_tboxes(const Temporal *temp, int box_count, int *count)`
 """
-function tnumber_merge_n_tboxes(temp, box_count, count)
-    result = @ccall libmeos.tnumber_merge_n_tboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{TBox}
+function tnumber_merge_n_tboxes(temp, box_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tnumber_merge_n_tboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tnumber_merge_query_tboxes(temp, query, count)
+    tnumber_merge_query_tboxes(temp, query)
 
 Return an array of temporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal number into those a query of the extents of a query box is expected to read least
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tnumber_merge_query_tboxes(const Temporal *temp, const TBox *query, int *count)`
 """
-function tnumber_merge_query_tboxes(temp, query, count)
-    result = @ccall libmeos.tnumber_merge_query_tboxes(temp::Ptr{Temporal}, query::Ptr{TBox}, count::Ptr{Cint})::Ptr{TBox}
+function tnumber_merge_query_tboxes(temp, query)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tnumber_merge_query_tboxes(temp::Ptr{Temporal}, query::Ptr{TBox}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tnumber_split_each_n_tboxes(temp, elem_count, count)
+    tnumber_split_each_n_tboxes(temp, elem_count)
 
 Return an array of temporal boxes obtained by merging consecutive instants or segments of a temporal number
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tnumber_split_each_n_tboxes(const Temporal *temp, int elem_count, int *count)`
 """
-function tnumber_split_each_n_tboxes(temp, elem_count, count)
-    result = @ccall libmeos.tnumber_split_each_n_tboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{TBox}
+function tnumber_split_each_n_tboxes(temp, elem_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tnumber_split_each_n_tboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tnumber_split_n_tboxes(temp, box_count, count)
+    tnumber_split_n_tboxes(temp, box_count)
 
 Return an array of N temporal boxes obtained by merging consecutive instants or segments of a temporal number
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tnumber_split_n_tboxes(const Temporal *temp, int box_count, int *count)`
 """
-function tnumber_split_n_tboxes(temp, box_count, count)
-    result = @ccall libmeos.tnumber_split_n_tboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{TBox}
+function tnumber_split_n_tboxes(temp, box_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tnumber_split_n_tboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tnumber_tboxes(temp, count)
+    tnumber_tboxes(temp)
 
 Return an array of temporal boxes from the instants or segments of a temporal number
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tnumber_tboxes(const Temporal *temp, int *count)`
 """
-function tnumber_tboxes(temp, count)
-    result = @ccall libmeos.tnumber_tboxes(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{TBox}
+function tnumber_tboxes(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tnumber_tboxes(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -18436,12 +22152,14 @@ end
 
 Return true if a number span and the value span of a temporal number are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_numspan_tnumber(const Span *s, const Temporal *temp)`
 """
 function adjacent_numspan_tnumber(s, temp)
-    result = @ccall libmeos.adjacent_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.adjacent_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18449,12 +22167,14 @@ end
 
 Return true if a temporal box and the bounding box of a temporal number are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function adjacent_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.adjacent_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.adjacent_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18462,12 +22182,14 @@ end
 
 Return true if the time spans of two temporal values are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function adjacent_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.adjacent_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.adjacent_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18475,12 +22197,14 @@ end
 
 Return true if the time span of a temporal value and a timestamptz span are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function adjacent_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.adjacent_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18488,12 +22212,14 @@ end
 
 Return true if the time span of a temporal value and a timestamptz span set are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function adjacent_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.adjacent_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.adjacent_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18501,12 +22227,14 @@ end
 
 Return true if the value span of a temporal number and a number span are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tnumber_numspan(const Temporal *temp, const Span *s)`
 """
 function adjacent_tnumber_numspan(temp, s)
-    result = @ccall libmeos.adjacent_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.adjacent_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18514,12 +22242,14 @@ end
 
 Return true if the bounding box of a temporal number and a temporal box are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function adjacent_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.adjacent_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.adjacent_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18527,12 +22257,14 @@ end
 
 Return true if the bounding boxes of two temporal numbers are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function adjacent_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.adjacent_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.adjacent_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18540,12 +22272,14 @@ end
 
 Return true if a timestamptz span and the time span of a temporal value are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function adjacent_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.adjacent_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.adjacent_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18553,12 +22287,14 @@ end
 
 Return true if a timestamptz span set and the time span of a temporal value are adjacent
 
+Answers `Bool`.
+
 C: `bool adjacent_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function adjacent_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.adjacent_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.adjacent_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18566,12 +22302,14 @@ end
 
 Return true if a number span is contained in the value span of a temporal number
 
+Answers `Bool`.
+
 C: `bool contained_numspan_tnumber(const Span *s, const Temporal *temp)`
 """
 function contained_numspan_tnumber(s, temp)
-    result = @ccall libmeos.contained_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contained_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18579,12 +22317,14 @@ end
 
 Return true if a temporal box is contained in the bounding box of a temporal number
 
+Answers `Bool`.
+
 C: `bool contained_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function contained_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.contained_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contained_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18592,12 +22332,14 @@ end
 
 Return true if the time span of the first temporal value is contained in the one of the second temporal value
 
+Answers `Bool`.
+
 C: `bool contained_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function contained_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.contained_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contained_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18605,12 +22347,14 @@ end
 
 Return true if the time span of a temporal value is contained in a timestamptz span
 
+Answers `Bool`.
+
 C: `bool contained_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function contained_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.contained_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18618,12 +22362,14 @@ end
 
 Return true if the time span of a temporal value is contained in a timestamptz span set
 
+Answers `Bool`.
+
 C: `bool contained_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function contained_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.contained_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contained_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18631,12 +22377,14 @@ end
 
 Return true if the value span of a temporal number is contained in a number span
 
+Answers `Bool`.
+
 C: `bool contained_tnumber_numspan(const Temporal *temp, const Span *s)`
 """
 function contained_tnumber_numspan(temp, s)
-    result = @ccall libmeos.contained_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contained_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18644,12 +22392,14 @@ end
 
 Return true if the bounding box of a temporal number is contained in a temporal box
 
+Answers `Bool`.
+
 C: `bool contained_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function contained_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.contained_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contained_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18657,12 +22407,14 @@ end
 
 Return true if the bounding box of the first temporal number is contained in the one of the second temporal number
 
+Answers `Bool`.
+
 C: `bool contained_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function contained_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.contained_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contained_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18670,12 +22422,14 @@ end
 
 Return true if a timestamptz span is contained the time span of a temporal value
 
+Answers `Bool`.
+
 C: `bool contained_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function contained_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.contained_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contained_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18683,12 +22437,14 @@ end
 
 Return true if a timestamptz span set is contained the time span of a temporal value
 
+Answers `Bool`.
+
 C: `bool contained_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function contained_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.contained_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contained_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18696,12 +22452,14 @@ end
 
 Return true if a number span contains the value span of a temporal number
 
+Answers `Bool`.
+
 C: `bool contains_numspan_tnumber(const Span *s, const Temporal *temp)`
 """
 function contains_numspan_tnumber(s, temp)
-    result = @ccall libmeos.contains_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contains_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18709,12 +22467,14 @@ end
 
 Return true if a temporal box contains the bounding box of a temporal number
 
+Answers `Bool`.
+
 C: `bool contains_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function contains_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.contains_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contains_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18722,12 +22482,14 @@ end
 
 Return true if the time span of a temporal value contains a timestamptz span
 
+Answers `Bool`.
+
 C: `bool contains_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function contains_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.contains_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contains_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18735,12 +22497,14 @@ end
 
 Return true if the time span of a temporal value contains a timestamptz span set
 
+Answers `Bool`.
+
 C: `bool contains_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function contains_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.contains_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.contains_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18748,12 +22512,14 @@ end
 
 Return true if the time span of the first temporal value contains the one of the second one
 
+Answers `Bool`.
+
 C: `bool contains_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function contains_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.contains_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contains_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18761,12 +22527,14 @@ end
 
 Return true if the value span of a temporal number contains a number span
 
+Answers `Bool`.
+
 C: `bool contains_tnumber_numspan(const Temporal *temp, const Span *s)`
 """
 function contains_tnumber_numspan(temp, s)
-    result = @ccall libmeos.contains_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.contains_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18774,12 +22542,14 @@ end
 
 Return true if the bounding box of a temporal number contains a temporal box
 
+Answers `Bool`.
+
 C: `bool contains_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function contains_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.contains_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.contains_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18787,12 +22557,14 @@ end
 
 Return true if the bounding box of the first temporal number contains the one of the second temporal number
 
+Answers `Bool`.
+
 C: `bool contains_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function contains_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.contains_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contains_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18800,12 +22572,14 @@ end
 
 Return true if a timestamptz span contains the time span of a temporal value
 
+Answers `Bool`.
+
 C: `bool contains_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function contains_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.contains_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contains_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18813,12 +22587,14 @@ end
 
 Return true if a timestamptz span set contains the time span of a temporal value
 
+Answers `Bool`.
+
 C: `bool contains_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function contains_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.contains_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contains_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18826,12 +22602,14 @@ end
 
 Return true if a number span and the value span of a temporal number overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_numspan_tnumber(const Span *s, const Temporal *temp)`
 """
 function overlaps_numspan_tnumber(s, temp)
-    result = @ccall libmeos.overlaps_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overlaps_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18839,12 +22617,14 @@ end
 
 Return true if a temporal box and the bounding box of a temporal number overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function overlaps_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.overlaps_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overlaps_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18852,12 +22632,14 @@ end
 
 Return true if the time spans of two temporal values overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function overlaps_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.overlaps_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overlaps_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18865,12 +22647,14 @@ end
 
 Return true if the time of two temporal values actually overlaps
 
+Answers `Bool`.
+
 C: `bool temporal_time_overlaps(const Temporal *temp1, const Temporal *temp2)`
 """
 function temporal_time_overlaps(temp1, temp2)
-    result = @ccall libmeos.temporal_time_overlaps(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.temporal_time_overlaps(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18878,12 +22662,14 @@ end
 
 Return true if the time span of a temporal value and a timestamptz span overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function overlaps_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.overlaps_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overlaps_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18891,12 +22677,14 @@ end
 
 Return true if the time span of a temporal value and a timestamptz span set overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function overlaps_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.overlaps_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overlaps_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18904,12 +22692,14 @@ end
 
 Return true if the value span of a temporal number and the number span overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tnumber_numspan(const Temporal *temp, const Span *s)`
 """
 function overlaps_tnumber_numspan(temp, s)
-    result = @ccall libmeos.overlaps_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overlaps_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18917,12 +22707,14 @@ end
 
 Return true if the bounding box of a temporal number and a temporal box overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function overlaps_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.overlaps_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overlaps_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18930,12 +22722,14 @@ end
 
 Return true if the bounding boxes of two temporal numbers overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function overlaps_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.overlaps_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overlaps_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18943,12 +22737,14 @@ end
 
 Return true if a timestamptz span and the time span of a temporal value overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function overlaps_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.overlaps_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overlaps_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18956,12 +22752,14 @@ end
 
 Return true if a timestamptz span set and the time span of a temporal value overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function overlaps_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.overlaps_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overlaps_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18969,12 +22767,14 @@ end
 
 Return true if a number span and the value span of a temporal number are equal
 
+Answers `Bool`.
+
 C: `bool same_numspan_tnumber(const Span *s, const Temporal *temp)`
 """
 function same_numspan_tnumber(s, temp)
-    result = @ccall libmeos.same_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.same_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18982,12 +22782,14 @@ end
 
 Return true if a temporal box and the bounding box of a temporal number are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function same_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.same_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.same_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -18995,12 +22797,14 @@ end
 
 Return true if the time spans of two temporal values are equal
 
+Answers `Bool`.
+
 C: `bool same_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function same_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.same_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.same_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19008,12 +22812,14 @@ end
 
 Return true if the time span of a temporal value and a timestamptz span are equal
 
+Answers `Bool`.
+
 C: `bool same_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function same_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.same_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.same_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19021,12 +22827,14 @@ end
 
 Return true if the time span of a temporal value and a timestamptz span set are equal
 
+Answers `Bool`.
+
 C: `bool same_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function same_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.same_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.same_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19034,12 +22842,14 @@ end
 
 Return true if the value span of a temporal number and a number span are equal
 
+Answers `Bool`.
+
 C: `bool same_tnumber_numspan(const Temporal *temp, const Span *s)`
 """
 function same_tnumber_numspan(temp, s)
-    result = @ccall libmeos.same_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.same_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19047,12 +22857,14 @@ end
 
 Return true if the bounding box of a temporal number and a temporal box are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function same_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.same_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.same_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19060,12 +22872,14 @@ end
 
 Return true if the bounding boxes of two temporal numbers are equal
 
+Answers `Bool`.
+
 C: `bool same_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function same_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.same_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.same_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19073,12 +22887,14 @@ end
 
 Return true if a timestamptz span and the time span of a temporal value are equal
 
+Answers `Bool`.
+
 C: `bool same_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function same_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.same_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.same_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19086,12 +22902,14 @@ end
 
 Return true if a timestamptz span set and the time span of a temporal value are equal
 
+Answers `Bool`.
+
 C: `bool same_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function same_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.same_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.same_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19099,12 +22917,14 @@ end
 
 Return true if a temporal box is after a temporal number
 
+Answers `Bool`.
+
 C: `bool after_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function after_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.after_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.after_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19112,12 +22932,14 @@ end
 
 Return true if a temporal value is after a timestamptz span
 
+Answers `Bool`.
+
 C: `bool after_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function after_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.after_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.after_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19125,12 +22947,14 @@ end
 
 Return true if a temporal value is after a timestamptz span set
 
+Answers `Bool`.
+
 C: `bool after_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function after_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.after_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.after_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19138,12 +22962,14 @@ end
 
 Return true if the first temporal value is after the second one
 
+Answers `Bool`.
+
 C: `bool after_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function after_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.after_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.after_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19151,12 +22977,14 @@ end
 
 Return true if a temporal number is after a temporal box
 
+Answers `Bool`.
+
 C: `bool after_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function after_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.after_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.after_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19164,12 +22992,14 @@ end
 
 Return true if the first temporal number is after the second one
 
+Answers `Bool`.
+
 C: `bool after_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function after_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.after_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.after_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19177,12 +23007,14 @@ end
 
 Return true if a timestamptz span is after a temporal value
 
+Answers `Bool`.
+
 C: `bool after_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function after_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.after_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.after_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19190,12 +23022,14 @@ end
 
 Return true if a timestamptz span set is after a temporal value
 
+Answers `Bool`.
+
 C: `bool after_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function after_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.after_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.after_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19203,12 +23037,14 @@ end
 
 Return true if a temporal box is before a temporal number
 
+Answers `Bool`.
+
 C: `bool before_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function before_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.before_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.before_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19216,12 +23052,14 @@ end
 
 Return true if a temporal value is before a timestamptz span
 
+Answers `Bool`.
+
 C: `bool before_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function before_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.before_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.before_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19229,12 +23067,14 @@ end
 
 Return true if a temporal value is before a timestamptz span set
 
+Answers `Bool`.
+
 C: `bool before_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function before_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.before_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.before_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19242,12 +23082,14 @@ end
 
 Return true if the first temporal value is before the second one
 
+Answers `Bool`.
+
 C: `bool before_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function before_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.before_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.before_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19255,12 +23097,14 @@ end
 
 Return true if a temporal number is before a temporal box
 
+Answers `Bool`.
+
 C: `bool before_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function before_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.before_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.before_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19268,12 +23112,14 @@ end
 
 Return true if the first temporal number is before the second one
 
+Answers `Bool`.
+
 C: `bool before_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function before_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.before_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.before_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19281,12 +23127,14 @@ end
 
 Position operators for temporal types
 
+Answers `Bool`.
+
 C: `bool before_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function before_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.before_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.before_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19294,12 +23142,14 @@ end
 
 Return true if a timestamptz span set is before a temporal value
 
+Answers `Bool`.
+
 C: `bool before_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function before_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.before_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.before_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19307,12 +23157,14 @@ end
 
 Return true if a temporal box is to the left of a temporal number
 
+Answers `Bool`.
+
 C: `bool left_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function left_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.left_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.left_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19320,12 +23172,14 @@ end
 
 Return true if a number span is to the left of a temporal number
 
+Answers `Bool`.
+
 C: `bool left_numspan_tnumber(const Span *s, const Temporal *temp)`
 """
 function left_numspan_tnumber(s, temp)
-    result = @ccall libmeos.left_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.left_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19333,12 +23187,14 @@ end
 
 Return true if a temporal number is to the left of a number span
 
+Answers `Bool`.
+
 C: `bool left_tnumber_numspan(const Temporal *temp, const Span *s)`
 """
 function left_tnumber_numspan(temp, s)
-    result = @ccall libmeos.left_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.left_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19346,12 +23202,14 @@ end
 
 Return true if a temporal number is to the left of a temporal box
 
+Answers `Bool`.
+
 C: `bool left_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function left_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.left_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.left_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19359,12 +23217,14 @@ end
 
 Return true if the first temporal number is to the left of the second one
 
+Answers `Bool`.
+
 C: `bool left_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function left_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.left_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.left_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19372,12 +23232,14 @@ end
 
 Return true if a temporal box is not before a temporal number
 
+Answers `Bool`.
+
 C: `bool overafter_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function overafter_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.overafter_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overafter_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19385,12 +23247,14 @@ end
 
 Return true if a temporal value is not before a timestamptz span
 
+Answers `Bool`.
+
 C: `bool overafter_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function overafter_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.overafter_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overafter_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19398,12 +23262,14 @@ end
 
 Return true if a temporal value is not before a timestamptz span set
 
+Answers `Bool`.
+
 C: `bool overafter_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function overafter_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.overafter_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overafter_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19411,12 +23277,14 @@ end
 
 Return true if the first temporal value is not before the second one
 
+Answers `Bool`.
+
 C: `bool overafter_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function overafter_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.overafter_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overafter_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19424,12 +23292,14 @@ end
 
 Return true if a temporal number is not before a temporal box
 
+Answers `Bool`.
+
 C: `bool overafter_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function overafter_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.overafter_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overafter_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19437,12 +23307,14 @@ end
 
 Return true if the first temporal number is not before the second one
 
+Answers `Bool`.
+
 C: `bool overafter_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function overafter_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.overafter_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overafter_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19450,12 +23322,14 @@ end
 
 Return true if a timestamptz span is not before a temporal value
 
+Answers `Bool`.
+
 C: `bool overafter_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function overafter_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.overafter_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overafter_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19463,12 +23337,14 @@ end
 
 Return true if a timestamptz span set is not before a temporal value
 
+Answers `Bool`.
+
 C: `bool overafter_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function overafter_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.overafter_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overafter_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19476,12 +23352,14 @@ end
 
 Return true if a temporal box is not after a temporal number
 
+Answers `Bool`.
+
 C: `bool overbefore_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function overbefore_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.overbefore_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overbefore_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19489,12 +23367,14 @@ end
 
 Return true if a temporal value is not after a timestamptz span
 
+Answers `Bool`.
+
 C: `bool overbefore_temporal_tstzspan(const Temporal *temp, const Span *s)`
 """
 function overbefore_temporal_tstzspan(temp, s)
-    result = @ccall libmeos.overbefore_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overbefore_temporal_tstzspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19502,12 +23382,14 @@ end
 
 Return true if a temporal value is not after a timestamptz span set
 
+Answers `Bool`.
+
 C: `bool overbefore_temporal_tstzspanset(const Temporal *temp, const SpanSet *ss)`
 """
 function overbefore_temporal_tstzspanset(temp, ss)
-    result = @ccall libmeos.overbefore_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
+    answer = @ccall libmeos.overbefore_temporal_tstzspanset(temp::Ptr{Temporal}, ss::Ptr{SpanSet})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19515,12 +23397,14 @@ end
 
 Return true if the first temporal value is not after the second one
 
+Answers `Bool`.
+
 C: `bool overbefore_temporal_temporal(const Temporal *temp1, const Temporal *temp2)`
 """
 function overbefore_temporal_temporal(temp1, temp2)
-    result = @ccall libmeos.overbefore_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overbefore_temporal_temporal(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19528,12 +23412,14 @@ end
 
 Return true if a temporal number is not after a temporal box
 
+Answers `Bool`.
+
 C: `bool overbefore_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function overbefore_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.overbefore_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overbefore_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19541,12 +23427,14 @@ end
 
 Return true if the first temporal number is not after the second one
 
+Answers `Bool`.
+
 C: `bool overbefore_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function overbefore_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.overbefore_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overbefore_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19554,12 +23442,14 @@ end
 
 Return true if a timestamptz span is not after a temporal value
 
+Answers `Bool`.
+
 C: `bool overbefore_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function overbefore_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.overbefore_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overbefore_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19567,12 +23457,14 @@ end
 
 Return true if a timestamptz span set is not after a temporal value
 
+Answers `Bool`.
+
 C: `bool overbefore_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function overbefore_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.overbefore_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overbefore_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19580,12 +23472,14 @@ end
 
 Return true if a number span does not extend to the right of a temporal number
 
+Answers `Bool`.
+
 C: `bool overleft_numspan_tnumber(const Span *s, const Temporal *temp)`
 """
 function overleft_numspan_tnumber(s, temp)
-    result = @ccall libmeos.overleft_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overleft_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19593,12 +23487,14 @@ end
 
 Return true if a temporal box does not extend to the right of a temporal number
 
+Answers `Bool`.
+
 C: `bool overleft_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function overleft_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.overleft_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overleft_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19606,12 +23502,14 @@ end
 
 Return true if a temporal number does not extend to the right of a number span
 
+Answers `Bool`.
+
 C: `bool overleft_tnumber_numspan(const Temporal *temp, const Span *s)`
 """
 function overleft_tnumber_numspan(temp, s)
-    result = @ccall libmeos.overleft_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overleft_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19619,12 +23517,14 @@ end
 
 Return true if a temporal number does not extend to the right of a temporal box
 
+Answers `Bool`.
+
 C: `bool overleft_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function overleft_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.overleft_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overleft_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19632,12 +23532,14 @@ end
 
 Return true if the first temporal number does not extend to the right of the second one
 
+Answers `Bool`.
+
 C: `bool overleft_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function overleft_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.overleft_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overleft_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19645,12 +23547,14 @@ end
 
 Return true if a number span does not extend to the left of a temporal number
 
+Answers `Bool`.
+
 C: `bool overright_numspan_tnumber(const Span *s, const Temporal *temp)`
 """
 function overright_numspan_tnumber(s, temp)
-    result = @ccall libmeos.overright_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overright_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19658,12 +23562,14 @@ end
 
 Return true if a temporal box does not extend to the left of a temporal number
 
+Answers `Bool`.
+
 C: `bool overright_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function overright_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.overright_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overright_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19671,12 +23577,14 @@ end
 
 Return true if a temporal number does not extend to the left of a number span
 
+Answers `Bool`.
+
 C: `bool overright_tnumber_numspan(const Temporal *temp, const Span *s)`
 """
 function overright_tnumber_numspan(temp, s)
-    result = @ccall libmeos.overright_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.overright_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19684,12 +23592,14 @@ end
 
 Return true if a temporal number does not extend to the left of a temporal box
 
+Answers `Bool`.
+
 C: `bool overright_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function overright_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.overright_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.overright_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19697,12 +23607,14 @@ end
 
 Return true if the first temporal number does not extend to the left of the second one
 
+Answers `Bool`.
+
 C: `bool overright_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function overright_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.overright_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overright_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19710,12 +23622,14 @@ end
 
 Return true if a number span is to the right of a temporal number
 
+Answers `Bool`.
+
 C: `bool right_numspan_tnumber(const Span *s, const Temporal *temp)`
 """
 function right_numspan_tnumber(s, temp)
-    result = @ccall libmeos.right_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.right_numspan_tnumber(s::Ptr{Span}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19723,12 +23637,14 @@ end
 
 Return true if a temporal box is to the right of a temporal number
 
+Answers `Bool`.
+
 C: `bool right_tbox_tnumber(const TBox *bbox, const Temporal *temp)`
 """
 function right_tbox_tnumber(bbox, temp)
-    result = @ccall libmeos.right_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.right_tbox_tnumber(bbox::Ptr{TBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19736,12 +23652,14 @@ end
 
 Return true if a temporal number is to the right of a number span
 
+Answers `Bool`.
+
 C: `bool right_tnumber_numspan(const Temporal *temp, const Span *s)`
 """
 function right_tnumber_numspan(temp, s)
-    result = @ccall libmeos.right_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
+    answer = @ccall libmeos.right_tnumber_numspan(temp::Ptr{Temporal}, s::Ptr{Span})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19749,12 +23667,14 @@ end
 
 Return true if a temporal number is to the right of a temporal box
 
+Answers `Bool`.
+
 C: `bool right_tnumber_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function right_tnumber_tbox(temp, bbox)
-    result = @ccall libmeos.right_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
+    answer = @ccall libmeos.right_tnumber_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19762,12 +23682,14 @@ end
 
 Return true if the first temporal number is to the right of the second one
 
+Answers `Bool`.
+
 C: `bool right_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function right_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.right_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.right_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -19775,12 +23697,15 @@ end
 
 Return the boolean and of a boolean and a temporal boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tand_bool_tbool(bool b, const Temporal *temp)`
 """
 function tand_bool_tbool(b, temp)
-    result = @ccall libmeos.tand_bool_tbool(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tand_bool_tbool(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19788,12 +23713,15 @@ end
 
 Return the boolean and of a temporal boolean and a boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tand_tbool_bool(const Temporal *temp, bool b)`
 """
 function tand_tbool_bool(temp, b)
-    result = @ccall libmeos.tand_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tand_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19801,12 +23729,15 @@ end
 
 Return the boolean and of the temporal booleans
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tand_tbool_tbool(const Temporal *temp1, const Temporal *temp2)`
 """
 function tand_tbool_tbool(temp1, temp2)
-    result = @ccall libmeos.tand_tbool_tbool(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tand_tbool_tbool(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19814,12 +23745,15 @@ end
 
 Return the time when the temporal boolean has value true
 
+Answers `Owned{SpanSet}`, or `nothing` for no answer.
+
 C: `SpanSet *tbool_when_true(const Temporal *temp)`
 """
 function tbool_when_true(temp)
-    result = @ccall libmeos.tbool_when_true(temp::Ptr{Temporal})::Ptr{SpanSet}
+    answer = @ccall libmeos.tbool_when_true(temp::Ptr{Temporal})::Ptr{SpanSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19827,12 +23761,15 @@ end
 
 Return the boolean not of a temporal boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnot_tbool(const Temporal *temp)`
 """
 function tnot_tbool(temp)
-    result = @ccall libmeos.tnot_tbool(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tnot_tbool(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19840,12 +23777,15 @@ end
 
 Return the boolean or of a boolean and a temporal boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tor_bool_tbool(bool b, const Temporal *temp)`
 """
 function tor_bool_tbool(b, temp)
-    result = @ccall libmeos.tor_bool_tbool(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tor_bool_tbool(b::Bool, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19853,12 +23793,15 @@ end
 
 Return the boolean or of a temporal boolean and a boolean
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tor_tbool_bool(const Temporal *temp, bool b)`
 """
 function tor_tbool_bool(temp, b)
-    result = @ccall libmeos.tor_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tor_tbool_bool(temp::Ptr{Temporal}, b::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19866,12 +23809,15 @@ end
 
 Return the boolean or of the temporal booleans
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tor_tbool_tbool(const Temporal *temp1, const Temporal *temp2)`
 """
 function tor_tbool_tbool(temp1, temp2)
-    result = @ccall libmeos.tor_tbool_tbool(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tor_tbool_tbool(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19879,12 +23825,15 @@ end
 
 Return the temporal addition of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *add_float_tfloat(double d, const Temporal *tnumber)`
 """
 function add_float_tfloat(d, tnumber)
-    result = @ccall libmeos.add_float_tfloat(d::Cdouble, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.add_float_tfloat(d::Cdouble, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19892,12 +23841,15 @@ end
 
 Return the temporal addition of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *add_int_tint(int32 i, const Temporal *tnumber)`
 """
 function add_int_tint(i, tnumber)
-    result = @ccall libmeos.add_int_tint(i::Int32, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.add_int_tint(i::Int32, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19905,12 +23857,15 @@ end
 
 Return the temporal addition of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *add_tfloat_float(const Temporal *tnumber, double d)`
 """
 function add_tfloat_float(tnumber, d)
-    result = @ccall libmeos.add_tfloat_float(tnumber::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.add_tfloat_float(tnumber::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19918,12 +23873,15 @@ end
 
 Return the temporal addition of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *add_tint_int(const Temporal *tnumber, int32 i)`
 """
 function add_tint_int(tnumber, i)
-    result = @ccall libmeos.add_tint_int(tnumber::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.add_tint_int(tnumber::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19931,12 +23889,15 @@ end
 
 Return the addition of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *add_bigint_tbigint(int64 i, const Temporal *tnumber)`
 """
 function add_bigint_tbigint(i, tnumber)
-    result = @ccall libmeos.add_bigint_tbigint(i::Int64, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.add_bigint_tbigint(i::Int64, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19944,12 +23905,15 @@ end
 
 Return the addition of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *add_tbigint_bigint(const Temporal *tnumber, int64 i)`
 """
 function add_tbigint_bigint(tnumber, i)
-    result = @ccall libmeos.add_tbigint_bigint(tnumber::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.add_tbigint_bigint(tnumber::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19957,12 +23921,15 @@ end
 
 Return the temporal addition of the temporal numbers
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *add_tnumber_tnumber(const Temporal *tnumber1, const Temporal *tnumber2)`
 """
 function add_tnumber_tnumber(tnumber1, tnumber2)
-    result = @ccall libmeos.add_tnumber_tnumber(tnumber1::Ptr{Temporal}, tnumber2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.add_tnumber_tnumber(tnumber1::Ptr{Temporal}, tnumber2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19970,12 +23937,15 @@ end
 
 Return the temporal division of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *div_float_tfloat(double d, const Temporal *tnumber)`
 """
 function div_float_tfloat(d, tnumber)
-    result = @ccall libmeos.div_float_tfloat(d::Cdouble, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.div_float_tfloat(d::Cdouble, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19983,12 +23953,15 @@ end
 
 Return the temporal division of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *div_int_tint(int32 i, const Temporal *tnumber)`
 """
 function div_int_tint(i, tnumber)
-    result = @ccall libmeos.div_int_tint(i::Int32, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.div_int_tint(i::Int32, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -19996,12 +23969,15 @@ end
 
 Return the temporal division of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *div_tfloat_float(const Temporal *tnumber, double d)`
 """
 function div_tfloat_float(tnumber, d)
-    result = @ccall libmeos.div_tfloat_float(tnumber::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.div_tfloat_float(tnumber::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20009,12 +23985,15 @@ end
 
 Return the temporal division of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *div_tint_int(const Temporal *tnumber, int32 i)`
 """
 function div_tint_int(tnumber, i)
-    result = @ccall libmeos.div_tint_int(tnumber::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.div_tint_int(tnumber::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20022,12 +24001,15 @@ end
 
 Return the division of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *div_bigint_tbigint(int64 i, const Temporal *tnumber)`
 """
 function div_bigint_tbigint(i, tnumber)
-    result = @ccall libmeos.div_bigint_tbigint(i::Int64, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.div_bigint_tbigint(i::Int64, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20035,12 +24017,15 @@ end
 
 Return the division of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *div_tbigint_bigint(const Temporal *tnumber, int64 i)`
 """
 function div_tbigint_bigint(tnumber, i)
-    result = @ccall libmeos.div_tbigint_bigint(tnumber::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.div_tbigint_bigint(tnumber::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20048,12 +24033,15 @@ end
 
 Return the temporal division of the temporal numbers
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *div_tnumber_tnumber(const Temporal *tnumber1, const Temporal *tnumber2)`
 """
 function div_tnumber_tnumber(tnumber1, tnumber2)
-    result = @ccall libmeos.div_tnumber_tnumber(tnumber1::Ptr{Temporal}, tnumber2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.div_tnumber_tnumber(tnumber1::Ptr{Temporal}, tnumber2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20061,12 +24049,15 @@ end
 
 Return the temporal multiplication of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *mul_float_tfloat(double d, const Temporal *tnumber)`
 """
 function mul_float_tfloat(d, tnumber)
-    result = @ccall libmeos.mul_float_tfloat(d::Cdouble, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.mul_float_tfloat(d::Cdouble, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20074,12 +24065,15 @@ end
 
 Return the temporal multiplication of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *mul_int_tint(int32 i, const Temporal *tnumber)`
 """
 function mul_int_tint(i, tnumber)
-    result = @ccall libmeos.mul_int_tint(i::Int32, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.mul_int_tint(i::Int32, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20087,12 +24081,15 @@ end
 
 Return the temporal multiplication of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *mul_tfloat_float(const Temporal *tnumber, double d)`
 """
 function mul_tfloat_float(tnumber, d)
-    result = @ccall libmeos.mul_tfloat_float(tnumber::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.mul_tfloat_float(tnumber::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20100,12 +24097,15 @@ end
 
 Return the temporal multiplication of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *mul_tint_int(const Temporal *tnumber, int32 i)`
 """
 function mul_tint_int(tnumber, i)
-    result = @ccall libmeos.mul_tint_int(tnumber::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.mul_tint_int(tnumber::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20113,12 +24113,15 @@ end
 
 Return the multiplication of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *mul_bigint_tbigint(int64 i, const Temporal *tnumber)`
 """
 function mul_bigint_tbigint(i, tnumber)
-    result = @ccall libmeos.mul_bigint_tbigint(i::Int64, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.mul_bigint_tbigint(i::Int64, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20126,12 +24129,15 @@ end
 
 Return the multiplication of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *mul_tbigint_bigint(const Temporal *tnumber, int64 i)`
 """
 function mul_tbigint_bigint(tnumber, i)
-    result = @ccall libmeos.mul_tbigint_bigint(tnumber::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.mul_tbigint_bigint(tnumber::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20139,12 +24145,15 @@ end
 
 Return the temporal multiplication of the temporal numbers
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *mul_tnumber_tnumber(const Temporal *tnumber1, const Temporal *tnumber2)`
 """
 function mul_tnumber_tnumber(tnumber1, tnumber2)
-    result = @ccall libmeos.mul_tnumber_tnumber(tnumber1::Ptr{Temporal}, tnumber2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.mul_tnumber_tnumber(tnumber1::Ptr{Temporal}, tnumber2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20152,12 +24161,15 @@ end
 
 Return the temporal subtraction of a float and a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *sub_float_tfloat(double d, const Temporal *tnumber)`
 """
 function sub_float_tfloat(d, tnumber)
-    result = @ccall libmeos.sub_float_tfloat(d::Cdouble, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.sub_float_tfloat(d::Cdouble, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20165,12 +24177,15 @@ end
 
 Return the temporal subtraction of an integer and a temporal integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *sub_int_tint(int32 i, const Temporal *tnumber)`
 """
 function sub_int_tint(i, tnumber)
-    result = @ccall libmeos.sub_int_tint(i::Int32, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.sub_int_tint(i::Int32, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20178,12 +24193,15 @@ end
 
 Return the temporal subtraction of a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *sub_tfloat_float(const Temporal *tnumber, double d)`
 """
 function sub_tfloat_float(tnumber, d)
-    result = @ccall libmeos.sub_tfloat_float(tnumber::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.sub_tfloat_float(tnumber::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20191,12 +24209,15 @@ end
 
 Return the temporal subtraction of a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *sub_tint_int(const Temporal *tnumber, int32 i)`
 """
 function sub_tint_int(tnumber, i)
-    result = @ccall libmeos.sub_tint_int(tnumber::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.sub_tint_int(tnumber::Ptr{Temporal}, i::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20204,12 +24225,15 @@ end
 
 Return the subtraction of a big integer and a temporal big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *sub_bigint_tbigint(int64 i, const Temporal *tnumber)`
 """
 function sub_bigint_tbigint(i, tnumber)
-    result = @ccall libmeos.sub_bigint_tbigint(i::Int64, tnumber::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.sub_bigint_tbigint(i::Int64, tnumber::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20217,12 +24241,15 @@ end
 
 Return the subtraction of a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *sub_tbigint_bigint(const Temporal *tnumber, int64 i)`
 """
 function sub_tbigint_bigint(tnumber, i)
-    result = @ccall libmeos.sub_tbigint_bigint(tnumber::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.sub_tbigint_bigint(tnumber::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20230,12 +24257,15 @@ end
 
 Return the temporal subtraction of the temporal numbers
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *sub_tnumber_tnumber(const Temporal *tnumber1, const Temporal *tnumber2)`
 """
 function sub_tnumber_tnumber(tnumber1, tnumber2)
-    result = @ccall libmeos.sub_tnumber_tnumber(tnumber1::Ptr{Temporal}, tnumber2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.sub_tnumber_tnumber(tnumber1::Ptr{Temporal}, tnumber2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20243,12 +24273,15 @@ end
 
 Return the derivative of a temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_derivative(const Temporal *temp)`
 """
 function temporal_derivative(temp)
-    result = @ccall libmeos.temporal_derivative(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_derivative(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20256,12 +24289,15 @@ end
 
 Return the exponential of a double
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_exp(const Temporal *temp)`
 """
 function tfloat_exp(temp)
-    result = @ccall libmeos.tfloat_exp(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_exp(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20269,12 +24305,15 @@ end
 
 Return the natural logarithm of a double
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_ln(const Temporal *temp)`
 """
 function tfloat_ln(temp)
-    result = @ccall libmeos.tfloat_ln(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_ln(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20282,12 +24321,15 @@ end
 
 Return the base 10 logarithm of a double
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_log10(const Temporal *temp)`
 """
 function tfloat_log10(temp)
-    result = @ccall libmeos.tfloat_log10(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_log10(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20295,12 +24337,15 @@ end
 
 Return the sine of a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_sin(const Temporal *temp)`
 """
 function tfloat_sin(temp)
-    result = @ccall libmeos.tfloat_sin(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_sin(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20308,12 +24353,15 @@ end
 
 Return the cosine of a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_cos(const Temporal *temp)`
 """
 function tfloat_cos(temp)
-    result = @ccall libmeos.tfloat_cos(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_cos(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20321,12 +24369,15 @@ end
 
 Return the tangent of a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tfloat_tan(const Temporal *temp)`
 """
 function tfloat_tan(temp)
-    result = @ccall libmeos.tfloat_tan(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tfloat_tan(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20334,12 +24385,15 @@ end
 
 Return the absolute value of a temporal number
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_abs(const Temporal *temp)`
 """
 function tnumber_abs(temp)
-    result = @ccall libmeos.tnumber_abs(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_abs(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20347,12 +24401,15 @@ end
 
 Return the trend of a temporal number
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_trend(const Temporal *temp)`
 """
 function tnumber_trend(temp)
-    result = @ccall libmeos.tnumber_trend(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_trend(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20360,12 +24417,14 @@ end
 
 Return the angular difference, i.e., the smaller angle between the two degree values
 
+Answers `Cdouble`.
+
 C: `double float_angular_difference(double degrees1, double degrees2)`
 """
 function float_angular_difference(degrees1, degrees2)
-    result = @ccall libmeos.float_angular_difference(degrees1::Cdouble, degrees2::Cdouble)::Cdouble
+    answer = @ccall libmeos.float_angular_difference(degrees1::Cdouble, degrees2::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20373,12 +24432,15 @@ end
 
 Return the angular difference of a temporal number
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_angular_difference(const Temporal *temp)`
 """
 function tnumber_angular_difference(temp)
-    result = @ccall libmeos.tnumber_angular_difference(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_angular_difference(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20386,12 +24448,15 @@ end
 
 Return the delta value of a temporal number
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_delta_value(const Temporal *temp)`
 """
 function tnumber_delta_value(temp)
-    result = @ccall libmeos.tnumber_delta_value(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_delta_value(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20399,12 +24464,15 @@ end
 
 Return the concatenation of a text and a temporal text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *textcat_text_ttext(const text *txt, const Temporal *temp)`
 """
 function textcat_text_ttext(txt, temp)
-    result = @ccall libmeos.textcat_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.textcat_text_ttext(txt::Ptr{varlena}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20412,12 +24480,15 @@ end
 
 Return the concatenation of a temporal text and a text
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *textcat_ttext_text(const Temporal *temp, const text *txt)`
 """
 function textcat_ttext_text(temp, txt)
-    result = @ccall libmeos.textcat_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.textcat_ttext_text(temp::Ptr{Temporal}, txt::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20425,12 +24496,15 @@ end
 
 Return the concatenation of two temporal text values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *textcat_ttext_ttext(const Temporal *temp1, const Temporal *temp2)`
 """
 function textcat_ttext_ttext(temp1, temp2)
-    result = @ccall libmeos.textcat_ttext_ttext(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.textcat_ttext_ttext(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20438,12 +24512,15 @@ end
 
 Return a temporal text transformed to initcap
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttext_initcap(const Temporal *temp)`
 """
 function ttext_initcap(temp)
-    result = @ccall libmeos.ttext_initcap(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.ttext_initcap(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20451,12 +24528,15 @@ end
 
 Return a temporal text transformed to uppercase
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttext_upper(const Temporal *temp)`
 """
 function ttext_upper(temp)
-    result = @ccall libmeos.ttext_upper(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.ttext_upper(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20464,12 +24544,15 @@ end
 
 Return a temporal text transformed to lowercase
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *ttext_lower(const Temporal *temp)`
 """
 function ttext_lower(temp)
-    result = @ccall libmeos.ttext_lower(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.ttext_lower(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20477,12 +24560,15 @@ end
 
 Return the temporal distance between a temporal big integer and a big integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdistance_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function tdistance_tbigint_bigint(temp, i)
-    result = @ccall libmeos.tdistance_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
+    answer = @ccall libmeos.tdistance_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20490,12 +24576,15 @@ end
 
 Return the temporal distance between a temporal float and a float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdistance_tfloat_float(const Temporal *temp, double d)`
 """
 function tdistance_tfloat_float(temp, d)
-    result = @ccall libmeos.tdistance_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.tdistance_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20503,12 +24592,15 @@ end
 
 Return the temporal distance between a temporal integer and an integer
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdistance_tint_int(const Temporal *temp, int i)`
 """
 function tdistance_tint_int(temp, i)
-    result = @ccall libmeos.tdistance_tint_int(temp::Ptr{Temporal}, i::Cint)::Ptr{Temporal}
+    answer = @ccall libmeos.tdistance_tint_int(temp::Ptr{Temporal}, i::Cint)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20516,12 +24608,15 @@ end
 
 Return the temporal distance between two temporal numbers
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tdistance_tnumber_tnumber(const Temporal *temp1, const Temporal *temp2)`
 """
 function tdistance_tnumber_tnumber(temp1, temp2)
-    result = @ccall libmeos.tdistance_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tdistance_tnumber_tnumber(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20529,12 +24624,15 @@ end
 
 Return the distance between a timestamptz span and the time span of a temporal value, as #distance_tstzspan_tstzspan answers for two spans
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzspan_temporal(const Span *s, const Temporal *temp)`
 """
 function distance_tstzspan_temporal(s, temp)
-    result = @ccall libmeos.distance_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzspan_temporal(s::Ptr{Span}, temp::Ptr{Temporal})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20542,12 +24640,15 @@ end
 
 Return the distance between a timestamptz span set and the time span of a temporal value, the distance of the span bounding the span set, as #distance_tstzspanset_tstzspan answers for a span
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzspanset_temporal(const SpanSet *ss, const Temporal *temp)`
 """
 function distance_tstzspanset_temporal(ss, temp)
-    result = @ccall libmeos.distance_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzspanset_temporal(ss::Ptr{SpanSet}, temp::Ptr{Temporal})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20555,12 +24656,15 @@ end
 
 Return the distance between a timestamptz span and the time span of a temporal box, as #distance_tstzspan_tstzspan answers for two spans
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzspan_tbox(const Span *s, const TBox *bbox)`
 """
 function distance_tstzspan_tbox(s, bbox)
-    result = @ccall libmeos.distance_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20568,12 +24672,15 @@ end
 
 Return the distance between a timestamptz span set and the time span of a temporal box, the distance of the span bounding the span set, as #distance_tstzspanset_tstzspan answers for a span
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *distance_tstzspanset_tbox(const SpanSet *ss, const TBox *bbox)`
 """
 function distance_tstzspanset_tbox(ss, bbox)
-    result = @ccall libmeos.distance_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Ptr{Interval}
+    answer = @ccall libmeos.distance_tstzspanset_tbox(ss::Ptr{SpanSet}, bbox::Ptr{TBox})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20581,12 +24688,14 @@ end
 
 Return the nearest approach distance between a big integer span and a temporal box, the distance of the box of the span to the box
 
+Answers `Int64`.
+
 C: `int64 nad_bigintspan_tbox(const Span *s, const TBox *bbox)`
 """
 function nad_bigintspan_tbox(s, bbox)
-    result = @ccall libmeos.nad_bigintspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Int64
+    answer = @ccall libmeos.nad_bigintspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20594,12 +24703,15 @@ end
 
 Return the nearest approach distance between the temporal boxes
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_tbox_tbox(const TBox *box1, const TBox *box2)`
 """
 function nad_tbox_tbox(box1, box2)
-    result = @ccall libmeos.nad_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Cdouble
+    answer = @ccall libmeos.nad_tbox_tbox(box1::Ptr{TBox}, box2::Ptr{TBox})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -20607,12 +24719,14 @@ end
 
 Return the nearest approach distance between a float span and a temporal box, the distance of the box of the span to the box
 
+Answers `Cdouble`.
+
 C: `double nad_floatspan_tbox(const Span *s, const TBox *bbox)`
 """
 function nad_floatspan_tbox(s, bbox)
-    result = @ccall libmeos.nad_floatspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Cdouble
+    answer = @ccall libmeos.nad_floatspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20620,12 +24734,14 @@ end
 
 Return the nearest approach distance between an integer span and a temporal box, the distance of the box of the span to the box
 
+Answers `Int32`.
+
 C: `int32 nad_intspan_tbox(const Span *s, const TBox *bbox)`
 """
 function nad_intspan_tbox(s, bbox)
-    result = @ccall libmeos.nad_intspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Int32
+    answer = @ccall libmeos.nad_intspan_tbox(s::Ptr{Span}, bbox::Ptr{TBox})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20633,12 +24749,14 @@ end
 
 Return the nearest approach distance between a temporal number and a number
 
+Answers `Cdouble`.
+
 C: `double nad_tfloat_float(const Temporal *temp, double d)`
 """
 function nad_tfloat_float(temp, d)
-    result = @ccall libmeos.nad_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cdouble
+    answer = @ccall libmeos.nad_tfloat_float(temp::Ptr{Temporal}, d::Cdouble)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20646,12 +24764,14 @@ end
 
 Return the nearest approach distance between a temporal float and a float span, the distance of the temporal float to the box of the span, as #nad_tfloat_tbox answers for a temporal box
 
+Answers `Cdouble`.
+
 C: `double nad_tfloat_floatspan(const Temporal *temp, const Span *s)`
 """
 function nad_tfloat_floatspan(temp, s)
-    result = @ccall libmeos.nad_tfloat_floatspan(temp::Ptr{Temporal}, s::Ptr{Span})::Cdouble
+    answer = @ccall libmeos.nad_tfloat_floatspan(temp::Ptr{Temporal}, s::Ptr{Span})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20659,12 +24779,15 @@ end
 
 Return the nearest approach distance between two temporal floats
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_tfloat_tfloat(const Temporal *temp1, const Temporal *temp2)`
 """
 function nad_tfloat_tfloat(temp1, temp2)
-    result = @ccall libmeos.nad_tfloat_tfloat(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.nad_tfloat_tfloat(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -20672,12 +24795,15 @@ end
 
 Return the nearest approach distance between a temporal float and a temporal box
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_tfloat_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function nad_tfloat_tbox(temp, bbox)
-    result = @ccall libmeos.nad_tfloat_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Cdouble
+    answer = @ccall libmeos.nad_tfloat_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -20685,12 +24811,14 @@ end
 
 Return the nearest approach distance between a temporal number and a number
 
+Answers `Int64`.
+
 C: `int64 nad_tbigint_bigint(const Temporal *temp, int64 i)`
 """
 function nad_tbigint_bigint(temp, i)
-    result = @ccall libmeos.nad_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Int64
+    answer = @ccall libmeos.nad_tbigint_bigint(temp::Ptr{Temporal}, i::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20698,12 +24826,14 @@ end
 
 Return the nearest approach distance between a temporal big integer and a big integer span, the distance of the temporal big integer to the box of the span, as #nad_tbigint_tbox answers for a temporal box
 
+Answers `Int64`.
+
 C: `int64 nad_tbigint_bigintspan(const Temporal *temp, const Span *s)`
 """
 function nad_tbigint_bigintspan(temp, s)
-    result = @ccall libmeos.nad_tbigint_bigintspan(temp::Ptr{Temporal}, s::Ptr{Span})::Int64
+    answer = @ccall libmeos.nad_tbigint_bigintspan(temp::Ptr{Temporal}, s::Ptr{Span})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20711,12 +24841,15 @@ end
 
 Return the nearest approach distance between a temporal big integer and a temporal box
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `int64 nad_tbigint_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function nad_tbigint_tbox(temp, bbox)
-    result = @ccall libmeos.nad_tbigint_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Int64
+    answer = @ccall libmeos.nad_tbigint_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Int64
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -20724,12 +24857,15 @@ end
 
 Return the nearest approach distance between two temporal big integers
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `int64 nad_tbigint_tbigint(const Temporal *temp1, const Temporal *temp2)`
 """
 function nad_tbigint_tbigint(temp1, temp2)
-    result = @ccall libmeos.nad_tbigint_tbigint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Int64
+    answer = @ccall libmeos.nad_tbigint_tbigint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Int64
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -20737,12 +24873,14 @@ end
 
 Return the nearest approach distance between a temporal number and a number
 
+Answers `Int32`.
+
 C: `int32 nad_tint_int(const Temporal *temp, int32 i)`
 """
 function nad_tint_int(temp, i)
-    result = @ccall libmeos.nad_tint_int(temp::Ptr{Temporal}, i::Int32)::Int32
+    answer = @ccall libmeos.nad_tint_int(temp::Ptr{Temporal}, i::Int32)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20750,12 +24888,14 @@ end
 
 Return the nearest approach distance between a temporal integer and an integer span, the distance of the temporal integer to the box of the span, as #nad_tint_tbox answers for a temporal box
 
+Answers `Int32`.
+
 C: `int32 nad_tint_intspan(const Temporal *temp, const Span *s)`
 """
 function nad_tint_intspan(temp, s)
-    result = @ccall libmeos.nad_tint_intspan(temp::Ptr{Temporal}, s::Ptr{Span})::Int32
+    answer = @ccall libmeos.nad_tint_intspan(temp::Ptr{Temporal}, s::Ptr{Span})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -20763,12 +24903,15 @@ end
 
 Return the nearest approach distance between a temporal integer and a temporal box
 
+Answers `Int32`, or `nothing` for no answer.
+
 C: `int32 nad_tint_tbox(const Temporal *temp, const TBox *bbox)`
 """
 function nad_tint_tbox(temp, bbox)
-    result = @ccall libmeos.nad_tint_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Int32
+    answer = @ccall libmeos.nad_tint_tbox(temp::Ptr{Temporal}, bbox::Ptr{TBox})::Int32
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -20776,12 +24919,15 @@ end
 
 Return the nearest approach distance between two temporal integers
 
+Answers `Int32`, or `nothing` for no answer.
+
 C: `int32 nad_tint_tint(const Temporal *temp1, const Temporal *temp2)`
 """
 function nad_tint_tint(temp1, temp2)
-    result = @ccall libmeos.nad_tint_tint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Int32
+    answer = @ccall libmeos.nad_tint_tint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Int32
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -20792,35 +24938,43 @@ Delete the skiplist and free its allocated memory
 C: `void skiplist_free(SkipList *list)`
 """
 function skiplist_free(list)
-    result = @ccall libmeos.skiplist_free(list::Ptr{SkipList})::Cvoid
+    answer = @ccall libmeos.skiplist_free(something(list, C_NULL)::Ptr{SkipList})::Cvoid
+    give(list)
     check_messages()
-    return result
+    return nothing
 end
 
 """
-    taggstate_deserialize(bytes, size)
+    taggstate_deserialize(bytes)
 
 Return the aggregate state written by #taggstate_serialize
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *taggstate_deserialize(const uint8 *bytes, size_t size)`
 """
-function taggstate_deserialize(bytes, size)
-    result = @ccall libmeos.taggstate_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{SkipList}
+function taggstate_deserialize(bytes)
+    answer = @ccall libmeos.taggstate_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{SkipList}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
-    taggstate_serialize(state, size_out)
+    taggstate_serialize(state)
 
 Return the bytes of an aggregate state, read back by #taggstate_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *taggstate_serialize(SkipList *state, size_t *size_out)`
 """
-function taggstate_serialize(state, size_out)
-    result = @ccall libmeos.taggstate_serialize(state::Ptr{SkipList}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function taggstate_serialize(state)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.taggstate_serialize(state::Ptr{SkipList}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -20828,12 +24982,16 @@ end
 
 Transition function for temporal maximum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbigint_tmax_transfn(SkipList *state, const Temporal *temp)`
 """
 function tbigint_tmax_transfn(state, temp)
-    result = @ccall libmeos.tbigint_tmax_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tbigint_tmax_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20841,12 +24999,16 @@ end
 
 Transition function for temporal minimum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbigint_tmin_transfn(SkipList *state, const Temporal *temp)`
 """
 function tbigint_tmin_transfn(state, temp)
-    result = @ccall libmeos.tbigint_tmin_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tbigint_tmin_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20854,12 +25016,16 @@ end
 
 Transition function for temporal sum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbigint_tsum_transfn(SkipList *state, const Temporal *temp)`
 """
 function tbigint_tsum_transfn(state, temp)
-    result = @ccall libmeos.tbigint_tsum_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tbigint_tsum_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20867,12 +25033,16 @@ end
 
 Transition function for temporal maximum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbigint_wmax_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tbigint_wmax_transfn(state, temp, interv)
-    result = @ccall libmeos.tbigint_wmax_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tbigint_wmax_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20880,12 +25050,16 @@ end
 
 Transition function for temporal minimum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbigint_wmin_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tbigint_wmin_transfn(state, temp, interv)
-    result = @ccall libmeos.tbigint_wmin_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tbigint_wmin_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20893,12 +25067,16 @@ end
 
 Transition function for temporal sum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbigint_wsum_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tbigint_wsum_transfn(state, temp, interv)
-    result = @ccall libmeos.tbigint_wsum_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tbigint_wsum_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20906,12 +25084,16 @@ end
 
 Transition function for temporal and of temporal booleans
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbool_tand_transfn(SkipList *state, const Temporal *temp)`
 """
 function tbool_tand_transfn(state, temp)
-    result = @ccall libmeos.tbool_tand_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tbool_tand_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20919,12 +25101,17 @@ end
 
 Combine function for the temporal and aggregate of temporal booleans
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbool_tand_combinefn(SkipList *state1, SkipList *state2)`
 """
 function tbool_tand_combinefn(state1, state2)
-    result = @ccall libmeos.tbool_tand_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    answer = @ccall libmeos.tbool_tand_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    give(state1)
+    give(state2)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20932,12 +25119,16 @@ end
 
 Transition function for temporal or of temporal booleans
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbool_tor_transfn(SkipList *state, const Temporal *temp)`
 """
 function tbool_tor_transfn(state, temp)
-    result = @ccall libmeos.tbool_tor_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tbool_tor_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20945,12 +25136,17 @@ end
 
 Combine function for the temporal or aggregate of temporal booleans
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tbool_tor_combinefn(SkipList *state1, SkipList *state2)`
 """
 function tbool_tor_combinefn(state1, state2)
-    result = @ccall libmeos.tbool_tor_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    answer = @ccall libmeos.tbool_tor_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    give(state1)
+    give(state2)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -20958,12 +25154,16 @@ end
 
 Transition function for append temporal instant aggregate
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_app_tinst_transfn(Temporal *state, const TInstant *inst, interpType interp, double maxdist, const Interval *maxt)`
 """
 function temporal_app_tinst_transfn(state, inst, interp, maxdist, maxt)
-    result = @ccall libmeos.temporal_app_tinst_transfn(state::Ptr{Temporal}, inst::Ptr{TInstant}, interp::interpType, maxdist::Cdouble, maxt::Ptr{Interval})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_app_tinst_transfn(something(state, C_NULL)::Ptr{Temporal}, inst::Ptr{TInstant}, interp::interpType, maxdist::Cdouble, something(maxt, C_NULL)::Ptr{Interval})::Ptr{Temporal}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20971,12 +25171,16 @@ end
 
 Transition function for append temporal sequence aggregate
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_app_tseq_transfn(Temporal *state, const TSequence *seq)`
 """
 function temporal_app_tseq_transfn(state, seq)
-    result = @ccall libmeos.temporal_app_tseq_transfn(state::Ptr{Temporal}, seq::Ptr{TSequence})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_app_tseq_transfn(something(state, C_NULL)::Ptr{Temporal}, seq::Ptr{TSequence})::Ptr{Temporal}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20984,12 +25188,15 @@ end
 
 Final function for append temporal instant and append temporal sequence aggregates
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_append_finalfn(const Temporal *state)`
 """
 function temporal_append_finalfn(state)
-    result = @ccall libmeos.temporal_append_finalfn(state::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_append_finalfn(something(state, C_NULL)::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -20997,12 +25204,16 @@ end
 
 Transition function for temporal extent aggregate of temporal values
 
+Answers `Owned{Span}`, or `nothing` for no answer.
+
 C: `Span *temporal_extent_transfn(Span *state, const Temporal *temp)`
 """
 function temporal_extent_transfn(state, temp)
-    result = @ccall libmeos.temporal_extent_transfn(state::Ptr{Span}, temp::Ptr{Temporal})::Ptr{Span}
+    answer = @ccall libmeos.temporal_extent_transfn(something(state, C_NULL)::Ptr{Span}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{Span}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21010,12 +25221,16 @@ end
 
 Generic final function for aggregating temporal values
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_tagg_finalfn(SkipList *state)`
 """
 function temporal_tagg_finalfn(state)
-    result = @ccall libmeos.temporal_tagg_finalfn(state::Ptr{SkipList})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_tagg_finalfn(something(state, C_NULL)::Ptr{SkipList})::Ptr{Temporal}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21023,12 +25238,16 @@ end
 
 Transition function for temporal count aggregation
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *temporal_tcount_transfn(SkipList *state, const Temporal *temp)`
 """
 function temporal_tcount_transfn(state, temp)
-    result = @ccall libmeos.temporal_tcount_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.temporal_tcount_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21036,12 +25255,17 @@ end
 
 Combine function for the temporal count aggregate of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *temporal_tcount_combinefn(SkipList *state1, SkipList *state2)`
 """
 function temporal_tcount_combinefn(state1, state2)
-    result = @ccall libmeos.temporal_tcount_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    answer = @ccall libmeos.temporal_tcount_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    give(state1)
+    give(state2)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21049,12 +25273,17 @@ end
 
 Combine function for the temporal maximum aggregate of temporal integers, big integers, floats and texts
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *temporal_tmax_combinefn(SkipList *state1, SkipList *state2)`
 """
 function temporal_tmax_combinefn(state1, state2)
-    result = @ccall libmeos.temporal_tmax_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    answer = @ccall libmeos.temporal_tmax_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    give(state1)
+    give(state2)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21062,12 +25291,17 @@ end
 
 Combine function for the temporal minimum aggregate of temporal integers, big integers, floats and texts
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *temporal_tmin_combinefn(SkipList *state1, SkipList *state2)`
 """
 function temporal_tmin_combinefn(state1, state2)
-    result = @ccall libmeos.temporal_tmin_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    answer = @ccall libmeos.temporal_tmin_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    give(state1)
+    give(state2)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21075,12 +25309,16 @@ end
 
 Transition function for temporal count of temporal values over a moving window
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *temporal_wcount_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function temporal_wcount_transfn(state, temp, interv)
-    result = @ccall libmeos.temporal_wcount_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.temporal_wcount_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21088,12 +25326,15 @@ end
 
 Return the aggregate state holding the values of a temporal value, the inverse of #temporal_tagg_finalfn
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *temporal_to_taggstate(const Temporal *temp)`
 """
 function temporal_to_taggstate(temp)
-    result = @ccall libmeos.temporal_to_taggstate(temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.temporal_to_taggstate(temp::Ptr{Temporal})::Ptr{SkipList}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21101,12 +25342,16 @@ end
 
 Transition function for temporal maximum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tfloat_tmax_transfn(SkipList *state, const Temporal *temp)`
 """
 function tfloat_tmax_transfn(state, temp)
-    result = @ccall libmeos.tfloat_tmax_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tfloat_tmax_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21114,12 +25359,16 @@ end
 
 Transition function for temporal minimum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tfloat_tmin_transfn(SkipList *state, const Temporal *temp)`
 """
 function tfloat_tmin_transfn(state, temp)
-    result = @ccall libmeos.tfloat_tmin_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tfloat_tmin_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21127,12 +25376,16 @@ end
 
 Transition function for temporal sum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tfloat_tsum_transfn(SkipList *state, const Temporal *temp)`
 """
 function tfloat_tsum_transfn(state, temp)
-    result = @ccall libmeos.tfloat_tsum_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tfloat_tsum_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21140,12 +25393,16 @@ end
 
 Transition function for temporal maximum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tfloat_wmax_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tfloat_wmax_transfn(state, temp, interv)
-    result = @ccall libmeos.tfloat_wmax_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tfloat_wmax_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21153,12 +25410,16 @@ end
 
 Transition function for temporal minimum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tfloat_wmin_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tfloat_wmin_transfn(state, temp, interv)
-    result = @ccall libmeos.tfloat_wmin_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tfloat_wmin_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21166,12 +25427,16 @@ end
 
 Transition function for temporal sum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tfloat_wsum_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tfloat_wsum_transfn(state, temp, interv)
-    result = @ccall libmeos.tfloat_wsum_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tfloat_wsum_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21179,12 +25444,16 @@ end
 
 Transition function for temporal count aggregate of timestamps
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *timestamptz_tcount_transfn(SkipList *state, TimestampTz t)`
 """
 function timestamptz_tcount_transfn(state, t)
-    result = @ccall libmeos.timestamptz_tcount_transfn(state::Ptr{SkipList}, t::Int64)::Ptr{SkipList}
+    answer = @ccall libmeos.timestamptz_tcount_transfn(something(state, C_NULL)::Ptr{SkipList}, t::Int64)::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21192,12 +25461,16 @@ end
 
 Transition function for temporal maximum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tint_tmax_transfn(SkipList *state, const Temporal *temp)`
 """
 function tint_tmax_transfn(state, temp)
-    result = @ccall libmeos.tint_tmax_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tint_tmax_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21205,12 +25478,16 @@ end
 
 Transition function for temporal minimum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tint_tmin_transfn(SkipList *state, const Temporal *temp)`
 """
 function tint_tmin_transfn(state, temp)
-    result = @ccall libmeos.tint_tmin_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tint_tmin_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21218,12 +25495,16 @@ end
 
 Transition function for temporal sum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tint_tsum_transfn(SkipList *state, const Temporal *temp)`
 """
 function tint_tsum_transfn(state, temp)
-    result = @ccall libmeos.tint_tsum_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tint_tsum_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21231,12 +25512,16 @@ end
 
 Transition function for temporal maximum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tint_wmax_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tint_wmax_transfn(state, temp, interv)
-    result = @ccall libmeos.tint_wmax_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tint_wmax_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21244,12 +25529,16 @@ end
 
 Transition function for temporal minimum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tint_wmin_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tint_wmin_transfn(state, temp, interv)
-    result = @ccall libmeos.tint_wmin_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tint_wmin_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21257,12 +25546,16 @@ end
 
 Transition function for temporal sum of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tint_wsum_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tint_wsum_transfn(state, temp, interv)
-    result = @ccall libmeos.tint_wsum_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tint_wsum_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21270,12 +25563,16 @@ end
 
 Transition function for temporal extent aggregate of temporal boxes
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_extent_transfn(TBox *state, const TBox *bbox)`
 """
 function tbox_extent_transfn(state, bbox)
-    result = @ccall libmeos.tbox_extent_transfn(state::Ptr{TBox}, bbox::Ptr{TBox})::Ptr{TBox}
+    answer = @ccall libmeos.tbox_extent_transfn(something(state, C_NULL)::Ptr{TBox}, something(bbox, C_NULL)::Ptr{TBox})::Ptr{TBox}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21283,12 +25580,16 @@ end
 
 Transition function for temporal extent aggregate of temporal numbers
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tnumber_extent_transfn(TBox *state, const Temporal *temp)`
 """
 function tnumber_extent_transfn(state, temp)
-    result = @ccall libmeos.tnumber_extent_transfn(state::Ptr{TBox}, temp::Ptr{Temporal})::Ptr{TBox}
+    answer = @ccall libmeos.tnumber_extent_transfn(something(state, C_NULL)::Ptr{TBox}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{TBox}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21296,12 +25597,16 @@ end
 
 Final function for temporal average aggregation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tnumber_tavg_finalfn(SkipList *state)`
 """
 function tnumber_tavg_finalfn(state)
-    result = @ccall libmeos.tnumber_tavg_finalfn(state::Ptr{SkipList})::Ptr{Temporal}
+    answer = @ccall libmeos.tnumber_tavg_finalfn(something(state, C_NULL)::Ptr{SkipList})::Ptr{Temporal}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21309,12 +25614,16 @@ end
 
 Transition function for temporal average of temporal numbers
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tnumber_tavg_transfn(SkipList *state, const Temporal *temp)`
 """
 function tnumber_tavg_transfn(state, temp)
-    result = @ccall libmeos.tnumber_tavg_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tnumber_tavg_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21322,12 +25631,17 @@ end
 
 Combine function for the temporal average aggregate of temporal numbers
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tnumber_tavg_combinefn(SkipList *state1, SkipList *state2)`
 """
 function tnumber_tavg_combinefn(state1, state2)
-    result = @ccall libmeos.tnumber_tavg_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    answer = @ccall libmeos.tnumber_tavg_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    give(state1)
+    give(state2)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21335,12 +25649,17 @@ end
 
 Combine function for the temporal sum aggregate of temporal integers, big integers and floats
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tnumber_tsum_combinefn(SkipList *state1, SkipList *state2)`
 """
 function tnumber_tsum_combinefn(state1, state2)
-    result = @ccall libmeos.tnumber_tsum_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    answer = @ccall libmeos.tnumber_tsum_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    give(state1)
+    give(state2)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21348,12 +25667,16 @@ end
 
 Transition function for temporal average of temporal numbers
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tnumber_wavg_transfn(SkipList *state, const Temporal *temp, const Interval *interv)`
 """
 function tnumber_wavg_transfn(state, temp, interv)
-    result = @ccall libmeos.tnumber_wavg_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    answer = @ccall libmeos.tnumber_wavg_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal}, interv::Ptr{Interval})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21361,12 +25684,16 @@ end
 
 Transition function for temporal count aggregate of timestamp sets
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tstzset_tcount_transfn(SkipList *state, const Set *s)`
 """
 function tstzset_tcount_transfn(state, s)
-    result = @ccall libmeos.tstzset_tcount_transfn(state::Ptr{SkipList}, s::Ptr{Set})::Ptr{SkipList}
+    answer = @ccall libmeos.tstzset_tcount_transfn(something(state, C_NULL)::Ptr{SkipList}, something(s, C_NULL)::Ptr{Set})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21374,12 +25701,16 @@ end
 
 Transition function for temporal count aggregate of timestamptz spans
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tstzspan_tcount_transfn(SkipList *state, const Span *s)`
 """
 function tstzspan_tcount_transfn(state, s)
-    result = @ccall libmeos.tstzspan_tcount_transfn(state::Ptr{SkipList}, s::Ptr{Span})::Ptr{SkipList}
+    answer = @ccall libmeos.tstzspan_tcount_transfn(something(state, C_NULL)::Ptr{SkipList}, something(s, C_NULL)::Ptr{Span})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21387,12 +25718,16 @@ end
 
 Transition function for temporal count aggregate of timestamptz span sets
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tstzspanset_tcount_transfn(SkipList *state, const SpanSet *ss)`
 """
 function tstzspanset_tcount_transfn(state, ss)
-    result = @ccall libmeos.tstzspanset_tcount_transfn(state::Ptr{SkipList}, ss::Ptr{SpanSet})::Ptr{SkipList}
+    answer = @ccall libmeos.tstzspanset_tcount_transfn(something(state, C_NULL)::Ptr{SkipList}, something(ss, C_NULL)::Ptr{SpanSet})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21400,12 +25735,16 @@ end
 
 Transition function for the merge aggregate of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *temporal_merge_transfn(SkipList *state, const Temporal *temp)`
 """
 function temporal_merge_transfn(state, temp)
-    result = @ccall libmeos.temporal_merge_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.temporal_merge_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21413,12 +25752,17 @@ end
 
 Combine function for the merge aggregate of temporal values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *temporal_merge_combinefn(SkipList *state1, SkipList *state2)`
 """
 function temporal_merge_combinefn(state1, state2)
-    result = @ccall libmeos.temporal_merge_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    answer = @ccall libmeos.temporal_merge_combinefn(state1::Ptr{SkipList}, state2::Ptr{SkipList})::Ptr{SkipList}
+    give(state1)
+    give(state2)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21426,12 +25770,16 @@ end
 
 Transition function for temporal maximum of temporal text values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *ttext_tmax_transfn(SkipList *state, const Temporal *temp)`
 """
 function ttext_tmax_transfn(state, temp)
-    result = @ccall libmeos.ttext_tmax_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.ttext_tmax_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -21439,25 +25787,32 @@ end
 
 Transition function for temporal minimum of temporal text values
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *ttext_tmin_transfn(SkipList *state, const Temporal *temp)`
 """
 function ttext_tmin_transfn(state, temp)
-    result = @ccall libmeos.ttext_tmin_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.ttext_tmin_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
-    temporal_stats_deserialize(bytes, size)
+    temporal_stats_deserialize(bytes)
 
 Return the statistics of temporal values written by #temporal_stats_serialize
 
+Answers `Owned{TemporalStats}`, or `nothing` for no answer.
+
 C: `TemporalStats *temporal_stats_deserialize(const uint8 *bytes, size_t size)`
 """
-function temporal_stats_deserialize(bytes, size)
-    result = @ccall libmeos.temporal_stats_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{TemporalStats}
+function temporal_stats_deserialize(bytes)
+    answer = @ccall libmeos.temporal_stats_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{TemporalStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:temporal_stats_free))
 end
 
 """
@@ -21465,12 +25820,15 @@ end
 
 Final function of the aggregate building the statistics of temporal values
 
+Answers `Owned{TemporalStats}`, or `nothing` for no answer.
+
 C: `TemporalStats *temporal_stats_finalfn(const StatsState *state)`
 """
 function temporal_stats_finalfn(state)
-    result = @ccall libmeos.temporal_stats_finalfn(state::Ptr{StatsState})::Ptr{TemporalStats}
+    answer = @ccall libmeos.temporal_stats_finalfn(state::Ptr{StatsState})::Ptr{TemporalStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:temporal_stats_free))
 end
 
 """
@@ -21481,9 +25839,10 @@ Free the statistics of an array of temporal values
 C: `void temporal_stats_free(TemporalStats *stats)`
 """
 function temporal_stats_free(stats)
-    result = @ccall libmeos.temporal_stats_free(stats::Ptr{TemporalStats})::Cvoid
+    answer = @ccall libmeos.temporal_stats_free(something(stats, C_NULL)::Ptr{TemporalStats})::Cvoid
+    give(stats)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -21491,25 +25850,30 @@ end
 
 Return the fraction of the pairs of temporal values of two columns that satisfy an operator, estimated from the statistics of the columns
 
+Answers `Cdouble`.
+
 C: `double temporal_stats_joinsel(const TemporalStats *stats1, MeosOper oper, const TemporalStats *stats2)`
 """
 function temporal_stats_joinsel(stats1, oper, stats2)
-    result = @ccall libmeos.temporal_stats_joinsel(stats1::Ptr{TemporalStats}, oper::MeosOper, stats2::Ptr{TemporalStats})::Cdouble
+    answer = @ccall libmeos.temporal_stats_joinsel(stats1::Ptr{TemporalStats}, oper::MeosOper, stats2::Ptr{TemporalStats})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    temporal_stats_make(temparr, count, nbins)
+    temporal_stats_make(temparr, nbins)
 
 Return the statistics of an array of temporal values
 
+Answers `Owned{TemporalStats}`, or `nothing` for no answer.
+
 C: `TemporalStats *temporal_stats_make(Temporal **temparr, int count, int nbins)`
 """
-function temporal_stats_make(temparr, count, nbins)
-    result = @ccall libmeos.temporal_stats_make(temparr::Ptr{Ptr{Temporal}}, count::Cint, nbins::Cint)::Ptr{TemporalStats}
+function temporal_stats_make(temparr, nbins)
+    answer = @ccall libmeos.temporal_stats_make(pointers(Temporal, temparr)::Ptr{Ptr{Temporal}}, count_of(temparr)::Cint, nbins::Cint)::Ptr{TemporalStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:temporal_stats_free))
 end
 
 """
@@ -21517,25 +25881,31 @@ end
 
 Return the fraction of the temporal values of a column that satisfy an operator with respect to a constant box, estimated from the statistics of the column
 
+Answers `Cdouble`.
+
 C: `double temporal_stats_sel(const TemporalStats *stats, MeosOper oper, const TBox *bbox)`
 """
 function temporal_stats_sel(stats, oper, bbox)
-    result = @ccall libmeos.temporal_stats_sel(stats::Ptr{TemporalStats}, oper::MeosOper, bbox::Ptr{TBox})::Cdouble
+    answer = @ccall libmeos.temporal_stats_sel(stats::Ptr{TemporalStats}, oper::MeosOper, bbox::Ptr{TBox})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
-    temporal_stats_serialize(stats, size_out)
+    temporal_stats_serialize(stats)
 
 Return the bytes of the statistics of temporal values, read back by #temporal_stats_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *temporal_stats_serialize(const TemporalStats *stats, size_t *size_out)`
 """
-function temporal_stats_serialize(stats, size_out)
-    result = @ccall libmeos.temporal_stats_serialize(stats::Ptr{TemporalStats}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function temporal_stats_serialize(stats)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.temporal_stats_serialize(stats::Ptr{TemporalStats}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -21543,12 +25913,15 @@ end
 
 Return a copy of the statistics of the bounding periods of temporal values
 
+Answers `Owned{SpanStats}`, or `nothing` for no answer.
+
 C: `SpanStats *temporal_stats_time(const TemporalStats *stats)`
 """
 function temporal_stats_time(stats)
-    result = @ccall libmeos.temporal_stats_time(stats::Ptr{TemporalStats})::Ptr{SpanStats}
+    answer = @ccall libmeos.temporal_stats_time(stats::Ptr{TemporalStats})::Ptr{SpanStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:span_stats_free))
 end
 
 """
@@ -21556,12 +25929,16 @@ end
 
 Transition function of the aggregate building the statistics of temporal values
 
+Answers `Owned{StatsState}`, or `nothing` for no answer.
+
 C: `StatsState *temporal_stats_transfn(StatsState *state, const Temporal *temp, int nbins)`
 """
 function temporal_stats_transfn(state, temp, nbins)
-    result = @ccall libmeos.temporal_stats_transfn(state::Ptr{StatsState}, temp::Ptr{Temporal}, nbins::Cint)::Ptr{StatsState}
+    answer = @ccall libmeos.temporal_stats_transfn(something(state, C_NULL)::Ptr{StatsState}, temp::Ptr{Temporal}, nbins::Cint)::Ptr{StatsState}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21569,12 +25946,15 @@ end
 
 Return a copy of the statistics of the value spans of temporal numbers
 
+Answers `Owned{SpanStats}`, or `nothing` for no answer.
+
 C: `SpanStats *temporal_stats_value(const TemporalStats *stats)`
 """
 function temporal_stats_value(stats)
-    result = @ccall libmeos.temporal_stats_value(stats::Ptr{TemporalStats})::Ptr{SpanStats}
+    answer = @ccall libmeos.temporal_stats_value(stats::Ptr{TemporalStats})::Ptr{SpanStats}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:span_stats_free))
 end
 
 """
@@ -21582,12 +25962,15 @@ end
 
 Return a temporal float/point simplified using the Douglas-Peucker line simplification algorithm
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_douglas_peucker_simplify(const Temporal *temp, double dist, bool syncdist)`
 """
 function temporal_douglas_peucker_simplify(temp, dist, syncdist)
-    result = @ccall libmeos.temporal_douglas_peucker_simplify(temp::Ptr{Temporal}, dist::Cdouble, syncdist::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_douglas_peucker_simplify(temp::Ptr{Temporal}, dist::Cdouble, syncdist::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21595,12 +25978,15 @@ end
 
 Return a temporal float/point simplified using a single-pass Douglas-Peucker line simplification algorithm
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_max_dist_simplify(const Temporal *temp, double dist, bool syncdist)`
 """
 function temporal_max_dist_simplify(temp, dist, syncdist)
-    result = @ccall libmeos.temporal_max_dist_simplify(temp::Ptr{Temporal}, dist::Cdouble, syncdist::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_max_dist_simplify(temp::Ptr{Temporal}, dist::Cdouble, syncdist::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21608,12 +25994,15 @@ end
 
 Return a temporal float/point sequence simplified ensuring that consecutive values are at least a given distance apart
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_min_dist_simplify(const Temporal *temp, double dist)`
 """
 function temporal_min_dist_simplify(temp, dist)
-    result = @ccall libmeos.temporal_min_dist_simplify(temp::Ptr{Temporal}, dist::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_min_dist_simplify(temp::Ptr{Temporal}, dist::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21621,12 +26010,15 @@ end
 
 Return a temporal float/point sequence simplified ensuring that consecutive values are at least a certain time interval apart
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_min_time_delta_simplify(const Temporal *temp, const Interval *mint)`
 """
 function temporal_min_time_delta_simplify(temp, mint)
-    result = @ccall libmeos.temporal_min_time_delta_simplify(temp::Ptr{Temporal}, mint::Ptr{Interval})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_min_time_delta_simplify(temp::Ptr{Temporal}, mint::Ptr{Interval})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21634,12 +26026,15 @@ end
 
 Return a temporal value with the precision set to time bins
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_tprecision(const Temporal *temp, const Interval *duration, TimestampTz torigin, const text *zone)`
 """
 function temporal_tprecision(temp, duration, torigin, zone)
-    result = @ccall libmeos.temporal_tprecision(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_tprecision(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21647,12 +26042,15 @@ end
 
 Return a temporal value sampled according to time bins
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_tsample(const Temporal *temp, const Interval *duration, TimestampTz torigin, interpType interp, const text *zone)`
 """
 function temporal_tsample(temp, duration, torigin, interp, zone)
-    result = @ccall libmeos.temporal_tsample(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, interp::interpType, zone::Ptr{varlena})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_tsample(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, interp::interpType, zone::Ptr{varlena})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21660,25 +26058,32 @@ end
 
 Return the Dynamic Time Warp distance between two temporal values
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double temporal_dyn_time_warp_distance(const Temporal *temp1, const Temporal *temp2, bool spheroid)`
 """
 function temporal_dyn_time_warp_distance(temp1, temp2, spheroid)
-    result = @ccall libmeos.temporal_dyn_time_warp_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.temporal_dyn_time_warp_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    temporal_dyn_time_warp_path(temp1, temp2, spheroid, count)
+    temporal_dyn_time_warp_path(temp1, temp2, spheroid)
 
 Return the instant pairs matched by the Dynamic Time Warp distance
 
+Answers `Vector{Match}`, or `nothing` for no answer.
+
 C: `Match *temporal_dyn_time_warp_path(const Temporal *temp1, const Temporal *temp2, bool spheroid, int *count)`
 """
-function temporal_dyn_time_warp_path(temp1, temp2, spheroid, count)
-    result = @ccall libmeos.temporal_dyn_time_warp_path(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool, count::Ptr{Cint})::Ptr{Match}
+function temporal_dyn_time_warp_path(temp1, temp2, spheroid)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_dyn_time_warp_path(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool, count::Ptr{Cint})::Ptr{Match}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -21686,25 +26091,32 @@ end
 
 Return the Frechet distance between two temporal values
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double temporal_frechet_distance(const Temporal *temp1, const Temporal *temp2, bool spheroid)`
 """
 function temporal_frechet_distance(temp1, temp2, spheroid)
-    result = @ccall libmeos.temporal_frechet_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.temporal_frechet_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
-    temporal_frechet_distance_path(temp1, temp2, spheroid, count)
+    temporal_frechet_distance_path(temp1, temp2, spheroid)
 
 Return the instant pairs matched by the discrete Frechet distance
 
+Answers `Vector{Match}`, or `nothing` for no answer.
+
 C: `Match *temporal_frechet_distance_path(const Temporal *temp1, const Temporal *temp2, bool spheroid, int *count)`
 """
-function temporal_frechet_distance_path(temp1, temp2, spheroid, count)
-    result = @ccall libmeos.temporal_frechet_distance_path(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool, count::Ptr{Cint})::Ptr{Match}
+function temporal_frechet_distance_path(temp1, temp2, spheroid)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_frechet_distance_path(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool, count::Ptr{Cint})::Ptr{Match}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -21712,12 +26124,15 @@ end
 
 Return the Hausdorf distance between two temporal values
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double temporal_hausdorff_distance(const Temporal *temp1, const Temporal *temp2, bool spheroid)`
 """
 function temporal_hausdorff_distance(temp1, temp2, spheroid)
-    result = @ccall libmeos.temporal_hausdorff_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.temporal_hausdorff_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -21725,12 +26140,15 @@ end
 
 Return the average Hausdorff distance between two temporal values
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double temporal_average_hausdorff_distance(const Temporal *temp1, const Temporal *temp2, bool spheroid)`
 """
 function temporal_average_hausdorff_distance(temp1, temp2, spheroid)
-    result = @ccall libmeos.temporal_average_hausdorff_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.temporal_average_hausdorff_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -21738,12 +26156,15 @@ end
 
 Return the Longest Common SubSequence (LCSS) distance between two temporal values
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double temporal_lcss_distance(const Temporal *temp1, const Temporal *temp2, double epsilon, bool spheroid)`
 """
 function temporal_lcss_distance(temp1, temp2, epsilon, spheroid)
-    result = @ccall libmeos.temporal_lcss_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, epsilon::Cdouble, spheroid::Bool)::Cdouble
+    answer = @ccall libmeos.temporal_lcss_distance(temp1::Ptr{Temporal}, temp2::Ptr{Temporal}, epsilon::Cdouble, spheroid::Bool)::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -21751,12 +26172,15 @@ end
 
 EKF-based outlier filtering for temporal floats/points
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_extended_kalman_filter(const Temporal *temp, double gate, double q, double variance, bool to_drop)`
 """
 function temporal_extended_kalman_filter(temp, gate, q, variance, to_drop)
-    result = @ccall libmeos.temporal_extended_kalman_filter(temp::Ptr{Temporal}, gate::Cdouble, q::Cdouble, variance::Cdouble, to_drop::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_extended_kalman_filter(temp::Ptr{Temporal}, gate::Cdouble, q::Cdouble, variance::Cdouble, to_drop::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21764,12 +26188,15 @@ end
 
 Return a temporal value with the instants a reachability walk keeps
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_reachability_filter(const Temporal *temp, double maxspeed)`
 """
 function temporal_reachability_filter(temp, maxspeed)
-    result = @ccall libmeos.temporal_reachability_filter(temp::Ptr{Temporal}, maxspeed::Cdouble)::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_reachability_filter(temp::Ptr{Temporal}, maxspeed::Cdouble)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -21777,12 +26204,16 @@ end
 
 Transition function of the reachability filter: walk a report
 
+Answers `Owned{ReachabilityState}`, or `nothing` for no answer.
+
 C: `ReachabilityState *temporal_reachability_filter_transfn(ReachabilityState *state, const TInstant *inst, double maxspeed)`
 """
 function temporal_reachability_filter_transfn(state, inst, maxspeed)
-    result = @ccall libmeos.temporal_reachability_filter_transfn(state::Ptr{ReachabilityState}, inst::Ptr{TInstant}, maxspeed::Cdouble)::Ptr{ReachabilityState}
+    answer = @ccall libmeos.temporal_reachability_filter_transfn(something(state, C_NULL)::Ptr{ReachabilityState}, inst::Ptr{TInstant}, maxspeed::Cdouble)::Ptr{ReachabilityState}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:reachabilitystate_free))
 end
 
 """
@@ -21790,38 +26221,50 @@ end
 
 Final function of the reachability filter: close the walk and return the kept reports not yet handed back by #reachabilitystate_instants
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *temporal_reachability_filter_finalfn(ReachabilityState *state)`
 """
 function temporal_reachability_filter_finalfn(state)
-    result = @ccall libmeos.temporal_reachability_filter_finalfn(state::Ptr{ReachabilityState})::Ptr{Temporal}
+    answer = @ccall libmeos.temporal_reachability_filter_finalfn(state::Ptr{ReachabilityState})::Ptr{Temporal}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    reachabilitystate_instants(state, count)
+    reachabilitystate_instants(state)
 
 Return the kept reports of a reachability filter not yet handed back, and hand them back
 
+Answers `Vector{Owned{TInstant}}`, or `nothing` for no answer.
+
 C: `TInstant **reachabilitystate_instants(ReachabilityState *state, int *count)`
 """
-function reachabilitystate_instants(state, count)
-    result = @ccall libmeos.reachabilitystate_instants(state::Ptr{ReachabilityState}, count::Ptr{Cint})::Ptr{Ptr{TInstant}}
+function reachabilitystate_instants(state)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.reachabilitystate_instants(state::Ptr{ReachabilityState}, count::Ptr{Cint})::Ptr{Ptr{TInstant}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    reachabilitystate_close(state, count)
+    reachabilitystate_close(state)
 
 Close the walk of a stream: choose the seed if fewer reports than the head arrived, and hand back the kept reports not yet handed back
 
+Answers `Vector{Owned{TInstant}}`, or `nothing` for no answer.
+
 C: `TInstant **reachabilitystate_close(ReachabilityState *state, int *count)`
 """
-function reachabilitystate_close(state, count)
-    result = @ccall libmeos.reachabilitystate_close(state::Ptr{ReachabilityState}, count::Ptr{Cint})::Ptr{Ptr{TInstant}}
+function reachabilitystate_close(state)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.reachabilitystate_close(state::Ptr{ReachabilityState}, count::Ptr{Cint})::Ptr{Ptr{TInstant}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -21832,9 +26275,10 @@ Release a reachability state and every report it holds
 C: `void reachabilitystate_free(ReachabilityState *state)`
 """
 function reachabilitystate_free(state)
-    result = @ccall libmeos.reachabilitystate_free(state::Ptr{ReachabilityState})::Cvoid
+    answer = @ccall libmeos.reachabilitystate_free(something(state, C_NULL)::Ptr{ReachabilityState})::Cvoid
+    give(state)
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -21842,12 +26286,14 @@ end
 
 Return the number of reports a reachability filter has kept
 
+Answers `Cint`.
+
 C: `int reachabilitystate_kept(const ReachabilityState *state)`
 """
 function reachabilitystate_kept(state)
-    result = @ccall libmeos.reachabilitystate_kept(state::Ptr{ReachabilityState})::Cint
+    answer = @ccall libmeos.reachabilitystate_kept(state::Ptr{ReachabilityState})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -21855,12 +26301,14 @@ end
 
 Return the number of reports a reachability filter has read
 
+Answers `Cint`.
+
 C: `int reachabilitystate_reports(const ReachabilityState *state)`
 """
 function reachabilitystate_reports(state)
-    result = @ccall libmeos.reachabilitystate_reports(state::Ptr{ReachabilityState})::Cint
+    answer = @ccall libmeos.reachabilitystate_reports(state::Ptr{ReachabilityState})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -21868,181 +26316,238 @@ end
 
 Return the number of reports of a reachability filter unreachable from the report before
 
+Answers `Cint`.
+
 C: `int reachabilitystate_unreachable(const ReachabilityState *state)`
 """
 function reachabilitystate_unreachable(state)
-    result = @ccall libmeos.reachabilitystate_unreachable(state::Ptr{ReachabilityState})::Cint
+    answer = @ccall libmeos.reachabilitystate_unreachable(state::Ptr{ReachabilityState})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
-    reachabilitystate_deserialize(bytes, size)
+    reachabilitystate_deserialize(bytes)
 
 Return a reachability state from its bytes, written by #reachabilitystate_serialize
 
+Answers `Owned{ReachabilityState}`, or `nothing` for no answer.
+
 C: `ReachabilityState *reachabilitystate_deserialize(const uint8 *bytes, size_t size)`
 """
-function reachabilitystate_deserialize(bytes, size)
-    result = @ccall libmeos.reachabilitystate_deserialize(bytes::Ptr{UInt8}, size::Csize_t)::Ptr{ReachabilityState}
+function reachabilitystate_deserialize(bytes)
+    answer = @ccall libmeos.reachabilitystate_deserialize(elements(UInt8, bytes)::Ptr{UInt8}, count_of(bytes)::Csize_t)::Ptr{ReachabilityState}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:reachabilitystate_free))
 end
 
 """
-    reachabilitystate_serialize(state, size_out)
+    reachabilitystate_serialize(state)
 
 Return the bytes of a reachability state, read back by #reachabilitystate_deserialize
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *reachabilitystate_serialize(const ReachabilityState *state, size_t *size_out)`
 """
-function reachabilitystate_serialize(state, size_out)
-    result = @ccall libmeos.reachabilitystate_serialize(state::Ptr{ReachabilityState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function reachabilitystate_serialize(state)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.reachabilitystate_serialize(state::Ptr{ReachabilityState}, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    temporal_time_bins(temp, duration, torigin, border_inc, zone, count)
+    temporal_time_bins(temp, duration, torigin, border_inc, zone)
 
 Return the time bins of a temporal value
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *temporal_time_bins(const Temporal *temp, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function temporal_time_bins(temp, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.temporal_time_bins(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{Span}
+function temporal_time_bins(temp, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_time_bins(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    temporal_time_split(temp, duration, torigin, border_inc, zone, bins, count)
+    temporal_time_split(temp, duration, torigin, border_inc, zone)
 
 Return the fragments of a temporal value split according to time bins
 
+Answers `(Vector{Owned{Temporal}}, Vector{Int64})`, or `nothing` for no answer.
+
 C: `Temporal **temporal_time_split(const Temporal *temp, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, TimestampTz **bins, int *count)`
 """
-function temporal_time_split(temp, duration, torigin, border_inc, zone, bins, count)
-    result = @ccall libmeos.temporal_time_split(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function temporal_time_split(temp, duration, torigin, border_inc, zone)
+    bins = Ref{Ptr{Int64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.temporal_time_split(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(bins[], count[]))
 end
 
 """
-    tbigint_time_boxes(temp, duration, torigin, border_inc, zone, count)
+    tbigint_time_boxes(temp, duration, torigin, border_inc, zone)
 
 Return the temporal boxes of a temporal big integer split with respect to a time grid
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigint_time_boxes(const Temporal *temp, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tbigint_time_boxes(temp, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tbigint_time_boxes(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tbigint_time_boxes(temp, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigint_time_boxes(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tbigint_value_bins(temp, vsize, vorigin, border_inc, count)
+    tbigint_value_bins(temp, vsize, vorigin, border_inc)
 
 Return the bins of a big integer span
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *tbigint_value_bins(const Temporal *temp, int64 vsize, int64 vorigin, bool border_inc, int *count)`
 """
-function tbigint_value_bins(temp, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.tbigint_value_bins(temp::Ptr{Temporal}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function tbigint_value_bins(temp, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigint_value_bins(temp::Ptr{Temporal}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tbigint_value_boxes(temp, vsize, vorigin, border_inc, count)
+    tbigint_value_boxes(temp, vsize, vorigin, border_inc)
 
 Return the temporal boxes of a temporal big integer split with respect to a value grid
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigint_value_boxes(const Temporal *temp, int64 vsize, int64 vorigin, bool border_inc, int *count)`
 """
-function tbigint_value_boxes(temp, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.tbigint_value_boxes(temp::Ptr{Temporal}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
+function tbigint_value_boxes(temp, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigint_value_boxes(temp::Ptr{Temporal}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tbigint_value_split(temp, vsize, vorigin, border_inc, bins, count)
+    tbigint_value_split(temp, vsize, vorigin, border_inc)
 
 Return the fragments of a temporal big integer split according to value bins
 
+Answers `(Vector{Owned{Temporal}}, Vector{Int64})`, or `nothing` for no answer.
+
 C: `Temporal **tbigint_value_split(const Temporal *temp, int64 vsize, int64 vorigin, bool border_inc, int64 **bins, int *count)`
 """
-function tbigint_value_split(temp, vsize, vorigin, border_inc, bins, count)
-    result = @ccall libmeos.tbigint_value_split(temp::Ptr{Temporal}, vsize::Int64, vorigin::Int64, border_inc::Bool, bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function tbigint_value_split(temp, vsize, vorigin, border_inc)
+    bins = Ref{Ptr{Int64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigint_value_split(temp::Ptr{Temporal}, vsize::Int64, vorigin::Int64, border_inc::Bool, bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(bins[], count[]))
 end
 
 """
-    tbigint_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone, count)
+    tbigint_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone)
 
 Return the temporal boxes of a temporal big integer split with respect to a value and a time grid
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigint_value_time_boxes(const Temporal *temp, int64 vsize, const Interval *duration, int64 vorigin, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tbigint_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tbigint_value_time_boxes(temp::Ptr{Temporal}, vsize::Int64, duration::Ptr{Interval}, vorigin::Int64, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tbigint_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigint_value_time_boxes(temp::Ptr{Temporal}, vsize::Int64, duration::Ptr{Interval}, vorigin::Int64, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tbigint_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone, value_bins, time_bins, count)
+    tbigint_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone)
 
 Return the fragments of a temporal big integer split according to value and time bins
 
+Answers `(Vector{Owned{Temporal}}, Vector{Int64}, Vector{Int64})`, or `nothing` for no answer.
+
 C: `Temporal **tbigint_value_time_split(const Temporal *temp, int64 vsize, const Interval *duration, int64 vorigin, TimestampTz torigin, bool border_inc, const text *zone, int64 **value_bins, TimestampTz **time_bins, int *count)`
 """
-function tbigint_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone, value_bins, time_bins, count)
-    result = @ccall libmeos.tbigint_value_time_split(temp::Ptr{Temporal}, vsize::Int64, duration::Ptr{Interval}, vorigin::Int64, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, value_bins::Ptr{Ptr{Int64}}, time_bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function tbigint_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone)
+    value_bins = Ref{Ptr{Int64}}(C_NULL)
+    time_bins = Ref{Ptr{Int64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigint_value_time_split(temp::Ptr{Temporal}, vsize::Int64, duration::Ptr{Interval}, vorigin::Int64, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, value_bins::Ptr{Ptr{Int64}}, time_bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(value_bins[], count[]), take_array(time_bins[], count[]))
 end
 
 """
-    tbigintbox_time_tiles(bbox, duration, torigin, border_inc, zone, count)
+    tbigintbox_time_tiles(bbox, duration, torigin, border_inc, zone)
 
 Return the time tiles of a temporal big integer box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigintbox_time_tiles(const TBox *bbox, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tbigintbox_time_tiles(bbox, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tbigintbox_time_tiles(bbox::Ptr{TBox}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tbigintbox_time_tiles(bbox, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigintbox_time_tiles(bbox::Ptr{TBox}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tbigintbox_value_tiles(bbox, vsize, vorigin, border_inc, count)
+    tbigintbox_value_tiles(bbox, vsize, vorigin, border_inc)
 
 Return the value tiles of a temporal big integer box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigintbox_value_tiles(const TBox *bbox, int64 vsize, int64 vorigin, bool border_inc, int *count)`
 """
-function tbigintbox_value_tiles(bbox, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.tbigintbox_value_tiles(bbox::Ptr{TBox}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
+function tbigintbox_value_tiles(bbox, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigintbox_value_tiles(bbox::Ptr{TBox}, vsize::Int64, vorigin::Int64, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tbigintbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone, count)
+    tbigintbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone)
 
 Return the tiles of a temporal big integer box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbigintbox_value_time_tiles(const TBox *bbox, int64 vsize, const Interval *duration, int64 vorigin, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tbigintbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tbigintbox_value_time_tiles(bbox::Ptr{TBox}, vsize::Int64, duration::Ptr{Interval}, vorigin::Int64, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tbigintbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbigintbox_value_time_tiles(bbox::Ptr{TBox}, vsize::Int64, duration::Ptr{Interval}, vorigin::Int64, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -22050,12 +26555,15 @@ end
 
 Return a tile in the time grid of a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_get_time_tile(TimestampTz t, const Interval *duration, TimestampTz torigin, const text *zone)`
 """
 function tbox_get_time_tile(t, duration, torigin, zone)
-    result = @ccall libmeos.tbox_get_time_tile(t::Int64, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{TBox}
+    answer = @ccall libmeos.tbox_get_time_tile(t::Int64, duration::Ptr{Interval}, torigin::Int64, zone::Ptr{varlena})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -22063,12 +26571,15 @@ end
 
 Return a tile in the value grid of a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_get_value_tile(double value, double vsize, double vorigin)`
 """
 function tbox_get_value_tile(value, vsize, vorigin)
-    result = @ccall libmeos.tbox_get_value_tile(value::Cdouble, vsize::Cdouble, vorigin::Cdouble)::Ptr{TBox}
+    answer = @ccall libmeos.tbox_get_value_tile(value::Cdouble, vsize::Cdouble, vorigin::Cdouble)::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -22076,257 +26587,342 @@ end
 
 Return a tile in the value and time grid of a temporal box
 
+Answers `Owned{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_get_value_time_tile(double value, TimestampTz t, double vsize, const Interval *duration, double vorigin, TimestampTz torigin, const text *zone)`
 """
 function tbox_get_value_time_tile(value, t, vsize, duration, vorigin, torigin, zone)
-    result = @ccall libmeos.tbox_get_value_time_tile(value::Cdouble, t::Int64, vsize::Cdouble, duration::Ptr{Interval}, vorigin::Cdouble, torigin::Int64, zone::Ptr{varlena})::Ptr{TBox}
+    answer = @ccall libmeos.tbox_get_value_time_tile(value::Cdouble, t::Int64, vsize::Cdouble, duration::Ptr{Interval}, vorigin::Cdouble, torigin::Int64, zone::Ptr{varlena})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tbox_time_tiles(bbox, duration, torigin, border_inc, zone, count)
+    tbox_time_tiles(bbox, duration, torigin, border_inc, zone)
 
 Return the time tiles of a temporal box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tbox_time_tiles(const TBox *bbox, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tbox_time_tiles(bbox, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tbox_time_tiles(bbox::Ptr{TBox}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tbox_time_tiles(bbox, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tbox_time_tiles(bbox::Ptr{TBox}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tfloat_time_boxes(temp, duration, torigin, border_inc, zone, count)
+    tfloat_time_boxes(temp, duration, torigin, border_inc, zone)
 
 Return the temporal boxes of a temporal number split with respect to a time grid
+
+Answers `Vector{TBox}`, or `nothing` for no answer.
 
 C: `TBox *tfloat_time_boxes(const Temporal *temp, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tfloat_time_boxes(temp, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tfloat_time_boxes(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tfloat_time_boxes(temp, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloat_time_boxes(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tfloat_value_bins(temp, vsize, vorigin, border_inc, count)
+    tfloat_value_bins(temp, vsize, vorigin, border_inc)
 
 Return the bins of a float span
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *tfloat_value_bins(const Temporal *temp, double vsize, double vorigin, bool border_inc, int *count)`
 """
-function tfloat_value_bins(temp, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.tfloat_value_bins(temp::Ptr{Temporal}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function tfloat_value_bins(temp, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloat_value_bins(temp::Ptr{Temporal}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tfloat_value_boxes(temp, vsize, vorigin, border_inc, count)
+    tfloat_value_boxes(temp, vsize, vorigin, border_inc)
 
 Return the temporal boxes of a temporal number split with respect to a value grid
+
+Answers `Vector{TBox}`, or `nothing` for no answer.
 
 C: `TBox *tfloat_value_boxes(const Temporal *temp, double vsize, double vorigin, bool border_inc, int *count)`
 """
-function tfloat_value_boxes(temp, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.tfloat_value_boxes(temp::Ptr{Temporal}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
+function tfloat_value_boxes(temp, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloat_value_boxes(temp::Ptr{Temporal}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tfloat_value_split(temp, vsize, vorigin, border_inc, bins, count)
+    tfloat_value_split(temp, vsize, vorigin, border_inc)
 
 Return the fragments of a temporal float split according to value bins
 
+Answers `(Vector{Owned{Temporal}}, Vector{Cdouble})`, or `nothing` for no answer.
+
 C: `Temporal **tfloat_value_split(const Temporal *temp, double vsize, double vorigin, bool border_inc, double **bins, int *count)`
 """
-function tfloat_value_split(temp, vsize, vorigin, border_inc, bins, count)
-    result = @ccall libmeos.tfloat_value_split(temp::Ptr{Temporal}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, bins::Ptr{Ptr{Cdouble}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function tfloat_value_split(temp, vsize, vorigin, border_inc)
+    bins = Ref{Ptr{Cdouble}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloat_value_split(temp::Ptr{Temporal}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, bins::Ptr{Ptr{Cdouble}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(bins[], count[]))
 end
 
 """
-    tfloat_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone, count)
+    tfloat_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone)
 
 Return the temporal boxes of a temporal number split with respect to a value and a time grid
+
+Answers `Vector{TBox}`, or `nothing` for no answer.
 
 C: `TBox *tfloat_value_time_boxes(const Temporal *temp, double vsize, const Interval *duration, double vorigin, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tfloat_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tfloat_value_time_boxes(temp::Ptr{Temporal}, vsize::Cdouble, duration::Ptr{Interval}, vorigin::Cdouble, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tfloat_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloat_value_time_boxes(temp::Ptr{Temporal}, vsize::Cdouble, duration::Ptr{Interval}, vorigin::Cdouble, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tfloat_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone, value_bins, time_bins, count)
+    tfloat_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone)
 
 Return the fragments of a temporal integer split according to value and time bins
+
+Answers `(Vector{Owned{Temporal}}, Vector{Cdouble}, Vector{Int64})`, or `nothing` for no answer.
 
 C: `Temporal **tfloat_value_time_split(const Temporal *temp, double vsize, const Interval *duration, double vorigin, TimestampTz torigin, bool border_inc, const text *zone, double **value_bins, TimestampTz **time_bins, int *count)`
 """
-function tfloat_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone, value_bins, time_bins, count)
-    result = @ccall libmeos.tfloat_value_time_split(temp::Ptr{Temporal}, vsize::Cdouble, duration::Ptr{Interval}, vorigin::Cdouble, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, value_bins::Ptr{Ptr{Cdouble}}, time_bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function tfloat_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone)
+    value_bins = Ref{Ptr{Cdouble}}(C_NULL)
+    time_bins = Ref{Ptr{Int64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloat_value_time_split(temp::Ptr{Temporal}, vsize::Cdouble, duration::Ptr{Interval}, vorigin::Cdouble, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, value_bins::Ptr{Ptr{Cdouble}}, time_bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(value_bins[], count[]), take_array(time_bins[], count[]))
 end
 
 """
-    tfloatbox_time_tiles(bbox, duration, torigin, border_inc, zone, count)
+    tfloatbox_time_tiles(bbox, duration, torigin, border_inc, zone)
 
 Return the time tiles of a temporal float box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tfloatbox_time_tiles(const TBox *bbox, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tfloatbox_time_tiles(bbox, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tfloatbox_time_tiles(bbox::Ptr{TBox}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tfloatbox_time_tiles(bbox, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloatbox_time_tiles(bbox::Ptr{TBox}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tfloatbox_value_tiles(bbox, vsize, vorigin, border_inc, count)
+    tfloatbox_value_tiles(bbox, vsize, vorigin, border_inc)
 
 Return the value tiles of a temporal float box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tfloatbox_value_tiles(const TBox *bbox, double vsize, double vorigin, bool border_inc, int *count)`
 """
-function tfloatbox_value_tiles(bbox, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.tfloatbox_value_tiles(bbox::Ptr{TBox}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
+function tfloatbox_value_tiles(bbox, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloatbox_value_tiles(bbox::Ptr{TBox}, vsize::Cdouble, vorigin::Cdouble, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tfloatbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone, count)
+    tfloatbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone)
 
 Return the tiles of a temporal float box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tfloatbox_value_time_tiles(const TBox *bbox, double vsize, const Interval *duration, double vorigin, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tfloatbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tfloatbox_value_time_tiles(bbox::Ptr{TBox}, vsize::Cdouble, duration::Ptr{Interval}, vorigin::Cdouble, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tfloatbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tfloatbox_value_time_tiles(bbox::Ptr{TBox}, vsize::Cdouble, duration::Ptr{Interval}, vorigin::Cdouble, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tint_time_boxes(temp, duration, torigin, border_inc, zone, count)
+    tint_time_boxes(temp, duration, torigin, border_inc, zone)
 
 Return the temporal boxes of a temporal number split with respect to a time grid
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tint_time_boxes(const Temporal *temp, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tint_time_boxes(temp, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tint_time_boxes(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tint_time_boxes(temp, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tint_time_boxes(temp::Ptr{Temporal}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tint_value_bins(temp, vsize, vorigin, border_inc, count)
+    tint_value_bins(temp, vsize, vorigin, border_inc)
 
 Return the bins of an integer span
 
+Answers `Vector{Span}`, or `nothing` for no answer.
+
 C: `Span *tint_value_bins(const Temporal *temp, int32 vsize, int32 vorigin, bool border_inc, int *count)`
 """
-function tint_value_bins(temp, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.tint_value_bins(temp::Ptr{Temporal}, vsize::Int32, vorigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
+function tint_value_bins(temp, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tint_value_bins(temp::Ptr{Temporal}, vsize::Int32, vorigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{Span}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tint_value_boxes(temp, vsize, vorigin, border_inc, count)
+    tint_value_boxes(temp, vsize, vorigin, border_inc)
 
 Return the temporal boxes of a temporal number split with respect to a value grid
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tint_value_boxes(const Temporal *temp, int32 vsize, int32 vorigin, bool border_inc, int *count)`
 """
-function tint_value_boxes(temp, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.tint_value_boxes(temp::Ptr{Temporal}, vsize::Int32, vorigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
+function tint_value_boxes(temp, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tint_value_boxes(temp::Ptr{Temporal}, vsize::Int32, vorigin::Int32, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tint_value_split(temp, vsize, vorigin, border_inc, bins, count)
+    tint_value_split(temp, vsize, vorigin, border_inc)
 
 Return the fragments of a temporal integer split according to value bins
 
+Answers `(Vector{Owned{Temporal}}, Vector{Int32})`, or `nothing` for no answer.
+
 C: `Temporal **tint_value_split(const Temporal *temp, int32 vsize, int32 vorigin, bool border_inc, int32 **bins, int *count)`
 """
-function tint_value_split(temp, vsize, vorigin, border_inc, bins, count)
-    result = @ccall libmeos.tint_value_split(temp::Ptr{Temporal}, vsize::Int32, vorigin::Int32, border_inc::Bool, bins::Ptr{Ptr{Int32}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function tint_value_split(temp, vsize, vorigin, border_inc)
+    bins = Ref{Ptr{Int32}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tint_value_split(temp::Ptr{Temporal}, vsize::Int32, vorigin::Int32, border_inc::Bool, bins::Ptr{Ptr{Int32}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(bins[], count[]))
 end
 
 """
-    tint_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone, count)
+    tint_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone)
 
 Return the temporal boxes of a temporal number split with respect to a value and a time grid
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tint_value_time_boxes(const Temporal *temp, int32 vsize, const Interval *duration, int32 vorigin, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tint_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tint_value_time_boxes(temp::Ptr{Temporal}, vsize::Int32, duration::Ptr{Interval}, vorigin::Int32, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tint_value_time_boxes(temp, vsize, duration, vorigin, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tint_value_time_boxes(temp::Ptr{Temporal}, vsize::Int32, duration::Ptr{Interval}, vorigin::Int32, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tint_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone, value_bins, time_bins, count)
+    tint_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone)
 
 Return the fragments of a temporal integer split according to value and time bins
 
+Answers `(Vector{Owned{Temporal}}, Vector{Int32}, Vector{Int64})`, or `nothing` for no answer.
+
 C: `Temporal **tint_value_time_split(const Temporal *temp, int32 vsize, const Interval *duration, int32 vorigin, TimestampTz torigin, bool border_inc, const text *zone, int32 **value_bins, TimestampTz **time_bins, int *count)`
 """
-function tint_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone, value_bins, time_bins, count)
-    result = @ccall libmeos.tint_value_time_split(temp::Ptr{Temporal}, vsize::Int32, duration::Ptr{Interval}, vorigin::Int32, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, value_bins::Ptr{Ptr{Int32}}, time_bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function tint_value_time_split(temp, vsize, duration, vorigin, torigin, border_inc, zone)
+    value_bins = Ref{Ptr{Int32}}(C_NULL)
+    time_bins = Ref{Ptr{Int64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tint_value_time_split(temp::Ptr{Temporal}, vsize::Int32, duration::Ptr{Interval}, vorigin::Int32, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, value_bins::Ptr{Ptr{Int32}}, time_bins::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(value_bins[], count[]), take_array(time_bins[], count[]))
 end
 
 """
-    tintbox_time_tiles(bbox, duration, torigin, border_inc, zone, count)
+    tintbox_time_tiles(bbox, duration, torigin, border_inc, zone)
 
 Return the time tiles of a temporal integer box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tintbox_time_tiles(const TBox *bbox, const Interval *duration, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tintbox_time_tiles(bbox, duration, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tintbox_time_tiles(bbox::Ptr{TBox}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tintbox_time_tiles(bbox, duration, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tintbox_time_tiles(bbox::Ptr{TBox}, duration::Ptr{Interval}, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tintbox_value_tiles(bbox, vsize, vorigin, border_inc, count)
+    tintbox_value_tiles(bbox, vsize, vorigin, border_inc)
 
 Return the value tiles of a temporal integer box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tintbox_value_tiles(const TBox *bbox, int vsize, int vorigin, bool border_inc, int *count)`
 """
-function tintbox_value_tiles(bbox, vsize, vorigin, border_inc, count)
-    result = @ccall libmeos.tintbox_value_tiles(bbox::Ptr{TBox}, vsize::Cint, vorigin::Cint, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
+function tintbox_value_tiles(bbox, vsize, vorigin, border_inc)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tintbox_value_tiles(bbox::Ptr{TBox}, vsize::Cint, vorigin::Cint, border_inc::Bool, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tintbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone, count)
+    tintbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone)
 
 Return the tiles of a temporal integer box
 
+Answers `Vector{TBox}`, or `nothing` for no answer.
+
 C: `TBox *tintbox_value_time_tiles(const TBox *bbox, int vsize, const Interval *duration, int vorigin, TimestampTz torigin, bool border_inc, const text *zone, int *count)`
 """
-function tintbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone, count)
-    result = @ccall libmeos.tintbox_value_time_tiles(bbox::Ptr{TBox}, vsize::Cint, duration::Ptr{Interval}, vorigin::Cint, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
+function tintbox_value_time_tiles(bbox, vsize, duration, vorigin, torigin, border_inc, zone)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tintbox_value_time_tiles(bbox::Ptr{TBox}, vsize::Cint, duration::Ptr{Interval}, vorigin::Cint, torigin::Int64, border_inc::Bool, zone::Ptr{varlena}, count::Ptr{Cint})::Ptr{TBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end

@@ -28,12 +28,15 @@
 
 Return the addition of two intervals
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *add_interval_interval(const Interval *interv1, const Interval *interv2)`
 """
 function add_interval_interval(interv1, interv2)
-    result = @ccall libmeos.add_interval_interval(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.add_interval_interval(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -41,12 +44,15 @@ end
 
 Divide an interval by a float8
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *div_interval_float8(const Interval *interv, float8 factor)`
 """
 function div_interval_float8(interv, factor)
-    result = @ccall libmeos.div_interval_float8(interv::Ptr{Interval}, factor::Cdouble)::Ptr{Interval}
+    answer = @ccall libmeos.div_interval_float8(interv::Ptr{Interval}, factor::Cdouble)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -54,12 +60,15 @@ end
 
 Return a copy of an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_copy(const Interval *interv)`
 """
 function interval_copy(interv)
-    result = @ccall libmeos.interval_copy(interv::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.interval_copy(interv::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -67,12 +76,14 @@ end
 
 Return true if two intervals are equal
 
+Answers `Bool`.
+
 C: `bool interval_eq(const Interval *interv1, const Interval *interv2)`
 """
 function interval_eq(interv1, interv2)
-    result = @ccall libmeos.interval_eq(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
+    answer = @ccall libmeos.interval_eq(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -83,9 +94,9 @@ Extract a field from an interval
 C: `Numeric interval_extract(const Interval *interv, const text *units)`
 """
 function interval_extract(interv, units)
-    result = @ccall libmeos.interval_extract(interv::Ptr{Interval}, units::Ptr{varlena})::Ptr{NumericData}
+    answer = @ccall libmeos.interval_extract(interv::Ptr{Interval}, units::Ptr{varlena})::Ptr{NumericData}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -93,12 +104,14 @@ end
 
 Return true if the first interval is greater than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool interval_ge(const Interval *interv1, const Interval *interv2)`
 """
 function interval_ge(interv1, interv2)
-    result = @ccall libmeos.interval_ge(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
+    answer = @ccall libmeos.interval_ge(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -106,12 +119,14 @@ end
 
 Return true if the first interval is greater than the second one
 
+Answers `Bool`.
+
 C: `bool interval_gt(const Interval *interv1, const Interval *interv2)`
 """
 function interval_gt(interv1, interv2)
-    result = @ccall libmeos.interval_gt(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
+    answer = @ccall libmeos.interval_gt(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -119,12 +134,14 @@ end
 
 Return the 32-bit hash value of an interval
 
+Answers `UInt32`.
+
 C: `uint32 interval_hash(const Interval *interv)`
 """
 function interval_hash(interv)
-    result = @ccall libmeos.interval_hash(interv::Ptr{Interval})::UInt32
+    answer = @ccall libmeos.interval_hash(interv::Ptr{Interval})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -132,12 +149,14 @@ end
 
 Return the 64-bit hash value of an interval using a seed
 
+Answers `UInt64`.
+
 C: `uint64 interval_hash_extended(const Interval *interv, uint64 seed)`
 """
 function interval_hash_extended(interv, seed)
-    result = @ccall libmeos.interval_hash_extended(interv::Ptr{Interval}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.interval_hash_extended(interv::Ptr{Interval}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -145,12 +164,14 @@ end
 
 Return true if an interval is finite
 
+Answers `Bool`.
+
 C: `bool interval_is_finite(const Interval *interv)`
 """
 function interval_is_finite(interv)
-    result = @ccall libmeos.interval_is_finite(interv::Ptr{Interval})::Bool
+    answer = @ccall libmeos.interval_is_finite(interv::Ptr{Interval})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -158,12 +179,15 @@ end
 
 Adjust interval so 'day' contains less than 30 days, adding the excess to 'month'
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_justify_days(const Interval *interv)`
 """
 function interval_justify_days(interv)
-    result = @ccall libmeos.interval_justify_days(interv::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.interval_justify_days(interv::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -171,12 +195,15 @@ end
 
 Adjust interval so 'time' contains less than a whole day, adding the excess to 'day'
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_justify_hours(const Interval *interv)`
 """
 function interval_justify_hours(interv)
-    result = @ccall libmeos.interval_justify_hours(interv::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.interval_justify_hours(interv::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -184,12 +211,15 @@ end
 
 Adjust interval so 'month', 'day', and 'time' portions are within customary bounds
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_justify_interval(const Interval *interv)`
 """
 function interval_justify_interval(interv)
-    result = @ccall libmeos.interval_justify_interval(interv::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.interval_justify_interval(interv::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -197,12 +227,15 @@ end
 
 Return the larger of two intervals
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_larger(const Interval *interv1, const Interval *interv2)`
 """
 function interval_larger(interv1, interv2)
-    result = @ccall libmeos.interval_larger(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.interval_larger(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -210,12 +243,14 @@ end
 
 Return true if the first interval is less than or equal to the second one
 
+Answers `Bool`.
+
 C: `bool interval_le(const Interval *interv1, const Interval *interv2)`
 """
 function interval_le(interv1, interv2)
-    result = @ccall libmeos.interval_le(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
+    answer = @ccall libmeos.interval_le(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -223,12 +258,14 @@ end
 
 Return true if the first interval is less than the second one
 
+Answers `Bool`.
+
 C: `bool interval_lt(const Interval *interv1, const Interval *interv2)`
 """
 function interval_lt(interv1, interv2)
-    result = @ccall libmeos.interval_lt(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
+    answer = @ccall libmeos.interval_lt(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -236,12 +273,15 @@ end
 
 Construct an interval from the arguments
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_make(int32 years, int32 months, int32 weeks, int32 days, int32 hours, int32 mins, float8 secs)`
 """
 function interval_make(years, months, weeks, days, hours, mins, secs)
-    result = @ccall libmeos.interval_make(years::Int32, months::Int32, weeks::Int32, days::Int32, hours::Int32, mins::Int32, secs::Cdouble)::Ptr{Interval}
+    answer = @ccall libmeos.interval_make(years::Int32, months::Int32, weeks::Int32, days::Int32, hours::Int32, mins::Int32, secs::Cdouble)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -249,12 +289,14 @@ end
 
 Return true if two intervals are not equal
 
+Answers `Bool`.
+
 C: `bool interval_ne(const Interval *interv1, const Interval *interv2)`
 """
 function interval_ne(interv1, interv2)
-    result = @ccall libmeos.interval_ne(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
+    answer = @ccall libmeos.interval_ne(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -262,12 +304,15 @@ end
 
 Return the unary minus of an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_negate(const Interval *interv)`
 """
 function interval_negate(interv)
-    result = @ccall libmeos.interval_negate(interv::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.interval_negate(interv::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -275,12 +320,14 @@ end
 
 Extract a field from an interval
 
+Answers `Cdouble`.
+
 C: `float8 interval_part(const Interval *interv, const text *units)`
 """
 function interval_part(interv, units)
-    result = @ccall libmeos.interval_part(interv::Ptr{Interval}, units::Ptr{varlena})::Cdouble
+    answer = @ccall libmeos.interval_part(interv::Ptr{Interval}, units::Ptr{varlena})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -288,12 +335,15 @@ end
 
 Adjust an interval for specified fields
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_scale(const Interval *interv, int32 typmod)`
 """
 function interval_scale(interv, typmod)
-    result = @ccall libmeos.interval_scale(interv::Ptr{Interval}, typmod::Int32)::Ptr{Interval}
+    answer = @ccall libmeos.interval_scale(interv::Ptr{Interval}, typmod::Int32)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -301,12 +351,15 @@ end
 
 Return the smaller of two intervals
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_smaller(const Interval *interv1, const Interval *interv2)`
 """
 function interval_smaller(interv1, interv2)
-    result = @ccall libmeos.interval_smaller(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.interval_smaller(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -314,12 +367,15 @@ end
 
 Extract the specified field from an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *interval_trunc(const Interval *interv, const text *units)`
 """
 function interval_trunc(interv, units)
-    result = @ccall libmeos.interval_trunc(interv::Ptr{Interval}, units::Ptr{varlena})::Ptr{Interval}
+    answer = @ccall libmeos.interval_trunc(interv::Ptr{Interval}, units::Ptr{varlena})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -327,12 +383,15 @@ end
 
 Return the suctraction of two intervals
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *minus_interval_interval(const Interval *interv1, const Interval *interv2)`
 """
 function minus_interval_interval(interv1, interv2)
-    result = @ccall libmeos.minus_interval_interval(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.minus_interval_interval(interv1::Ptr{Interval}, interv2::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -340,12 +399,15 @@ end
 
 Multiply a float8 by an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *mul_float8_interval(float8 factor, const Interval *interv)`
 """
 function mul_float8_interval(factor, interv)
-    result = @ccall libmeos.mul_float8_interval(factor::Cdouble, interv::Ptr{Interval})::Ptr{Interval}
+    answer = @ccall libmeos.mul_float8_interval(factor::Cdouble, interv::Ptr{Interval})::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -353,10 +415,13 @@ end
 
 Multiply an interval by a float8
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *mul_interval_float8(const Interval *interv, float8 factor)`
 """
 function mul_interval_float8(interv, factor)
-    result = @ccall libmeos.mul_interval_float8(interv::Ptr{Interval}, factor::Cdouble)::Ptr{Interval}
+    answer = @ccall libmeos.mul_interval_float8(interv::Ptr{Interval}, factor::Cdouble)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end

@@ -28,12 +28,14 @@
 
 Parse a string into an H3Index
 
+Answers `UInt64`.
+
 C: `uint64_t h3index_in(const char *str)`
 """
 function h3index_in(str)
-    result = @ccall libmeos.h3index_in(str::Cstring)::UInt64
+    answer = @ccall libmeos.h3index_in(str::Cstring)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -41,25 +43,31 @@ end
 
 Return an H3 index from a 64-bit integer, raising an error when the integer is no H3 cell, directed edge or vertex, as the text input does
 
+Answers `UInt64`.
+
 C: `uint64_t bigint_to_h3index(int64 i)`
 """
 function bigint_to_h3index(i)
-    result = @ccall libmeos.bigint_to_h3index(i::Int64)::UInt64
+    answer = @ccall libmeos.bigint_to_h3index(i::Int64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    h3index_out(cell, size_out)
+    h3index_out(cell)
 
 Format an H3Index as its canonical hex string
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *h3index_out(uint64_t cell, size_t *size_out)`
 """
-function h3index_out(cell, size_out)
-    result = @ccall libmeos.h3index_out(cell::UInt64, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function h3index_out(cell)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.h3index_out(cell::UInt64, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -67,12 +75,14 @@ end
 
 Static h3index type and its Datum wrappers
 
+Answers `Bool`.
+
 C: `bool h3_is_valid_cell(uint64_t cell)`
 """
 function h3_is_valid_cell(cell)
-    result = @ccall libmeos.h3_is_valid_cell(cell::UInt64)::Bool
+    answer = @ccall libmeos.h3_is_valid_cell(cell::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -80,12 +90,14 @@ end
 
 Return true if an h3index is a valid H3 directed edge
 
+Answers `Bool`.
+
 C: `bool h3_is_valid_directed_edge(uint64_t edge)`
 """
 function h3_is_valid_directed_edge(edge)
-    result = @ccall libmeos.h3_is_valid_directed_edge(edge::UInt64)::Bool
+    answer = @ccall libmeos.h3_is_valid_directed_edge(edge::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -93,12 +105,14 @@ end
 
 Return true if an h3index is a valid H3 vertex
 
+Answers `Bool`.
+
 C: `bool h3_is_valid_vertex(uint64_t vertex)`
 """
 function h3_is_valid_vertex(vertex)
-    result = @ccall libmeos.h3_is_valid_vertex(vertex::UInt64)::Bool
+    answer = @ccall libmeos.h3_is_valid_vertex(vertex::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -106,12 +120,14 @@ end
 
 Return true if two h3index values are equal
 
+Answers `Bool`.
+
 C: `bool h3index_eq(uint64_t a, uint64_t b)`
 """
 function h3index_eq(a, b)
-    result = @ccall libmeos.h3index_eq(a::UInt64, b::UInt64)::Bool
+    answer = @ccall libmeos.h3index_eq(a::UInt64, b::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -119,12 +135,14 @@ end
 
 Return true if two h3index values are not equal
 
+Answers `Bool`.
+
 C: `bool h3index_ne(uint64_t a, uint64_t b)`
 """
 function h3index_ne(a, b)
-    result = @ccall libmeos.h3index_ne(a::UInt64, b::UInt64)::Bool
+    answer = @ccall libmeos.h3index_ne(a::UInt64, b::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -132,12 +150,14 @@ end
 
 Return true if the first h3index is less than the second
 
+Answers `Bool`.
+
 C: `bool h3index_lt(uint64_t a, uint64_t b)`
 """
 function h3index_lt(a, b)
-    result = @ccall libmeos.h3index_lt(a::UInt64, b::UInt64)::Bool
+    answer = @ccall libmeos.h3index_lt(a::UInt64, b::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -145,12 +165,14 @@ end
 
 Return true if the first h3index is less than or equal to the second
 
+Answers `Bool`.
+
 C: `bool h3index_le(uint64_t a, uint64_t b)`
 """
 function h3index_le(a, b)
-    result = @ccall libmeos.h3index_le(a::UInt64, b::UInt64)::Bool
+    answer = @ccall libmeos.h3index_le(a::UInt64, b::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -158,12 +180,14 @@ end
 
 Return true if the first h3index is greater than the second
 
+Answers `Bool`.
+
 C: `bool h3index_gt(uint64_t a, uint64_t b)`
 """
 function h3index_gt(a, b)
-    result = @ccall libmeos.h3index_gt(a::UInt64, b::UInt64)::Bool
+    answer = @ccall libmeos.h3index_gt(a::UInt64, b::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -171,12 +195,14 @@ end
 
 Return true if the first h3index is greater than or equal to the second
 
+Answers `Bool`.
+
 C: `bool h3index_ge(uint64_t a, uint64_t b)`
 """
 function h3index_ge(a, b)
-    result = @ccall libmeos.h3index_ge(a::UInt64, b::UInt64)::Bool
+    answer = @ccall libmeos.h3index_ge(a::UInt64, b::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -184,12 +210,14 @@ end
 
 Return -1 / 0 / 1 depending on whether the first h3index is less than, equal to, or greater than the second
 
+Answers `Cint`.
+
 C: `int h3index_cmp(uint64_t a, uint64_t b)`
 """
 function h3index_cmp(a, b)
-    result = @ccall libmeos.h3index_cmp(a::UInt64, b::UInt64)::Cint
+    answer = @ccall libmeos.h3index_cmp(a::UInt64, b::UInt64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -197,12 +225,14 @@ end
 
 Return the 32-bit hash value of an h3index
 
+Answers `UInt32`.
+
 C: `uint32 h3index_hash(uint64_t cell)`
 """
 function h3index_hash(cell)
-    result = @ccall libmeos.h3index_hash(cell::UInt64)::UInt32
+    answer = @ccall libmeos.h3index_hash(cell::UInt64)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -210,12 +240,14 @@ end
 
 Return the 64-bit hash value of an h3index using a seed
 
+Answers `UInt64`.
+
 C: `uint64 h3index_hash_extended(uint64_t cell, uint64 seed)`
 """
 function h3index_hash_extended(cell, seed)
-    result = @ccall libmeos.h3index_hash_extended(cell::UInt64, seed::UInt64)::UInt64
+    answer = @ccall libmeos.h3index_hash_extended(cell::UInt64, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -223,12 +255,15 @@ end
 
 Return the set of H3 cells within grid distance k of an origin cell
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3_grid_disk(uint64_t origin, int k)`
 """
 function h3_grid_disk(origin, k)
-    result = @ccall libmeos.h3_grid_disk(origin::UInt64, k::Cint)::Ptr{Set}
+    answer = @ccall libmeos.h3_grid_disk(origin::UInt64, k::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -236,12 +271,15 @@ end
 
 Return the set of children of an H3 cell at a finer resolution
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3_cell_to_children(uint64_t origin, int resolution)`
 """
 function h3_cell_to_children(origin, resolution)
-    result = @ccall libmeos.h3_cell_to_children(origin::UInt64, resolution::Cint)::Ptr{Set}
+    answer = @ccall libmeos.h3_cell_to_children(origin::UInt64, resolution::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -249,12 +287,15 @@ end
 
 Return the compacted representation of a set of H3 cells
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3_compact_cells(const Set *cells)`
 """
 function h3_compact_cells(cells)
-    result = @ccall libmeos.h3_compact_cells(cells::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.h3_compact_cells(cells::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -262,12 +303,15 @@ end
 
 Return the uncompacted set of a set of H3 cells at a given resolution
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3_uncompact_cells(const Set *cells, int resolution)`
 """
 function h3_uncompact_cells(cells, resolution)
-    result = @ccall libmeos.h3_uncompact_cells(cells::Ptr{Set}, resolution::Cint)::Ptr{Set}
+    answer = @ccall libmeos.h3_uncompact_cells(cells::Ptr{Set}, resolution::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -275,25 +319,31 @@ end
 
 Return the set of H3 cells at exactly grid distance k from an origin cell
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3_grid_ring(uint64_t origin, int k)`
 """
 function h3_grid_ring(origin, k)
-    result = @ccall libmeos.h3_grid_ring(origin::UInt64, k::Cint)::Ptr{Set}
+    answer = @ccall libmeos.h3_grid_ring(origin::UInt64, k::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    h3_grid_path_cells(start, end)
+    h3_grid_path_cells(start, var\"end\")
 
 Return the set of H3 cells on the path from a start to an end cell
+
+Answers `Owned{Set}`, or `nothing` for no answer.
 
 C: `Set *h3_grid_path_cells(uint64_t start, uint64_t end)`
 """
 function h3_grid_path_cells(start, var"end")
-    result = @ccall libmeos.h3_grid_path_cells(start::UInt64, var"end"::UInt64)::Ptr{Set}
+    answer = @ccall libmeos.h3_grid_path_cells(start::UInt64, var"end"::UInt64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -301,12 +351,15 @@ end
 
 Return the set of directed edges originating from an H3 cell
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3_origin_to_directed_edges(uint64_t origin)`
 """
 function h3_origin_to_directed_edges(origin)
-    result = @ccall libmeos.h3_origin_to_directed_edges(origin::UInt64)::Ptr{Set}
+    answer = @ccall libmeos.h3_origin_to_directed_edges(origin::UInt64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -314,12 +367,15 @@ end
 
 Return the set of vertexes of an H3 cell
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3_cell_to_vertexes(uint64_t cell)`
 """
 function h3_cell_to_vertexes(cell)
-    result = @ccall libmeos.h3_cell_to_vertexes(cell::UInt64)::Ptr{Set}
+    answer = @ccall libmeos.h3_cell_to_vertexes(cell::UInt64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -327,25 +383,30 @@ end
 
 Return the set of icosahedron face indexes intersected by an H3 cell
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3_get_icosahedron_faces(uint64_t cell)`
 """
 function h3_get_icosahedron_faces(cell)
-    result = @ccall libmeos.h3_get_icosahedron_faces(cell::UInt64)::Ptr{Set}
+    answer = @ccall libmeos.h3_get_icosahedron_faces(cell::UInt64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    h3index_from_wkb(wkb, size)
+    h3index_from_wkb(wkb)
 
 Return an h3index from its Well-Known Binary (WKB) representation
 
+Answers `UInt64`.
+
 C: `uint64_t h3index_from_wkb(const uint8 *wkb, size_t size)`
 """
-function h3index_from_wkb(wkb, size)
-    result = @ccall libmeos.h3index_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::UInt64
+function h3index_from_wkb(wkb)
+    answer = @ccall libmeos.h3index_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -353,38 +414,48 @@ end
 
 Return an h3index from its ASCII hex-encoded Well-Known Binary (HexWKB) representation
 
+Answers `UInt64`.
+
 C: `uint64_t h3index_from_hexwkb(const char *hexwkb)`
 """
 function h3index_from_hexwkb(hexwkb)
-    result = @ccall libmeos.h3index_from_hexwkb(hexwkb::Cstring)::UInt64
+    answer = @ccall libmeos.h3index_from_hexwkb(hexwkb::Cstring)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    h3index_as_wkb(cell, variant, size_out)
+    h3index_as_wkb(cell, variant)
 
 Return the Well-Known Binary (WKB) representation of an h3index
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *h3index_as_wkb(uint64_t cell, uint8 variant, size_t *size_out)`
 """
-function h3index_as_wkb(cell, variant, size_out)
-    result = @ccall libmeos.h3index_as_wkb(cell::UInt64, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function h3index_as_wkb(cell, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.h3index_as_wkb(cell::UInt64, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    h3index_as_hexwkb(cell, variant, size_out)
+    h3index_as_hexwkb(cell, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of an h3index
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *h3index_as_hexwkb(uint64_t cell, uint8 variant, size_t *size_out)`
 """
-function h3index_as_hexwkb(cell, variant, size_out)
-    result = @ccall libmeos.h3index_as_hexwkb(cell::UInt64, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function h3index_as_hexwkb(cell, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.h3index_as_hexwkb(cell::UInt64, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -392,12 +463,14 @@ end
 
 Return the resolution of an H3 cell
 
+Answers `UInt32`.
+
 C: `uint32 h3index_get_resolution(uint64_t cell)`
 """
 function h3index_get_resolution(cell)
-    result = @ccall libmeos.h3index_get_resolution(cell::UInt64)::UInt32
+    answer = @ccall libmeos.h3index_get_resolution(cell::UInt64)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -405,12 +478,14 @@ end
 
 Return the parent of an H3 cell at a coarser resolution
 
+Answers `UInt64`.
+
 C: `uint64_t h3index_cell_to_parent(uint64_t cell, uint32 resolution)`
 """
 function h3index_cell_to_parent(cell, resolution)
-    result = @ccall libmeos.h3index_cell_to_parent(cell::UInt64, resolution::UInt32)::UInt64
+    answer = @ccall libmeos.h3index_cell_to_parent(cell::UInt64, resolution::UInt32)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -418,12 +493,15 @@ end
 
 Return the centroid of an H3 cell as a geometry point
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *h3index_cell_to_point(uint64_t cell)`
 """
 function h3index_cell_to_point(cell)
-    result = @ccall libmeos.h3index_cell_to_point(cell::UInt64)::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.h3index_cell_to_point(cell::UInt64)::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -431,12 +509,15 @@ end
 
 Return the boundary of an H3 cell as a geometry polygon
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *h3index_cell_to_boundary(uint64_t cell)`
 """
 function h3index_cell_to_boundary(cell)
-    result = @ccall libmeos.h3index_cell_to_boundary(cell::UInt64)::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.h3index_cell_to_boundary(cell::UInt64)::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -444,12 +525,14 @@ end
 
 Return the area in square metres of an H3 cell
 
+Answers `Cdouble`.
+
 C: `double h3index_cell_area(uint64_t cell)`
 """
 function h3index_cell_area(cell)
-    result = @ccall libmeos.h3index_cell_area(cell::UInt64)::Cdouble
+    answer = @ccall libmeos.h3index_cell_area(cell::UInt64)::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -457,12 +540,15 @@ end
 
 Parse a temporal H3 cell index from its Well-Known Text representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_in(const char *str)`
 """
 function th3index_in(str)
-    result = @ccall libmeos.th3index_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -473,9 +559,9 @@ Parse a temporal H3 cell instant from its Well-Known Text representation
 C: `TInstant *th3indexinst_in(const char *str)`
 """
 function th3indexinst_in(str)
-    result = @ccall libmeos.th3indexinst_in(str::Cstring)::Ptr{TInstant}
+    answer = @ccall libmeos.th3indexinst_in(str::Cstring)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -486,9 +572,9 @@ Parse a temporal H3 cell sequence from its Well-Known Text representation
 C: `TSequence *th3indexseq_in(const char *str, interpType interp)`
 """
 function th3indexseq_in(str, interp)
-    result = @ccall libmeos.th3indexseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.th3indexseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -499,9 +585,9 @@ Parse a temporal H3 cell sequence set from its Well-Known Text representation
 C: `TSequenceSet *th3indexseqset_in(const char *str)`
 """
 function th3indexseqset_in(str)
-    result = @ccall libmeos.th3indexseqset_in(str::Cstring)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.th3indexseqset_in(str::Cstring)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -509,12 +595,15 @@ end
 
 Return a temporal H3 cell index from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_from_mfjson(const char *mfjson)`
 """
 function th3index_from_mfjson(mfjson)
-    result = @ccall libmeos.th3index_from_mfjson(mfjson::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_from_mfjson(mfjson::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -522,12 +611,15 @@ end
 
 Build a temporal H3 cell instant
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *th3indexinst_make(uint64_t value, TimestampTz t)`
 """
 function th3indexinst_make(value, t)
-    result = @ccall libmeos.th3indexinst_make(value::UInt64, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.th3indexinst_make(value::UInt64, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -535,12 +627,15 @@ end
 
 Return a temporal H3 cell from an H3 cell and the time frame of another temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_from_base_temp(uint64_t value, const Temporal *temp)`
 """
 function th3index_from_base_temp(value, temp)
-    result = @ccall libmeos.th3index_from_base_temp(value::UInt64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_from_base_temp(value::UInt64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -548,12 +643,15 @@ end
 
 Return a temporal H3 cell discrete sequence from an H3 cell and a timestamptz set
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *th3indexseq_from_base_tstzset(uint64_t value, const Set *s)`
 """
 function th3indexseq_from_base_tstzset(value, s)
-    result = @ccall libmeos.th3indexseq_from_base_tstzset(value::UInt64, s::Ptr{Set})::Ptr{TSequence}
+    answer = @ccall libmeos.th3indexseq_from_base_tstzset(value::UInt64, s::Ptr{Set})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -561,12 +659,15 @@ end
 
 Return a temporal H3 cell sequence from an H3 cell and a timestamptz span
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *th3indexseq_from_base_tstzspan(uint64_t value, const Span *s)`
 """
 function th3indexseq_from_base_tstzspan(value, s)
-    result = @ccall libmeos.th3indexseq_from_base_tstzspan(value::UInt64, s::Ptr{Span})::Ptr{TSequence}
+    answer = @ccall libmeos.th3indexseq_from_base_tstzspan(value::UInt64, s::Ptr{Span})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -574,38 +675,48 @@ end
 
 Return a temporal H3 cell sequence set from an H3 cell and a timestamptz span set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *th3indexseqset_from_base_tstzspanset(uint64_t value, const SpanSet *ss)`
 """
 function th3indexseqset_from_base_tstzspanset(value, ss)
-    result = @ccall libmeos.th3indexseqset_from_base_tstzspanset(value::UInt64, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.th3indexseqset_from_base_tstzspanset(value::UInt64, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    th3indexseq_make(values, times, count, lower_inc, upper_inc)
+    th3indexseq_make(values, times, lower_inc, upper_inc)
 
 Build a temporal H3 cell sequence (step interpolation only — h3 cells are discrete, never interpolated)
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *th3indexseq_make(const uint64_t *values, const TimestampTz *times, int count, bool lower_inc, bool upper_inc)`
 """
-function th3indexseq_make(values, times, count, lower_inc, upper_inc)
-    result = @ccall libmeos.th3indexseq_make(values::Ptr{UInt64}, times::Ptr{Int64}, count::Cint, lower_inc::Bool, upper_inc::Bool)::Ptr{TSequence}
+function th3indexseq_make(values, times, lower_inc, upper_inc)
+    same_length(values, times)
+    answer = @ccall libmeos.th3indexseq_make(elements(UInt64, values)::Ptr{UInt64}, elements(Int64, times)::Ptr{Int64}, count_of(values)::Cint, lower_inc::Bool, upper_inc::Bool)::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    th3indexseqset_make(sequences, count)
+    th3indexseqset_make(sequences)
 
 Build a temporal H3 cell sequence set from an array of sequences
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *th3indexseqset_make(const TSequence **sequences, int count)`
 """
-function th3indexseqset_make(sequences, count)
-    result = @ccall libmeos.th3indexseqset_make(sequences::Ptr{Ptr{TSequence}}, count::Cint)::Ptr{TSequenceSet}
+function th3indexseqset_make(sequences)
+    answer = @ccall libmeos.th3indexseqset_make(pointers(TSequence, sequences)::Ptr{Ptr{TSequence}}, count_of(sequences)::Cint)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -613,12 +724,14 @@ end
 
 Return the H3 cell value at the first instant of `temp`
 
+Answers `UInt64`.
+
 C: `uint64_t th3index_start_value(const Temporal *temp)`
 """
 function th3index_start_value(temp)
-    result = @ccall libmeos.th3index_start_value(temp::Ptr{Temporal})::UInt64
+    answer = @ccall libmeos.th3index_start_value(temp::Ptr{Temporal})::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -626,12 +739,14 @@ end
 
 Return the H3 cell value at the last instant of `temp`
 
+Answers `UInt64`.
+
 C: `uint64_t th3index_end_value(const Temporal *temp)`
 """
 function th3index_end_value(temp)
-    result = @ccall libmeos.th3index_end_value(temp::Ptr{Temporal})::UInt64
+    answer = @ccall libmeos.th3index_end_value(temp::Ptr{Temporal})::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -639,64 +754,83 @@ end
 
 Return the value of a temporal H3 index instant
 
+Answers `UInt64`.
+
 C: `uint64_t th3index_value(const Temporal *temp)`
 """
 function th3index_value(temp)
-    result = @ccall libmeos.th3index_value(temp::Ptr{Temporal})::UInt64
+    answer = @ccall libmeos.th3index_value(temp::Ptr{Temporal})::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    th3index_value_n(temp, n, result)
+    th3index_value_n(temp, n)
 
 Return the H3 cell value at the `n`-th distinct value of `temp`. 1-indexed, following the cbuffer convention
 
+Answers `UInt64`, or `nothing` for no answer.
+
 C: `bool th3index_value_n(const Temporal *temp, int n, uint64_t *result)`
 """
-function th3index_value_n(temp, n, result)
-    result = @ccall libmeos.th3index_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{UInt64})::Bool
+function th3index_value_n(temp, n)
+    result = Ref{UInt64}(0)
+    answer = @ccall libmeos.th3index_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{UInt64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    th3index_values(temp, count)
+    th3index_values(temp)
 
 Return the distinct H3 cell values that `temp` takes, in ascending order
 
+Answers `Vector{UInt64}`, or `nothing` for no answer.
+
 C: `uint64_t *th3index_values(const Temporal *temp, int *count)`
 """
-function th3index_values(temp, count)
-    result = @ccall libmeos.th3index_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{UInt64}
+function th3index_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.th3index_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{UInt64}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    th3index_unnest(temp, values, count)
+    th3index_unnest(temp)
 
 Return the distinct values of a temporal H3 cell, each with the span set on which it is taken
 
+Answers `(Vector{Owned{SpanSet}}, Vector{UInt64})`, or `nothing` for no answer.
+
 C: `SpanSet **th3index_unnest(const Temporal *temp, uint64_t **values, int *count)`
 """
-function th3index_unnest(temp, values, count)
-    result = @ccall libmeos.th3index_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{UInt64}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function th3index_unnest(temp)
+    values = Ref{Ptr{UInt64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.th3index_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{UInt64}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
-    th3index_value_at_timestamptz(temp, t, strict, result)
+    th3index_value_at_timestamptz(temp, t, strict)
 
 Return the H3 cell value of `temp` at timestamp `t`
 
+Answers `UInt64`, or `nothing` for no answer.
+
 C: `bool th3index_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, uint64_t *result)`
 """
-function th3index_value_at_timestamptz(temp, t, strict, result)
-    result = @ccall libmeos.th3index_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, result::Ptr{UInt64})::Bool
+function th3index_value_at_timestamptz(temp, t, strict)
+    result = Ref{UInt64}(0)
+    answer = @ccall libmeos.th3index_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, result::Ptr{UInt64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
@@ -704,12 +838,15 @@ end
 
 Convert a `tbigint` to a `th3index`
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tbigint_to_th3index(const Temporal *temp)`
 """
 function tbigint_to_th3index(temp)
-    result = @ccall libmeos.tbigint_to_th3index(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tbigint_to_th3index(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -717,12 +854,15 @@ end
 
 Convert a `th3index` to a `tbigint`
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_to_tbigint(const Temporal *temp)`
 """
 function th3index_to_tbigint(temp)
-    result = @ccall libmeos.th3index_to_tbigint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_to_tbigint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -730,12 +870,15 @@ end
 
 Return a temporal H3 cell restricted to an H3 cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_at_value(const Temporal *temp, uint64_t cell)`
 """
 function th3index_at_value(temp, cell)
-    result = @ccall libmeos.th3index_at_value(temp::Ptr{Temporal}, cell::UInt64)::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_at_value(temp::Ptr{Temporal}, cell::UInt64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -743,12 +886,15 @@ end
 
 Return a temporal H3 cell restricted to the complement of an H3 cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_minus_value(const Temporal *temp, uint64_t cell)`
 """
 function th3index_minus_value(temp, cell)
-    result = @ccall libmeos.th3index_minus_value(temp::Ptr{Temporal}, cell::UInt64)::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_minus_value(temp::Ptr{Temporal}, cell::UInt64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -756,12 +902,14 @@ end
 
 Return `true` if a bare H3 cell is ever equal to a temporal H3 cell
 
+Answers `Cint`.
+
 C: `int ever_eq_h3index_th3index(uint64_t cell, const Temporal *temp)`
 """
 function ever_eq_h3index_th3index(cell, temp)
-    result = @ccall libmeos.ever_eq_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -769,12 +917,14 @@ end
 
 Return `true` if a temporal H3 cell is ever equal to a bare H3 cell
 
+Answers `Cint`.
+
 C: `int ever_eq_th3index_h3index(const Temporal *temp, uint64_t cell)`
 """
 function ever_eq_th3index_h3index(temp, cell)
-    result = @ccall libmeos.ever_eq_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Cint
+    answer = @ccall libmeos.ever_eq_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -782,12 +932,14 @@ end
 
 Return `true` if a bare H3 cell is ever not equal to a temporal H3 cell
 
+Answers `Cint`.
+
 C: `int ever_ne_h3index_th3index(uint64_t cell, const Temporal *temp)`
 """
 function ever_ne_h3index_th3index(cell, temp)
-    result = @ccall libmeos.ever_ne_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -795,12 +947,14 @@ end
 
 Return `true` if a temporal H3 cell is ever not equal to a bare H3 cell
 
+Answers `Cint`.
+
 C: `int ever_ne_th3index_h3index(const Temporal *temp, uint64_t cell)`
 """
 function ever_ne_th3index_h3index(temp, cell)
-    result = @ccall libmeos.ever_ne_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Cint
+    answer = @ccall libmeos.ever_ne_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -808,12 +962,14 @@ end
 
 Return `true` if a bare H3 cell is always equal to a temporal H3 cell
 
+Answers `Cint`.
+
 C: `int always_eq_h3index_th3index(uint64_t cell, const Temporal *temp)`
 """
 function always_eq_h3index_th3index(cell, temp)
-    result = @ccall libmeos.always_eq_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -821,12 +977,14 @@ end
 
 Return `true` if a temporal H3 cell is always equal to a bare H3 cell
 
+Answers `Cint`.
+
 C: `int always_eq_th3index_h3index(const Temporal *temp, uint64_t cell)`
 """
 function always_eq_th3index_h3index(temp, cell)
-    result = @ccall libmeos.always_eq_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Cint
+    answer = @ccall libmeos.always_eq_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -834,12 +992,14 @@ end
 
 Return `true` if a bare H3 cell is always not equal to a temporal H3 cell
 
+Answers `Cint`.
+
 C: `int always_ne_h3index_th3index(uint64_t cell, const Temporal *temp)`
 """
 function always_ne_h3index_th3index(cell, temp)
-    result = @ccall libmeos.always_ne_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -847,12 +1007,14 @@ end
 
 Return `true` if a temporal H3 cell is always not equal to a bare H3 cell
 
+Answers `Cint`.
+
 C: `int always_ne_th3index_h3index(const Temporal *temp, uint64_t cell)`
 """
 function always_ne_th3index_h3index(temp, cell)
-    result = @ccall libmeos.always_ne_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Cint
+    answer = @ccall libmeos.always_ne_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -860,12 +1022,14 @@ end
 
 Return `true` if two temporal H3 cells are ever equal at some shared instant
 
+Answers `Cint`.
+
 C: `int ever_eq_th3index_th3index(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_eq_th3index_th3index(temp1, temp2)
-    result = @ccall libmeos.ever_eq_th3index_th3index(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_th3index_th3index(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -873,12 +1037,14 @@ end
 
 Return `true` if two temporal H3 cells are ever unequal at some shared instant
 
+Answers `Cint`.
+
 C: `int ever_ne_th3index_th3index(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_ne_th3index_th3index(temp1, temp2)
-    result = @ccall libmeos.ever_ne_th3index_th3index(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_th3index_th3index(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -886,12 +1052,14 @@ end
 
 Return `true` if two temporal H3 cells are always equal across their shared time axis
 
+Answers `Cint`.
+
 C: `int always_eq_th3index_th3index(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_eq_th3index_th3index(temp1, temp2)
-    result = @ccall libmeos.always_eq_th3index_th3index(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_th3index_th3index(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -899,12 +1067,14 @@ end
 
 Return `true` if two temporal H3 cells are always unequal across their shared time axis
 
+Answers `Cint`.
+
 C: `int always_ne_th3index_th3index(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_ne_th3index_th3index(temp1, temp2)
-    result = @ccall libmeos.always_ne_th3index_th3index(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_th3index_th3index(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -912,12 +1082,15 @@ end
 
 Return the temporal equality between a bare H3 cell and a temporal H3 cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_h3index_th3index(uint64_t cell, const Temporal *temp)`
 """
 function teq_h3index_th3index(cell, temp)
-    result = @ccall libmeos.teq_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -925,12 +1098,15 @@ end
 
 Return the temporal equality between a temporal H3 cell and a bare H3 cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_th3index_h3index(const Temporal *temp, uint64_t cell)`
 """
 function teq_th3index_h3index(temp, cell)
-    result = @ccall libmeos.teq_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Ptr{Temporal}
+    answer = @ccall libmeos.teq_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -938,12 +1114,15 @@ end
 
 Return the temporal inequality between a bare H3 cell and a temporal H3 cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_h3index_th3index(uint64_t cell, const Temporal *temp)`
 """
 function tne_h3index_th3index(cell, temp)
-    result = @ccall libmeos.tne_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_h3index_th3index(cell::UInt64, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -951,12 +1130,15 @@ end
 
 Return the temporal inequality between a temporal H3 cell and a bare H3 cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_th3index_h3index(const Temporal *temp, uint64_t cell)`
 """
 function tne_th3index_h3index(temp, cell)
-    result = @ccall libmeos.tne_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Ptr{Temporal}
+    answer = @ccall libmeos.tne_th3index_h3index(temp::Ptr{Temporal}, cell::UInt64)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -964,12 +1146,15 @@ end
 
 MEOS lifting for inspection functions
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_get_base_cell_number(const Temporal *temp)`
 """
 function th3index_get_base_cell_number(temp)
-    result = @ccall libmeos.th3index_get_base_cell_number(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_get_base_cell_number(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -977,12 +1162,15 @@ end
 
 Return a temporal boolean stating whether the cell has Class-III orientation at each instant
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_is_res_class_iii(const Temporal *temp)`
 """
 function th3index_is_res_class_iii(temp)
-    result = @ccall libmeos.th3index_is_res_class_iii(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_is_res_class_iii(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -990,12 +1178,15 @@ end
 
 Return a temporal boolean stating whether the cell is a pentagon at each instant
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_is_pentagon(const Temporal *temp)`
 """
 function th3index_is_pentagon(temp)
-    result = @ccall libmeos.th3index_is_pentagon(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_is_pentagon(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1003,12 +1194,15 @@ end
 
 Return the temporal parent cell at the next-coarser resolution
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_cell_to_parent_next(const Temporal *temp)`
 """
 function th3index_cell_to_parent_next(temp)
-    result = @ccall libmeos.th3index_cell_to_parent_next(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_cell_to_parent_next(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1016,12 +1210,15 @@ end
 
 Return the temporal center-child cell at the given resolution
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_cell_to_center_child(const Temporal *temp, int32 resolution)`
 """
 function th3index_cell_to_center_child(temp, resolution)
-    result = @ccall libmeos.th3index_cell_to_center_child(temp::Ptr{Temporal}, resolution::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_cell_to_center_child(temp::Ptr{Temporal}, resolution::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1029,12 +1226,15 @@ end
 
 Return the temporal center-child cell at the next-finer resolution
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_cell_to_center_child_next(const Temporal *temp)`
 """
 function th3index_cell_to_center_child_next(temp)
-    result = @ccall libmeos.th3index_cell_to_center_child_next(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_cell_to_center_child_next(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1042,12 +1242,15 @@ end
 
 Return the temporal position of a child cell among its parent's children at the given parent resolution
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_cell_to_child_pos(const Temporal *temp, int32 resolution)`
 """
 function th3index_cell_to_child_pos(temp, resolution)
-    result = @ccall libmeos.th3index_cell_to_child_pos(temp::Ptr{Temporal}, resolution::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_cell_to_child_pos(temp::Ptr{Temporal}, resolution::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1055,12 +1258,15 @@ end
 
 Return the temporal child cell of a parent at a given ordinal position among siblings, at a given child resolution
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_child_pos_to_cell(const Temporal *child_pos, const Temporal *parent, int32 resolution)`
 """
 function th3index_child_pos_to_cell(child_pos, parent, resolution)
-    result = @ccall libmeos.th3index_child_pos_to_cell(child_pos::Ptr{Temporal}, parent::Ptr{Temporal}, resolution::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_child_pos_to_cell(child_pos::Ptr{Temporal}, parent::Ptr{Temporal}, resolution::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1068,12 +1274,15 @@ end
 
 Return the temporal H3 cell of a temporal geodetic point at the given resolution
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgeogpoint_to_th3index(const Temporal *temp, int32 resolution, bool border_inc)`
 """
 function tgeogpoint_to_th3index(temp, resolution, border_inc)
-    result = @ccall libmeos.tgeogpoint_to_th3index(temp::Ptr{Temporal}, resolution::Int32, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeogpoint_to_th3index(temp::Ptr{Temporal}, resolution::Int32, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1081,38 +1290,51 @@ end
 
 Return the temporal H3 cell of a temporal planar point (SRID 4326) at the given resolution
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgeompoint_to_th3index(const Temporal *temp, int32 resolution, bool border_inc)`
 """
 function tgeompoint_to_th3index(temp, resolution, border_inc)
-    result = @ccall libmeos.tgeompoint_to_th3index(temp::Ptr{Temporal}, resolution::Int32, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tgeompoint_to_th3index(temp::Ptr{Temporal}, resolution::Int32, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tgeogpoint_h3index_split(temp, resolution, border_inc, cells, count)
+    tgeogpoint_h3index_split(temp, resolution, border_inc)
 
 Return the fragments of a temporal geodetic point split by the H3 cells it crosses at a resolution, and the cell of each
 
+Answers `(Vector{Owned{Temporal}}, Vector{UInt64})`, or `nothing` for no answer.
+
 C: `Temporal **tgeogpoint_h3index_split(const Temporal *temp, int32 resolution, bool border_inc, uint64_t **cells, int *count)`
 """
-function tgeogpoint_h3index_split(temp, resolution, border_inc, cells, count)
-    result = @ccall libmeos.tgeogpoint_h3index_split(temp::Ptr{Temporal}, resolution::Int32, border_inc::Bool, cells::Ptr{Ptr{UInt64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function tgeogpoint_h3index_split(temp, resolution, border_inc)
+    cells = Ref{Ptr{UInt64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tgeogpoint_h3index_split(temp::Ptr{Temporal}, resolution::Int32, border_inc::Bool, cells::Ptr{Ptr{UInt64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(cells[], count[]))
 end
 
 """
-    tgeompoint_h3index_split(temp, resolution, border_inc, cells, count)
+    tgeompoint_h3index_split(temp, resolution, border_inc)
 
 Return the fragments of a temporal planar point split by the H3 cells it crosses at a resolution, and the cell of each
 
+Answers `(Vector{Owned{Temporal}}, Vector{UInt64})`, or `nothing` for no answer.
+
 C: `Temporal **tgeompoint_h3index_split(const Temporal *temp, int32 resolution, bool border_inc, uint64_t **cells, int *count)`
 """
-function tgeompoint_h3index_split(temp, resolution, border_inc, cells, count)
-    result = @ccall libmeos.tgeompoint_h3index_split(temp::Ptr{Temporal}, resolution::Int32, border_inc::Bool, cells::Ptr{Ptr{UInt64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
+function tgeompoint_h3index_split(temp, resolution, border_inc)
+    cells = Ref{Ptr{UInt64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tgeompoint_h3index_split(temp::Ptr{Temporal}, resolution::Int32, border_inc::Bool, cells::Ptr{Ptr{UInt64}}, count::Ptr{Cint})::Ptr{Ptr{Temporal}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(cells[], count[]))
 end
 
 """
@@ -1120,12 +1342,15 @@ end
 
 Return the geodetic centroid trajectory of a temporal H3 cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_to_tgeogpoint(const Temporal *temp)`
 """
 function th3index_to_tgeogpoint(temp)
-    result = @ccall libmeos.th3index_to_tgeogpoint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_to_tgeogpoint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1133,12 +1358,15 @@ end
 
 Return the planar centroid trajectory (SRID 4326) of a temporal H3 cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_to_tgeompoint(const Temporal *temp)`
 """
 function th3index_to_tgeompoint(temp)
-    result = @ccall libmeos.th3index_to_tgeompoint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_to_tgeompoint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1146,12 +1374,15 @@ end
 
 Convert a temporal H3 cell into the temporal geometry of its polygon
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_to_tgeometry(const Temporal *temp)`
 """
 function th3index_to_tgeometry(temp)
-    result = @ccall libmeos.th3index_to_tgeometry(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_to_tgeometry(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1159,12 +1390,15 @@ end
 
 Convert an H3 cell into a H3 cell set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3index_to_set(uint64_t cell)`
 """
 function h3index_to_set(cell)
-    result = @ccall libmeos.h3index_to_set(cell::UInt64)::Ptr{Set}
+    answer = @ccall libmeos.h3index_to_set(cell::UInt64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1172,25 +1406,31 @@ end
 
 Return an H3 cell set from its Well-Known Text (WKT) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3indexset_in(const char *str)`
 """
 function h3indexset_in(str)
-    result = @ccall libmeos.h3indexset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.h3indexset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    h3indexset_make(values, count)
+    h3indexset_make(values)
 
 Return an H3 cell set from an array of values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3indexset_make(const uint64_t *values, int count)`
 """
-function h3indexset_make(values, count)
-    result = @ccall libmeos.h3indexset_make(values::Ptr{UInt64}, count::Cint)::Ptr{Set}
+function h3indexset_make(values)
+    answer = @ccall libmeos.h3indexset_make(elements(UInt64, values)::Ptr{UInt64}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1198,12 +1438,14 @@ end
 
 Return the end value of an H3 cell set
 
+Answers `UInt64`.
+
 C: `uint64_t h3indexset_end_value(const Set *s)`
 """
 function h3indexset_end_value(s)
-    result = @ccall libmeos.h3indexset_end_value(s::Ptr{Set})::UInt64
+    answer = @ccall libmeos.h3indexset_end_value(s::Ptr{Set})::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1211,38 +1453,48 @@ end
 
 Return the start value of an H3 cell set
 
+Answers `UInt64`.
+
 C: `uint64_t h3indexset_start_value(const Set *s)`
 """
 function h3indexset_start_value(s)
-    result = @ccall libmeos.h3indexset_start_value(s::Ptr{Set})::UInt64
+    answer = @ccall libmeos.h3indexset_start_value(s::Ptr{Set})::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    h3indexset_value_n(s, n, result)
+    h3indexset_value_n(s, n)
 
 Return in the last argument the n-th value of an H3 cell set
 
+Answers `UInt64`, or `nothing` for no answer.
+
 C: `bool h3indexset_value_n(const Set *s, int n, uint64_t *result)`
 """
-function h3indexset_value_n(s, n, result)
-    result = @ccall libmeos.h3indexset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{UInt64})::Bool
+function h3indexset_value_n(s, n)
+    result = Ref{UInt64}(0)
+    answer = @ccall libmeos.h3indexset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{UInt64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    h3indexset_values(s, count)
+    h3indexset_values(s)
 
 Return the array of values of an H3 cell set
 
+Answers `Vector{UInt64}`, or `nothing` for no answer.
+
 C: `uint64_t *h3indexset_values(const Set *s, int *count)`
 """
-function h3indexset_values(s, count)
-    result = @ccall libmeos.h3indexset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{UInt64}
+function h3indexset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.h3indexset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{UInt64}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -1250,12 +1502,14 @@ end
 
 Return true if an H3 cell is contained in an H3 cell set
 
+Answers `Bool`.
+
 C: `bool contained_h3index_set(uint64_t cell, const Set *s)`
 """
 function contained_h3index_set(cell, s)
-    result = @ccall libmeos.contained_h3index_set(cell::UInt64, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_h3index_set(cell::UInt64, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1263,12 +1517,14 @@ end
 
 Return true if an H3 cell set contains an H3 cell
 
+Answers `Bool`.
+
 C: `bool contains_set_h3index(const Set *s, uint64_t cell)`
 """
 function contains_set_h3index(s, cell)
-    result = @ccall libmeos.contains_set_h3index(s::Ptr{Set}, cell::UInt64)::Bool
+    answer = @ccall libmeos.contains_set_h3index(s::Ptr{Set}, cell::UInt64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1276,12 +1532,15 @@ end
 
 Return the intersection of an H3 cell and an H3 cell set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_h3index_set(uint64_t cell, const Set *s)`
 """
 function intersection_h3index_set(cell, s)
-    result = @ccall libmeos.intersection_h3index_set(cell::UInt64, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_h3index_set(cell::UInt64, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1289,12 +1548,15 @@ end
 
 Return the intersection of an H3 cell set and an H3 cell
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_h3index(const Set *s, uint64_t cell)`
 """
 function intersection_set_h3index(s, cell)
-    result = @ccall libmeos.intersection_set_h3index(s::Ptr{Set}, cell::UInt64)::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_h3index(s::Ptr{Set}, cell::UInt64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1302,12 +1564,15 @@ end
 
 Return the difference of an H3 cell and an H3 cell set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_h3index_set(uint64_t cell, const Set *s)`
 """
 function minus_h3index_set(cell, s)
-    result = @ccall libmeos.minus_h3index_set(cell::UInt64, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_h3index_set(cell::UInt64, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1315,12 +1580,15 @@ end
 
 Return the difference of an H3 cell set and an H3 cell
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_h3index(const Set *s, uint64_t cell)`
 """
 function minus_set_h3index(s, cell)
-    result = @ccall libmeos.minus_set_h3index(s::Ptr{Set}, cell::UInt64)::Ptr{Set}
+    answer = @ccall libmeos.minus_set_h3index(s::Ptr{Set}, cell::UInt64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1328,12 +1596,15 @@ end
 
 Return the union of an H3 cell and an H3 cell set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_h3index_set(uint64_t cell, const Set *s)`
 """
 function union_h3index_set(cell, s)
-    result = @ccall libmeos.union_h3index_set(cell::UInt64, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_h3index_set(cell::UInt64, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1341,12 +1612,15 @@ end
 
 Return the union of an H3 cell set and an H3 cell
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_h3index(const Set *s, uint64_t cell)`
 """
 function union_set_h3index(s, cell)
-    result = @ccall libmeos.union_set_h3index(s::Ptr{Set}, cell::UInt64)::Ptr{Set}
+    answer = @ccall libmeos.union_set_h3index(s::Ptr{Set}, cell::UInt64)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1354,12 +1628,16 @@ end
 
 Transition function for set union aggregate of H3 cells
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3index_union_transfn(Set *state, uint64_t cell)`
 """
 function h3index_union_transfn(state, cell)
-    result = @ccall libmeos.h3index_union_transfn(state::Ptr{Set}, cell::UInt64)::Ptr{Set}
+    answer = @ccall libmeos.h3index_union_transfn(something(state, C_NULL)::Ptr{Set}, cell::UInt64)::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1367,12 +1645,15 @@ end
 
 Return the set of H3 cells within grid distance k of a cell of an H3 cell set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3indexset_grid_disk(const Set *cells, int k)`
 """
 function h3indexset_grid_disk(cells, k)
-    result = @ccall libmeos.h3indexset_grid_disk(cells::Ptr{Set}, k::Cint)::Ptr{Set}
+    answer = @ccall libmeos.h3indexset_grid_disk(cells::Ptr{Set}, k::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1380,12 +1661,15 @@ end
 
 Return the set of H3 cells covering the cells of an H3 cell set at the given resolution
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3indexset_cover_cells(const Set *cells, int32 resolution)`
 """
 function h3indexset_cover_cells(cells, resolution)
-    result = @ccall libmeos.h3indexset_cover_cells(cells::Ptr{Set}, resolution::Int32)::Ptr{Set}
+    answer = @ccall libmeos.h3indexset_cover_cells(cells::Ptr{Set}, resolution::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1393,12 +1677,15 @@ end
 
 MEOS lifting for lat/lng conversions, plus the static adapter bodies that back them
 
+Answers `UInt64`, or `nothing` for no answer.
+
 C: `uint64_t geo_to_h3index_cell(const GSERIALIZED *point, int32 resolution)`
 """
 function geo_to_h3index_cell(point, resolution)
-    result = @ccall libmeos.geo_to_h3index_cell(point::Ptr{GSERIALIZED}, resolution::Int32)::UInt64
+    answer = @ccall libmeos.geo_to_h3index_cell(point::Ptr{GSERIALIZED}, resolution::Int32)::UInt64
     check_messages()
-    return result
+    answer == 0 && return nothing
+    return answer
 end
 
 """
@@ -1406,12 +1693,15 @@ end
 
 Return the set of H3 cells covering a static geometry at the given resolution
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *geo_to_h3index_set(const GSERIALIZED *gs, int32 resolution)`
 """
 function geo_to_h3index_set(gs, resolution)
-    result = @ccall libmeos.geo_to_h3index_set(gs::Ptr{GSERIALIZED}, resolution::Int32)::Ptr{Set}
+    answer = @ccall libmeos.geo_to_h3index_set(gs::Ptr{GSERIALIZED}, resolution::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1419,12 +1709,15 @@ end
 
 Return the set of H3 cells covering an H3 cell at the given resolution
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *h3index_cell_to_cover(uint64_t cell, int32 resolution)`
 """
 function h3index_cell_to_cover(cell, resolution)
-    result = @ccall libmeos.h3index_cell_to_cover(cell::UInt64, resolution::Int32)::Ptr{Set}
+    answer = @ccall libmeos.h3index_cell_to_cover(cell::UInt64, resolution::Int32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1432,12 +1725,15 @@ end
 
 Return the spatiotemporal bounding box of an H3 cell
 
+Answers `Owned{STBox}`, or `nothing` for no answer.
+
 C: `STBox *h3index_to_stbox(uint64_t cell)`
 """
 function h3index_to_stbox(cell)
-    result = @ccall libmeos.h3index_to_stbox(cell::UInt64)::Ptr{STBox}
+    answer = @ccall libmeos.h3index_to_stbox(cell::UInt64)::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1445,12 +1741,15 @@ end
 
 Return the spatiotemporal bounding box of an H3 cell and a timestamptz
 
+Answers `Owned{STBox}`, or `nothing` for no answer.
+
 C: `STBox *h3index_timestamptz_to_stbox(uint64_t cell, TimestampTz t)`
 """
 function h3index_timestamptz_to_stbox(cell, t)
-    result = @ccall libmeos.h3index_timestamptz_to_stbox(cell::UInt64, t::Int64)::Ptr{STBox}
+    answer = @ccall libmeos.h3index_timestamptz_to_stbox(cell::UInt64, t::Int64)::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1458,12 +1757,15 @@ end
 
 Return the spatiotemporal bounding box of an H3 cell and a timestamptz span
 
+Answers `Owned{STBox}`, or `nothing` for no answer.
+
 C: `STBox *h3index_tstzspan_to_stbox(uint64_t cell, const Span *s)`
 """
 function h3index_tstzspan_to_stbox(cell, s)
-    result = @ccall libmeos.h3index_tstzspan_to_stbox(cell::UInt64, s::Ptr{Span})::Ptr{STBox}
+    answer = @ccall libmeos.h3index_tstzspan_to_stbox(cell::UInt64, s::Ptr{Span})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1471,12 +1773,15 @@ end
 
 Return true if a temporal H3 cell is ever equal to a cell of an H3 cell set
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_h3indexset_th3index(const Set *cells, const Temporal *th3idx)`
 """
 function ever_eq_h3indexset_th3index(cells, th3idx)
-    result = @ccall libmeos.ever_eq_h3indexset_th3index(cells::Ptr{Set}, th3idx::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_h3indexset_th3index(cells::Ptr{Set}, th3idx::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1484,12 +1789,15 @@ end
 
 Return true if a temporal H3 cell is always equal to a cell of an H3 cell set
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_h3indexset_th3index(const Set *cells, const Temporal *th3idx)`
 """
 function always_eq_h3indexset_th3index(cells, th3idx)
-    result = @ccall libmeos.always_eq_h3indexset_th3index(cells::Ptr{Set}, th3idx::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_h3indexset_th3index(cells::Ptr{Set}, th3idx::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1497,12 +1805,15 @@ end
 
 Return true if a temporal H3 cell is ever equal to a cell of an H3 cell set
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_th3index_h3indexset(const Temporal *th3idx, const Set *cells)`
 """
 function ever_eq_th3index_h3indexset(th3idx, cells)
-    result = @ccall libmeos.ever_eq_th3index_h3indexset(th3idx::Ptr{Temporal}, cells::Ptr{Set})::Cint
+    answer = @ccall libmeos.ever_eq_th3index_h3indexset(th3idx::Ptr{Temporal}, cells::Ptr{Set})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1510,12 +1821,15 @@ end
 
 Return true if a temporal H3 cell is always equal to a cell of an H3 cell set
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_th3index_h3indexset(const Temporal *th3idx, const Set *cells)`
 """
 function always_eq_th3index_h3indexset(th3idx, cells)
-    result = @ccall libmeos.always_eq_th3index_h3indexset(th3idx::Ptr{Temporal}, cells::Ptr{Set})::Cint
+    answer = @ccall libmeos.always_eq_th3index_h3indexset(th3idx::Ptr{Temporal}, cells::Ptr{Set})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -1523,12 +1837,15 @@ end
 
 Return a temporal boolean stating whether two temporal cells are grid neighbours at each instant
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_are_neighbor_cells(const Temporal *origin, const Temporal *dest)`
 """
 function th3index_are_neighbor_cells(origin, dest)
-    result = @ccall libmeos.th3index_are_neighbor_cells(origin::Ptr{Temporal}, dest::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_are_neighbor_cells(origin::Ptr{Temporal}, dest::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1536,12 +1853,15 @@ end
 
 Return a temporal directed-edge index from two temporal cells
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_cells_to_directed_edge(const Temporal *origin, const Temporal *dest)`
 """
 function th3index_cells_to_directed_edge(origin, dest)
-    result = @ccall libmeos.th3index_cells_to_directed_edge(origin::Ptr{Temporal}, dest::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_cells_to_directed_edge(origin::Ptr{Temporal}, dest::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1549,12 +1869,15 @@ end
 
 Return a temporal boolean stating at each instant whether the value is a valid H3 directed edge
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_is_valid_directed_edge(const Temporal *edge)`
 """
 function th3index_is_valid_directed_edge(edge)
-    result = @ccall libmeos.th3index_is_valid_directed_edge(edge::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_is_valid_directed_edge(edge::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1562,12 +1885,15 @@ end
 
 Return the temporal origin cell of a temporal directed edge
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_get_directed_edge_origin(const Temporal *edge)`
 """
 function th3index_get_directed_edge_origin(edge)
-    result = @ccall libmeos.th3index_get_directed_edge_origin(edge::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_get_directed_edge_origin(edge::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1575,12 +1901,15 @@ end
 
 Return the temporal destination cell of a temporal directed edge
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_get_directed_edge_destination(const Temporal *edge)`
 """
 function th3index_get_directed_edge_destination(edge)
-    result = @ccall libmeos.th3index_get_directed_edge_destination(edge::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_get_directed_edge_destination(edge::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1588,12 +1917,15 @@ end
 
 Return the per-instant polygon boundary of a temporal directed edge as a temporal geography
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_directed_edge_to_boundary(const Temporal *edge)`
 """
 function th3index_directed_edge_to_boundary(edge)
-    result = @ccall libmeos.th3index_directed_edge_to_boundary(edge::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_directed_edge_to_boundary(edge::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1601,12 +1933,15 @@ end
 
 Return the temporal H3 vertex at the given vertex number of a temporal H3 cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_cell_to_vertex(const Temporal *temp, int32 vertex_num)`
 """
 function th3index_cell_to_vertex(temp, vertex_num)
-    result = @ccall libmeos.th3index_cell_to_vertex(temp::Ptr{Temporal}, vertex_num::Int32)::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_cell_to_vertex(temp::Ptr{Temporal}, vertex_num::Int32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1614,12 +1949,15 @@ end
 
 Return the temporal geodetic point at each instant of a temporal H3 vertex
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_vertex_to_latlng(const Temporal *temp)`
 """
 function th3index_vertex_to_latlng(temp)
-    result = @ccall libmeos.th3index_vertex_to_latlng(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_vertex_to_latlng(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1627,12 +1965,15 @@ end
 
 Return a temporal boolean stating at each instant whether the value is a valid H3 vertex
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_is_valid_vertex(const Temporal *temp)`
 """
 function th3index_is_valid_vertex(temp)
-    result = @ccall libmeos.th3index_is_valid_vertex(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_is_valid_vertex(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1640,12 +1981,15 @@ end
 
 Return the temporal grid-hop distance between two temporal H3 cells
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_grid_distance(const Temporal *origin, const Temporal *dest)`
 """
 function th3index_grid_distance(origin, dest)
-    result = @ccall libmeos.th3index_grid_distance(origin::Ptr{Temporal}, dest::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_grid_distance(origin::Ptr{Temporal}, dest::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1653,12 +1997,15 @@ end
 
 Return the temporal local (I, J) pair of a cell anchored on another cell, carried as a temporal planar point
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_cell_to_local_ij(const Temporal *origin, const Temporal *cell)`
 """
 function th3index_cell_to_local_ij(origin, cell)
-    result = @ccall libmeos.th3index_cell_to_local_ij(origin::Ptr{Temporal}, cell::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_cell_to_local_ij(origin::Ptr{Temporal}, cell::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1666,12 +2013,15 @@ end
 
 Return the temporal H3 cell at a temporal local (I, J) coord anchored on a temporal origin cell
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_local_ij_to_cell(const Temporal *origin, const Temporal *coord)`
 """
 function th3index_local_ij_to_cell(origin, coord)
-    result = @ccall libmeos.th3index_local_ij_to_cell(origin::Ptr{Temporal}, coord::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_local_ij_to_cell(origin::Ptr{Temporal}, coord::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1679,12 +2029,15 @@ end
 
 Return the per-instant length of a temporal H3 directed edge in metres, the quantity libh3 answers as edgeLengthM
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *th3index_edge_length(const Temporal *temp)`
 """
 function th3index_edge_length(temp)
-    result = @ccall libmeos.th3index_edge_length(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.th3index_edge_length(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1692,10 +2045,13 @@ end
 
 Return the per-instant great-circle distance between two temporal geodetic points in metres
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tgeogpoint_great_circle_distance(const Temporal *a, const Temporal *b)`
 """
 function tgeogpoint_great_circle_distance(a, b)
-    result = @ccall libmeos.tgeogpoint_great_circle_distance(a::Ptr{Temporal}, b::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tgeogpoint_great_circle_distance(a::Ptr{Temporal}, b::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end

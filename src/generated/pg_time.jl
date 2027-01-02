@@ -28,12 +28,14 @@
 
 Convert a date and a timetz to a timestamp with time zone
 
+Answers `Int64`.
+
 C: `TimestampTz date_timetz_to_timestamptz(DateADT date, const TimeTzADT *timetz)`
 """
 function date_timetz_to_timestamptz(date, timetz)
-    result = @ccall libmeos.date_timetz_to_timestamptz(date::Int32, timetz::Ptr{TimeTzADT})::Int64
+    answer = @ccall libmeos.date_timetz_to_timestamptz(date::Int32, timetz::Ptr{TimeTzADT})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -41,12 +43,14 @@ end
 
 Convert an interval to a time
 
+Answers `Int64`.
+
 C: `TimeADT interval_to_time(const Interval *interv)`
 """
 function interval_to_time(interv)
-    result = @ccall libmeos.interval_to_time(interv::Ptr{Interval})::Int64
+    answer = @ccall libmeos.interval_to_time(interv::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -54,12 +58,14 @@ end
 
 Subtract an interval from a time
 
+Answers `Int64`.
+
 C: `TimeADT minus_time_interval(TimeADT time, const Interval *interv)`
 """
 function minus_time_interval(time, interv)
-    result = @ccall libmeos.minus_time_interval(time::Int64, interv::Ptr{Interval})::Int64
+    answer = @ccall libmeos.minus_time_interval(time::Int64, interv::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -67,12 +73,15 @@ end
 
 Subtract two times to produce an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *minus_time_time(TimeADT time1, TimeADT time2)`
 """
 function minus_time_time(time1, time2)
-    result = @ccall libmeos.minus_time_time(time1::Int64, time2::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.minus_time_time(time1::Int64, time2::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -80,12 +89,15 @@ end
 
 Subtract an interval from a time with time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *minus_timetz_interval(const TimeTzADT *timetz, const Interval *interv)`
 """
 function minus_timetz_interval(timetz, interv)
-    result = @ccall libmeos.minus_timetz_interval(timetz::Ptr{TimeTzADT}, interv::Ptr{Interval})::Ptr{TimeTzADT}
+    answer = @ccall libmeos.minus_timetz_interval(timetz::Ptr{TimeTzADT}, interv::Ptr{Interval})::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -93,12 +105,14 @@ end
 
 Add an interval to a time
 
+Answers `Int64`.
+
 C: `TimeADT plus_time_interval(TimeADT time, Interval *interv)`
 """
 function plus_time_interval(time, interv)
-    result = @ccall libmeos.plus_time_interval(time::Int64, interv::Ptr{Interval})::Int64
+    answer = @ccall libmeos.plus_time_interval(time::Int64, interv::Ptr{Interval})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -106,12 +120,15 @@ end
 
 Add an interval to a time with time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *plus_timetz_interval(const TimeTzADT *timetz, const Interval *interv)`
 """
 function plus_timetz_interval(timetz, interv)
-    result = @ccall libmeos.plus_timetz_interval(timetz::Ptr{TimeTzADT}, interv::Ptr{Interval})::Ptr{TimeTzADT}
+    answer = @ccall libmeos.plus_timetz_interval(timetz::Ptr{TimeTzADT}, interv::Ptr{Interval})::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -119,12 +136,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first time is less than, equal to, or less than the second one
 
+Answers `Int32`.
+
 C: `int32 time_cmp(TimeADT time1, TimeADT time2)`
 """
 function time_cmp(time1, time2)
-    result = @ccall libmeos.time_cmp(time1::Int64, time2::Int64)::Int32
+    answer = @ccall libmeos.time_cmp(time1::Int64, time2::Int64)::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -132,12 +151,14 @@ end
 
 Return true if two times are equal
 
+Answers `Bool`.
+
 C: `bool time_eq(TimeADT time1, TimeADT time2)`
 """
 function time_eq(time1, time2)
-    result = @ccall libmeos.time_eq(time1::Int64, time2::Int64)::Bool
+    answer = @ccall libmeos.time_eq(time1::Int64, time2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -148,9 +169,9 @@ Extract a field from a time
 C: `Numeric time_extract(TimeADT time, const text *units)`
 """
 function time_extract(time, units)
-    result = @ccall libmeos.time_extract(time::Int64, units::Ptr{varlena})::Ptr{NumericData}
+    answer = @ccall libmeos.time_extract(time::Int64, units::Ptr{varlena})::Ptr{NumericData}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -158,12 +179,14 @@ end
 
 Return the time of a number of microseconds from midnight
 
+Answers `Int64`.
+
 C: `TimeADT time_from_parts(int64 us)`
 """
 function time_from_parts(us)
-    result = @ccall libmeos.time_from_parts(us::Int64)::Int64
+    answer = @ccall libmeos.time_from_parts(us::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -171,12 +194,14 @@ end
 
 Return true if a time is greater than or equal to another one
 
+Answers `Bool`.
+
 C: `bool time_ge(TimeADT time1, TimeADT time2)`
 """
 function time_ge(time1, time2)
-    result = @ccall libmeos.time_ge(time1::Int64, time2::Int64)::Bool
+    answer = @ccall libmeos.time_ge(time1::Int64, time2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -184,12 +209,14 @@ end
 
 Return true if a time is greater than another one
 
+Answers `Bool`.
+
 C: `bool time_gt(TimeADT time1, TimeADT time2)`
 """
 function time_gt(time1, time2)
-    result = @ccall libmeos.time_gt(time1::Int64, time2::Int64)::Bool
+    answer = @ccall libmeos.time_gt(time1::Int64, time2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -197,12 +224,14 @@ end
 
 Return the 32-bit hash value of a time
 
+Answers `UInt32`.
+
 C: `uint32 time_hash(TimeADT time)`
 """
 function time_hash(time)
-    result = @ccall libmeos.time_hash(time::Int64)::UInt32
+    answer = @ccall libmeos.time_hash(time::Int64)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -210,12 +239,14 @@ end
 
 Return the 64-bit hash value of a time using a seed
 
+Answers `UInt64`.
+
 C: `uint64 time_hash_extended(TimeADT time, int32 seed)`
 """
 function time_hash_extended(time, seed)
-    result = @ccall libmeos.time_hash_extended(time::Int64, seed::Int32)::UInt64
+    answer = @ccall libmeos.time_hash_extended(time::Int64, seed::Int32)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -223,12 +254,14 @@ end
 
 Return the larger of two times
 
+Answers `Int64`.
+
 C: `TimeADT time_larger(TimeADT time1, TimeADT time2)`
 """
 function time_larger(time1, time2)
-    result = @ccall libmeos.time_larger(time1::Int64, time2::Int64)::Int64
+    answer = @ccall libmeos.time_larger(time1::Int64, time2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -236,12 +269,14 @@ end
 
 Return true if a time is less than or equal to another one
 
+Answers `Bool`.
+
 C: `bool time_le(TimeADT time1, TimeADT time2)`
 """
 function time_le(time1, time2)
-    result = @ccall libmeos.time_le(time1::Int64, time2::Int64)::Bool
+    answer = @ccall libmeos.time_le(time1::Int64, time2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -249,12 +284,14 @@ end
 
 Return true if a time is less than another one
 
+Answers `Bool`.
+
 C: `bool time_lt(TimeADT time1, TimeADT time2)`
 """
 function time_lt(time1, time2)
-    result = @ccall libmeos.time_lt(time1::Int64, time2::Int64)::Bool
+    answer = @ccall libmeos.time_lt(time1::Int64, time2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -262,12 +299,14 @@ end
 
 Construct a time from the arguments
 
+Answers `Int64`.
+
 C: `TimeADT time_make(int tm_hour, int tm_min, double sec)`
 """
 function time_make(tm_hour, tm_min, sec)
-    result = @ccall libmeos.time_make(tm_hour::Cint, tm_min::Cint, sec::Cdouble)::Int64
+    answer = @ccall libmeos.time_make(tm_hour::Cint, tm_min::Cint, sec::Cdouble)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -275,12 +314,14 @@ end
 
 Return true if two times are not equal
 
+Answers `Bool`.
+
 C: `bool time_ne(TimeADT time1, TimeADT time2)`
 """
 function time_ne(time1, time2)
-    result = @ccall libmeos.time_ne(time1::Int64, time2::Int64)::Bool
+    answer = @ccall libmeos.time_ne(time1::Int64, time2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -288,12 +329,14 @@ end
 
 Return true if two times overlap
 
+Answers `Bool`.
+
 C: `bool time_overlaps(TimeADT ts1, TimeADT te1, TimeADT ts2, TimeADT te2)`
 """
 function time_overlaps(ts1, te1, ts2, te2)
-    result = @ccall libmeos.time_overlaps(ts1::Int64, te1::Int64, ts2::Int64, te2::Int64)::Bool
+    answer = @ccall libmeos.time_overlaps(ts1::Int64, te1::Int64, ts2::Int64, te2::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -301,12 +344,14 @@ end
 
 Extract a field from a time
 
+Answers `Cdouble`.
+
 C: `float8 time_part(TimeADT time, const text *units)`
 """
 function time_part(time, units)
-    result = @ccall libmeos.time_part(time::Int64, units::Ptr{varlena})::Cdouble
+    answer = @ccall libmeos.time_part(time::Int64, units::Ptr{varlena})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -314,12 +359,14 @@ end
 
 Adjust a time to a scale factor
 
+Answers `Int64`.
+
 C: `TimeADT time_scale(TimeADT date, int32 typmod)`
 """
 function time_scale(date, typmod)
-    result = @ccall libmeos.time_scale(date::Int64, typmod::Int32)::Int64
+    answer = @ccall libmeos.time_scale(date::Int64, typmod::Int32)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -327,12 +374,14 @@ end
 
 Return the smaller of two times
 
+Answers `Int64`.
+
 C: `TimeADT time_smaller(TimeADT time1, TimeADT time2)`
 """
 function time_smaller(time1, time2)
-    result = @ccall libmeos.time_smaller(time1::Int64, time2::Int64)::Int64
+    answer = @ccall libmeos.time_smaller(time1::Int64, time2::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -340,25 +389,32 @@ end
 
 Convert a time to an interval
 
+Answers `Owned{Interval}`, or `nothing` for no answer.
+
 C: `Interval *time_to_interval(TimeADT time)`
 """
 function time_to_interval(time)
-    result = @ccall libmeos.time_to_interval(time::Int64)::Ptr{Interval}
+    answer = @ccall libmeos.time_to_interval(time::Int64)::Ptr{Interval}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    time_to_parts(time, us)
+    time_to_parts(time)
 
 Return in the last argument the microseconds from midnight of a time
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool time_to_parts(TimeADT time, int64 *us)`
 """
-function time_to_parts(time, us)
-    result = @ccall libmeos.time_to_parts(time::Int64, us::Ptr{Int64})::Bool
+function time_to_parts(time)
+    us = Ref{Int64}(0)
+    answer = @ccall libmeos.time_to_parts(time::Int64, us::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return us[]
 end
 
 """
@@ -366,12 +422,15 @@ end
 
 Convert a time to a time with time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *time_to_timetz(TimeADT time)`
 """
 function time_to_timetz(time)
-    result = @ccall libmeos.time_to_timetz(time::Int64)::Ptr{TimeTzADT}
+    answer = @ccall libmeos.time_to_timetz(time::Int64)::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -379,12 +438,14 @@ end
 
 Convert a timestamp to a time
 
+Answers `Int64`.
+
 C: `TimeADT timestamp_to_time(Timestamp ts)`
 """
 function timestamp_to_time(ts)
-    result = @ccall libmeos.timestamp_to_time(ts::Int64)::Int64
+    answer = @ccall libmeos.timestamp_to_time(ts::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -392,12 +453,14 @@ end
 
 Convert a timestamptz to a time
 
+Answers `Int64`.
+
 C: `TimeADT timestamptz_to_time(TimestampTz tztz)`
 """
 function timestamptz_to_time(tztz)
-    result = @ccall libmeos.timestamptz_to_time(tztz::Int64)::Int64
+    answer = @ccall libmeos.timestamptz_to_time(tztz::Int64)::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -405,12 +468,15 @@ end
 
 Convert timestamp to a time with time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timestamptz_to_timetz(TimestampTz tztz)`
 """
 function timestamptz_to_timetz(tztz)
-    result = @ccall libmeos.timestamptz_to_timetz(tztz::Int64)::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timestamptz_to_timetz(tztz::Int64)::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -418,12 +484,15 @@ end
 
 Encode a time with time zone with the local time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timetz_at_local(const TimeTzADT *timetz)`
 """
 function timetz_at_local(timetz)
-    result = @ccall libmeos.timetz_at_local(timetz::Ptr{TimeTzADT})::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timetz_at_local(timetz::Ptr{TimeTzADT})::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -431,12 +500,14 @@ end
 
 Return -1, 0, or 1 depending on whether the first timetz is less than, equal to, or less than the second one
 
+Answers `Int32`.
+
 C: `int32 timetz_cmp(const TimeTzADT *timetz1, const TimeTzADT *timetz2)`
 """
 function timetz_cmp(timetz1, timetz2)
-    result = @ccall libmeos.timetz_cmp(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Int32
+    answer = @ccall libmeos.timetz_cmp(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -444,12 +515,14 @@ end
 
 Return true if two times with time zone are equal
 
+Answers `Bool`.
+
 C: `bool timetz_eq(const TimeTzADT *timetz1, const TimeTzADT *timetz2)`
 """
 function timetz_eq(timetz1, timetz2)
-    result = @ccall libmeos.timetz_eq(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
+    answer = @ccall libmeos.timetz_eq(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -460,9 +533,9 @@ Extract a field from a time with time zone
 C: `Numeric timetz_extract(const TimeTzADT *timetz, const text *units)`
 """
 function timetz_extract(timetz, units)
-    result = @ccall libmeos.timetz_extract(timetz::Ptr{TimeTzADT}, units::Ptr{varlena})::Ptr{NumericData}
+    answer = @ccall libmeos.timetz_extract(timetz::Ptr{TimeTzADT}, units::Ptr{varlena})::Ptr{NumericData}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -470,12 +543,14 @@ end
 
 Return true if two times with time zone are equal
 
+Answers `Bool`.
+
 C: `bool timetz_ge(const TimeTzADT *timetz1, const TimeTzADT *timetz2)`
 """
 function timetz_ge(timetz1, timetz2)
-    result = @ccall libmeos.timetz_ge(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
+    answer = @ccall libmeos.timetz_ge(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -483,12 +558,14 @@ end
 
 Return true if two times with time zone are equal
 
+Answers `Bool`.
+
 C: `bool timetz_gt(const TimeTzADT *timetz1, const TimeTzADT *timetz2)`
 """
 function timetz_gt(timetz1, timetz2)
-    result = @ccall libmeos.timetz_gt(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
+    answer = @ccall libmeos.timetz_gt(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -496,12 +573,14 @@ end
 
 Return the 32-bit hash of a time with time zone
 
+Answers `UInt32`.
+
 C: `uint32 timetz_hash(const TimeTzADT *timetz)`
 """
 function timetz_hash(timetz)
-    result = @ccall libmeos.timetz_hash(timetz::Ptr{TimeTzADT})::UInt32
+    answer = @ccall libmeos.timetz_hash(timetz::Ptr{TimeTzADT})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -509,12 +588,14 @@ end
 
 Return the 64-bit hash of a time with time zone using a seed
 
+Answers `UInt64`.
+
 C: `uint64 timetz_hash_extended(const TimeTzADT *timetz, int64 seed)`
 """
 function timetz_hash_extended(timetz, seed)
-    result = @ccall libmeos.timetz_hash_extended(timetz::Ptr{TimeTzADT}, seed::Int64)::UInt64
+    answer = @ccall libmeos.timetz_hash_extended(timetz::Ptr{TimeTzADT}, seed::Int64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -522,12 +603,15 @@ end
 
 Return a time with time zone from its string representation
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timetz_in(const char *str, int32 typmod)`
 """
 function timetz_in(str, typmod)
-    result = @ccall libmeos.timetz_in(str::Cstring, typmod::Int32)::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timetz_in(str::Cstring, typmod::Int32)::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -535,12 +619,15 @@ end
 
 Encode a time with time zone with a time interval as time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timetz_izone(const TimeTzADT *timetz, const Interval *zone)`
 """
 function timetz_izone(timetz, zone)
-    result = @ccall libmeos.timetz_izone(timetz::Ptr{TimeTzADT}, zone::Ptr{Interval})::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timetz_izone(timetz::Ptr{TimeTzADT}, zone::Ptr{Interval})::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -548,12 +635,15 @@ end
 
 Return the larger of two times with time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timetz_larger(const TimeTzADT *timetz1, const TimeTzADT *timetz2)`
 """
 function timetz_larger(timetz1, timetz2)
-    result = @ccall libmeos.timetz_larger(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timetz_larger(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -561,12 +651,14 @@ end
 
 Return true if two times with time zone are equal
 
+Answers `Bool`.
+
 C: `bool timetz_le(const TimeTzADT *timetz1, const TimeTzADT *timetz2)`
 """
 function timetz_le(timetz1, timetz2)
-    result = @ccall libmeos.timetz_le(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
+    answer = @ccall libmeos.timetz_le(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -574,12 +666,14 @@ end
 
 Return true if two times with time zone are equal
 
+Answers `Bool`.
+
 C: `bool timetz_lt(const TimeTzADT *timetz1, const TimeTzADT *timetz2)`
 """
 function timetz_lt(timetz1, timetz2)
-    result = @ccall libmeos.timetz_lt(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
+    answer = @ccall libmeos.timetz_lt(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -587,12 +681,14 @@ end
 
 Return true if two times with time zone are equal
 
+Answers `Bool`.
+
 C: `bool timetz_ne(const TimeTzADT *timetz1, const TimeTzADT *timetz2)`
 """
 function timetz_ne(timetz1, timetz2)
-    result = @ccall libmeos.timetz_ne(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
+    answer = @ccall libmeos.timetz_ne(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -600,12 +696,15 @@ end
 
 Return the string representation of a time with time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timetz_copy(const TimeTzADT *timetz)`
 """
 function timetz_copy(timetz)
-    result = @ccall libmeos.timetz_copy(timetz::Ptr{TimeTzADT})::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timetz_copy(timetz::Ptr{TimeTzADT})::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -613,25 +712,32 @@ end
 
 Return the time with time zone of a number of microseconds from midnight and an offset from UTC
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timetz_from_parts(int64 us, int32 offset)`
 """
 function timetz_from_parts(us, offset)
-    result = @ccall libmeos.timetz_from_parts(us::Int64, offset::Int32)::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timetz_from_parts(us::Int64, offset::Int32)::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    timetz_out(timetz, size_out)
+    timetz_out(timetz)
 
 Return the string representation of a time with time zone
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *timetz_out(const TimeTzADT *timetz, size_t *size_out)`
 """
-function timetz_out(timetz, size_out)
-    result = @ccall libmeos.timetz_out(timetz::Ptr{TimeTzADT}, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function timetz_out(timetz)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.timetz_out(timetz::Ptr{TimeTzADT}, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -639,12 +745,14 @@ end
 
 Return true if two times with time zone overlap
 
+Answers `Bool`.
+
 C: `bool timetz_overlaps(const TimeTzADT *ts1, const TimeTzADT *te1, const TimeTzADT *ts2, const TimeTzADT *te2)`
 """
 function timetz_overlaps(ts1, te1, ts2, te2)
-    result = @ccall libmeos.timetz_overlaps(ts1::Ptr{TimeTzADT}, te1::Ptr{TimeTzADT}, ts2::Ptr{TimeTzADT}, te2::Ptr{TimeTzADT})::Bool
+    answer = @ccall libmeos.timetz_overlaps(ts1::Ptr{TimeTzADT}, te1::Ptr{TimeTzADT}, ts2::Ptr{TimeTzADT}, te2::Ptr{TimeTzADT})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -652,12 +760,14 @@ end
 
 Extract the specified field from a time with time zone
 
+Answers `Cdouble`.
+
 C: `float8 timetz_part(const TimeTzADT *timetz, const text *units)`
 """
 function timetz_part(timetz, units)
-    result = @ccall libmeos.timetz_part(timetz::Ptr{TimeTzADT}, units::Ptr{varlena})::Cdouble
+    answer = @ccall libmeos.timetz_part(timetz::Ptr{TimeTzADT}, units::Ptr{varlena})::Cdouble
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -665,12 +775,15 @@ end
 
 Adjust time type for specified scale factor
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timetz_scale(const TimeTzADT *timetz, int32 typmod)`
 """
 function timetz_scale(timetz, typmod)
-    result = @ccall libmeos.timetz_scale(timetz::Ptr{TimeTzADT}, typmod::Int32)::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timetz_scale(timetz::Ptr{TimeTzADT}, typmod::Int32)::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -678,25 +791,33 @@ end
 
 Return the smaller of two times with time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timetz_smaller(const TimeTzADT *timetz1, const TimeTzADT *timetz2)`
 """
 function timetz_smaller(timetz1, timetz2)
-    result = @ccall libmeos.timetz_smaller(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timetz_smaller(timetz1::Ptr{TimeTzADT}, timetz2::Ptr{TimeTzADT})::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    timetz_to_parts(timetz, us, offset)
+    timetz_to_parts(timetz)
 
 Return in the last two arguments the microseconds from midnight and the offset from UTC of a time with time zone
 
+Answers `(Int64, Int32)`, or `nothing` for no answer.
+
 C: `bool timetz_to_parts(const TimeTzADT *timetz, int64 *us, int32 *offset)`
 """
-function timetz_to_parts(timetz, us, offset)
-    result = @ccall libmeos.timetz_to_parts(timetz::Ptr{TimeTzADT}, us::Ptr{Int64}, offset::Ptr{Int32})::Bool
+function timetz_to_parts(timetz)
+    us = Ref{Int64}(0)
+    offset = Ref{Int32}(0)
+    answer = @ccall libmeos.timetz_to_parts(timetz::Ptr{TimeTzADT}, us::Ptr{Int64}, offset::Ptr{Int32})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return (us[], offset[])
 end
 
 """
@@ -704,12 +825,14 @@ end
 
 Convert a time with time zone to a time
 
+Answers `Int64`.
+
 C: `TimeADT timetz_to_time(const TimeTzADT *timetz)`
 """
 function timetz_to_time(timetz)
-    result = @ccall libmeos.timetz_to_time(timetz::Ptr{TimeTzADT})::Int64
+    answer = @ccall libmeos.timetz_to_time(timetz::Ptr{TimeTzADT})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -717,10 +840,13 @@ end
 
 Encode a time with time zone with a specified time zone
 
+Answers `Owned{TimeTzADT}`, or `nothing` for no answer.
+
 C: `TimeTzADT *timetz_zone(const TimeTzADT *timetz, const text *zone)`
 """
 function timetz_zone(timetz, zone)
-    result = @ccall libmeos.timetz_zone(timetz::Ptr{TimeTzADT}, zone::Ptr{varlena})::Ptr{TimeTzADT}
+    answer = @ccall libmeos.timetz_zone(timetz::Ptr{TimeTzADT}, zone::Ptr{varlena})::Ptr{TimeTzADT}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end

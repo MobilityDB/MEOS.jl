@@ -28,51 +28,66 @@
 
 Return a pcpoint from its textual (hex-WKB) representation
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *pcpoint_hex_in(const char *str)`
 """
 function pcpoint_hex_in(str)
-    result = @ccall libmeos.pcpoint_hex_in(str::Cstring)::Ptr{Pcpoint}
+    answer = @ccall libmeos.pcpoint_hex_in(str::Cstring)::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpoint_hex_out(pt, maxdd, size_out)
+    pcpoint_hex_out(pt, maxdd)
 
 Return the textual (hex-WKB) representation of a pcpoint
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *pcpoint_hex_out(const Pcpoint *pt, int maxdd, size_t *size_out)`
 """
-function pcpoint_hex_out(pt, maxdd, size_out)
-    result = @ccall libmeos.pcpoint_hex_out(pt::Ptr{Pcpoint}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function pcpoint_hex_out(pt, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.pcpoint_hex_out(pt::Ptr{Pcpoint}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    pcpoint_as_hexwkb(pt, variant, size_out)
+    pcpoint_as_hexwkb(pt, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a pcpoint
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *pcpoint_as_hexwkb(const Pcpoint *pt, uint8 variant, size_t *size_out)`
 """
-function pcpoint_as_hexwkb(pt, variant, size_out)
-    result = @ccall libmeos.pcpoint_as_hexwkb(pt::Ptr{Pcpoint}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function pcpoint_as_hexwkb(pt, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.pcpoint_as_hexwkb(pt::Ptr{Pcpoint}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    pcpoint_as_wkb(pt, variant, size_out)
+    pcpoint_as_wkb(pt, variant)
 
 Return the Well-Known Binary (WKB) representation of a pcpoint
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *pcpoint_as_wkb(const Pcpoint *pt, uint8 variant, size_t *size_out)`
 """
-function pcpoint_as_wkb(pt, variant, size_out)
-    result = @ccall libmeos.pcpoint_as_wkb(pt::Ptr{Pcpoint}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function pcpoint_as_wkb(pt, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.pcpoint_as_wkb(pt::Ptr{Pcpoint}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -80,38 +95,47 @@ end
 
 Return a pcpoint from its ASCII hex-encoded Well-Known Binary (HexWKB) representation
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *pcpoint_from_hexwkb(const char *hexwkb)`
 """
 function pcpoint_from_hexwkb(hexwkb)
-    result = @ccall libmeos.pcpoint_from_hexwkb(hexwkb::Cstring)::Ptr{Pcpoint}
+    answer = @ccall libmeos.pcpoint_from_hexwkb(hexwkb::Cstring)::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpoint_from_wkb(wkb, size)
+    pcpoint_from_wkb(wkb)
 
 Return a pcpoint from its Well-Known Binary (WKB) representation
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *pcpoint_from_wkb(const uint8 *wkb, size_t size)`
 """
-function pcpoint_from_wkb(wkb, size)
-    result = @ccall libmeos.pcpoint_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{Pcpoint}
+function pcpoint_from_wkb(wkb)
+    answer = @ccall libmeos.pcpoint_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpoint_make(pcid, values, count)
+    pcpoint_make(pcid, values)
 
 Return a pcpoint from the coordinates of the dimensions of the schema a point cloud identifier names
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *pcpoint_make(uint32 pcid, const double *values, int count)`
 """
-function pcpoint_make(pcid, values, count)
-    result = @ccall libmeos.pcpoint_make(pcid::UInt32, values::Ptr{Cdouble}, count::Cint)::Ptr{Pcpoint}
+function pcpoint_make(pcid, values)
+    answer = @ccall libmeos.pcpoint_make(pcid::UInt32, elements(Cdouble, values)::Ptr{Cdouble}, count_of(values)::Cint)::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -119,12 +143,15 @@ end
 
 Return a palloc'd copy of a pcpoint
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *pcpoint_copy(const Pcpoint *pt)`
 """
 function pcpoint_copy(pt)
-    result = @ccall libmeos.pcpoint_copy(pt::Ptr{Pcpoint})::Ptr{Pcpoint}
+    answer = @ccall libmeos.pcpoint_copy(pt::Ptr{Pcpoint})::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -132,12 +159,14 @@ end
 
 Return the pcid (schema id) of a pcpoint
 
+Answers `UInt32`.
+
 C: `uint32 pcpoint_get_pcid(const Pcpoint *pt)`
 """
 function pcpoint_get_pcid(pt)
-    result = @ccall libmeos.pcpoint_get_pcid(pt::Ptr{Pcpoint})::UInt32
+    answer = @ccall libmeos.pcpoint_get_pcid(pt::Ptr{Pcpoint})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -145,12 +174,14 @@ end
 
 Return the SRID of a pcpoint, the one the schema of its pcid states
 
+Answers `Int32`.
+
 C: `int32 pcpoint_srid(const Pcpoint *pt)`
 """
 function pcpoint_srid(pt)
-    result = @ccall libmeos.pcpoint_srid(pt::Ptr{Pcpoint})::Int32
+    answer = @ccall libmeos.pcpoint_srid(pt::Ptr{Pcpoint})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -158,12 +189,14 @@ end
 
 Return the 32-bit hash of a pcpoint
 
+Answers `UInt32`.
+
 C: `uint32 pcpoint_hash(const Pcpoint *pt)`
 """
 function pcpoint_hash(pt)
-    result = @ccall libmeos.pcpoint_hash(pt::Ptr{Pcpoint})::UInt32
+    answer = @ccall libmeos.pcpoint_hash(pt::Ptr{Pcpoint})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -171,12 +204,14 @@ end
 
 Return the 64-bit seeded hash of a pcpoint
 
+Answers `UInt64`.
+
 C: `uint64 pcpoint_hash_extended(const Pcpoint *pt, uint64 seed)`
 """
 function pcpoint_hash_extended(pt, seed)
-    result = @ccall libmeos.pcpoint_hash_extended(pt::Ptr{Pcpoint}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.pcpoint_hash_extended(pt::Ptr{Pcpoint}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -184,64 +219,82 @@ end
 
 Return the size in bytes of a pcpoint
 
+Answers `Cint`.
+
 C: `int pcpoint_mem_size(const Pcpoint *pt)`
 """
 function pcpoint_mem_size(pt)
-    result = @ccall libmeos.pcpoint_mem_size(pt::Ptr{Pcpoint})::Cint
+    answer = @ccall libmeos.pcpoint_mem_size(pt::Ptr{Pcpoint})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
-    pcpoint_get_x(pt, output)
+    pcpoint_get_x(pt)
 
 Return the X coordinate of a pcpoint
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool pcpoint_get_x(const Pcpoint *pt, double *output)`
 """
-function pcpoint_get_x(pt, output)
-    result = @ccall libmeos.pcpoint_get_x(pt::Ptr{Pcpoint}, output::Ptr{Cdouble})::Bool
+function pcpoint_get_x(pt)
+    output = Ref{Cdouble}(0)
+    answer = @ccall libmeos.pcpoint_get_x(pt::Ptr{Pcpoint}, output::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return output[]
 end
 
 """
-    pcpoint_get_y(pt, output)
+    pcpoint_get_y(pt)
 
 Return the Y coordinate of a pcpoint
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool pcpoint_get_y(const Pcpoint *pt, double *output)`
 """
-function pcpoint_get_y(pt, output)
-    result = @ccall libmeos.pcpoint_get_y(pt::Ptr{Pcpoint}, output::Ptr{Cdouble})::Bool
+function pcpoint_get_y(pt)
+    output = Ref{Cdouble}(0)
+    answer = @ccall libmeos.pcpoint_get_y(pt::Ptr{Pcpoint}, output::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return output[]
 end
 
 """
-    pcpoint_get_z(pt, output)
+    pcpoint_get_z(pt)
 
 Return the Z coordinate of a pcpoint
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool pcpoint_get_z(const Pcpoint *pt, double *output)`
 """
-function pcpoint_get_z(pt, output)
-    result = @ccall libmeos.pcpoint_get_z(pt::Ptr{Pcpoint}, output::Ptr{Cdouble})::Bool
+function pcpoint_get_z(pt)
+    output = Ref{Cdouble}(0)
+    answer = @ccall libmeos.pcpoint_get_z(pt::Ptr{Pcpoint}, output::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return output[]
 end
 
 """
-    pcpoint_get_dim(pt, name, output)
+    pcpoint_get_dim(pt, name)
 
 Return any named dimension of a pcpoint
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool pcpoint_get_dim(const Pcpoint *pt, const char *name, double *output)`
 """
-function pcpoint_get_dim(pt, name, output)
-    result = @ccall libmeos.pcpoint_get_dim(pt::Ptr{Pcpoint}, name::Cstring, output::Ptr{Cdouble})::Bool
+function pcpoint_get_dim(pt, name)
+    output = Ref{Cdouble}(0)
+    answer = @ccall libmeos.pcpoint_get_dim(pt::Ptr{Pcpoint}, name::Cstring, output::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return output[]
 end
 
 """
@@ -249,12 +302,15 @@ end
 
 Convert a pcpoint to a degenerate single-point TPCBox
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *pcpoint_to_tpcbox(const Pcpoint *pt)`
 """
 function pcpoint_to_tpcbox(pt)
-    result = @ccall libmeos.pcpoint_to_tpcbox(pt::Ptr{Pcpoint})::Ptr{TPCBox}
+    answer = @ccall libmeos.pcpoint_to_tpcbox(pt::Ptr{Pcpoint})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -262,12 +318,15 @@ end
 
 Return a pcpoint transformed into the schema of another pcid, which states the target SRID
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *pcpoint_transform(const Pcpoint *pt, uint32 pcid)`
 """
 function pcpoint_transform(pt, pcid)
-    result = @ccall libmeos.pcpoint_transform(pt::Ptr{Pcpoint}, pcid::UInt32)::Ptr{Pcpoint}
+    answer = @ccall libmeos.pcpoint_transform(pt::Ptr{Pcpoint}, pcid::UInt32)::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -275,12 +334,15 @@ end
 
 Resolve a parsed PCSCHEMA by pcid, with hook fallback
 
+Answers `Ptr{PCSCHEMA}`, or `nothing` for no answer.
+
 C: `PCSCHEMA *meos_pc_schema(uint32 pcid)`
 """
 function meos_pc_schema(pcid)
-    result = @ccall libmeos.meos_pc_schema(pcid::UInt32)::Ptr{PCSCHEMA}
+    answer = @ccall libmeos.meos_pc_schema(pcid::UInt32)::Ptr{PCSCHEMA}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
@@ -291,35 +353,40 @@ Register a parsed PCSCHEMA in the MEOS-owned cache
 C: `void meos_pc_schema_register(uint32 pcid, PCSCHEMA *schema)`
 """
 function meos_pc_schema_register(pcid, schema)
-    result = @ccall libmeos.meos_pc_schema_register(pcid::UInt32, schema::Ptr{PCSCHEMA})::Cvoid
+    answer = @ccall libmeos.meos_pc_schema_register(pcid::UInt32, schema::Ptr{PCSCHEMA})::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
-    meos_pc_schema_from_dims(pcid, srid, compression, dims, ndims)
+    meos_pc_schema_from_dims(pcid, srid, compression, dims)
 
 Register the schema that a point cloud identifier names, stated as its dimensions
+
+Answers `Ptr{PCSCHEMA}`, or `nothing` for no answer.
 
 C: `PCSCHEMA *meos_pc_schema_from_dims(uint32 pcid, int32 srid, const char *compression, const PCDimensionSpec *dims, int ndims)`
 """
-function meos_pc_schema_from_dims(pcid, srid, compression, dims, ndims)
-    result = @ccall libmeos.meos_pc_schema_from_dims(pcid::UInt32, srid::Int32, compression::Cstring, dims::Ptr{PCDimensionSpec}, ndims::Cint)::Ptr{PCSCHEMA}
+function meos_pc_schema_from_dims(pcid, srid, compression, dims)
+    answer = @ccall libmeos.meos_pc_schema_from_dims(pcid::UInt32, srid::Int32, something(compression, C_NULL)::Cstring, elements(PCDimensionSpec, dims)::Ptr{PCDimensionSpec}, count_of(dims)::Cint)::Ptr{PCSCHEMA}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return answer
 end
 
 """
-    meos_pc_schema_register_dims(pcid, srid, compression, dims, ndims)
+    meos_pc_schema_register_dims(pcid, srid, compression, dims)
 
 Register the schema that a point cloud identifier names, stated as its dimensions
 
+Answers `Bool`.
+
 C: `bool meos_pc_schema_register_dims(uint32 pcid, int32 srid, const char *compression, const PCDimensionSpec *dims, int ndims)`
 """
-function meos_pc_schema_register_dims(pcid, srid, compression, dims, ndims)
-    result = @ccall libmeos.meos_pc_schema_register_dims(pcid::UInt32, srid::Int32, compression::Cstring, dims::Ptr{PCDimensionSpec}, ndims::Cint)::Bool
+function meos_pc_schema_register_dims(pcid, srid, compression, dims)
+    answer = @ccall libmeos.meos_pc_schema_register_dims(pcid::UInt32, srid::Int32, compression::Cstring, elements(PCDimensionSpec, dims)::Ptr{PCDimensionSpec}, count_of(dims)::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -330,9 +397,9 @@ Variant of @ref meos_pc_schema_register that also caches the document a schema i
 C: `void meos_pc_schema_register_xml(uint32 pcid, PCSCHEMA *schema, const char *xml_text)`
 """
 function meos_pc_schema_register_xml(pcid, schema, xml_text)
-    result = @ccall libmeos.meos_pc_schema_register_xml(pcid::UInt32, schema::Ptr{PCSCHEMA}, xml_text::Cstring)::Cvoid
+    answer = @ccall libmeos.meos_pc_schema_register_xml(pcid::UInt32, schema::Ptr{PCSCHEMA}, xml_text::Cstring)::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -340,12 +407,15 @@ end
 
 Return the pgPointCloud document of a registered pcid
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *meos_pc_schema_xml(uint32 pcid)`
 """
 function meos_pc_schema_xml(pcid)
-    result = @ccall libmeos.meos_pc_schema_xml(pcid::UInt32)::Ptr{Cchar}
+    answer = @ccall libmeos.meos_pc_schema_xml(pcid::UInt32)::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -356,9 +426,9 @@ Drop every schema the program registered as its dimensions and every entry of th
 C: `void meos_pc_schema_clear(void)`
 """
 function meos_pc_schema_clear()
-    result = @ccall libmeos.meos_pc_schema_clear()::Cvoid
+    answer = @ccall libmeos.meos_pc_schema_clear()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -366,12 +436,15 @@ end
 
 Return the cached SRID for a pcid, a miss being an error
 
+Answers `Int32`, or `nothing` for no answer.
+
 C: `int32 meos_pc_schema_srid(uint32 pcid)`
 """
 function meos_pc_schema_srid(pcid)
-    result = @ccall libmeos.meos_pc_schema_srid(pcid::UInt32)::Int32
+    answer = @ccall libmeos.meos_pc_schema_srid(pcid::UInt32)::Int32
     check_messages()
-    return result
+    answer == 1000001 && return nothing
+    return answer
 end
 
 """
@@ -379,12 +452,15 @@ end
 
 Return the compression a point cloud schema states
 
+Answers `String`, or `nothing` for no answer.
+
 C: `const char *meos_pc_schema_compression(uint32 pcid)`
 """
 function meos_pc_schema_compression(pcid)
-    result = @ccall libmeos.meos_pc_schema_compression(pcid::UInt32)::Ptr{Cchar}
+    answer = @ccall libmeos.meos_pc_schema_compression(pcid::UInt32)::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return unsafe_string(answer)
 end
 
 """
@@ -392,12 +468,15 @@ end
 
 Return the number of active dimensions a point cloud schema states
 
+Answers `Int32`, or `nothing` for no answer.
+
 C: `int32 meos_pc_schema_ndims(uint32 pcid)`
 """
 function meos_pc_schema_ndims(pcid)
-    result = @ccall libmeos.meos_pc_schema_ndims(pcid::UInt32)::Int32
+    answer = @ccall libmeos.meos_pc_schema_ndims(pcid::UInt32)::Int32
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -408,9 +487,9 @@ Set the file the point cloud schemas are read from
 C: `void meos_set_pointcloud_schemas_xml(const char *path)`
 """
 function meos_set_pointcloud_schemas_xml(path)
-    result = @ccall libmeos.meos_set_pointcloud_schemas_xml(path::Cstring)::Cvoid
+    answer = @ccall libmeos.meos_set_pointcloud_schemas_xml(something(path, C_NULL)::Cstring)::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -421,9 +500,9 @@ Install the pgPointCloud library handlers for standalone MEOS
 C: `void meos_initialize_pointcloud(void)`
 """
 function meos_initialize_pointcloud()
-    result = @ccall libmeos.meos_initialize_pointcloud()::Cvoid
+    answer = @ccall libmeos.meos_initialize_pointcloud()::Cvoid
     check_messages()
-    return result
+    return nothing
 end
 
 """
@@ -431,12 +510,15 @@ end
 
 Create an in-memory R-tree index for point cloud boxes
 
+Answers `Owned{RTree}`, or `nothing` for no answer.
+
 C: `RTree *rtree_create_tpcbox(void)`
 """
 function rtree_create_tpcbox()
-    result = @ccall libmeos.rtree_create_tpcbox()::Ptr{RTree}
+    answer = @ccall libmeos.rtree_create_tpcbox()::Ptr{RTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_free))
 end
 
 """
@@ -444,12 +526,15 @@ end
 
 Create an in-memory space-partitioning index for point cloud boxes
 
+Answers `Owned{SPTree}`, or `nothing` for no answer.
+
 C: `SPTree *sptree_create_tpcbox(SPTreeKind kind)`
 """
 function sptree_create_tpcbox(kind)
-    result = @ccall libmeos.sptree_create_tpcbox(kind::SPTreeKind)::Ptr{SPTree}
+    answer = @ccall libmeos.sptree_create_tpcbox(kind::SPTreeKind)::Ptr{SPTree}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_free))
 end
 
 """
@@ -457,25 +542,30 @@ end
 
 Insert a point cloud box into an R-tree index
 
+Answers `Bool`.
+
 C: `bool rtree_insert_tpcbox(RTree *rtree, const TPCBox *bbox, int64 id)`
 """
 function rtree_insert_tpcbox(rtree, bbox, id)
-    result = @ccall libmeos.rtree_insert_tpcbox(rtree::Ptr{RTree}, bbox::Ptr{TPCBox}, id::Int64)::Bool
+    answer = @ccall libmeos.rtree_insert_tpcbox(rtree::Ptr{RTree}, bbox::Ptr{TPCBox}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    rtree_load_tpcbox(rtree, boxes, ids, count)
+    rtree_load_tpcbox(rtree, boxes, ids)
 
 Build an R-tree index from all of its point cloud boxes at once
 
+Answers `Bool`.
+
 C: `bool rtree_load_tpcbox(RTree *rtree, const TPCBox *boxes, const int64 *ids, int count)`
 """
-function rtree_load_tpcbox(rtree, boxes, ids, count)
-    result = @ccall libmeos.rtree_load_tpcbox(rtree::Ptr{RTree}, boxes::Ptr{TPCBox}, ids::Ptr{Int64}, count::Cint)::Bool
+function rtree_load_tpcbox(rtree, boxes, ids)
+    same_length(ids, boxes)
+    answer = @ccall libmeos.rtree_load_tpcbox(rtree::Ptr{RTree}, elements(TPCBox, boxes)::Ptr{TPCBox}, elements(Int64, ids)::Ptr{Int64}, count_of(ids)::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -483,12 +573,14 @@ end
 
 Search an R-tree index with a point cloud box, collecting the identifiers of the matching boxes into a MeosArray
 
+Answers `Cint`.
+
 C: `int rtree_search_tpcbox(const RTree *rtree, IndexSearchOp op, const TPCBox *query, MeosArray *result)`
 """
 function rtree_search_tpcbox(rtree, op, query, result)
-    result = @ccall libmeos.rtree_search_tpcbox(rtree::Ptr{RTree}, op::IndexSearchOp, query::Ptr{TPCBox}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.rtree_search_tpcbox(rtree::Ptr{RTree}, op::IndexSearchOp, query::Ptr{TPCBox}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -496,12 +588,15 @@ end
 
 Open a nearest-neighbour scan of an R-tree index from a point cloud box
 
+Answers `Owned{RTreeNNCursor}`, or `nothing` for no answer.
+
 C: `RTreeNNCursor *rtree_nn_cursor_open_tpcbox(const RTree *rtree, const TPCBox *query)`
 """
 function rtree_nn_cursor_open_tpcbox(rtree, query)
-    result = @ccall libmeos.rtree_nn_cursor_open_tpcbox(rtree::Ptr{RTree}, query::Ptr{TPCBox})::Ptr{RTreeNNCursor}
+    answer = @ccall libmeos.rtree_nn_cursor_open_tpcbox(rtree::Ptr{RTree}, query::Ptr{TPCBox})::Ptr{RTreeNNCursor}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:rtree_nn_cursor_close), (rtree,))
 end
 
 """
@@ -509,25 +604,30 @@ end
 
 Insert a point cloud box into a space-partitioning index
 
+Answers `Bool`.
+
 C: `bool sptree_insert_tpcbox(SPTree *sptree, const TPCBox *bbox, int64 id)`
 """
 function sptree_insert_tpcbox(sptree, bbox, id)
-    result = @ccall libmeos.sptree_insert_tpcbox(sptree::Ptr{SPTree}, bbox::Ptr{TPCBox}, id::Int64)::Bool
+    answer = @ccall libmeos.sptree_insert_tpcbox(sptree::Ptr{SPTree}, bbox::Ptr{TPCBox}, id::Int64)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    sptree_load_tpcbox(sptree, boxes, ids, count)
+    sptree_load_tpcbox(sptree, boxes, ids)
 
 Build a space-partitioning index from all of its point cloud boxes at once
 
+Answers `Bool`.
+
 C: `bool sptree_load_tpcbox(SPTree *sptree, const TPCBox *boxes, const int64 *ids, int count)`
 """
-function sptree_load_tpcbox(sptree, boxes, ids, count)
-    result = @ccall libmeos.sptree_load_tpcbox(sptree::Ptr{SPTree}, boxes::Ptr{TPCBox}, ids::Ptr{Int64}, count::Cint)::Bool
+function sptree_load_tpcbox(sptree, boxes, ids)
+    same_length(ids, boxes)
+    answer = @ccall libmeos.sptree_load_tpcbox(sptree::Ptr{SPTree}, elements(TPCBox, boxes)::Ptr{TPCBox}, elements(Int64, ids)::Ptr{Int64}, count_of(ids)::Cint)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -535,12 +635,14 @@ end
 
 Search a space-partitioning index with a point cloud box, collecting the identifiers of the matching boxes into a MeosArray
 
+Answers `Cint`.
+
 C: `int sptree_search_tpcbox(const SPTree *sptree, IndexSearchOp op, const TPCBox *query, MeosArray *result)`
 """
 function sptree_search_tpcbox(sptree, op, query, result)
-    result = @ccall libmeos.sptree_search_tpcbox(sptree::Ptr{SPTree}, op::IndexSearchOp, query::Ptr{TPCBox}, result::Ptr{MeosArray})::Cint
+    answer = @ccall libmeos.sptree_search_tpcbox(sptree::Ptr{SPTree}, op::IndexSearchOp, query::Ptr{TPCBox}, result::Ptr{MeosArray})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -548,25 +650,30 @@ end
 
 Open a nearest-neighbour scan of a space-partitioning index from a point cloud box
 
+Answers `Owned{SPNNCursor}`, or `nothing` for no answer.
+
 C: `SPNNCursor *sptree_nn_cursor_open_tpcbox(const SPTree *sptree, const TPCBox *query)`
 """
 function sptree_nn_cursor_open_tpcbox(sptree, query)
-    result = @ccall libmeos.sptree_nn_cursor_open_tpcbox(sptree::Ptr{SPTree}, query::Ptr{TPCBox})::Ptr{SPNNCursor}
+    answer = @ccall libmeos.sptree_nn_cursor_open_tpcbox(sptree::Ptr{SPTree}, query::Ptr{TPCBox})::Ptr{SPNNCursor}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:sptree_nn_cursor_close), (sptree,))
 end
 
 """
     pcpoint_cmp(pt1, pt2)
 
-Compare two pcpoints, first by their pcid as a number, then by the bytes stored after it
+Compare two pcpoints, first by their pcid as a number, then by the bytes stored after it, a zero of either sign being 0
+
+Answers `Cint`.
 
 C: `int pcpoint_cmp(const Pcpoint *pt1, const Pcpoint *pt2)`
 """
 function pcpoint_cmp(pt1, pt2)
-    result = @ccall libmeos.pcpoint_cmp(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Cint
+    answer = @ccall libmeos.pcpoint_cmp(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -574,12 +681,14 @@ end
 
 Return true if two pcpoints are equal
 
+Answers `Bool`.
+
 C: `bool pcpoint_eq(const Pcpoint *pt1, const Pcpoint *pt2)`
 """
 function pcpoint_eq(pt1, pt2)
-    result = @ccall libmeos.pcpoint_eq(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
+    answer = @ccall libmeos.pcpoint_eq(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -587,12 +696,14 @@ end
 
 Return true if two pcpoints differ
 
+Answers `Bool`.
+
 C: `bool pcpoint_ne(const Pcpoint *pt1, const Pcpoint *pt2)`
 """
 function pcpoint_ne(pt1, pt2)
-    result = @ccall libmeos.pcpoint_ne(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
+    answer = @ccall libmeos.pcpoint_ne(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -600,12 +711,14 @@ end
 
 Return true if the first pcpoint precedes the second one
 
+Answers `Bool`.
+
 C: `bool pcpoint_lt(const Pcpoint *pt1, const Pcpoint *pt2)`
 """
 function pcpoint_lt(pt1, pt2)
-    result = @ccall libmeos.pcpoint_lt(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
+    answer = @ccall libmeos.pcpoint_lt(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -613,12 +726,14 @@ end
 
 Return true if the first pcpoint precedes or equals the second one
 
+Answers `Bool`.
+
 C: `bool pcpoint_le(const Pcpoint *pt1, const Pcpoint *pt2)`
 """
 function pcpoint_le(pt1, pt2)
-    result = @ccall libmeos.pcpoint_le(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
+    answer = @ccall libmeos.pcpoint_le(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -626,12 +741,14 @@ end
 
 Return true if the first pcpoint follows the second in total order
 
+Answers `Bool`.
+
 C: `bool pcpoint_gt(const Pcpoint *pt1, const Pcpoint *pt2)`
 """
 function pcpoint_gt(pt1, pt2)
-    result = @ccall libmeos.pcpoint_gt(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
+    answer = @ccall libmeos.pcpoint_gt(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -639,12 +756,14 @@ end
 
 Return true if the first pcpoint follows or equals the second one
 
+Answers `Bool`.
+
 C: `bool pcpoint_ge(const Pcpoint *pt1, const Pcpoint *pt2)`
 """
 function pcpoint_ge(pt1, pt2)
-    result = @ccall libmeos.pcpoint_ge(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
+    answer = @ccall libmeos.pcpoint_ge(pt1::Ptr{Pcpoint}, pt2::Ptr{Pcpoint})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -652,51 +771,66 @@ end
 
 Return a pcpatch from its textual (hex-WKB) representation
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *pcpatch_hex_in(const char *str)`
 """
 function pcpatch_hex_in(str)
-    result = @ccall libmeos.pcpatch_hex_in(str::Cstring)::Ptr{Pcpatch}
+    answer = @ccall libmeos.pcpatch_hex_in(str::Cstring)::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpatch_hex_out(pa, maxdd, size_out)
+    pcpatch_hex_out(pa, maxdd)
 
 Return the textual (hex-WKB) representation of a pcpatch
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *pcpatch_hex_out(const Pcpatch *pa, int maxdd, size_t *size_out)`
 """
-function pcpatch_hex_out(pa, maxdd, size_out)
-    result = @ccall libmeos.pcpatch_hex_out(pa::Ptr{Pcpatch}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function pcpatch_hex_out(pa, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.pcpatch_hex_out(pa::Ptr{Pcpatch}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    pcpatch_as_hexwkb(pa, variant, size_out)
+    pcpatch_as_hexwkb(pa, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a pcpatch
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *pcpatch_as_hexwkb(const Pcpatch *pa, uint8 variant, size_t *size_out)`
 """
-function pcpatch_as_hexwkb(pa, variant, size_out)
-    result = @ccall libmeos.pcpatch_as_hexwkb(pa::Ptr{Pcpatch}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function pcpatch_as_hexwkb(pa, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.pcpatch_as_hexwkb(pa::Ptr{Pcpatch}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    pcpatch_as_wkb(pa, variant, size_out)
+    pcpatch_as_wkb(pa, variant)
 
 Return the Well-Known Binary (WKB) representation of a pcpatch
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *pcpatch_as_wkb(const Pcpatch *pa, uint8 variant, size_t *size_out)`
 """
-function pcpatch_as_wkb(pa, variant, size_out)
-    result = @ccall libmeos.pcpatch_as_wkb(pa::Ptr{Pcpatch}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function pcpatch_as_wkb(pa, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.pcpatch_as_wkb(pa::Ptr{Pcpatch}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -704,51 +838,63 @@ end
 
 Return a pcpatch from its ASCII hex-encoded Well-Known Binary (HexWKB) representation
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *pcpatch_from_hexwkb(const char *hexwkb)`
 """
 function pcpatch_from_hexwkb(hexwkb)
-    result = @ccall libmeos.pcpatch_from_hexwkb(hexwkb::Cstring)::Ptr{Pcpatch}
+    answer = @ccall libmeos.pcpatch_from_hexwkb(hexwkb::Cstring)::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpatch_from_wkb(wkb, size)
+    pcpatch_from_wkb(wkb)
 
 Return a pcpatch from its Well-Known Binary (WKB) representation
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *pcpatch_from_wkb(const uint8 *wkb, size_t size)`
 """
-function pcpatch_from_wkb(wkb, size)
-    result = @ccall libmeos.pcpatch_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{Pcpatch}
+function pcpatch_from_wkb(wkb)
+    answer = @ccall libmeos.pcpatch_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpatch_make(points, count)
+    pcpatch_make(points)
 
 Return a pcpatch from an array of pcpoints
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *pcpatch_make(const Pcpoint **points, int count)`
 """
-function pcpatch_make(points, count)
-    result = @ccall libmeos.pcpatch_make(points::Ptr{Ptr{Pcpoint}}, count::Cint)::Ptr{Pcpatch}
+function pcpatch_make(points)
+    answer = @ccall libmeos.pcpatch_make(pointers(Pcpoint, points)::Ptr{Ptr{Pcpoint}}, count_of(points)::Cint)::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpatch_make_coords(pcid, values, count)
+    pcpatch_make_coords(pcid, values)
 
 Return a pcpatch from the coordinates of its points
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *pcpatch_make_coords(uint32 pcid, const double *values, int count)`
 """
-function pcpatch_make_coords(pcid, values, count)
-    result = @ccall libmeos.pcpatch_make_coords(pcid::UInt32, values::Ptr{Cdouble}, count::Cint)::Ptr{Pcpatch}
+function pcpatch_make_coords(pcid, values)
+    answer = @ccall libmeos.pcpatch_make_coords(pcid::UInt32, elements(Cdouble, values)::Ptr{Cdouble}, count_of(values)::Cint)::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -756,12 +902,15 @@ end
 
 Return a palloc'd copy of a pcpatch
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *pcpatch_copy(const Pcpatch *pa)`
 """
 function pcpatch_copy(pa)
-    result = @ccall libmeos.pcpatch_copy(pa::Ptr{Pcpatch})::Ptr{Pcpatch}
+    answer = @ccall libmeos.pcpatch_copy(pa::Ptr{Pcpatch})::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -769,12 +918,14 @@ end
 
 Return the pcid (schema id) of a pcpatch
 
+Answers `UInt32`.
+
 C: `uint32 pcpatch_get_pcid(const Pcpatch *pa)`
 """
 function pcpatch_get_pcid(pa)
-    result = @ccall libmeos.pcpatch_get_pcid(pa::Ptr{Pcpatch})::UInt32
+    answer = @ccall libmeos.pcpatch_get_pcid(pa::Ptr{Pcpatch})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -782,12 +933,14 @@ end
 
 Return the SRID of a pcpatch, the one the schema of its pcid states
 
+Answers `Int32`.
+
 C: `int32 pcpatch_srid(const Pcpatch *pa)`
 """
 function pcpatch_srid(pa)
-    result = @ccall libmeos.pcpatch_srid(pa::Ptr{Pcpatch})::Int32
+    answer = @ccall libmeos.pcpatch_srid(pa::Ptr{Pcpatch})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -795,12 +948,14 @@ end
 
 Return the number of points stored in a pcpatch
 
+Answers `UInt32`.
+
 C: `uint32 pcpatch_num_points(const Pcpatch *pa)`
 """
 function pcpatch_num_points(pa)
-    result = @ccall libmeos.pcpatch_num_points(pa::Ptr{Pcpatch})::UInt32
+    answer = @ccall libmeos.pcpatch_num_points(pa::Ptr{Pcpatch})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -808,25 +963,32 @@ end
 
 Return a copy of the n-th point of a pcpatch
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *pcpatch_point_n(const Pcpatch *pa, int n)`
 """
 function pcpatch_point_n(pa, n)
-    result = @ccall libmeos.pcpatch_point_n(pa::Ptr{Pcpatch}, n::Cint)::Ptr{Pcpoint}
+    answer = @ccall libmeos.pcpatch_point_n(pa::Ptr{Pcpatch}, n::Cint)::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpatch_points(pa, count)
+    pcpatch_points(pa)
 
 Return the array of points of a pcpatch
 
+Answers `Vector{Owned{Pcpoint}}`, or `nothing` for no answer.
+
 C: `Pcpoint **pcpatch_points(const Pcpatch *pa, int *count)`
 """
-function pcpatch_points(pa, count)
-    result = @ccall libmeos.pcpatch_points(pa::Ptr{Pcpatch}, count::Ptr{Cint})::Ptr{Ptr{Pcpoint}}
+function pcpatch_points(pa)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.pcpatch_points(pa::Ptr{Pcpatch}, count::Ptr{Cint})::Ptr{Ptr{Pcpoint}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -834,12 +996,14 @@ end
 
 Return the 32-bit hash of a pcpatch
 
+Answers `UInt32`.
+
 C: `uint32 pcpatch_hash(const Pcpatch *pa)`
 """
 function pcpatch_hash(pa)
-    result = @ccall libmeos.pcpatch_hash(pa::Ptr{Pcpatch})::UInt32
+    answer = @ccall libmeos.pcpatch_hash(pa::Ptr{Pcpatch})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -847,12 +1011,14 @@ end
 
 Return the 64-bit hash of a pcpatch with a seed
 
+Answers `UInt64`.
+
 C: `uint64 pcpatch_hash_extended(const Pcpatch *pa, uint64 seed)`
 """
 function pcpatch_hash_extended(pa, seed)
-    result = @ccall libmeos.pcpatch_hash_extended(pa::Ptr{Pcpatch}, seed::UInt64)::UInt64
+    answer = @ccall libmeos.pcpatch_hash_extended(pa::Ptr{Pcpatch}, seed::UInt64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -860,12 +1026,14 @@ end
 
 Return the size in bytes of a pcpatch
 
+Answers `Cint`.
+
 C: `int pcpatch_mem_size(const Pcpatch *pa)`
 """
 function pcpatch_mem_size(pa)
-    result = @ccall libmeos.pcpatch_mem_size(pa::Ptr{Pcpatch})::Cint
+    answer = @ccall libmeos.pcpatch_mem_size(pa::Ptr{Pcpatch})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -873,12 +1041,15 @@ end
 
 Geometric representation of the pcpatch and tpcpatch types
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *pcpatch_to_geom(const Pcpatch *pa)`
 """
 function pcpatch_to_geom(pa)
-    result = @ccall libmeos.pcpatch_to_geom(pa::Ptr{Pcpatch})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.pcpatch_to_geom(pa::Ptr{Pcpatch})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -886,12 +1057,15 @@ end
 
 Convert a point cloud patch into a geography
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *pcpatch_to_geog(const Pcpatch *pa)`
 """
 function pcpatch_to_geog(pa)
-    result = @ccall libmeos.pcpatch_to_geog(pa::Ptr{Pcpatch})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.pcpatch_to_geog(pa::Ptr{Pcpatch})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -899,12 +1073,15 @@ end
 
 Functions on pcpatch that MEOS alone states
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *pcpatch_transform(const Pcpatch *pa, uint32 pcid)`
 """
 function pcpatch_transform(pa, pcid)
-    result = @ccall libmeos.pcpatch_transform(pa::Ptr{Pcpatch}, pcid::UInt32)::Ptr{Pcpatch}
+    answer = @ccall libmeos.pcpatch_transform(pa::Ptr{Pcpatch}, pcid::UInt32)::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -912,12 +1089,14 @@ end
 
 Compare two pcpatch values, first by their pcid as a number, then by the bytes stored after it
 
+Answers `Cint`.
+
 C: `int pcpatch_cmp(const Pcpatch *pa1, const Pcpatch *pa2)`
 """
 function pcpatch_cmp(pa1, pa2)
-    result = @ccall libmeos.pcpatch_cmp(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Cint
+    answer = @ccall libmeos.pcpatch_cmp(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -925,12 +1104,14 @@ end
 
 Return true if two pcpatch values are equal
 
+Answers `Bool`.
+
 C: `bool pcpatch_eq(const Pcpatch *pa1, const Pcpatch *pa2)`
 """
 function pcpatch_eq(pa1, pa2)
-    result = @ccall libmeos.pcpatch_eq(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
+    answer = @ccall libmeos.pcpatch_eq(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -938,12 +1119,14 @@ end
 
 Return true if two pcpatch values differ
 
+Answers `Bool`.
+
 C: `bool pcpatch_ne(const Pcpatch *pa1, const Pcpatch *pa2)`
 """
 function pcpatch_ne(pa1, pa2)
-    result = @ccall libmeos.pcpatch_ne(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
+    answer = @ccall libmeos.pcpatch_ne(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -951,12 +1134,14 @@ end
 
 Return true if the first pcpatch precedes the second in total order
 
+Answers `Bool`.
+
 C: `bool pcpatch_lt(const Pcpatch *pa1, const Pcpatch *pa2)`
 """
 function pcpatch_lt(pa1, pa2)
-    result = @ccall libmeos.pcpatch_lt(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
+    answer = @ccall libmeos.pcpatch_lt(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -964,12 +1149,14 @@ end
 
 Return true if the first pcpatch precedes or equals the second in total order
 
+Answers `Bool`.
+
 C: `bool pcpatch_le(const Pcpatch *pa1, const Pcpatch *pa2)`
 """
 function pcpatch_le(pa1, pa2)
-    result = @ccall libmeos.pcpatch_le(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
+    answer = @ccall libmeos.pcpatch_le(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -977,12 +1164,14 @@ end
 
 Return true if the first pcpatch follows the second in total order
 
+Answers `Bool`.
+
 C: `bool pcpatch_gt(const Pcpatch *pa1, const Pcpatch *pa2)`
 """
 function pcpatch_gt(pa1, pa2)
-    result = @ccall libmeos.pcpatch_gt(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
+    answer = @ccall libmeos.pcpatch_gt(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -990,12 +1179,14 @@ end
 
 Return true if the first pcpatch follows or equals the second in total order
 
+Answers `Bool`.
+
 C: `bool pcpatch_ge(const Pcpatch *pa1, const Pcpatch *pa2)`
 """
 function pcpatch_ge(pa1, pa2)
-    result = @ccall libmeos.pcpatch_ge(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
+    answer = @ccall libmeos.pcpatch_ge(pa1::Ptr{Pcpatch}, pa2::Ptr{Pcpatch})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1003,25 +1194,31 @@ end
 
 Return a pcpoint set from its textual (hex-WKB) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *pcpointset_in(const char *str)`
 """
 function pcpointset_in(str)
-    result = @ccall libmeos.pcpointset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.pcpointset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpointset_make(values, count)
+    pcpointset_make(values)
 
 Return a pcpoint set from an array of pcpoint values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *pcpointset_make(Pcpoint **values, int count)`
 """
-function pcpointset_make(values, count)
-    result = @ccall libmeos.pcpointset_make(values::Ptr{Ptr{Pcpoint}}, count::Cint)::Ptr{Set}
+function pcpointset_make(values)
+    answer = @ccall libmeos.pcpointset_make(pointers(Pcpoint, values)::Ptr{Ptr{Pcpoint}}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1029,12 +1226,15 @@ end
 
 Convert a pcpoint into a singleton pcpoint set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *pcpoint_to_set(const Pcpoint *pt)`
 """
 function pcpoint_to_set(pt)
-    result = @ccall libmeos.pcpoint_to_set(pt::Ptr{Pcpoint})::Ptr{Set}
+    answer = @ccall libmeos.pcpoint_to_set(pt::Ptr{Pcpoint})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1042,12 +1242,15 @@ end
 
 Return a copy of the start (smallest) value of a pcpoint set
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *pcpointset_start_value(const Set *s)`
 """
 function pcpointset_start_value(s)
-    result = @ccall libmeos.pcpointset_start_value(s::Ptr{Set})::Ptr{Pcpoint}
+    answer = @ccall libmeos.pcpointset_start_value(s::Ptr{Set})::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1055,38 +1258,49 @@ end
 
 Return a copy of the end (largest) value of a pcpoint set
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *pcpointset_end_value(const Set *s)`
 """
 function pcpointset_end_value(s)
-    result = @ccall libmeos.pcpointset_end_value(s::Ptr{Set})::Ptr{Pcpoint}
+    answer = @ccall libmeos.pcpointset_end_value(s::Ptr{Set})::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpointset_value_n(s, n, result)
+    pcpointset_value_n(s, n)
 
 Return in the last argument a copy of the n-th value of a pcpoint set
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `bool pcpointset_value_n(const Set *s, int n, Pcpoint **result)`
 """
-function pcpointset_value_n(s, n, result)
-    result = @ccall libmeos.pcpointset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Ptr{Pcpoint}})::Bool
+function pcpointset_value_n(s, n)
+    result = Ref{Ptr{Pcpoint}}(C_NULL)
+    answer = @ccall libmeos.pcpointset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Ptr{Pcpoint}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
-    pcpointset_values(s, count)
+    pcpointset_values(s)
 
 Return an array of copies of the values of a pcpoint set
 
+Answers `Vector{Owned{Pcpoint}}`, or `nothing` for no answer.
+
 C: `Pcpoint **pcpointset_values(const Set *s, int *count)`
 """
-function pcpointset_values(s, count)
-    result = @ccall libmeos.pcpointset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Ptr{Pcpoint}}
+function pcpointset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.pcpointset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Ptr{Pcpoint}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -1094,12 +1308,14 @@ end
 
 Return @p true if a set contains a pcpoint
 
+Answers `Bool`.
+
 C: `bool contains_set_pcpoint(const Set *s, Pcpoint *pt)`
 """
 function contains_set_pcpoint(s, pt)
-    result = @ccall libmeos.contains_set_pcpoint(s::Ptr{Set}, pt::Ptr{Pcpoint})::Bool
+    answer = @ccall libmeos.contains_set_pcpoint(s::Ptr{Set}, pt::Ptr{Pcpoint})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1107,12 +1323,14 @@ end
 
 Return @p true if a pcpoint is contained in a set
 
+Answers `Bool`.
+
 C: `bool contained_pcpoint_set(const Pcpoint *pt, const Set *s)`
 """
 function contained_pcpoint_set(pt, s)
-    result = @ccall libmeos.contained_pcpoint_set(pt::Ptr{Pcpoint}, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_pcpoint_set(pt::Ptr{Pcpoint}, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1120,12 +1338,15 @@ end
 
 Return the intersection of a pcpoint and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_pcpoint_set(const Pcpoint *pt, const Set *s)`
 """
 function intersection_pcpoint_set(pt, s)
-    result = @ccall libmeos.intersection_pcpoint_set(pt::Ptr{Pcpoint}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_pcpoint_set(pt::Ptr{Pcpoint}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1133,12 +1354,15 @@ end
 
 Return the intersection of a set and a pcpoint
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_pcpoint(const Set *s, const Pcpoint *pt)`
 """
 function intersection_set_pcpoint(s, pt)
-    result = @ccall libmeos.intersection_set_pcpoint(s::Ptr{Set}, pt::Ptr{Pcpoint})::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_pcpoint(s::Ptr{Set}, pt::Ptr{Pcpoint})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1146,12 +1370,15 @@ end
 
 Return the difference of a pcpoint and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_pcpoint_set(const Pcpoint *pt, const Set *s)`
 """
 function minus_pcpoint_set(pt, s)
-    result = @ccall libmeos.minus_pcpoint_set(pt::Ptr{Pcpoint}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_pcpoint_set(pt::Ptr{Pcpoint}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1159,12 +1386,15 @@ end
 
 Return the difference of a set and a pcpoint
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_pcpoint(const Set *s, const Pcpoint *pt)`
 """
 function minus_set_pcpoint(s, pt)
-    result = @ccall libmeos.minus_set_pcpoint(s::Ptr{Set}, pt::Ptr{Pcpoint})::Ptr{Set}
+    answer = @ccall libmeos.minus_set_pcpoint(s::Ptr{Set}, pt::Ptr{Pcpoint})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1172,12 +1402,15 @@ end
 
 Return the union of a pcpoint and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_pcpoint_set(const Pcpoint *pt, const Set *s)`
 """
 function union_pcpoint_set(pt, s)
-    result = @ccall libmeos.union_pcpoint_set(pt::Ptr{Pcpoint}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_pcpoint_set(pt::Ptr{Pcpoint}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1185,12 +1418,15 @@ end
 
 Return the union of a set and a pcpoint
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_pcpoint(const Set *s, const Pcpoint *pt)`
 """
 function union_set_pcpoint(s, pt)
-    result = @ccall libmeos.union_set_pcpoint(s::Ptr{Set}, pt::Ptr{Pcpoint})::Ptr{Set}
+    answer = @ccall libmeos.union_set_pcpoint(s::Ptr{Set}, pt::Ptr{Pcpoint})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1198,12 +1434,16 @@ end
 
 Transition function for set union aggregate of pcpoint values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *pcpoint_union_transfn(Set *state, const Pcpoint *pt)`
 """
 function pcpoint_union_transfn(state, pt)
-    result = @ccall libmeos.pcpoint_union_transfn(state::Ptr{Set}, pt::Ptr{Pcpoint})::Ptr{Set}
+    answer = @ccall libmeos.pcpoint_union_transfn(something(state, C_NULL)::Ptr{Set}, pt::Ptr{Pcpoint})::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1211,25 +1451,31 @@ end
 
 Return a pcpatch set from its textual (hex-WKB) representation
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *pcpatchset_in(const char *str)`
 """
 function pcpatchset_in(str)
-    result = @ccall libmeos.pcpatchset_in(str::Cstring)::Ptr{Set}
+    answer = @ccall libmeos.pcpatchset_in(str::Cstring)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpatchset_make(values, count)
+    pcpatchset_make(values)
 
 Return a pcpatch set from an array of pcpatch values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *pcpatchset_make(Pcpatch **values, int count)`
 """
-function pcpatchset_make(values, count)
-    result = @ccall libmeos.pcpatchset_make(values::Ptr{Ptr{Pcpatch}}, count::Cint)::Ptr{Set}
+function pcpatchset_make(values)
+    answer = @ccall libmeos.pcpatchset_make(pointers(Pcpatch, values)::Ptr{Ptr{Pcpatch}}, count_of(values)::Cint)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1237,12 +1483,15 @@ end
 
 Convert a pcpatch into a singleton pcpatch set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *pcpatch_to_set(const Pcpatch *pa)`
 """
 function pcpatch_to_set(pa)
-    result = @ccall libmeos.pcpatch_to_set(pa::Ptr{Pcpatch})::Ptr{Set}
+    answer = @ccall libmeos.pcpatch_to_set(pa::Ptr{Pcpatch})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1250,12 +1499,15 @@ end
 
 Return a copy of the start (smallest) value of a pcpatch set
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *pcpatchset_start_value(const Set *s)`
 """
 function pcpatchset_start_value(s)
-    result = @ccall libmeos.pcpatchset_start_value(s::Ptr{Set})::Ptr{Pcpatch}
+    answer = @ccall libmeos.pcpatchset_start_value(s::Ptr{Set})::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1263,38 +1515,49 @@ end
 
 Return a copy of the end (largest) value of a pcpatch set
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *pcpatchset_end_value(const Set *s)`
 """
 function pcpatchset_end_value(s)
-    result = @ccall libmeos.pcpatchset_end_value(s::Ptr{Set})::Ptr{Pcpatch}
+    answer = @ccall libmeos.pcpatchset_end_value(s::Ptr{Set})::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    pcpatchset_value_n(s, n, result)
+    pcpatchset_value_n(s, n)
 
 Return in the last argument a copy of the n-th value of a pcpatch set
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `bool pcpatchset_value_n(const Set *s, int n, Pcpatch **result)`
 """
-function pcpatchset_value_n(s, n, result)
-    result = @ccall libmeos.pcpatchset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Ptr{Pcpatch}})::Bool
+function pcpatchset_value_n(s, n)
+    result = Ref{Ptr{Pcpatch}}(C_NULL)
+    answer = @ccall libmeos.pcpatchset_value_n(s::Ptr{Set}, n::Cint, result::Ptr{Ptr{Pcpatch}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
-    pcpatchset_values(s, count)
+    pcpatchset_values(s)
 
 Return an array of copies of the values of a pcpatch set
 
+Answers `Vector{Owned{Pcpatch}}`, or `nothing` for no answer.
+
 C: `Pcpatch **pcpatchset_values(const Set *s, int *count)`
 """
-function pcpatchset_values(s, count)
-    result = @ccall libmeos.pcpatchset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Ptr{Pcpatch}}
+function pcpatchset_values(s)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.pcpatchset_values(s::Ptr{Set}, count::Ptr{Cint})::Ptr{Ptr{Pcpatch}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -1302,12 +1565,14 @@ end
 
 Return @p true if a set contains a pcpatch
 
+Answers `Bool`.
+
 C: `bool contains_set_pcpatch(const Set *s, Pcpatch *pa)`
 """
 function contains_set_pcpatch(s, pa)
-    result = @ccall libmeos.contains_set_pcpatch(s::Ptr{Set}, pa::Ptr{Pcpatch})::Bool
+    answer = @ccall libmeos.contains_set_pcpatch(s::Ptr{Set}, pa::Ptr{Pcpatch})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1315,12 +1580,14 @@ end
 
 Return @p true if a pcpatch is contained in a set
 
+Answers `Bool`.
+
 C: `bool contained_pcpatch_set(const Pcpatch *pa, const Set *s)`
 """
 function contained_pcpatch_set(pa, s)
-    result = @ccall libmeos.contained_pcpatch_set(pa::Ptr{Pcpatch}, s::Ptr{Set})::Bool
+    answer = @ccall libmeos.contained_pcpatch_set(pa::Ptr{Pcpatch}, s::Ptr{Set})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1328,12 +1595,15 @@ end
 
 Return the intersection of a pcpatch and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_pcpatch_set(const Pcpatch *pa, const Set *s)`
 """
 function intersection_pcpatch_set(pa, s)
-    result = @ccall libmeos.intersection_pcpatch_set(pa::Ptr{Pcpatch}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.intersection_pcpatch_set(pa::Ptr{Pcpatch}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1341,12 +1611,15 @@ end
 
 Return the intersection of a set and a pcpatch
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *intersection_set_pcpatch(const Set *s, const Pcpatch *pa)`
 """
 function intersection_set_pcpatch(s, pa)
-    result = @ccall libmeos.intersection_set_pcpatch(s::Ptr{Set}, pa::Ptr{Pcpatch})::Ptr{Set}
+    answer = @ccall libmeos.intersection_set_pcpatch(s::Ptr{Set}, pa::Ptr{Pcpatch})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1354,12 +1627,15 @@ end
 
 Return the difference of a pcpatch and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_pcpatch_set(const Pcpatch *pa, const Set *s)`
 """
 function minus_pcpatch_set(pa, s)
-    result = @ccall libmeos.minus_pcpatch_set(pa::Ptr{Pcpatch}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.minus_pcpatch_set(pa::Ptr{Pcpatch}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1367,12 +1643,15 @@ end
 
 Return the difference of a set and a pcpatch
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *minus_set_pcpatch(const Set *s, const Pcpatch *pa)`
 """
 function minus_set_pcpatch(s, pa)
-    result = @ccall libmeos.minus_set_pcpatch(s::Ptr{Set}, pa::Ptr{Pcpatch})::Ptr{Set}
+    answer = @ccall libmeos.minus_set_pcpatch(s::Ptr{Set}, pa::Ptr{Pcpatch})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1380,12 +1659,15 @@ end
 
 Return the union of a pcpatch and a set
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_pcpatch_set(const Pcpatch *pa, const Set *s)`
 """
 function union_pcpatch_set(pa, s)
-    result = @ccall libmeos.union_pcpatch_set(pa::Ptr{Pcpatch}, s::Ptr{Set})::Ptr{Set}
+    answer = @ccall libmeos.union_pcpatch_set(pa::Ptr{Pcpatch}, s::Ptr{Set})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1393,12 +1675,15 @@ end
 
 Return the union of a set and a pcpatch
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *union_set_pcpatch(const Set *s, const Pcpatch *pa)`
 """
 function union_set_pcpatch(s, pa)
-    result = @ccall libmeos.union_set_pcpatch(s::Ptr{Set}, pa::Ptr{Pcpatch})::Ptr{Set}
+    answer = @ccall libmeos.union_set_pcpatch(s::Ptr{Set}, pa::Ptr{Pcpatch})::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1406,12 +1691,16 @@ end
 
 Transition function for set union aggregate of pcpatch values
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *pcpatch_union_transfn(Set *state, const Pcpatch *pa)`
 """
 function pcpatch_union_transfn(state, pa)
-    result = @ccall libmeos.pcpatch_union_transfn(state::Ptr{Set}, pa::Ptr{Pcpatch})::Ptr{Set}
+    answer = @ccall libmeos.pcpatch_union_transfn(something(state, C_NULL)::Ptr{Set}, pa::Ptr{Pcpatch})::Ptr{Set}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1419,64 +1708,83 @@ end
 
 Return a point cloud set transformed into the schema of another pcid, which states the target SRID
 
+Answers `Owned{Set}`, or `nothing` for no answer.
+
 C: `Set *pointcloudset_transform(const Set *s, uint32 pcid)`
 """
 function pointcloudset_transform(s, pcid)
-    result = @ccall libmeos.pointcloudset_transform(s::Ptr{Set}, pcid::UInt32)::Ptr{Set}
+    answer = @ccall libmeos.pointcloudset_transform(s::Ptr{Set}, pcid::UInt32)::Ptr{Set}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tpcbox_as_ewkb(bbox, variant, size_out)
+    tpcbox_as_ewkb(bbox, variant)
 
 Return the Extended Well-Known Binary (EWKB) representation of a point cloud box
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *tpcbox_as_ewkb(const TPCBox *bbox, uint8 variant, size_t *size_out)`
 """
-function tpcbox_as_ewkb(bbox, variant, size_out)
-    result = @ccall libmeos.tpcbox_as_ewkb(bbox::Ptr{TPCBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function tpcbox_as_ewkb(bbox, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tpcbox_as_ewkb(bbox::Ptr{TPCBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
-    tpcbox_as_hexewkb(bbox, variant, size_out)
+    tpcbox_as_hexewkb(bbox, variant)
 
 Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a point cloud box
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *tpcbox_as_hexewkb(const TPCBox *bbox, uint8 variant, size_t *size_out)`
 """
-function tpcbox_as_hexewkb(bbox, variant, size_out)
-    result = @ccall libmeos.tpcbox_as_hexewkb(bbox::Ptr{TPCBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function tpcbox_as_hexewkb(bbox, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tpcbox_as_hexewkb(bbox::Ptr{TPCBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    tpcbox_as_hexwkb(bbox, variant, size_out)
+    tpcbox_as_hexwkb(bbox, variant)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a TPCBox
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *tpcbox_as_hexwkb(const TPCBox *bbox, uint8 variant, size_t *size_out)`
 """
-function tpcbox_as_hexwkb(bbox, variant, size_out)
-    result = @ccall libmeos.tpcbox_as_hexwkb(bbox::Ptr{TPCBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function tpcbox_as_hexwkb(bbox, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tpcbox_as_hexwkb(bbox::Ptr{TPCBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
-    tpcbox_as_wkb(bbox, variant, size_out)
+    tpcbox_as_wkb(bbox, variant)
 
 Return the Well-Known Binary (WKB) representation of a TPCBox
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *tpcbox_as_wkb(const TPCBox *bbox, uint8 variant, size_t *size_out)`
 """
-function tpcbox_as_wkb(bbox, variant, size_out)
-    result = @ccall libmeos.tpcbox_as_wkb(bbox::Ptr{TPCBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
+function tpcbox_as_wkb(bbox, variant)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tpcbox_as_wkb(bbox::Ptr{TPCBox}, variant::UInt8, size_out::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size_out[])
 end
 
 """
@@ -1484,38 +1792,48 @@ end
 
 Return a TPCBox from its ASCII hex-encoded Well-Known Binary (HexWKB) representation
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpcbox_from_hexwkb(const char *hexwkb)`
 """
 function tpcbox_from_hexwkb(hexwkb)
-    result = @ccall libmeos.tpcbox_from_hexwkb(hexwkb::Cstring)::Ptr{TPCBox}
+    answer = @ccall libmeos.tpcbox_from_hexwkb(hexwkb::Cstring)::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tpcbox_from_wkb(wkb, size)
+    tpcbox_from_wkb(wkb)
 
 Return a TPCBox from its Well-Known Binary (WKB) representation
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpcbox_from_wkb(const uint8 *wkb, size_t size)`
 """
-function tpcbox_from_wkb(wkb, size)
-    result = @ccall libmeos.tpcbox_from_wkb(wkb::Ptr{UInt8}, size::Csize_t)::Ptr{TPCBox}
+function tpcbox_from_wkb(wkb)
+    answer = @ccall libmeos.tpcbox_from_wkb(elements(UInt8, wkb)::Ptr{UInt8}, count_of(wkb)::Csize_t)::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tpcbox_as_text(bbox, maxdd, size_out)
+    tpcbox_as_text(bbox, maxdd)
 
 Return the Well-Known Text (WKT) representation of a TPCBox, its text without its SRID, as #stbox_as_text writes a spatiotemporal box
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *tpcbox_as_text(const TPCBox *bbox, int maxdd, size_t *size_out)`
 """
-function tpcbox_as_text(bbox, maxdd, size_out)
-    result = @ccall libmeos.tpcbox_as_text(bbox::Ptr{TPCBox}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function tpcbox_as_text(bbox, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tpcbox_as_text(bbox::Ptr{TPCBox}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -1523,25 +1841,32 @@ end
 
 Return a TPCBox from its Well-Known Text (WKT) representation
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpcbox_in(const char *str)`
 """
 function tpcbox_in(str)
-    result = @ccall libmeos.tpcbox_in(str::Cstring)::Ptr{TPCBox}
+    answer = @ccall libmeos.tpcbox_in(str::Cstring)::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tpcbox_out(bbox, maxdd, size_out)
+    tpcbox_out(bbox, maxdd)
 
 Return the Extended Well-Known Text (EWKT) representation of a TPCBox, its text prefixed with its SRID
 
+Answers `String`, or `nothing` for no answer.
+
 C: `char *tpcbox_out(const TPCBox *bbox, int maxdd, size_t *size_out)`
 """
-function tpcbox_out(bbox, maxdd, size_out)
-    result = @ccall libmeos.tpcbox_out(bbox::Ptr{TPCBox}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
+function tpcbox_out(bbox, maxdd)
+    size_out = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tpcbox_out(bbox::Ptr{TPCBox}, maxdd::Cint, size_out::Ptr{Csize_t})::Ptr{Cchar}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_string(answer)
 end
 
 """
@@ -1549,12 +1874,15 @@ end
 
 Return a fresh TPCBox from component values
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpcbox_make(bool hasx, bool hasz, bool geodetic, uint32 pcid, double xmin, double xmax, double ymin, double ymax, double zmin, double zmax, const Span *period)`
 """
 function tpcbox_make(hasx, hasz, geodetic, pcid, xmin, xmax, ymin, ymax, zmin, zmax, period)
-    result = @ccall libmeos.tpcbox_make(hasx::Bool, hasz::Bool, geodetic::Bool, pcid::UInt32, xmin::Cdouble, xmax::Cdouble, ymin::Cdouble, ymax::Cdouble, zmin::Cdouble, zmax::Cdouble, period::Ptr{Span})::Ptr{TPCBox}
+    answer = @ccall libmeos.tpcbox_make(hasx::Bool, hasz::Bool, geodetic::Bool, pcid::UInt32, xmin::Cdouble, xmax::Cdouble, ymin::Cdouble, ymax::Cdouble, zmin::Cdouble, zmax::Cdouble, something(period, C_NULL)::Ptr{Span})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1562,12 +1890,15 @@ end
 
 Return a palloc'd copy of a TPCBox
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpcbox_copy(const TPCBox *bbox)`
 """
 function tpcbox_copy(bbox)
-    result = @ccall libmeos.tpcbox_copy(bbox::Ptr{TPCBox})::Ptr{TPCBox}
+    answer = @ccall libmeos.tpcbox_copy(bbox::Ptr{TPCBox})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1575,12 +1906,15 @@ end
 
 Return the spatial bounding box of a pcpatch as a TPCBox
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *pcpatch_to_tpcbox(const Pcpatch *pa)`
 """
 function pcpatch_to_tpcbox(pa)
-    result = @ccall libmeos.pcpatch_to_tpcbox(pa::Ptr{Pcpatch})::Ptr{TPCBox}
+    answer = @ccall libmeos.pcpatch_to_tpcbox(pa::Ptr{Pcpatch})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1588,12 +1922,15 @@ end
 
 Return the bounding box of a temporal point cloud value, as #tspatial_to_stbox returns the one of a spatiotemporal value
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpointcloud_to_tpcbox(const Temporal *temp)`
 """
 function tpointcloud_to_tpcbox(temp)
-    result = @ccall libmeos.tpointcloud_to_tpcbox(temp::Ptr{Temporal})::Ptr{TPCBox}
+    answer = @ccall libmeos.tpointcloud_to_tpcbox(temp::Ptr{Temporal})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1601,90 +1938,117 @@ end
 
 Return a temporal point cloud value transformed into the schema of another pcid, which states the target SRID
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpointcloud_transform(const Temporal *temp, uint32 pcid)`
 """
 function tpointcloud_transform(temp, pcid)
-    result = @ccall libmeos.tpointcloud_transform(temp::Ptr{Temporal}, pcid::UInt32)::Ptr{Temporal}
+    answer = @ccall libmeos.tpointcloud_transform(temp::Ptr{Temporal}, pcid::UInt32)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tpointcloud_tpcboxes(temp, count)
+    tpointcloud_tpcboxes(temp)
 
 Return an array of point cloud boxes from the instants or segments of a temporal point cloud value
 
+Answers `Vector{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpointcloud_tpcboxes(const Temporal *temp, int *count)`
 """
-function tpointcloud_tpcboxes(temp, count)
-    result = @ccall libmeos.tpointcloud_tpcboxes(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{TPCBox}
+function tpointcloud_tpcboxes(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpointcloud_tpcboxes(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tpointcloud_split_n_tpcboxes(temp, box_count, count)
+    tpointcloud_split_n_tpcboxes(temp, box_count)
 
 Return an array of N point cloud boxes obtained by merging consecutive instants or segments of a temporal point cloud value
 
+Answers `Vector{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpointcloud_split_n_tpcboxes(const Temporal *temp, int box_count, int *count)`
 """
-function tpointcloud_split_n_tpcboxes(temp, box_count, count)
-    result = @ccall libmeos.tpointcloud_split_n_tpcboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{TPCBox}
+function tpointcloud_split_n_tpcboxes(temp, box_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpointcloud_split_n_tpcboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tpointcloud_split_each_n_tpcboxes(temp, elem_count, count)
+    tpointcloud_split_each_n_tpcboxes(temp, elem_count)
 
 Return an array of point cloud boxes obtained by merging consecutive instants or segments of a temporal point cloud value
 
+Answers `Vector{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpointcloud_split_each_n_tpcboxes(const Temporal *temp, int elem_count, int *count)`
 """
-function tpointcloud_split_each_n_tpcboxes(temp, elem_count, count)
-    result = @ccall libmeos.tpointcloud_split_each_n_tpcboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{TPCBox}
+function tpointcloud_split_each_n_tpcboxes(temp, elem_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpointcloud_split_each_n_tpcboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tpointcloud_merge_n_tpcboxes(temp, box_count, count)
+    tpointcloud_merge_n_tpcboxes(temp, box_count)
 
 Return an array of N point cloud boxes obtained by merging the boxes of the consecutive instants or segments of a temporal point cloud value, each time the consecutive pair whose union adds the least size to theirs
 
+Answers `Vector{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpointcloud_merge_n_tpcboxes(const Temporal *temp, int box_count, int *count)`
 """
-function tpointcloud_merge_n_tpcboxes(temp, box_count, count)
-    result = @ccall libmeos.tpointcloud_merge_n_tpcboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{TPCBox}
+function tpointcloud_merge_n_tpcboxes(temp, box_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpointcloud_merge_n_tpcboxes(temp::Ptr{Temporal}, box_count::Cint, count::Ptr{Cint})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tpointcloud_merge_query_tpcboxes(temp, query, count)
+    tpointcloud_merge_query_tpcboxes(temp, query)
 
 Return an array of point cloud boxes obtained by merging the boxes of the consecutive instants or segments of a temporal point cloud value into those a query of the extents of a query box is expected to read least
 
+Answers `Vector{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpointcloud_merge_query_tpcboxes(const Temporal *temp, const TPCBox *query, int *count)`
 """
-function tpointcloud_merge_query_tpcboxes(temp, query, count)
-    result = @ccall libmeos.tpointcloud_merge_query_tpcboxes(temp::Ptr{Temporal}, query::Ptr{TPCBox}, count::Ptr{Cint})::Ptr{TPCBox}
+function tpointcloud_merge_query_tpcboxes(temp, query)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpointcloud_merge_query_tpcboxes(temp::Ptr{Temporal}, query::Ptr{TPCBox}, count::Ptr{Cint})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tpointcloud_merge_each_n_tpcboxes(temp, elem_count, count)
+    tpointcloud_merge_each_n_tpcboxes(temp, elem_count)
 
 Return an array of point cloud boxes obtained by merging the boxes of the consecutive instants or segments of a temporal point cloud value, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them
 
+Answers `Vector{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpointcloud_merge_each_n_tpcboxes(const Temporal *temp, int elem_count, int *count)`
 """
-function tpointcloud_merge_each_n_tpcboxes(temp, elem_count, count)
-    result = @ccall libmeos.tpointcloud_merge_each_n_tpcboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{TPCBox}
+function tpointcloud_merge_each_n_tpcboxes(temp, elem_count)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpointcloud_merge_each_n_tpcboxes(temp::Ptr{Temporal}, elem_count::Cint, count::Ptr{Cint})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
@@ -1692,12 +2056,14 @@ end
 
 Return @p true if a TPCBox has its X dimension set
 
+Answers `Bool`.
+
 C: `bool tpcbox_hasx(const TPCBox *bbox)`
 """
 function tpcbox_hasx(bbox)
-    result = @ccall libmeos.tpcbox_hasx(bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_hasx(bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1705,12 +2071,14 @@ end
 
 Return @p true if a TPCBox has its Z dimension set
 
+Answers `Bool`.
+
 C: `bool tpcbox_hasz(const TPCBox *bbox)`
 """
 function tpcbox_hasz(bbox)
-    result = @ccall libmeos.tpcbox_hasz(bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_hasz(bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1718,12 +2086,14 @@ end
 
 Return @p true if a TPCBox has its T (time) dimension set
 
+Answers `Bool`.
+
 C: `bool tpcbox_hast(const TPCBox *bbox)`
 """
 function tpcbox_hast(bbox)
-    result = @ccall libmeos.tpcbox_hast(bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_hast(bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1731,142 +2101,184 @@ end
 
 Return @p true if a TPCBox is in a geographic SRID
 
+Answers `Bool`.
+
 C: `bool tpcbox_geodetic(const TPCBox *bbox)`
 """
 function tpcbox_geodetic(bbox)
-    result = @ccall libmeos.tpcbox_geodetic(bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_geodetic(bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tpcbox_xmin(bbox, result)
+    tpcbox_xmin(bbox)
 
 Return in the last argument the minimum X value of a TPCBox
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tpcbox_xmin(const TPCBox *bbox, double *result)`
 """
-function tpcbox_xmin(bbox, result)
-    result = @ccall libmeos.tpcbox_xmin(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
+function tpcbox_xmin(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tpcbox_xmin(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tpcbox_xmax(bbox, result)
+    tpcbox_xmax(bbox)
 
 Return in the last argument the maximum X value of a TPCBox
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tpcbox_xmax(const TPCBox *bbox, double *result)`
 """
-function tpcbox_xmax(bbox, result)
-    result = @ccall libmeos.tpcbox_xmax(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
+function tpcbox_xmax(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tpcbox_xmax(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tpcbox_ymin(bbox, result)
+    tpcbox_ymin(bbox)
 
 Return in the last argument the minimum Y value of a TPCBox
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tpcbox_ymin(const TPCBox *bbox, double *result)`
 """
-function tpcbox_ymin(bbox, result)
-    result = @ccall libmeos.tpcbox_ymin(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
+function tpcbox_ymin(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tpcbox_ymin(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tpcbox_ymax(bbox, result)
+    tpcbox_ymax(bbox)
 
 Return in the last argument the maximum Y value of a TPCBox
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tpcbox_ymax(const TPCBox *bbox, double *result)`
 """
-function tpcbox_ymax(bbox, result)
-    result = @ccall libmeos.tpcbox_ymax(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
+function tpcbox_ymax(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tpcbox_ymax(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tpcbox_zmin(bbox, result)
+    tpcbox_zmin(bbox)
 
 Return in the last argument the minimum Z value of a TPCBox
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tpcbox_zmin(const TPCBox *bbox, double *result)`
 """
-function tpcbox_zmin(bbox, result)
-    result = @ccall libmeos.tpcbox_zmin(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
+function tpcbox_zmin(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tpcbox_zmin(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tpcbox_zmax(bbox, result)
+    tpcbox_zmax(bbox)
 
 Return in the last argument the maximum Z value of a TPCBox
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `bool tpcbox_zmax(const TPCBox *bbox, double *result)`
 """
-function tpcbox_zmax(bbox, result)
-    result = @ccall libmeos.tpcbox_zmax(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
+function tpcbox_zmax(bbox)
+    result = Ref{Cdouble}(0)
+    answer = @ccall libmeos.tpcbox_zmax(bbox::Ptr{TPCBox}, result::Ptr{Cdouble})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tpcbox_tmin(bbox, result)
+    tpcbox_tmin(bbox)
 
 Return in the last argument the minimum T value of a TPCBox
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tpcbox_tmin(const TPCBox *bbox, TimestampTz *result)`
 """
-function tpcbox_tmin(bbox, result)
-    result = @ccall libmeos.tpcbox_tmin(bbox::Ptr{TPCBox}, result::Ptr{Int64})::Bool
+function tpcbox_tmin(bbox)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.tpcbox_tmin(bbox::Ptr{TPCBox}, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tpcbox_tmin_inc(bbox, result)
+    tpcbox_tmin_inc(bbox)
 
 Return in the last argument whether the minimum T value of a TPCBox is inclusive
 
+Answers `Bool`, or `nothing` for no answer.
+
 C: `bool tpcbox_tmin_inc(const TPCBox *bbox, bool *result)`
 """
-function tpcbox_tmin_inc(bbox, result)
-    result = @ccall libmeos.tpcbox_tmin_inc(bbox::Ptr{TPCBox}, result::Ptr{Bool})::Bool
+function tpcbox_tmin_inc(bbox)
+    result = Ref{Bool}(0)
+    answer = @ccall libmeos.tpcbox_tmin_inc(bbox::Ptr{TPCBox}, result::Ptr{Bool})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tpcbox_tmax(bbox, result)
+    tpcbox_tmax(bbox)
 
 Return in the last argument the maximum T value of a TPCBox
 
+Answers `Int64`, or `nothing` for no answer.
+
 C: `bool tpcbox_tmax(const TPCBox *bbox, TimestampTz *result)`
 """
-function tpcbox_tmax(bbox, result)
-    result = @ccall libmeos.tpcbox_tmax(bbox::Ptr{TPCBox}, result::Ptr{Int64})::Bool
+function tpcbox_tmax(bbox)
+    result = Ref{Int64}(0)
+    answer = @ccall libmeos.tpcbox_tmax(bbox::Ptr{TPCBox}, result::Ptr{Int64})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
-    tpcbox_tmax_inc(bbox, result)
+    tpcbox_tmax_inc(bbox)
 
 Return in the last argument whether the maximum T value of a TPCBox is inclusive
 
+Answers `Bool`, or `nothing` for no answer.
+
 C: `bool tpcbox_tmax_inc(const TPCBox *bbox, bool *result)`
 """
-function tpcbox_tmax_inc(bbox, result)
-    result = @ccall libmeos.tpcbox_tmax_inc(bbox::Ptr{TPCBox}, result::Ptr{Bool})::Bool
+function tpcbox_tmax_inc(bbox)
+    result = Ref{Bool}(0)
+    answer = @ccall libmeos.tpcbox_tmax_inc(bbox::Ptr{TPCBox}, result::Ptr{Bool})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return result[]
 end
 
 """
@@ -1874,12 +2286,14 @@ end
 
 Return the SRID of a TPCBox
 
+Answers `Int32`.
+
 C: `int32 tpcbox_srid(const TPCBox *bbox)`
 """
 function tpcbox_srid(bbox)
-    result = @ccall libmeos.tpcbox_srid(bbox::Ptr{TPCBox})::Int32
+    answer = @ccall libmeos.tpcbox_srid(bbox::Ptr{TPCBox})::Int32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1887,12 +2301,14 @@ end
 
 Return the pgPointCloud schema id (pcid) of a TPCBox
 
+Answers `UInt32`.
+
 C: `uint32 tpcbox_pcid(const TPCBox *bbox)`
 """
 function tpcbox_pcid(bbox)
-    result = @ccall libmeos.tpcbox_pcid(bbox::Ptr{TPCBox})::UInt32
+    answer = @ccall libmeos.tpcbox_pcid(bbox::Ptr{TPCBox})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1900,12 +2316,15 @@ end
 
 Project a TPCBox to a STBox by dropping the pcid
 
+Answers `Owned{STBox}`, or `nothing` for no answer.
+
 C: `STBox *tpcbox_to_stbox(const TPCBox *bbox)`
 """
 function tpcbox_to_stbox(bbox)
-    result = @ccall libmeos.tpcbox_to_stbox(bbox::Ptr{TPCBox})::Ptr{STBox}
+    answer = @ccall libmeos.tpcbox_to_stbox(bbox::Ptr{TPCBox})::Ptr{STBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1913,12 +2332,15 @@ end
 
 Return a tpcbox with coordinate bounds rounded to a given number of decimal digits
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpcbox_round(const TPCBox *bbox, int maxdd)`
 """
 function tpcbox_round(bbox, maxdd)
-    result = @ccall libmeos.tpcbox_round(bbox::Ptr{TPCBox}, maxdd::Cint)::Ptr{TPCBox}
+    answer = @ccall libmeos.tpcbox_round(bbox::Ptr{TPCBox}, maxdd::Cint)::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1926,12 +2348,15 @@ end
 
 Return a TPCBox transformed into the schema of another pcid, which states the target SRID
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpcbox_transform(const TPCBox *bbox, uint32 pcid)`
 """
 function tpcbox_transform(bbox, pcid)
-    result = @ccall libmeos.tpcbox_transform(bbox::Ptr{TPCBox}, pcid::UInt32)::Ptr{TPCBox}
+    answer = @ccall libmeos.tpcbox_transform(bbox::Ptr{TPCBox}, pcid::UInt32)::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1939,12 +2364,15 @@ end
 
 Return the union of two TPCBoxes
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *union_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2, bool strict)`
 """
 function union_tpcbox_tpcbox(box1, box2, strict)
-    result = @ccall libmeos.union_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox}, strict::Bool)::Ptr{TPCBox}
+    answer = @ccall libmeos.union_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox}, strict::Bool)::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1955,9 +2383,9 @@ Write the intersection of two TPCBoxes into @p result
 C: `bool inter_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2, TPCBox *result)`
 """
 function inter_tpcbox_tpcbox(box1, box2, result)
-    result = @ccall libmeos.inter_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox}, result::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.inter_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox}, result::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1965,12 +2393,15 @@ end
 
 Return the intersection of two TPCBoxes, or NULL if disjoint
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *intersection_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function intersection_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.intersection_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Ptr{TPCBox}
+    answer = @ccall libmeos.intersection_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Ptr{TPCBox}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -1978,12 +2409,14 @@ end
 
 Return @p true if the first TPCBox contains the second
 
+Answers `Bool`.
+
 C: `bool contains_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function contains_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.contains_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.contains_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -1991,12 +2424,14 @@ end
 
 Return @p true if the first TPCBox is contained in the second
 
+Answers `Bool`.
+
 C: `bool contained_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function contained_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.contained_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.contained_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2004,12 +2439,14 @@ end
 
 Return @p true if two TPCBox values overlap
 
+Answers `Bool`.
+
 C: `bool overlaps_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function overlaps_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.overlaps_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overlaps_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2017,12 +2454,14 @@ end
 
 Return @p true if two TPCBox values are equal in the common dimensions
 
+Answers `Bool`.
+
 C: `bool same_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function same_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.same_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.same_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2030,12 +2469,14 @@ end
 
 Return @p true if two TPCBox values touch but do not overlap
 
+Answers `Bool`.
+
 C: `bool adjacent_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function adjacent_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.adjacent_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.adjacent_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2043,12 +2484,14 @@ end
 
 Total-order comparator for TPCBox
 
+Answers `Cint`.
+
 C: `int tpcbox_cmp(const TPCBox *box1, const TPCBox *box2)`
 """
 function tpcbox_cmp(box1, box2)
-    result = @ccall libmeos.tpcbox_cmp(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Cint
+    answer = @ccall libmeos.tpcbox_cmp(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Cint
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2056,12 +2499,14 @@ end
 
 Return @p true if two TPCBox values are strictly equal
 
+Answers `Bool`.
+
 C: `bool tpcbox_eq(const TPCBox *box1, const TPCBox *box2)`
 """
 function tpcbox_eq(box1, box2)
-    result = @ccall libmeos.tpcbox_eq(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_eq(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2069,25 +2514,31 @@ end
 
 Return @p true if two TPCBox values differ
 
+Answers `Bool`.
+
 C: `bool tpcbox_ne(const TPCBox *box1, const TPCBox *box2)`
 """
 function tpcbox_ne(box1, box2)
-    result = @ccall libmeos.tpcbox_ne(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_ne(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tpcbox_sortkey(bbox, size)
+    tpcbox_sortkey(bbox)
 
 Return the sort key of a point cloud box
 
+Answers `Vector{UInt8}`, or `nothing` for no answer.
+
 C: `uint8 *tpcbox_sortkey(const TPCBox *bbox, size_t *size)`
 """
-function tpcbox_sortkey(bbox, size)
-    result = @ccall libmeos.tpcbox_sortkey(bbox::Ptr{TPCBox}, size::Ptr{Csize_t})::Ptr{UInt8}
+function tpcbox_sortkey(bbox)
+    size = Ref{Csize_t}(0)
+    answer = @ccall libmeos.tpcbox_sortkey(bbox::Ptr{TPCBox}, size::Ptr{Csize_t})::Ptr{UInt8}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, size[])
 end
 
 """
@@ -2095,12 +2546,14 @@ end
 
 Return @p true if box1 strictly precedes box2 in total order
 
+Answers `Bool`.
+
 C: `bool tpcbox_lt(const TPCBox *box1, const TPCBox *box2)`
 """
 function tpcbox_lt(box1, box2)
-    result = @ccall libmeos.tpcbox_lt(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_lt(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2108,12 +2561,14 @@ end
 
 Return @p true if box1 precedes or equals box2 in total order
 
+Answers `Bool`.
+
 C: `bool tpcbox_le(const TPCBox *box1, const TPCBox *box2)`
 """
 function tpcbox_le(box1, box2)
-    result = @ccall libmeos.tpcbox_le(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_le(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2121,12 +2576,14 @@ end
 
 Return @p true if box1 strictly follows box2 in total order
 
+Answers `Bool`.
+
 C: `bool tpcbox_gt(const TPCBox *box1, const TPCBox *box2)`
 """
 function tpcbox_gt(box1, box2)
-    result = @ccall libmeos.tpcbox_gt(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_gt(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2134,12 +2591,14 @@ end
 
 Return @p true if box1 follows or equals box2 in total order
 
+Answers `Bool`.
+
 C: `bool tpcbox_ge(const TPCBox *box1, const TPCBox *box2)`
 """
 function tpcbox_ge(box1, box2)
-    result = @ccall libmeos.tpcbox_ge(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.tpcbox_ge(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2147,12 +2606,14 @@ end
 
 Return @p true if box1 is strictly left of box2 (X-axis)
 
+Answers `Bool`.
+
 C: `bool left_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function left_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.left_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.left_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2160,12 +2621,14 @@ end
 
 Return @p true if box1 does not extend to the right of box2
 
+Answers `Bool`.
+
 C: `bool overleft_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function overleft_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.overleft_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overleft_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2173,12 +2636,14 @@ end
 
 Return @p true if box1 is strictly right of box2 (X-axis)
 
+Answers `Bool`.
+
 C: `bool right_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function right_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.right_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.right_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2186,12 +2651,14 @@ end
 
 Return @p true if box1 does not extend to the left of box2
 
+Answers `Bool`.
+
 C: `bool overright_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function overright_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.overright_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overright_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2199,12 +2666,14 @@ end
 
 Return @p true if box1 is strictly below box2 (Y-axis)
 
+Answers `Bool`.
+
 C: `bool below_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function below_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.below_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.below_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2212,12 +2681,14 @@ end
 
 Return @p true if box1 does not extend above box2
 
+Answers `Bool`.
+
 C: `bool overbelow_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function overbelow_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.overbelow_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overbelow_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2225,12 +2696,14 @@ end
 
 Return @p true if box1 is strictly above box2 (Y-axis)
 
+Answers `Bool`.
+
 C: `bool above_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function above_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.above_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.above_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2238,12 +2711,14 @@ end
 
 Return @p true if box1 does not extend below box2
 
+Answers `Bool`.
+
 C: `bool overabove_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function overabove_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.overabove_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overabove_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2251,12 +2726,14 @@ end
 
 Return @p true if box1 is strictly in front of box2 (Z-axis)
 
+Answers `Bool`.
+
 C: `bool front_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function front_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.front_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.front_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2264,12 +2741,14 @@ end
 
 Return @p true if box1 does not extend behind box2
 
+Answers `Bool`.
+
 C: `bool overfront_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function overfront_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.overfront_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overfront_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2277,12 +2756,14 @@ end
 
 Return @p true if box1 is strictly behind box2 (Z-axis)
 
+Answers `Bool`.
+
 C: `bool back_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function back_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.back_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.back_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2290,12 +2771,14 @@ end
 
 Return @p true if box1 does not extend in front of box2
 
+Answers `Bool`.
+
 C: `bool overback_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function overback_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.overback_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overback_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2303,12 +2786,14 @@ end
 
 Return @p true if box1 is strictly before box2 in time
 
+Answers `Bool`.
+
 C: `bool before_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function before_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.before_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.before_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2316,12 +2801,14 @@ end
 
 Return @p true if box1 does not extend after box2 in time
 
+Answers `Bool`.
+
 C: `bool overbefore_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function overbefore_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.overbefore_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overbefore_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2329,12 +2816,14 @@ end
 
 Return @p true if box1 is strictly after box2 in time
 
+Answers `Bool`.
+
 C: `bool after_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function after_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.after_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.after_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2342,12 +2831,14 @@ end
 
 Return @p true if box1 does not extend before box2 in time
 
+Answers `Bool`.
+
 C: `bool overafter_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function overafter_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.overafter_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overafter_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2355,12 +2846,15 @@ end
 
 Temporal pgpointcloud point type
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_in(const char *str)`
 """
 function tpcpoint_in(str)
-    result = @ccall libmeos.tpcpoint_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2368,12 +2862,15 @@ end
 
 Return a temporal pgpointcloud point from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_from_mfjson(const char *mfjson)`
 """
 function tpcpoint_from_mfjson(mfjson)
-    result = @ccall libmeos.tpcpoint_from_mfjson(mfjson::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_from_mfjson(mfjson::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2381,12 +2878,15 @@ end
 
 Temporal pgpointcloud patch type
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_in(const char *str)`
 """
 function tpcpatch_in(str)
-    result = @ccall libmeos.tpcpatch_in(str::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_in(str::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2394,12 +2894,15 @@ end
 
 Return a temporal pgpointcloud patch from its MF-JSON representation
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_from_mfjson(const char *mfjson)`
 """
 function tpcpatch_from_mfjson(mfjson)
-    result = @ccall libmeos.tpcpatch_from_mfjson(mfjson::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_from_mfjson(mfjson::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2410,9 +2913,9 @@ Return a temporal pgpointcloud point instant from its Well-Known Text (WKT) repr
 C: `TInstant *tpcpointinst_in(const char *str)`
 """
 function tpcpointinst_in(str)
-    result = @ccall libmeos.tpcpointinst_in(str::Cstring)::Ptr{TInstant}
+    answer = @ccall libmeos.tpcpointinst_in(str::Cstring)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2423,9 +2926,9 @@ Return a temporal pgpointcloud point sequence from its Well-Known Text (WKT) rep
 C: `TSequence *tpcpointseq_in(const char *str, interpType interp)`
 """
 function tpcpointseq_in(str, interp)
-    result = @ccall libmeos.tpcpointseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tpcpointseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2436,9 +2939,9 @@ Return a temporal pgpointcloud point sequence set from its Well-Known Text (WKT)
 C: `TSequenceSet *tpcpointseqset_in(const char *str)`
 """
 function tpcpointseqset_in(str)
-    result = @ccall libmeos.tpcpointseqset_in(str::Cstring)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tpcpointseqset_in(str::Cstring)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2449,9 +2952,9 @@ Return a temporal pgpointcloud patch instant from its Well-Known Text (WKT) repr
 C: `TInstant *tpcpatchinst_in(const char *str)`
 """
 function tpcpatchinst_in(str)
-    result = @ccall libmeos.tpcpatchinst_in(str::Cstring)::Ptr{TInstant}
+    answer = @ccall libmeos.tpcpatchinst_in(str::Cstring)::Ptr{TInstant}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2462,9 +2965,9 @@ Return a temporal pgpointcloud patch sequence from its Well-Known Text (WKT) rep
 C: `TSequence *tpcpatchseq_in(const char *str, interpType interp)`
 """
 function tpcpatchseq_in(str, interp)
-    result = @ccall libmeos.tpcpatchseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tpcpatchseq_in(str::Cstring, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2475,9 +2978,9 @@ Return a temporal pgpointcloud patch sequence set from its Well-Known Text (WKT)
 C: `TSequenceSet *tpcpatchseqset_in(const char *str)`
 """
 function tpcpatchseqset_in(str)
-    result = @ccall libmeos.tpcpatchseqset_in(str::Cstring)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tpcpatchseqset_in(str::Cstring)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2485,12 +2988,15 @@ end
 
 Return a temporal pointcloud value projected onto a temporal geometry point
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_to_tgeompoint(const Temporal *temp)`
 """
 function tpcpoint_to_tgeompoint(temp)
-    result = @ccall libmeos.tpcpoint_to_tgeompoint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_to_tgeompoint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2498,12 +3004,15 @@ end
 
 Convert a temporal point cloud point into a temporal geography point
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_to_tgeogpoint(const Temporal *temp)`
 """
 function tpcpoint_to_tgeogpoint(temp)
-    result = @ccall libmeos.tpcpoint_to_tgeogpoint(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_to_tgeogpoint(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2511,12 +3020,15 @@ end
 
 Convert a temporal patch into the temporal geometry of the multipoints its patches occupy
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_to_tgeometry(const Temporal *temp)`
 """
 function tpcpatch_to_tgeometry(temp)
-    result = @ccall libmeos.tpcpatch_to_tgeometry(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_to_tgeometry(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2524,12 +3036,15 @@ end
 
 Convert a temporal point cloud patch into a temporal geography
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_to_tgeography(const Temporal *temp)`
 """
 function tpcpatch_to_tgeography(temp)
-    result = @ccall libmeos.tpcpatch_to_tgeography(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_to_tgeography(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2537,12 +3052,15 @@ end
 
 Return a temporal pgpointcloud point instant from a pgpointcloud point and a timestamptz
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *tpcpointinst_make(const Pcpoint *pt, TimestampTz t)`
 """
 function tpcpointinst_make(pt, t)
-    result = @ccall libmeos.tpcpointinst_make(pt::Ptr{Pcpoint}, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.tpcpointinst_make(pt::Ptr{Pcpoint}, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2550,12 +3068,15 @@ end
 
 Return a temporal pgpointcloud point discrete sequence from a pgpointcloud point value and a timestamptz set
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tpcpointseq_from_base_tstzset(const Pcpoint *pt, const Set *s)`
 """
 function tpcpointseq_from_base_tstzset(pt, s)
-    result = @ccall libmeos.tpcpointseq_from_base_tstzset(pt::Ptr{Pcpoint}, s::Ptr{Set})::Ptr{TSequence}
+    answer = @ccall libmeos.tpcpointseq_from_base_tstzset(pt::Ptr{Pcpoint}, s::Ptr{Set})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2563,12 +3084,15 @@ end
 
 Return a temporal pgpointcloud point sequence from a pgpointcloud point value and a timestamptz span
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tpcpointseq_from_base_tstzspan(const Pcpoint *pt, const Span *sp, interpType interp)`
 """
 function tpcpointseq_from_base_tstzspan(pt, sp, interp)
-    result = @ccall libmeos.tpcpointseq_from_base_tstzspan(pt::Ptr{Pcpoint}, sp::Ptr{Span}, interp::interpType)::Ptr{TSequence}
+    answer = @ccall libmeos.tpcpointseq_from_base_tstzspan(pt::Ptr{Pcpoint}, sp::Ptr{Span}, interp::interpType)::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2576,12 +3100,15 @@ end
 
 Return a temporal pgpointcloud point sequence set from a pgpointcloud point value and a timestamptz span set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *tpcpointseqset_from_base_tstzspanset(const Pcpoint *pt, const SpanSet *ss, interpType interp)`
 """
 function tpcpointseqset_from_base_tstzspanset(pt, ss, interp)
-    result = @ccall libmeos.tpcpointseqset_from_base_tstzspanset(pt::Ptr{Pcpoint}, ss::Ptr{SpanSet}, interp::interpType)::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tpcpointseqset_from_base_tstzspanset(pt::Ptr{Pcpoint}, ss::Ptr{SpanSet}, interp::interpType)::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2589,12 +3116,15 @@ end
 
 Return a temporal pgpointcloud point from a pgpointcloud point and the time frame of another temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_from_base_temp(const Pcpoint *pt, const Temporal *temp)`
 """
 function tpcpoint_from_base_temp(pt, temp)
-    result = @ccall libmeos.tpcpoint_from_base_temp(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_from_base_temp(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2602,12 +3132,15 @@ end
 
 Return the start value of a temporal pgpointcloud point
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *tpcpoint_start_value(const Temporal *temp)`
 """
 function tpcpoint_start_value(temp)
-    result = @ccall libmeos.tpcpoint_start_value(temp::Ptr{Temporal})::Ptr{Pcpoint}
+    answer = @ccall libmeos.tpcpoint_start_value(temp::Ptr{Temporal})::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2615,12 +3148,15 @@ end
 
 Return the end value of a temporal pgpointcloud point
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *tpcpoint_end_value(const Temporal *temp)`
 """
 function tpcpoint_end_value(temp)
-    result = @ccall libmeos.tpcpoint_end_value(temp::Ptr{Temporal})::Ptr{Pcpoint}
+    answer = @ccall libmeos.tpcpoint_end_value(temp::Ptr{Temporal})::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2628,12 +3164,15 @@ end
 
 Return a copy of the value of a temporal pgpointcloud point instant
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `Pcpoint *tpcpoint_value(const Temporal *temp)`
 """
 function tpcpoint_value(temp)
-    result = @ccall libmeos.tpcpoint_value(temp::Ptr{Temporal})::Ptr{Pcpoint}
+    answer = @ccall libmeos.tpcpoint_value(temp::Ptr{Temporal})::Ptr{Pcpoint}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2641,12 +3180,15 @@ end
 
 Return the X coordinate of a temporal pointcloud value as a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_get_x(const Temporal *temp)`
 """
 function tpcpoint_get_x(temp)
-    result = @ccall libmeos.tpcpoint_get_x(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_get_x(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2654,12 +3196,15 @@ end
 
 Return the Y coordinate of a temporal pointcloud value as a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_get_y(const Temporal *temp)`
 """
 function tpcpoint_get_y(temp)
-    result = @ccall libmeos.tpcpoint_get_y(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_get_y(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2667,12 +3212,15 @@ end
 
 Return the Z coordinate of a temporal pointcloud value as a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_get_z(const Temporal *temp)`
 """
 function tpcpoint_get_z(temp)
-    result = @ccall libmeos.tpcpoint_get_z(temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_get_z(temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2680,64 +3228,84 @@ end
 
 Return a named dimension of a temporal pointcloud value as a temporal float
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_get_dim(const Temporal *temp, const char *name)`
 """
 function tpcpoint_get_dim(temp, name)
-    result = @ccall libmeos.tpcpoint_get_dim(temp::Ptr{Temporal}, name::Cstring)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_get_dim(temp::Ptr{Temporal}, name::Cstring)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tpcpoint_value_n(temp, n, result)
+    tpcpoint_value_n(temp, n)
 
 Return the n-th value of a temporal pgpointcloud point
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `bool tpcpoint_value_n(const Temporal *temp, int n, Pcpoint **result)`
 """
-function tpcpoint_value_n(temp, n, result)
-    result = @ccall libmeos.tpcpoint_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{Pcpoint}})::Bool
+function tpcpoint_value_n(temp, n)
+    result = Ref{Ptr{Pcpoint}}(C_NULL)
+    answer = @ccall libmeos.tpcpoint_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{Pcpoint}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
-    tpcpoint_values(temp, count)
+    tpcpoint_values(temp)
 
 Return an array of copies of base values of a temporal pgpointcloud point
 
+Answers `Vector{Owned{Pcpoint}}`, or `nothing` for no answer.
+
 C: `Pcpoint **tpcpoint_values(const Temporal *temp, int *count)`
 """
-function tpcpoint_values(temp, count)
-    result = @ccall libmeos.tpcpoint_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{Pcpoint}}
+function tpcpoint_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpcpoint_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{Pcpoint}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tpcpoint_unnest(temp, values, count)
+    tpcpoint_unnest(temp)
 
 Return the distinct values of a temporal pgpointcloud point, each with the span set on which it is taken
 
+Answers `(Vector{Owned{SpanSet}}, Vector{Owned{Pcpoint}})`, or `nothing` for no answer.
+
 C: `SpanSet **tpcpoint_unnest(const Temporal *temp, Pcpoint ***values, int *count)`
 """
-function tpcpoint_unnest(temp, values, count)
-    result = @ccall libmeos.tpcpoint_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{Pcpoint}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function tpcpoint_unnest(temp)
+    values = Ref{Ptr{Ptr{Pcpoint}}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpcpoint_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{Pcpoint}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
-    tpcpoint_value_at_timestamptz(temp, t, strict, value)
+    tpcpoint_value_at_timestamptz(temp, t, strict)
 
 Return the value of a temporal pgpointcloud point at a timestamptz
 
+Answers `Owned{Pcpoint}`, or `nothing` for no answer.
+
 C: `bool tpcpoint_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, Pcpoint **value)`
 """
-function tpcpoint_value_at_timestamptz(temp, t, strict, value)
-    result = @ccall libmeos.tpcpoint_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Ptr{Pcpoint}})::Bool
+function tpcpoint_value_at_timestamptz(temp, t, strict)
+    value = Ref{Ptr{Pcpoint}}(C_NULL)
+    answer = @ccall libmeos.tpcpoint_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Ptr{Pcpoint}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(value[], Val(:meos_free))
 end
 
 """
@@ -2745,12 +3313,15 @@ end
 
 Return a temporal pgpointcloud point restricted to a specific pgpointcloud point value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_at_value(const Temporal *temp, const Pcpoint *pt)`
 """
 function tpcpoint_at_value(temp, pt)
-    result = @ccall libmeos.tpcpoint_at_value(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_at_value(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2758,12 +3329,15 @@ end
 
 Return a temporal pgpointcloud point restricted to the complement of a specific pgpointcloud point value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_minus_value(const Temporal *temp, const Pcpoint *pt)`
 """
 function tpcpoint_minus_value(temp, pt)
-    result = @ccall libmeos.tpcpoint_minus_value(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_minus_value(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2771,12 +3345,15 @@ end
 
 Return a temporal point cloud point restricted to a point cloud box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_at_tpcbox(const Temporal *temp, const TPCBox *bbox, bool border_inc)`
 """
 function tpcpoint_at_tpcbox(temp, bbox, border_inc)
-    result = @ccall libmeos.tpcpoint_at_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_at_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2784,12 +3361,15 @@ end
 
 Return a temporal point cloud point restricted to the complement of a point cloud box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpoint_minus_tpcbox(const Temporal *temp, const TPCBox *bbox, bool border_inc)`
 """
 function tpcpoint_minus_tpcbox(temp, bbox, border_inc)
-    result = @ccall libmeos.tpcpoint_minus_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpoint_minus_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2797,12 +3377,14 @@ end
 
 Return the pgPointCloud schema id (pcid) of a temporal pgpointcloud point
 
+Answers `UInt32`.
+
 C: `uint32 tpcpoint_pcid(const Temporal *temp)`
 """
 function tpcpoint_pcid(temp)
-    result = @ccall libmeos.tpcpoint_pcid(temp::Ptr{Temporal})::UInt32
+    answer = @ccall libmeos.tpcpoint_pcid(temp::Ptr{Temporal})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -2810,12 +3392,15 @@ end
 
 Return a temporal pgpointcloud patch instant from a pgpointcloud patch and a timestamptz
 
+Answers `Owned{TInstant}`, or `nothing` for no answer.
+
 C: `TInstant *tpcpatchinst_make(const Pcpatch *pa, TimestampTz t)`
 """
 function tpcpatchinst_make(pa, t)
-    result = @ccall libmeos.tpcpatchinst_make(pa::Ptr{Pcpatch}, t::Int64)::Ptr{TInstant}
+    answer = @ccall libmeos.tpcpatchinst_make(pa::Ptr{Pcpatch}, t::Int64)::Ptr{TInstant}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2823,12 +3408,15 @@ end
 
 Return a temporal pgpointcloud patch discrete sequence from a pgpointcloud patch value and a timestamptz set
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tpcpatchseq_from_base_tstzset(const Pcpatch *pa, const Set *s)`
 """
 function tpcpatchseq_from_base_tstzset(pa, s)
-    result = @ccall libmeos.tpcpatchseq_from_base_tstzset(pa::Ptr{Pcpatch}, s::Ptr{Set})::Ptr{TSequence}
+    answer = @ccall libmeos.tpcpatchseq_from_base_tstzset(pa::Ptr{Pcpatch}, s::Ptr{Set})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2836,12 +3424,15 @@ end
 
 Return a temporal pgpointcloud patch sequence from a pgpointcloud patch value and a timestamptz span
 
+Answers `Owned{TSequence}`, or `nothing` for no answer.
+
 C: `TSequence *tpcpatchseq_from_base_tstzspan(const Pcpatch *pa, const Span *sp)`
 """
 function tpcpatchseq_from_base_tstzspan(pa, sp)
-    result = @ccall libmeos.tpcpatchseq_from_base_tstzspan(pa::Ptr{Pcpatch}, sp::Ptr{Span})::Ptr{TSequence}
+    answer = @ccall libmeos.tpcpatchseq_from_base_tstzspan(pa::Ptr{Pcpatch}, sp::Ptr{Span})::Ptr{TSequence}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2849,12 +3440,15 @@ end
 
 Return a temporal pgpointcloud patch sequence set from a pgpointcloud patch value and a timestamptz span set
 
+Answers `Owned{TSequenceSet}`, or `nothing` for no answer.
+
 C: `TSequenceSet *tpcpatchseqset_from_base_tstzspanset(const Pcpatch *pa, const SpanSet *ss)`
 """
 function tpcpatchseqset_from_base_tstzspanset(pa, ss)
-    result = @ccall libmeos.tpcpatchseqset_from_base_tstzspanset(pa::Ptr{Pcpatch}, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
+    answer = @ccall libmeos.tpcpatchseqset_from_base_tstzspanset(pa::Ptr{Pcpatch}, ss::Ptr{SpanSet})::Ptr{TSequenceSet}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2862,12 +3456,15 @@ end
 
 Return a temporal pgpointcloud patch from a pgpointcloud patch and the time frame of another temporal value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_from_base_temp(const Pcpatch *pa, const Temporal *temp)`
 """
 function tpcpatch_from_base_temp(pa, temp)
-    result = @ccall libmeos.tpcpatch_from_base_temp(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_from_base_temp(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2875,12 +3472,15 @@ end
 
 Return the start value of a temporal pgpointcloud patch
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *tpcpatch_start_value(const Temporal *temp)`
 """
 function tpcpatch_start_value(temp)
-    result = @ccall libmeos.tpcpatch_start_value(temp::Ptr{Temporal})::Ptr{Pcpatch}
+    answer = @ccall libmeos.tpcpatch_start_value(temp::Ptr{Temporal})::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2888,12 +3488,15 @@ end
 
 Return the end value of a temporal pgpointcloud patch
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *tpcpatch_end_value(const Temporal *temp)`
 """
 function tpcpatch_end_value(temp)
-    result = @ccall libmeos.tpcpatch_end_value(temp::Ptr{Temporal})::Ptr{Pcpatch}
+    answer = @ccall libmeos.tpcpatch_end_value(temp::Ptr{Temporal})::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2901,64 +3504,84 @@ end
 
 Return a copy of the value of a temporal pgpointcloud patch instant
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `Pcpatch *tpcpatch_value(const Temporal *temp)`
 """
 function tpcpatch_value(temp)
-    result = @ccall libmeos.tpcpatch_value(temp::Ptr{Temporal})::Ptr{Pcpatch}
+    answer = @ccall libmeos.tpcpatch_value(temp::Ptr{Temporal})::Ptr{Pcpatch}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
-    tpcpatch_value_n(temp, n, result)
+    tpcpatch_value_n(temp, n)
 
 Return the n-th value of a temporal pgpointcloud patch
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `bool tpcpatch_value_n(const Temporal *temp, int n, Pcpatch **result)`
 """
-function tpcpatch_value_n(temp, n, result)
-    result = @ccall libmeos.tpcpatch_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{Pcpatch}})::Bool
+function tpcpatch_value_n(temp, n)
+    result = Ref{Ptr{Pcpatch}}(C_NULL)
+    answer = @ccall libmeos.tpcpatch_value_n(temp::Ptr{Temporal}, n::Cint, result::Ptr{Ptr{Pcpatch}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(result[], Val(:meos_free))
 end
 
 """
-    tpcpatch_values(temp, count)
+    tpcpatch_values(temp)
 
 Return an array of copies of base values of a temporal pgpointcloud patch
 
+Answers `Vector{Owned{Pcpatch}}`, or `nothing` for no answer.
+
 C: `Pcpatch **tpcpatch_values(const Temporal *temp, int *count)`
 """
-function tpcpatch_values(temp, count)
-    result = @ccall libmeos.tpcpatch_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{Pcpatch}}
+function tpcpatch_values(temp)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpcpatch_values(temp::Ptr{Temporal}, count::Ptr{Cint})::Ptr{Ptr{Pcpatch}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return take_array(answer, count[])
 end
 
 """
-    tpcpatch_unnest(temp, values, count)
+    tpcpatch_unnest(temp)
 
 Return the distinct values of a temporal pgpointcloud patch, each with the span set on which it is taken
 
+Answers `(Vector{Owned{SpanSet}}, Vector{Owned{Pcpatch}})`, or `nothing` for no answer.
+
 C: `SpanSet **tpcpatch_unnest(const Temporal *temp, Pcpatch ***values, int *count)`
 """
-function tpcpatch_unnest(temp, values, count)
-    result = @ccall libmeos.tpcpatch_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{Pcpatch}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
+function tpcpatch_unnest(temp)
+    values = Ref{Ptr{Ptr{Pcpatch}}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpcpatch_unnest(temp::Ptr{Temporal}, values::Ptr{Ptr{Ptr{Pcpatch}}}, count::Ptr{Cint})::Ptr{Ptr{SpanSet}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(values[], count[]))
 end
 
 """
-    tpcpatch_value_at_timestamptz(temp, t, strict, value)
+    tpcpatch_value_at_timestamptz(temp, t, strict)
 
 Return the value of a temporal pgpointcloud patch at a timestamptz
 
+Answers `Owned{Pcpatch}`, or `nothing` for no answer.
+
 C: `bool tpcpatch_value_at_timestamptz(const Temporal *temp, TimestampTz t, bool strict, Pcpatch **value)`
 """
-function tpcpatch_value_at_timestamptz(temp, t, strict, value)
-    result = @ccall libmeos.tpcpatch_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Ptr{Pcpatch}})::Bool
+function tpcpatch_value_at_timestamptz(temp, t, strict)
+    value = Ref{Ptr{Pcpatch}}(C_NULL)
+    answer = @ccall libmeos.tpcpatch_value_at_timestamptz(temp::Ptr{Temporal}, t::Int64, strict::Bool, value::Ptr{Ptr{Pcpatch}})::Bool
     check_messages()
-    return result
+    answer || return nothing
+    return adopt(value[], Val(:meos_free))
 end
 
 """
@@ -2966,12 +3589,15 @@ end
 
 Return a temporal pgpointcloud patch restricted to a specific pgpointcloud patch value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_at_value(const Temporal *temp, const Pcpatch *pa)`
 """
 function tpcpatch_at_value(temp, pa)
-    result = @ccall libmeos.tpcpatch_at_value(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_at_value(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2979,12 +3605,15 @@ end
 
 Return a temporal pgpointcloud patch restricted to the complement of a specific pgpointcloud patch value
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_minus_value(const Temporal *temp, const Pcpatch *pa)`
 """
 function tpcpatch_minus_value(temp, pa)
-    result = @ccall libmeos.tpcpatch_minus_value(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_minus_value(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -2992,12 +3621,15 @@ end
 
 Return a temporal point cloud patch restricted to a point cloud box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_at_tpcbox(const Temporal *temp, const TPCBox *bbox, bool border_inc)`
 """
 function tpcpatch_at_tpcbox(temp, bbox, border_inc)
-    result = @ccall libmeos.tpcpatch_at_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_at_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3005,12 +3637,15 @@ end
 
 Return a temporal point cloud patch restricted to the complement of a point cloud box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_minus_tpcbox(const Temporal *temp, const TPCBox *bbox, bool border_inc)`
 """
 function tpcpatch_minus_tpcbox(temp, bbox, border_inc)
-    result = @ccall libmeos.tpcpatch_minus_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_minus_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3018,12 +3653,15 @@ end
 
 Return a temporal point cloud patch restricted to the points in a point cloud box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_at_tpcbox_fine(const Temporal *temp, const TPCBox *bbox, bool border_inc)`
 """
 function tpcpatch_at_tpcbox_fine(temp, bbox, border_inc)
-    result = @ccall libmeos.tpcpatch_at_tpcbox_fine(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_at_tpcbox_fine(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3031,12 +3669,15 @@ end
 
 Return a temporal point cloud patch restricted to the points outside a point cloud box
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_minus_tpcbox_fine(const Temporal *temp, const TPCBox *bbox, bool border_inc)`
 """
 function tpcpatch_minus_tpcbox_fine(temp, bbox, border_inc)
-    result = @ccall libmeos.tpcpatch_minus_tpcbox_fine(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_minus_tpcbox_fine(temp::Ptr{Temporal}, bbox::Ptr{TPCBox}, border_inc::Bool)::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3044,12 +3685,15 @@ end
 
 Return a temporal point cloud patch restricted to the points whose position in 2D intersects a geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_at_geometry(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function tpcpatch_at_geometry(temp, gs)
-    result = @ccall libmeos.tpcpatch_at_geometry(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_at_geometry(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3057,12 +3701,15 @@ end
 
 Return a temporal point cloud patch restricted to the points whose position in 2D does not intersect a geometry
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tpcpatch_minus_geometry(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function tpcpatch_minus_geometry(temp, gs)
-    result = @ccall libmeos.tpcpatch_minus_geometry(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
+    answer = @ccall libmeos.tpcpatch_minus_geometry(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3070,12 +3717,14 @@ end
 
 Return the pgPointCloud schema id (pcid) of a temporal pgpointcloud patch
 
+Answers `UInt32`.
+
 C: `uint32 tpcpatch_pcid(const Temporal *temp)`
 """
 function tpcpatch_pcid(temp)
-    result = @ccall libmeos.tpcpatch_pcid(temp::Ptr{Temporal})::UInt32
+    answer = @ccall libmeos.tpcpatch_pcid(temp::Ptr{Temporal})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3083,12 +3732,14 @@ end
 
 Return the number of points of the start value of a temporal pgpointcloud patch
 
+Answers `UInt32`.
+
 C: `uint32 tpcpatch_start_num_points(const Temporal *temp)`
 """
 function tpcpatch_start_num_points(temp)
-    result = @ccall libmeos.tpcpatch_start_num_points(temp::Ptr{Temporal})::UInt32
+    answer = @ccall libmeos.tpcpatch_start_num_points(temp::Ptr{Temporal})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3096,12 +3747,14 @@ end
 
 Return the number of points of the end value of a temporal pgpointcloud patch
 
+Answers `UInt32`.
+
 C: `uint32 tpcpatch_end_num_points(const Temporal *temp)`
 """
 function tpcpatch_end_num_points(temp)
-    result = @ccall libmeos.tpcpatch_end_num_points(temp::Ptr{Temporal})::UInt32
+    answer = @ccall libmeos.tpcpatch_end_num_points(temp::Ptr{Temporal})::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3109,25 +3762,32 @@ end
 
 Return the total number of points of the instants of a temporal pgpointcloud patch
 
+Answers `Int64`.
+
 C: `int64 tpcpatch_num_points(const Temporal *temp)`
 """
 function tpcpatch_num_points(temp)
-    result = @ccall libmeos.tpcpatch_num_points(temp::Ptr{Temporal})::Int64
+    answer = @ccall libmeos.tpcpatch_num_points(temp::Ptr{Temporal})::Int64
     check_messages()
-    return result
+    return answer
 end
 
 """
-    tpcpatch_points(temp, times, count)
+    tpcpatch_points(temp)
 
 Return the array of points of a temporal point cloud patch and the timestamp of each of them
 
+Answers `(Vector{Owned{Pcpoint}}, Vector{Int64})`, or `nothing` for no answer.
+
 C: `Pcpoint **tpcpatch_points(const Temporal *temp, TimestampTz **times, int *count)`
 """
-function tpcpatch_points(temp, times, count)
-    result = @ccall libmeos.tpcpatch_points(temp::Ptr{Temporal}, times::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Pcpoint}}
+function tpcpatch_points(temp)
+    times = Ref{Ptr{Int64}}(C_NULL)
+    count = Ref{Cint}(0)
+    answer = @ccall libmeos.tpcpatch_points(temp::Ptr{Temporal}, times::Ptr{Ptr{Int64}}, count::Ptr{Cint})::Ptr{Ptr{Pcpoint}}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return (take_array(answer, count[]), take_array(times[], count[]))
 end
 
 """
@@ -3135,12 +3795,15 @@ end
 
 Return the swath of a temporal patch, the region of the plane its patches sweep
 
+Answers `Owned{GSERIALIZED}`, or `nothing` for no answer.
+
 C: `GSERIALIZED *tpcpatch_swath(const Temporal *temp, const Interval *maxt)`
 """
 function tpcpatch_swath(temp, maxt)
-    result = @ccall libmeos.tpcpatch_swath(temp::Ptr{Temporal}, maxt::Ptr{Interval})::Ptr{GSERIALIZED}
+    answer = @ccall libmeos.tpcpatch_swath(temp::Ptr{Temporal}, something(maxt, C_NULL)::Ptr{Interval})::Ptr{GSERIALIZED}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3148,12 +3811,15 @@ end
 
 Return true if a pcpoint is ever equal to a temporal pgpointcloud point
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_pcpoint_tpcpoint(const Pcpoint *pt, const Temporal *temp)`
 """
 function ever_eq_pcpoint_tpcpoint(pt, temp)
-    result = @ccall libmeos.ever_eq_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3161,12 +3827,15 @@ end
 
 Return true if a temporal pgpointcloud point is ever equal to a pcpoint
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_tpcpoint_pcpoint(const Temporal *temp, const Pcpoint *pt)`
 """
 function ever_eq_tpcpoint_pcpoint(temp, pt)
-    result = @ccall libmeos.ever_eq_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Cint
+    answer = @ccall libmeos.ever_eq_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3174,12 +3843,15 @@ end
 
 Return true if two temporal pgpointcloud points are ever equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_tpcpoint_tpcpoint(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_eq_tpcpoint_tpcpoint(temp1, temp2)
-    result = @ccall libmeos.ever_eq_tpcpoint_tpcpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_tpcpoint_tpcpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3187,12 +3859,15 @@ end
 
 Return true if a pcpoint is ever different from a temporal pgpointcloud point
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_pcpoint_tpcpoint(const Pcpoint *pt, const Temporal *temp)`
 """
 function ever_ne_pcpoint_tpcpoint(pt, temp)
-    result = @ccall libmeos.ever_ne_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3200,12 +3875,15 @@ end
 
 Return true if a temporal pgpointcloud point is ever different from a pcpoint
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_tpcpoint_pcpoint(const Temporal *temp, const Pcpoint *pt)`
 """
 function ever_ne_tpcpoint_pcpoint(temp, pt)
-    result = @ccall libmeos.ever_ne_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Cint
+    answer = @ccall libmeos.ever_ne_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3213,12 +3891,15 @@ end
 
 Return true if two temporal pgpointcloud points are ever different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_tpcpoint_tpcpoint(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_ne_tpcpoint_tpcpoint(temp1, temp2)
-    result = @ccall libmeos.ever_ne_tpcpoint_tpcpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_tpcpoint_tpcpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3226,12 +3907,15 @@ end
 
 Return true if a pcpoint is always equal to a temporal pgpointcloud point
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_pcpoint_tpcpoint(const Pcpoint *pt, const Temporal *temp)`
 """
 function always_eq_pcpoint_tpcpoint(pt, temp)
-    result = @ccall libmeos.always_eq_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3239,12 +3923,15 @@ end
 
 Return true if a temporal pgpointcloud point is always equal to a pcpoint
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_tpcpoint_pcpoint(const Temporal *temp, const Pcpoint *pt)`
 """
 function always_eq_tpcpoint_pcpoint(temp, pt)
-    result = @ccall libmeos.always_eq_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Cint
+    answer = @ccall libmeos.always_eq_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3252,12 +3939,15 @@ end
 
 Return true if two temporal pgpointcloud points are always equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_tpcpoint_tpcpoint(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_eq_tpcpoint_tpcpoint(temp1, temp2)
-    result = @ccall libmeos.always_eq_tpcpoint_tpcpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_tpcpoint_tpcpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3265,12 +3955,15 @@ end
 
 Return true if a pcpoint is always different from a temporal pgpointcloud point
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_pcpoint_tpcpoint(const Pcpoint *pt, const Temporal *temp)`
 """
 function always_ne_pcpoint_tpcpoint(pt, temp)
-    result = @ccall libmeos.always_ne_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3278,12 +3971,15 @@ end
 
 Return true if a temporal pgpointcloud point is always different from a pcpoint
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_tpcpoint_pcpoint(const Temporal *temp, const Pcpoint *pt)`
 """
 function always_ne_tpcpoint_pcpoint(temp, pt)
-    result = @ccall libmeos.always_ne_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Cint
+    answer = @ccall libmeos.always_ne_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3291,12 +3987,15 @@ end
 
 Return true if two temporal pgpointcloud points are always different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_tpcpoint_tpcpoint(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_ne_tpcpoint_tpcpoint(temp1, temp2)
-    result = @ccall libmeos.always_ne_tpcpoint_tpcpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_tpcpoint_tpcpoint(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3304,12 +4003,15 @@ end
 
 Return 1 if a temporal point cloud point ever lies in a point cloud box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_tpcbox_tpcpoint(const TPCBox *bbox, const Temporal *temp)`
 """
 function ever_overlaps_tpcbox_tpcpoint(bbox, temp)
-    result = @ccall libmeos.ever_overlaps_tpcbox_tpcpoint(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_overlaps_tpcbox_tpcpoint(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3317,12 +4019,15 @@ end
 
 Return 1 if a temporal point cloud point ever lies in a point cloud box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_tpcpoint_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function ever_overlaps_tpcpoint_tpcbox(temp, bbox)
-    result = @ccall libmeos.ever_overlaps_tpcpoint_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cint
+    answer = @ccall libmeos.ever_overlaps_tpcpoint_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3330,12 +4035,15 @@ end
 
 Return 1 if a temporal point cloud point always lies in a point cloud box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_tpcbox_tpcpoint(const TPCBox *bbox, const Temporal *temp)`
 """
 function always_overlaps_tpcbox_tpcpoint(bbox, temp)
-    result = @ccall libmeos.always_overlaps_tpcbox_tpcpoint(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_overlaps_tpcbox_tpcpoint(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3343,12 +4051,15 @@ end
 
 Return 1 if a temporal point cloud point always lies in a point cloud box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_tpcpoint_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function always_overlaps_tpcpoint_tpcbox(temp, bbox)
-    result = @ccall libmeos.always_overlaps_tpcpoint_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cint
+    answer = @ccall libmeos.always_overlaps_tpcpoint_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3356,12 +4067,15 @@ end
 
 Return true if a pcpatch is ever equal to a temporal pgpointcloud patch
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_pcpatch_tpcpatch(const Pcpatch *pa, const Temporal *temp)`
 """
 function ever_eq_pcpatch_tpcpatch(pa, temp)
-    result = @ccall libmeos.ever_eq_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3369,12 +4083,15 @@ end
 
 Return true if a temporal pgpointcloud patch is ever equal to a pcpatch
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_tpcpatch_pcpatch(const Temporal *temp, const Pcpatch *pa)`
 """
 function ever_eq_tpcpatch_pcpatch(temp, pa)
-    result = @ccall libmeos.ever_eq_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Cint
+    answer = @ccall libmeos.ever_eq_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3382,12 +4099,15 @@ end
 
 Return true if two temporal pgpointcloud patches are ever equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_eq_tpcpatch_tpcpatch(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_eq_tpcpatch_tpcpatch(temp1, temp2)
-    result = @ccall libmeos.ever_eq_tpcpatch_tpcpatch(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_eq_tpcpatch_tpcpatch(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3395,12 +4115,15 @@ end
 
 Return true if a pcpatch is ever different from a temporal pgpointcloud patch
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_pcpatch_tpcpatch(const Pcpatch *pa, const Temporal *temp)`
 """
 function ever_ne_pcpatch_tpcpatch(pa, temp)
-    result = @ccall libmeos.ever_ne_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3408,12 +4131,15 @@ end
 
 Return true if a temporal pgpointcloud patch is ever different from a pcpatch
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_tpcpatch_pcpatch(const Temporal *temp, const Pcpatch *pa)`
 """
 function ever_ne_tpcpatch_pcpatch(temp, pa)
-    result = @ccall libmeos.ever_ne_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Cint
+    answer = @ccall libmeos.ever_ne_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3421,12 +4147,15 @@ end
 
 Return true if two temporal pgpointcloud patches are ever different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_ne_tpcpatch_tpcpatch(const Temporal *temp1, const Temporal *temp2)`
 """
 function ever_ne_tpcpatch_tpcpatch(temp1, temp2)
-    result = @ccall libmeos.ever_ne_tpcpatch_tpcpatch(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_ne_tpcpatch_tpcpatch(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3434,12 +4163,15 @@ end
 
 Return true if a pcpatch is always equal to a temporal pgpointcloud patch
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_pcpatch_tpcpatch(const Pcpatch *pa, const Temporal *temp)`
 """
 function always_eq_pcpatch_tpcpatch(pa, temp)
-    result = @ccall libmeos.always_eq_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3447,12 +4179,15 @@ end
 
 Return true if a temporal pgpointcloud patch is always equal to a pcpatch
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_tpcpatch_pcpatch(const Temporal *temp, const Pcpatch *pa)`
 """
 function always_eq_tpcpatch_pcpatch(temp, pa)
-    result = @ccall libmeos.always_eq_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Cint
+    answer = @ccall libmeos.always_eq_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3460,12 +4195,15 @@ end
 
 Return true if two temporal pgpointcloud patches are always equal
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_eq_tpcpatch_tpcpatch(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_eq_tpcpatch_tpcpatch(temp1, temp2)
-    result = @ccall libmeos.always_eq_tpcpatch_tpcpatch(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_eq_tpcpatch_tpcpatch(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3473,12 +4211,15 @@ end
 
 Return true if a pcpatch is always different from a temporal pgpointcloud patch
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_pcpatch_tpcpatch(const Pcpatch *pa, const Temporal *temp)`
 """
 function always_ne_pcpatch_tpcpatch(pa, temp)
-    result = @ccall libmeos.always_ne_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3486,12 +4227,15 @@ end
 
 Return true if a temporal pgpointcloud patch is always different from a pcpatch
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_tpcpatch_pcpatch(const Temporal *temp, const Pcpatch *pa)`
 """
 function always_ne_tpcpatch_pcpatch(temp, pa)
-    result = @ccall libmeos.always_ne_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Cint
+    answer = @ccall libmeos.always_ne_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3499,12 +4243,15 @@ end
 
 Return true if two temporal pgpointcloud patches are always different
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_ne_tpcpatch_tpcpatch(const Temporal *temp1, const Temporal *temp2)`
 """
 function always_ne_tpcpatch_tpcpatch(temp1, temp2)
-    result = @ccall libmeos.always_ne_tpcpatch_tpcpatch(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_ne_tpcpatch_tpcpatch(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3512,12 +4259,15 @@ end
 
 Return 1 if a temporal point cloud patch ever lies in a point cloud box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_tpcbox_tpcpatch(const TPCBox *bbox, const Temporal *temp)`
 """
 function ever_overlaps_tpcbox_tpcpatch(bbox, temp)
-    result = @ccall libmeos.ever_overlaps_tpcbox_tpcpatch(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.ever_overlaps_tpcbox_tpcpatch(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3525,12 +4275,15 @@ end
 
 Return 1 if a temporal point cloud patch ever lies in a point cloud box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int ever_overlaps_tpcpatch_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function ever_overlaps_tpcpatch_tpcbox(temp, bbox)
-    result = @ccall libmeos.ever_overlaps_tpcpatch_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cint
+    answer = @ccall libmeos.ever_overlaps_tpcpatch_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3538,12 +4291,15 @@ end
 
 Return 1 if a temporal point cloud patch always lies in a point cloud box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_tpcbox_tpcpatch(const TPCBox *bbox, const Temporal *temp)`
 """
 function always_overlaps_tpcbox_tpcpatch(bbox, temp)
-    result = @ccall libmeos.always_overlaps_tpcbox_tpcpatch(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Cint
+    answer = @ccall libmeos.always_overlaps_tpcbox_tpcpatch(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3551,12 +4307,15 @@ end
 
 Return 1 if a temporal point cloud patch always lies in a point cloud box, 0 if not, and -1 on error
 
+Answers `Cint`, or `nothing` for no answer.
+
 C: `int always_overlaps_tpcpatch_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function always_overlaps_tpcpatch_tpcbox(temp, bbox)
-    result = @ccall libmeos.always_overlaps_tpcpatch_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cint
+    answer = @ccall libmeos.always_overlaps_tpcpatch_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cint
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -3564,12 +4323,15 @@ end
 
 Return the temporal equality of a pcpoint and a temporal pgpointcloud point
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_pcpoint_tpcpoint(const Pcpoint *pt, const Temporal *temp)`
 """
 function teq_pcpoint_tpcpoint(pt, temp)
-    result = @ccall libmeos.teq_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3577,12 +4339,15 @@ end
 
 Return the temporal equality of a temporal pgpointcloud point and a pcpoint
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_tpcpoint_pcpoint(const Temporal *temp, const Pcpoint *pt)`
 """
 function teq_tpcpoint_pcpoint(temp, pt)
-    result = @ccall libmeos.teq_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3590,12 +4355,15 @@ end
 
 Return the temporal inequality of a pcpoint and a temporal pgpointcloud point
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_pcpoint_tpcpoint(const Pcpoint *pt, const Temporal *temp)`
 """
 function tne_pcpoint_tpcpoint(pt, temp)
-    result = @ccall libmeos.tne_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_pcpoint_tpcpoint(pt::Ptr{Pcpoint}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3603,12 +4371,15 @@ end
 
 Return the temporal inequality of a temporal pgpointcloud point and a pcpoint
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_tpcpoint_pcpoint(const Temporal *temp, const Pcpoint *pt)`
 """
 function tne_tpcpoint_pcpoint(temp, pt)
-    result = @ccall libmeos.tne_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_tpcpoint_pcpoint(temp::Ptr{Temporal}, pt::Ptr{Pcpoint})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3616,12 +4387,15 @@ end
 
 Return the temporal equality of a pcpatch and a temporal pgpointcloud patch
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_pcpatch_tpcpatch(const Pcpatch *pa, const Temporal *temp)`
 """
 function teq_pcpatch_tpcpatch(pa, temp)
-    result = @ccall libmeos.teq_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3629,12 +4403,15 @@ end
 
 Return the temporal equality of a temporal pgpointcloud patch and a pcpatch
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *teq_tpcpatch_pcpatch(const Temporal *temp, const Pcpatch *pa)`
 """
 function teq_tpcpatch_pcpatch(temp, pa)
-    result = @ccall libmeos.teq_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Ptr{Temporal}
+    answer = @ccall libmeos.teq_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3642,12 +4419,15 @@ end
 
 Return the temporal inequality of a pcpatch and a temporal pgpointcloud patch
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_pcpatch_tpcpatch(const Pcpatch *pa, const Temporal *temp)`
 """
 function tne_pcpatch_tpcpatch(pa, temp)
-    result = @ccall libmeos.tne_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_pcpatch_tpcpatch(pa::Ptr{Pcpatch}, temp::Ptr{Temporal})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3655,12 +4435,15 @@ end
 
 Return the temporal inequality of a temporal pgpointcloud patch and a pcpatch
 
+Answers `Owned{Temporal}`, or `nothing` for no answer.
+
 C: `Temporal *tne_tpcpatch_pcpatch(const Temporal *temp, const Pcpatch *pa)`
 """
 function tne_tpcpatch_pcpatch(temp, pa)
-    result = @ccall libmeos.tne_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Ptr{Temporal}
+    answer = @ccall libmeos.tne_tpcpatch_pcpatch(temp::Ptr{Temporal}, pa::Ptr{Pcpatch})::Ptr{Temporal}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -3668,12 +4451,14 @@ end
 
 Return true if a point cloud box is adjacent to the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool adjacent_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function adjacent_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.adjacent_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.adjacent_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3681,12 +4466,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is adjacent to a point cloud box
 
+Answers `Bool`.
+
 C: `bool adjacent_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function adjacent_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.adjacent_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.adjacent_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3694,12 +4481,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is adjacent to the point cloud box of another one
 
+Answers `Bool`.
+
 C: `bool adjacent_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function adjacent_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.adjacent_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.adjacent_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3707,12 +4496,14 @@ end
 
 Return true if a point cloud box is contained in the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool contained_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function contained_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.contained_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contained_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3720,12 +4511,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is contained in a point cloud box
 
+Answers `Bool`.
+
 C: `bool contained_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function contained_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.contained_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.contained_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3733,12 +4526,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is contained in the point cloud box of another one
 
+Answers `Bool`.
+
 C: `bool contained_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function contained_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.contained_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contained_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3746,12 +4541,14 @@ end
 
 Return true if a point cloud box contains the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool contains_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function contains_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.contains_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contains_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3759,12 +4556,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud contains a point cloud box
 
+Answers `Bool`.
+
 C: `bool contains_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function contains_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.contains_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.contains_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3772,12 +4571,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud contains the point cloud box of another one
 
+Answers `Bool`.
+
 C: `bool contains_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function contains_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.contains_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.contains_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3785,12 +4586,14 @@ end
 
 Return true if a point cloud box overlaps the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overlaps_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function overlaps_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.overlaps_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overlaps_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3798,12 +4601,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud overlaps a point cloud box
 
+Answers `Bool`.
+
 C: `bool overlaps_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function overlaps_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.overlaps_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overlaps_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3811,12 +4616,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud overlaps the point cloud box of another one
 
+Answers `Bool`.
+
 C: `bool overlaps_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function overlaps_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.overlaps_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overlaps_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3824,12 +4631,14 @@ end
 
 Return true if a point cloud box is equal in the common dimensions to the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool same_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function same_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.same_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.same_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3837,12 +4646,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is equal in the common dimensions to a point cloud box
 
+Answers `Bool`.
+
 C: `bool same_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function same_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.same_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.same_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3850,12 +4661,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is equal in the common dimensions to the point cloud box of another one
 
+Answers `Bool`.
+
 C: `bool same_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function same_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.same_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.same_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3863,12 +4676,14 @@ end
 
 Position bounding box operators for temporal point clouds
 
+Answers `Bool`.
+
 C: `bool left_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function left_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.left_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.left_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3876,12 +4691,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is to the left of a point cloud box
 
+Answers `Bool`.
+
 C: `bool left_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function left_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.left_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.left_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3889,12 +4706,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is to the left of the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool left_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function left_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.left_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.left_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3902,12 +4721,14 @@ end
 
 Return true if a point cloud box does not extend to the right of the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overleft_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function overleft_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.overleft_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overleft_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3915,12 +4736,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend to the right of a point cloud box
 
+Answers `Bool`.
+
 C: `bool overleft_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function overleft_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.overleft_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overleft_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3928,12 +4751,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend to the right of the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overleft_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function overleft_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.overleft_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overleft_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3941,12 +4766,14 @@ end
 
 Return true if a point cloud box is to the right of the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool right_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function right_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.right_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.right_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3954,12 +4781,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is to the right of a point cloud box
 
+Answers `Bool`.
+
 C: `bool right_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function right_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.right_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.right_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3967,12 +4796,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is to the right of the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool right_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function right_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.right_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.right_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3980,12 +4811,14 @@ end
 
 Return true if a point cloud box does not extend to the left of the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overright_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function overright_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.overright_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overright_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -3993,12 +4826,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend to the left of a point cloud box
 
+Answers `Bool`.
+
 C: `bool overright_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function overright_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.overright_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overright_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4006,12 +4841,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend to the left of the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overright_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function overright_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.overright_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overright_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4019,12 +4856,14 @@ end
 
 Return true if a point cloud box is below the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool below_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function below_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.below_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.below_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4032,12 +4871,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is below a point cloud box
 
+Answers `Bool`.
+
 C: `bool below_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function below_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.below_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.below_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4045,12 +4886,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is below the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool below_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function below_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.below_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.below_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4058,12 +4901,14 @@ end
 
 Return true if a point cloud box does not extend above the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overbelow_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function overbelow_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.overbelow_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overbelow_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4071,12 +4916,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend above a point cloud box
 
+Answers `Bool`.
+
 C: `bool overbelow_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function overbelow_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.overbelow_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overbelow_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4084,12 +4931,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend above the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overbelow_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function overbelow_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.overbelow_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overbelow_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4097,12 +4946,14 @@ end
 
 Return true if a point cloud box is above the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool above_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function above_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.above_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.above_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4110,12 +4961,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is above a point cloud box
 
+Answers `Bool`.
+
 C: `bool above_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function above_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.above_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.above_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4123,12 +4976,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is above the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool above_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function above_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.above_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.above_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4136,12 +4991,14 @@ end
 
 Return true if a point cloud box does not extend below the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overabove_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function overabove_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.overabove_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overabove_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4149,12 +5006,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend below a point cloud box
 
+Answers `Bool`.
+
 C: `bool overabove_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function overabove_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.overabove_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overabove_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4162,12 +5021,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend below the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overabove_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function overabove_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.overabove_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overabove_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4175,12 +5036,14 @@ end
 
 Return true if a point cloud box is in front of the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool front_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function front_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.front_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.front_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4188,12 +5051,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is in front of a point cloud box
 
+Answers `Bool`.
+
 C: `bool front_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function front_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.front_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.front_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4201,12 +5066,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is in front of the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool front_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function front_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.front_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.front_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4214,12 +5081,14 @@ end
 
 Return true if a point cloud box does not extend to the back of the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overfront_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function overfront_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.overfront_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overfront_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4227,12 +5096,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend to the back of a point cloud box
 
+Answers `Bool`.
+
 C: `bool overfront_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function overfront_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.overfront_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overfront_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4240,12 +5111,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend to the back of the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overfront_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function overfront_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.overfront_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overfront_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4253,12 +5126,14 @@ end
 
 Return true if a point cloud box is at the back of the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool back_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function back_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.back_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.back_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4266,12 +5141,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is at the back of a point cloud box
 
+Answers `Bool`.
+
 C: `bool back_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function back_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.back_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.back_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4279,12 +5156,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is at the back of the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool back_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function back_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.back_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.back_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4292,12 +5171,14 @@ end
 
 Return true if a point cloud box does not extend to the front of the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overback_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function overback_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.overback_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overback_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4305,12 +5186,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend to the front of a point cloud box
 
+Answers `Bool`.
+
 C: `bool overback_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function overback_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.overback_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overback_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4318,12 +5201,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud does not extend to the front of the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overback_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function overback_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.overback_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overback_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4331,12 +5216,14 @@ end
 
 Return true if a point cloud box is before the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool before_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function before_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.before_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.before_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4344,12 +5231,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is before a point cloud box
 
+Answers `Bool`.
+
 C: `bool before_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function before_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.before_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.before_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4357,12 +5246,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is before the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool before_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function before_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.before_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.before_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4370,12 +5261,14 @@ end
 
 Return true if a point cloud box is not after the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overbefore_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function overbefore_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.overbefore_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overbefore_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4383,12 +5276,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is not after a point cloud box
 
+Answers `Bool`.
+
 C: `bool overbefore_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function overbefore_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.overbefore_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overbefore_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4396,12 +5291,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is not after the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overbefore_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function overbefore_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.overbefore_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overbefore_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4409,12 +5306,14 @@ end
 
 Return true if a point cloud box is after the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool after_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function after_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.after_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.after_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4422,12 +5321,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is after a point cloud box
 
+Answers `Bool`.
+
 C: `bool after_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function after_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.after_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.after_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4435,12 +5336,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is after the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool after_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function after_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.after_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.after_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4448,12 +5351,14 @@ end
 
 Return true if a point cloud box is not before the point cloud box of a temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overafter_tpcbox_tpointcloud(const TPCBox *bbox, const Temporal *temp)`
 """
 function overafter_tpcbox_tpointcloud(bbox, temp)
-    result = @ccall libmeos.overafter_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overafter_tpcbox_tpointcloud(bbox::Ptr{TPCBox}, temp::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4461,12 +5366,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is not before a point cloud box
 
+Answers `Bool`.
+
 C: `bool overafter_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function overafter_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.overafter_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
+    answer = @ccall libmeos.overafter_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4474,12 +5381,14 @@ end
 
 Return true if the point cloud box of a temporal point cloud is not before the one of another temporal point cloud
 
+Answers `Bool`.
+
 C: `bool overafter_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function overafter_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.overafter_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
+    answer = @ccall libmeos.overafter_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4487,12 +5396,15 @@ end
 
 Return the nearest-approach distance between two TPCBox values
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_tpcbox_tpcbox(const TPCBox *box1, const TPCBox *box2)`
 """
 function nad_tpcbox_tpcbox(box1, box2)
-    result = @ccall libmeos.nad_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Cdouble
+    answer = @ccall libmeos.nad_tpcbox_tpcbox(box1::Ptr{TPCBox}, box2::Ptr{TPCBox})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -4500,12 +5412,15 @@ end
 
 Return the nearest-approach distance between a temporal pointcloud value and a TPCBox
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_tpointcloud_tpcbox(const Temporal *temp, const TPCBox *bbox)`
 """
 function nad_tpointcloud_tpcbox(temp, bbox)
-    result = @ccall libmeos.nad_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cdouble
+    answer = @ccall libmeos.nad_tpointcloud_tpcbox(temp::Ptr{Temporal}, bbox::Ptr{TPCBox})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -4513,12 +5428,15 @@ end
 
 Return the nearest-approach distance between two temporal pointcloud values
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_tpointcloud_tpointcloud(const Temporal *temp1, const Temporal *temp2)`
 """
 function nad_tpointcloud_tpointcloud(temp1, temp2)
-    result = @ccall libmeos.nad_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cdouble
+    answer = @ccall libmeos.nad_tpointcloud_tpointcloud(temp1::Ptr{Temporal}, temp2::Ptr{Temporal})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end
 
 """
@@ -4526,12 +5444,16 @@ end
 
 Transition function for temporal extent aggregate of temporal point clouds
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpc_extent_transfn(TPCBox *state, const Temporal *temp)`
 """
 function tpc_extent_transfn(state, temp)
-    result = @ccall libmeos.tpc_extent_transfn(state::Ptr{TPCBox}, temp::Ptr{Temporal})::Ptr{TPCBox}
+    answer = @ccall libmeos.tpc_extent_transfn(something(state, C_NULL)::Ptr{TPCBox}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{TPCBox}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4539,12 +5461,16 @@ end
 
 Transition function for temporal extent aggregate of temporal point cloud boxes
 
+Answers `Owned{TPCBox}`, or `nothing` for no answer.
+
 C: `TPCBox *tpcbox_extent_transfn(TPCBox *state, const TPCBox *bbox)`
 """
 function tpcbox_extent_transfn(state, bbox)
-    result = @ccall libmeos.tpcbox_extent_transfn(state::Ptr{TPCBox}, bbox::Ptr{TPCBox})::Ptr{TPCBox}
+    answer = @ccall libmeos.tpcbox_extent_transfn(something(state, C_NULL)::Ptr{TPCBox}, something(bbox, C_NULL)::Ptr{TPCBox})::Ptr{TPCBox}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
 
 """
@@ -4552,12 +5478,16 @@ end
 
 Transition function for the temporal sum of the density of temporal pgpointcloud patches
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tpcpatch_tdensity_transfn(SkipList *state, const Temporal *temp)`
 """
 function tpcpatch_tdensity_transfn(state, temp)
-    result = @ccall libmeos.tpcpatch_tdensity_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tpcpatch_tdensity_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -4565,12 +5495,16 @@ end
 
 Transition function for the temporal sum of the number of points of temporal pgpointcloud patches
 
+Answers `Owned{SkipList}`, or `nothing` for no answer.
+
 C: `SkipList *tpcpatch_tnum_points_transfn(SkipList *state, const Temporal *temp)`
 """
 function tpcpatch_tnum_points_transfn(state, temp)
-    result = @ccall libmeos.tpcpatch_tnum_points_transfn(state::Ptr{SkipList}, temp::Ptr{Temporal})::Ptr{SkipList}
+    answer = @ccall libmeos.tpcpatch_tnum_points_transfn(something(state, C_NULL)::Ptr{SkipList}, something(temp, C_NULL)::Ptr{Temporal})::Ptr{SkipList}
+    give(state)
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:skiplist_free))
 end
 
 """
@@ -4578,12 +5512,14 @@ end
 
 Return true if a temporal point cloud point ever intersects a geometry
 
+Answers `Bool`.
+
 C: `bool eintersects_tpcpoint_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function eintersects_tpcpoint_geo(temp, gs)
-    result = @ccall libmeos.eintersects_tpcpoint_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.eintersects_tpcpoint_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4591,12 +5527,14 @@ end
 
 Return true if a point of a temporal point cloud patch ever intersects a geometry
 
+Answers `Bool`.
+
 C: `bool eintersects_tpcpatch_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function eintersects_tpcpatch_geo(temp, gs)
-    result = @ccall libmeos.eintersects_tpcpatch_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Bool
+    answer = @ccall libmeos.eintersects_tpcpatch_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -4604,10 +5542,13 @@ end
 
 Return the nearest-approach distance between a temporal point cloud point and a geometry
 
+Answers `Cdouble`, or `nothing` for no answer.
+
 C: `double nad_tpcpoint_geo(const Temporal *temp, const GSERIALIZED *gs)`
 """
 function nad_tpcpoint_geo(temp, gs)
-    result = @ccall libmeos.nad_tpcpoint_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cdouble
+    answer = @ccall libmeos.nad_tpcpoint_geo(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED})::Cdouble
     check_messages()
-    return result
+    answer < 0 && return nothing
+    return answer
 end

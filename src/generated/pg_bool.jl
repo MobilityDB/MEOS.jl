@@ -28,12 +28,14 @@
 
 Return true if two booleans are equal
 
+Answers `Bool`.
+
 C: `bool bool_eq(bool arg1, bool arg2)`
 """
 function bool_eq(arg1, arg2)
-    result = @ccall libmeos.bool_eq(arg1::Bool, arg2::Bool)::Bool
+    answer = @ccall libmeos.bool_eq(arg1::Bool, arg2::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -41,12 +43,14 @@ end
 
 Return true if a boolean is greater than or equal to another one
 
+Answers `Bool`.
+
 C: `bool bool_ge(bool arg1, bool arg2)`
 """
 function bool_ge(arg1, arg2)
-    result = @ccall libmeos.bool_ge(arg1::Bool, arg2::Bool)::Bool
+    answer = @ccall libmeos.bool_ge(arg1::Bool, arg2::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -54,12 +58,14 @@ end
 
 Return true if a boolean is less than or equal to another one
 
+Answers `Bool`.
+
 C: `bool bool_gt(bool arg1, bool arg2)`
 """
 function bool_gt(arg1, arg2)
-    result = @ccall libmeos.bool_gt(arg1::Bool, arg2::Bool)::Bool
+    answer = @ccall libmeos.bool_gt(arg1::Bool, arg2::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -67,12 +73,14 @@ end
 
 Return the 32-bit hash of a span
 
+Answers `UInt32`.
+
 C: `uint32 bool_hash(bool arg)`
 """
 function bool_hash(arg)
-    result = @ccall libmeos.bool_hash(arg::Bool)::UInt32
+    answer = @ccall libmeos.bool_hash(arg::Bool)::UInt32
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -80,12 +88,14 @@ end
 
 Return the 64-bit hash of a boolean using a seed
 
+Answers `UInt64`.
+
 C: `uint64 bool_hash_extended(bool arg, int64 seed)`
 """
 function bool_hash_extended(arg, seed)
-    result = @ccall libmeos.bool_hash_extended(arg::Bool, seed::Int64)::UInt64
+    answer = @ccall libmeos.bool_hash_extended(arg::Bool, seed::Int64)::UInt64
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -93,12 +103,14 @@ end
 
 Return true if a boolean is greater than another one
 
+Answers `Bool`.
+
 C: `bool bool_le(bool arg1, bool arg2)`
 """
 function bool_le(arg1, arg2)
-    result = @ccall libmeos.bool_le(arg1::Bool, arg2::Bool)::Bool
+    answer = @ccall libmeos.bool_le(arg1::Bool, arg2::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -106,12 +118,14 @@ end
 
 Return true if a boolean is less than another one
 
+Answers `Bool`.
+
 C: `bool bool_lt(bool arg1, bool arg2)`
 """
 function bool_lt(arg1, arg2)
-    result = @ccall libmeos.bool_lt(arg1::Bool, arg2::Bool)::Bool
+    answer = @ccall libmeos.bool_lt(arg1::Bool, arg2::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -119,12 +133,14 @@ end
 
 Return true if two booleans are not equal
 
+Answers `Bool`.
+
 C: `bool bool_ne(bool arg1, bool arg2)`
 """
 function bool_ne(arg1, arg2)
-    result = @ccall libmeos.bool_ne(arg1::Bool, arg2::Bool)::Bool
+    answer = @ccall libmeos.bool_ne(arg1::Bool, arg2::Bool)::Bool
     check_messages()
-    return result
+    return answer
 end
 
 """
@@ -132,10 +148,13 @@ end
 
 Return the text representation of a boolean
 
+Answers `Owned{varlena}`, or `nothing` for no answer.
+
 C: `text *bool_to_text(bool b)`
 """
 function bool_to_text(b)
-    result = @ccall libmeos.bool_to_text(b::Bool)::Ptr{varlena}
+    answer = @ccall libmeos.bool_to_text(b::Bool)::Ptr{varlena}
     check_messages()
-    return result
+    answer == C_NULL && return nothing
+    return adopt(answer, Val(:meos_free))
 end
