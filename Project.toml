@@ -3,8 +3,12 @@ uuid = "89c4b24a-77de-47ba-965d-58f318685e6a"
 authors = ["Université libre de Bruxelles and MobilityDB contributors"]
 version = "1.4.0-DEV"
 
+[deps]
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+
 [compat]
 Aqua = "0.8"
+Dates = "1"
 InteractiveUtils = "1"
 Libdl = "1"
 Test = "1"

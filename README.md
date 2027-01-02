@@ -5,8 +5,8 @@ Julia binding for [MEOS](https://libmeos.org/), the C library of
 
 The package is under construction. It has the types, the methods and the operators of MobilityDB,
 and the C functions of MEOS they call, all generated from the
-[MEOS-API](https://github.com/MobilityDB/MEOS-API) catalog. The conversions from and to the dates
-and times of Julia come next.
+[MEOS-API](https://github.com/MobilityDB/MEOS-API) catalog. The library itself
+comes next.
 
 ## Install
 
@@ -68,7 +68,21 @@ temporal Boolean; [docs/predicates.md](docs/predicates.md) lists them with their
 their readable names, `ever_equal` for `e_equal`. `nothing` is the NULL of SQL. A value is
 released when Julia collects it.
 
-`using MEOS` brings every name but those that Julia exports too. Write these with the module,
+The times are those of MobilityDB: `TimestampTz`, `MEOS.Date` and `Interval`. Julia's are converted
+by their constructors, both ways:
+
+```julia
+using Dates
+
+instant = make(TIntInst, 1, TimestampTz(DateTime(2001, 1, 1, 8)))
+DateTime(start_timestamptz(instant))               # 2001-01-01T08:00:00
+shift_time(instant, Interval(Month(1) + Hour(2)))  # 1@2001-02-01 10:00:00+00
+```
+
+A `DateTime` is in UTC and counts milliseconds: a `timestamptz` with microseconds raises an
+`InexactError`, and is never rounded.
+
+`using MEOS` brings every name but those that Base or Dates export too. Write these with the module,
 `MEOS.length(trip)` or `MEOS.contains(span, 3)`, since Julia means something else by them. `3 in span`
 and `length(set)`, the number of values, are those of Julia.
 `?at_tstzspan` shows the documentation of a method, with its SQL and C names.
