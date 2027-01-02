@@ -46,17 +46,17 @@ jobs:
         with:
           version: ${{ matrix.julia }}
 
-      - name: Regenerate the C layer from the catalog
+      - name: Regenerate both layers from the catalog
         run: python3 tools/codegen.py --catalog "${{ steps.provision.outputs.catalog-path }}"
 
       # meos-surface-refresh.yml opens the pull request that brings the committed
       # files to MobilityDB master, so a difference fails here.
       - name: The committed files are what the catalog declares
         run: |
-          if [ -n "$(git status --porcelain -- src/generated test/generated)" ]; then
-            echo "::error::src/generated and test/generated are not what the catalog of MobilityDB master declares. Regenerate them: tools/refresh-from-master.sh"
-            git status --short -- src/generated test/generated
-            git --no-pager diff --stat -- src/generated test/generated
+          if [ -n "$(git status --porcelain -- src/generated test/generated docs/predicates.md)" ]; then
+            echo "::error::The generated files are not what the catalog of MobilityDB master declares. Regenerate them: tools/refresh-from-master.sh"
+            git status --short -- src/generated test/generated docs/predicates.md
+            git --no-pager diff --stat -- src/generated test/generated docs/predicates.md
             exit 1
           fi
 
@@ -86,4 +86,4 @@ jobs:
           fi
           passed=$(awk '$1 == "MEOS.jl" && $2 == "|" { print $3 }' test.log)
           echo "${passed:-0} tests passed"
-          [ "${passed:-0}" -ge 233 ]
+          [ "${passed:-0}" -ge 549 ]

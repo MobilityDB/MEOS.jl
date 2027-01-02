@@ -79,17 +79,26 @@ end
 "The pointers of the values of an array, NULL for `nothing` where MEOS reads it, and
 the error of MobilityDB elsewhere."
 function pointers(::Type{T}, values, null::Bool=false) where {T}
-    read(value) = Base.unsafe_convert(Ptr{T}, value)
+    read(value) = Base.cconvert(Ptr{T}, value)
     read(::Nothing) = null ? Ptr{T}(C_NULL) :
         throw(ArgumentError("null array element not allowed in this context"))
-    return Pointers{T}(Ptr{T}[read(value) for value in values], values)
+    kept = Any[read(value) for value in values]
+    return Pointers{T}(Ptr{T}[Base.unsafe_convert(Ptr{T}, value) for value in kept], kept)
 end
 
 Base.cconvert(::Type{Ptr{Ptr{T}}}, array::Pointers{T}) where {T} = array
 Base.unsafe_convert(::Type{Ptr{Ptr{T}}}, array::Pointers{T}) where {T} = pointer(array.pointers)
 
 "The elements of an array as C lays them out."
-elements(::Type{T}, values) where {T} = convert(Vector{T}, values)
+elements(::Type{T}, values) where {T} = T[Base.cconvert(T, value) for value in values]
+elements(::Type{T}, values::Vector{T}) where {T} = values
+
+"A value of MEOS that holds a copy of a struct, which C answered as an element of an array."
+function own(value::T) where {T}
+    pointer = Ptr{T}(ccall(:jl_malloc, Ptr{Cvoid}, (Csize_t,), sizeof(T)))
+    unsafe_store!(pointer, value)
+    return adopt(pointer, Val(:meos_free))
+end
 
 "The number of elements of an array, 0 for no array."
 count_of(values) = length(values)

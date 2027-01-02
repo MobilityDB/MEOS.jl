@@ -22,7 +22,7 @@
 # PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 #
 
-"""Write the C layer of MEOS.jl from the MEOS-API catalog.
+"""Write both layers of MEOS.jl from the MEOS-API catalog.
 
 The catalog, tools/meos-idl.json, is derived from MobilityDB master
 (tools/refresh-from-master.sh). Everything written here is read from it: a new
@@ -38,7 +38,10 @@ catalog, and no header is read. The files of src/generated/ are
   <header>.jl    one function per C function, one file per header
   functions.jl   the list of the files of functions
 
-and test/generated/layout.jl holds the sizes and the offsets the catalog states,
+The files of src/generated/objects/ are the object layer, which tools/objectgen.py
+writes from the object model, and docs/predicates.md is its table of comparisons.
+
+test/generated/members.jl is the gap list, and test/generated/layout.jl holds the sizes and the offsets the catalog states,
 which the tests compare the structs with.
 
 Its sibling is tools/codegen.py of MEOS.NET, in whose terms it reads the catalog:
@@ -64,6 +67,8 @@ import license_banner
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "tools" / "meos-idl.json"
 SOURCES = ROOT / "src" / "generated"
+OBJECTS = SOURCES / "objects"
+TABLE = ROOT / "docs" / "predicates.md"
 TESTS = ROOT / "test" / "generated"
 
 # The C standard types and the Julia types of the same width. Every other name
@@ -267,18 +272,19 @@ def gen_errors(catalog: dict) -> str:
 
 class Answer:
     """What a function answers in Julia: the lines that return `nothing` where it has
-    no answer, the values it returns, and the type of each."""
+    no answer, the values it returns, the type of each, and the slot of the catalog
+    that states it: the result of C or a parameter."""
 
     def __init__(self) -> None:
         self.tests: list[str] = []
-        self.values: list[tuple[str, str]] = []
+        self.values: list[tuple[str, str, dict]] = []
 
     def lines(self) -> list[str]:
-        values = ", ".join(value for value, _ in self.values) or "nothing"
+        values = ", ".join(value for value, _, _ in self.values) or "nothing"
         return [*self.tests, f"return {f'({values})' if len(self.values) > 1 else values}"]
 
     def stated(self) -> str:
-        kinds = [kind for _, kind in self.values]
+        kinds = [kind for _, kind, _ in self.values]
         if not kinds:
             return ""
         kind = f"({', '.join(kinds)})" if len(kinds) > 1 else kinds[0]
@@ -369,6 +375,7 @@ def read_answer(function: dict, types: Types, given: dict[str, str]) -> Answer:
     result = types.julia(function["returnType"]["canonical"], name)
     owned = function.get("ownership") == "caller"
     array = shape.get("arrayReturn")
+    slot = function["returnType"]
     answer = Answer()
     lengths = set()
 
@@ -389,27 +396,27 @@ def read_answer(function: dict, types: Types, given: dict[str, str]) -> Answer:
             by = array.get("releasedBy")
             if by:
                 answer.values.append((f"OwnedArray({pointer}, {count}, Val(:{by['function']}))",
-                                      f"OwnedArray{{{held}}}"))
+                                      f"OwnedArray{{{held}}}", slot))
             elif owned:
-                answer.values.append((f"take_array({pointer}, {count})", f"Vector{{{element_kind(held)}}}"))
+                answer.values.append((f"take_array({pointer}, {count})", f"Vector{{{element_kind(held)}}}", slot))
             else:
-                answer.values.append((f"read_array({pointer}, {count})", f"Vector{{{held}}}"))
+                answer.values.append((f"read_array({pointer}, {count})", f"Vector{{{held}}}", slot))
         elif result in ("Ptr{Cchar}", "Ptr{UInt8}"):
             # The size of a text or of a buffer is its own, and no second answer
             sizes = [n for n in filled if params[n]["canonical"].replace(" ", "") == "size_t*"]
             lengths.update(sizes)
             if result == "Ptr{Cchar}":
-                answer.values.append((f"{'take' if owned else 'unsafe'}_string(answer)", "String"))
+                answer.values.append((f"{'take' if owned else 'unsafe'}_string(answer)", "String", slot))
             elif owned and len(sizes) == 1:
-                answer.values.append((f"take_array(answer, {identifier(sizes[0])}[])", "Vector{UInt8}"))
+                answer.values.append((f"take_array(answer, {identifier(sizes[0])}[])", "Vector{UInt8}", slot))
             else:
                 raise SystemExit(f"codegen: {name}: the catalog states no size of the bytes it answers")
         elif owned and function.get("release"):
             kept = [n for n, p in params.items() if p.get("ownership") == "borrowed"]
             keeping = f", ({', '.join(kept)},)" if kept else ""
-            answer.values.append((f"adopt(answer, Val(:{function['release']}){keeping})", f"Owned{{{held}}}"))
+            answer.values.append((f"adopt(answer, Val(:{function['release']}){keeping})", f"Owned{{{held}}}", slot))
         else:
-            answer.values.append(("answer", result))
+            answer.values.append(("answer", result, slot))
     elif result == "Bool" and filled:
         # Whether the parameters are filled, which the answer says by being one
         answer.tests.append("answer || return nothing")
@@ -417,7 +424,7 @@ def read_answer(function: dict, types: Types, given: dict[str, str]) -> Answer:
         test = shape.get("noAnswerTest")
         if test:
             answer.tests.append(f"answer {test['op']} {test['value']} && return nothing")
-        answer.values.append(("answer", result))
+        answer.values.append(("answer", result, slot))
 
     arrays = {a["param"]: a for a in shape.get("outputArrays", [])}
     outputs = []
@@ -435,7 +442,7 @@ def read_answer(function: dict, types: Types, given: dict[str, str]) -> Answer:
         elif held.startswith("Ptr{"):
             raise SystemExit(f"codegen: {name}: the catalog states no owner of {param}")
         outputs.append((param, value, held))
-    answer.values += [(value, kind) for param, value, kind in outputs if param not in lengths]
+    answer.values += [(value, kind, params[param]) for param, value, kind in outputs if param not in lengths]
     return answer
 
 
@@ -509,6 +516,13 @@ def gen_layout(catalog: dict) -> str:
     return f"const LAYOUT = [\n{''.join(rows)}]\n"
 
 
+def gen_members(layer: object) -> str:
+    """The gap list: the members of the object model that are no method, each with why."""
+    rows = "".join(f'    ("{owner}", "{name}", "{why}"),\n' for owner, name, why in layer.gaps)
+    methods = sum(len(methods) for methods in layer.methods.values())
+    return f"const METHODS = {methods}\nconst GAPS = [\n{rows}]\n"
+
+
 def write_files(directory: Path, files: dict[str, str]) -> None:
     """Write a directory anew, so that what the catalog drops leaves it, each file
     opened by #generated."""
@@ -542,9 +556,17 @@ def main() -> None:
         "functions": "".join(f'include("{header}.jl")\n' for header in headers),
         **{header: "\n".join(texts) for header, texts in headers.items()},
     })
-    write_files(TESTS, {"layout": gen_layout(catalog)})
+    # It reads the catalog with the routines of this file, so it is imported here
+    import objectgen
+    layer = objectgen.ObjectLayer(catalog, types)
+    write_files(OBJECTS, layer.files())
+    TABLE.write_text(f"<!-- Generated by tools/codegen.py from the MEOS-API catalog. -->\n\n{layer.table()}",
+                     encoding="utf-8")
+    write_files(TESTS, {"layout": gen_layout(catalog), "members": gen_members(layer)})
     print(f"{len(functions)} functions of {len(headers)} headers, {len(catalog['structs'])} "
-          f"structs, {len(catalog['enums'])} enums, {len(catalog['macros'])} constants")
+          f"structs, {len(catalog['enums'])} enums, {len(catalog['macros'])} constants; "
+          f"{sum(len(m) for m in layer.methods.values())} methods of {len(layer.methods)} classes, "
+          f"{len(layer.gaps)} gaps")
 
 
 if __name__ == "__main__":
