@@ -51,7 +51,7 @@ wrap(owned::Owned) = owned[]
 wrap(value) = wrap(LibMEOS.own(value))
 
 "The string of a text, and the text of a string or of each of them."
-text_of(owned::Owned) = LibMEOS.text_to_cstring(owned)
+text_of(owned::Owned) = LibMEOS.take_string(LibMEOS.text_to_cstring(owned))
 texts(string::AbstractString) = LibMEOS.cstring_to_text(string)
 texts(strings::AbstractVector) = Any[texts(string) for string in strings]
 texts(::Nothing) = nothing

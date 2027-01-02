@@ -65,6 +65,14 @@ const BEFORE = Dict(TRGeometry => "Polygon((0 0,1 0,1 1,0 1,0 0));")
 "The classes under a class that have none under them."
 leaves(class) = isabstracttype(class) ? mapreduce(leaves, vcat, subtypes(class); init=[]) : [class]
 
+"Whether Julia infers that a method answers a pointer, or an array or a row of them."
+function answers_pointer(method)
+    arguments = Base.unwrap_unionall(method.sig).parameters
+    holds(T) = T isa Union ? holds(T.a) || holds(T.b) :
+               T isa DataType && (T <: Ptr || T <: Union{AbstractArray, NamedTuple} && any(holds, T.parameters))
+    return any(holds, Base.return_types(arguments[1].instance, Tuple{arguments[2:end]...}))
+end
+
 "The classes a text is read as."
 read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
 
@@ -189,6 +197,20 @@ read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
         instants = [make(TIntInst, i, parse(TimestampTz, "2001-01-0$i")) for i in 1:3]
         @test subtype(make(TSequence, instants, true, true, "discrete", true)) == "Sequence"
         @test_throws MeosException make(TSequence, instants, true, true, "no such one", true)
+    end
+
+    @testset "A text is answered as one of Julia" begin
+        words = parse(TText, "{[A@2001-01-01, B@2001-01-02], [C@2001-01-03, E@2001-01-05]}")
+        @test (min_value(words), max_value(words), start_value(words), value_n(words, 2)) == ("A", "E", "A", "B")
+        @test MEOS.values(words) == ["A", "B", "C", "E"] && unnest(words)[1].value == "A"
+        @test MEOS.values(parse(TextSet, "{\"highway\", \"car\"}")) == ["car", "highway"]
+        @test object_field_text(parse(Jsonb, "{\"a\": \"b\"}"), "a") == "b"
+    end
+
+    @testset "No method answers a pointer of C" begin
+        pointers = [method for name in MEOS.EXPORTS for method in methods(getfield(MEOS, name))
+                    if getfield(MEOS, name) isa Function && method.module === MEOS && answers_pointer(method)]
+        @test pointers == []
     end
 
     @testset "Rows, records and blocks" begin
