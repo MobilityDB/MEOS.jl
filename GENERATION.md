@@ -3,15 +3,19 @@
 MEOS.jl is a projection of the MEOS-API catalog (`meos-idl.json`), derived from MobilityDB
 master. This document states the rule every MobilityDB binding follows, as MobilityDB's
 `doc/contributing/generation/BINDINGS.md` writes it, and how MEOS.jl meets each part of it. The
-method is that of `doc/specs/meos-new-binding.md` of MobilityDB; its steps 1 to 4 are done.
+method is that of `doc/specs/meos-new-binding.md` of MobilityDB; its steps 1 to 5 are done.
 
 ## The generator
 
 - `tools/codegen.py` writes the C layer, `src/generated/`: one function per C function in one
   file per header, and the structs, enums, constants and exceptions. It also writes
   `test/generated/layout.jl`, the sizes and offsets the tests compare the structs with.
+- `tools/objectgen.py`, which the first one calls, writes the object layer,
+  `src/generated/objects/`: the types, one file of methods per class, the operators of Julia and
+  the readable names. It also writes `docs/predicates.md`, the comparisons and relationships with
+  their names, and `test/generated/members.jl`, the gap list.
 - `tools/refresh-from-master.sh` derives the catalog and libmeos from MobilityDB master with
-  MEOS-API's `refresh-binding.sh`, regenerates the C layer and runs the tests;
+  MEOS-API's `refresh-binding.sh`, regenerates both layers and runs the tests;
   `tools/refresh.conf` is its last leg. `.github/workflows/meos-surface-refresh.yml` does it
   each day and opens a pull request when the files changed.
 
@@ -25,21 +29,48 @@ is not.
    no list of headers or families. Julia looks a symbol up at its first call, so a libmeos built
    without a family serves the others, and a function of the missing one raises at its call.
 2. **A binding has two layers.** `MEOS.LibMEOS` is the C layer, the internal functions included.
-   The object layer is not written yet.
+   `MEOS` is the object layer, whose methods call it.
 3. **A function is declared from its catalog signature.** Each `@ccall` is written from the
    `canonical` types of the catalog and its `typedefs`. A type the catalog states nowhere stops
    the generator. No header is read.
 4. **A binding generates from the catalog of the MEOS it builds against.** CI derives both from
    one MobilityDB commit with MEOS-API's `provision-meos` action, and fails when the committed
    files are not the regenerated ones.
-5. **A binding's object layer is generated from the catalog's object model.** It will be written
-   from `objectModel`; the exceptions are written from its `errors`.
+5. **A binding's object layer is generated from the catalog's object model.** Every
+   member of its `classes` is a method or is in the gap list, and one that is neither stops the
+   generator. The exceptions are written from its `errors`.
+
+## The object layer in Julia
+
+Julia has no classes, and chooses a method from the types of every argument. So:
+
+- A class with classes under it is an abstract type and the others are structs, `TIntSeq <: TInt <:
+  TNumber <: Temporal`. `TInstant`, `TSequence` and `TSequenceSet` are unions of structs. The type of
+  an answer is read from the header of the value.
+- A method is a function over the types of its arguments, one per function of MEOS. The pairs of
+  types an operator takes are those its SQL signatures state (`instantiations`), so `contains` of
+  a `TInt` and a `FloatSpan` is no method, as in SQL. No two methods may take one call, which the
+  tests check.
+- An operator takes its operands in the order of SQL. `adjacent(5, span)` and `adjacent(span, 5)`
+  are two methods, and no name is made for the value on the right.
+- A member without a value of its class takes the class first, `from_text(TInt, text)`.
+- The default of an argument is the one the SQL signatures state, where they agree and every
+  argument after it has one.
+- Rows are a vector of named tuples, with the columns of the SQL signature.
+- A text is a string, as in PyMEOS, and an enum with a text pair is given by its text.
+
+MEOS has names that Julia exports for something else: `length`, `values`, `union`, `contains`. They
+are functions of the module `MEOS` and no methods of those of Julia, and `using` does not bring them.
+Only `==`, `<`, `+` and the other operators, `hash`, `copy`, `in`, `parse`, `show` and so `string`, and
+the `length` of a set or a span set, its number of elements, are methods of those of Julia. `TPCBox` has an equality and no hash in MEOS, so all its values have one hash.
 
 ## What is written by hand
 
 `src/MEOS.jl` and `src/LibMEOS.jl`, which load the files and start MEOS, `src/messages.jl`, which
-turns what MEOS reports into exceptions and log records, and `src/memory.jl`, which holds the values
-MEOS answers and releases them.
+turns what MEOS reports into exceptions and log records, `src/memory.jl`, which holds the values
+MEOS answers and releases them, `src/objects.jl`, which passes a value of the object layer to the C
+layer and reads one back, and `src/times.jl`, the `timestamptz`, `date` and `interval` of MEOS, which
+the object model leaves to the host.
 
 ## What MEOS reports
 
@@ -78,3 +109,7 @@ It is an argument where `shape.nullable` says that MEOS takes NULL, and a `Metho
 Nine functions answer a pointer whose release the catalog does not state: `meos_array_create`,
 `index_result_create`, `meos_pc_schema_from_dims` and six on the states of the raster aggregates.
 They answer the pointer itself, which the caller releases: `meos_array_destroy` for the first two.
+
+The object layer answers no pointer, so the first three are in its gap list, with `meos_pc_schema`,
+whose answer MEOS keeps. The list also has the aggregates `setUnion` and `extent` over plain
+integers and floats, which are values of no class: `make(IntSet, values)` is the set of integers.

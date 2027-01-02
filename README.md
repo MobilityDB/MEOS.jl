@@ -3,10 +3,10 @@
 Julia binding for [MEOS](https://libmeos.org/), the C library of
 [MobilityDB](https://github.com/MobilityDB/MobilityDB) for temporal and spatiotemporal data.
 
-The package is under construction. It has the C layer, `MEOS.LibMEOS`: every function, struct,
-enum and constant of MEOS under its C name, generated from the
-[MEOS-API](https://github.com/MobilityDB/MEOS-API) catalog. Types and methods in the Julia idiom
-come next.
+The package is under construction. It has the types, the methods and the operators of MobilityDB,
+and the C functions of MEOS they call, all generated from the
+[MEOS-API](https://github.com/MobilityDB/MEOS-API) catalog. The conversions from and to the dates
+and times of Julia come next.
 
 ## Install
 
@@ -37,29 +37,43 @@ cannot use. Where loading MEOS fails with ``version `CURL_OPENSSL_4' not found``
 LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libssh2.so.1 /usr/lib/x86_64-linux-gnu/libcurl.so.4" julia
 ```
 
-Ubuntu 22.04 has no `libssh2` and needs `libcurl` alone. Julia 1.13 needs neither.
+Ubuntu 22.04 has no `libssh2` and needs `libcurl` alone. Julia 1.13 needs neither. Install packages in
+a session without `LD_PRELOAD`: the package manager of Julia 1.10 may abort with another `libcurl`.
 
 ## Use
 
 ```julia
-using MEOS: LibMEOS
+using MEOS
 
-temporal = LibMEOS.tint_in("[1@2001-01-01, 5@2001-01-03]")
-LibMEOS.temporal_num_instants(temporal)   # 2
-LibMEOS.temporal_out(temporal, 15)        # "[1@2001-01-01 00:00:00+00, 5@2001-01-03 00:00:00+00]"
+trip = parse(TGeomPoint, "[Point(0 0)@2001-01-01, Point(4 4)@2001-01-03]")
+at_tstzspan(trip, parse(TsTzSpan, "[2001-01-02, 2001-01-03]"))
+# [POINT(2 2)@2001-01-02 00:00:00+00, POINT(4 4)@2001-01-03 00:00:00+00]
+e_intersects(trip, parse(Geometry, "Point(2 2)"))   # true
 
-spans, values = LibMEOS.tint_unnest(temporal)
-values                                    # [1, 5]
+number = parse(TInt, "[1@2001-01-01, 5@2001-01-03]")
+10 - number                     # [9@2001-01-01 00:00:00+00, 5@2001-01-03 00:00:00+00]
+at_value(number, 7)             # nothing: the value is never 7
+unnest(number)[1].value         # 1
 
-later = LibMEOS.timestamptz_in("2002-01-01", -1)
-LibMEOS.temporal_at_timestamptz(temporal, later)   # nothing: no value at that time
-
-LibMEOS.tint_in("abc")                    # raises a MeosTextInputException
+parse(TInt, "abc")              # raises a MeosTextInputException
 ```
 
-The functions have the names of C. A value is released when Julia collects it, or at once by
-`finalize`. An argument that C fills is answered, an array is a Julia array without its length, and
-`nothing` stands for no answer. `?LibMEOS.tint_in` shows the documentation of a function.
+There is one type per type of MobilityDB. A method has the name it has in the other bindings, in
+snake case. An operator takes its operands in the order of SQL, so the value may be on either
+side. A function that makes a value takes its type first: `make(IntSpan, 1, 5)`,
+`from_hexwkb(TInt, text)`.
+
+`e_` in front of a name says whether it holds at some time, `a_` at every time, and `t_` answers a
+temporal Boolean; [docs/predicates.md](docs/predicates.md) lists them with their SQL names and
+their readable names, `ever_equal` for `e_equal`. `nothing` is the NULL of SQL. A value is
+released when Julia collects it.
+
+`using MEOS` brings every name but those that Julia exports too. Write these with the module,
+`MEOS.length(trip)` or `MEOS.contains(span, 3)`, since Julia means something else by them. `3 in span`
+and `length(set)`, the number of values, are those of Julia.
+`?at_tstzspan` shows the documentation of a method, with its SQL and C names.
+
+`MEOS.LibMEOS` is the C layer: every function, struct, enum and constant of MEOS under its C name.
 
 ## Develop
 

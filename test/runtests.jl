@@ -22,6 +22,7 @@
 #
 
 using Aqua
+using InteractiveUtils: subtypes
 using Libdl
 using MEOS
 using MEOS: LibMEOS
@@ -225,4 +226,6 @@ end
         @test all(occursin("wrong $i", outcomes[i].message) for i in 2:2:200)
         @test LibMEOS.PENDING[] == 0
     end
+
+    include("objects.jl")
 end
