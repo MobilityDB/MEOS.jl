@@ -34,14 +34,14 @@ as_text(pc::PoseChain, maxdd::Integer=15) =
     LibMEOS.posechain_as_text(pc, maxdd)
 
 """
-    as_ewkb(pc, variant)
+    as_ewkb(pc, endian)
 
 Return the Extended Well-Known Binary (EWKB) representation of a pose chain
 
 SQL: `asEWKB`; C: `posechain_as_ewkb`
 """
-as_ewkb(pc::PoseChain, variant::Integer=0) =
-    LibMEOS.posechain_as_ewkb(pc, variant)
+as_ewkb(pc::PoseChain, endian::AbstractString="") =
+    LibMEOS.posechain_as_ewkb(pc, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     as_ewkt(pc, maxdd)
@@ -54,34 +54,34 @@ as_ewkt(pc::PoseChain, maxdd::Integer=15) =
     LibMEOS.posechain_as_ewkt(pc, maxdd)
 
 """
-    as_binary(pc, variant)
+    as_binary(pc, endian)
 
 Return the Well-Known Binary (WKB) representation of a pose chain
 
 SQL: `asBinary`, `posechain_send`; C: `posechain_as_wkb`
 """
-as_binary(pc::PoseChain, variant::Integer=0) =
-    LibMEOS.posechain_as_wkb(pc, variant)
+as_binary(pc::PoseChain, endian::AbstractString="") =
+    LibMEOS.posechain_as_wkb(pc, LibMEOS.wkb_variant_from_endian(endian))
 
 """
-    as_hexewkb(pc, variant)
+    as_hexewkb(pc, endian)
 
 Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a pose chain
 
 SQL: `asHexEWKB`; C: `posechain_as_hexewkb`
 """
-as_hexewkb(pc::PoseChain, variant::Integer=0) =
-    LibMEOS.posechain_as_hexewkb(pc, variant)
+as_hexewkb(pc::PoseChain, endian::AbstractString="") =
+    LibMEOS.posechain_as_hexewkb(pc, LibMEOS.wkb_variant_from_endian(endian))
 
 """
-    as_hexwkb(pc, variant)
+    as_hexwkb(pc, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (WKB) representation of a pose chain
 
 SQL: `asHexWKB`; C: `posechain_as_hexwkb`
 """
-as_hexwkb(pc::PoseChain, variant::Integer=0) =
-    LibMEOS.posechain_as_hexwkb(pc, variant)
+as_hexwkb(pc::PoseChain, endian::AbstractString="") =
+    LibMEOS.posechain_as_hexwkb(pc, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(PoseChain, wkb)

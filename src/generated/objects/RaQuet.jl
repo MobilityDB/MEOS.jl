@@ -54,24 +54,24 @@ from_hexwkb(::Type{RaQuet}, hexwkb::AbstractString) =
     answered(wrap, LibMEOS.raquet_from_hexwkb(hexwkb))
 
 """
-    as_binary(rq, variant)
+    as_binary(rq, endian)
 
 Return the Well-Known Binary (WKB) representation of a Raquet tile
 
 SQL: `asBinary`, `raquet_send`; C: `raquet_as_wkb`
 """
-as_binary(rq::RaQuet, variant::Integer=0) =
-    LibMEOS.raquet_as_wkb(rq, variant)
+as_binary(rq::RaQuet, endian::AbstractString="") =
+    LibMEOS.raquet_as_wkb(rq, LibMEOS.wkb_variant_from_endian(endian))
 
 """
-    as_hexwkb(rq, variant)
+    as_hexwkb(rq, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a Raquet tile
 
 SQL: `asHexWKB`; C: `raquet_as_hexwkb`
 """
-as_hexwkb(rq::RaQuet, variant::Integer=0) =
-    LibMEOS.raquet_as_hexwkb(rq, variant)
+as_hexwkb(rq::RaQuet, endian::AbstractString="") =
+    LibMEOS.raquet_as_hexwkb(rq, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     as_coverage_json(rq)

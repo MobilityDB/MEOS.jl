@@ -140,14 +140,14 @@ bearing(temp1::TGeomPoint, temp2::TGeomPoint) =
     answered(wrap, LibMEOS.bearing_tpoint_tpoint(temp1, temp2))
 
 """
-    as_ewkb(temp, variant)
+    as_ewkb(temp, endian)
 
 Return the Extended Well-Known Binary (EWKB) representation of a spatiotemporal value
 
 SQL: `asEWKB`; C: `tspatial_as_ewkb`
 """
-as_ewkb(temp::TGeomPoint, variant::Integer) =
-    LibMEOS.tspatial_as_ewkb(temp, variant)
+as_ewkb(temp::TGeomPoint, endian::AbstractString="") =
+    LibMEOS.tspatial_as_ewkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_ewkb(TGeomPoint, wkb)
@@ -180,14 +180,14 @@ from_ewkt(::Type{TGeomPoint}, str::AbstractString) =
     answered(wrap, LibMEOS.tgeompoint_in(str))
 
 """
-    as_hexewkb(temp, variant)
+    as_hexewkb(temp, endian)
 
 Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatiotemporal value
 
 SQL: `asHexEWKB`; C: `tspatial_as_hexewkb`
 """
-as_hexewkb(temp::TGeomPoint, variant::Integer) =
-    LibMEOS.tspatial_as_hexewkb(temp, variant)
+as_hexewkb(temp::TGeomPoint, endian::AbstractString="") =
+    LibMEOS.tspatial_as_hexewkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexewkb(TGeomPoint, hexwkb)
@@ -200,14 +200,14 @@ from_hexewkb(::Type{TGeomPoint}, hexwkb::AbstractString) =
     answered(wrap, LibMEOS.temporal_from_hexwkb(hexwkb))
 
 """
-    as_hexwkb(temp, variant)
+    as_hexwkb(temp, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal value
 
 SQL: `asHexWKB`; C: `temporal_as_hexwkb`
 """
-as_hexwkb(temp::TGeomPoint, variant::Integer=0) =
-    LibMEOS.temporal_as_hexwkb(temp, variant)
+as_hexwkb(temp::TGeomPoint, endian::AbstractString="") =
+    LibMEOS.temporal_as_hexwkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(TGeomPoint, hexwkb)
@@ -250,14 +250,14 @@ from_text(::Type{TGeomPoint}, str::AbstractString) =
     answered(wrap, LibMEOS.tgeompoint_in(str))
 
 """
-    as_binary(temp, variant)
+    as_binary(temp, endian)
 
 Return the Well-Known Binary (WKB) representation of a temporal value
 
 SQL: `asBinary`, `temporal_send`, `trgeometry_send`; C: `temporal_as_wkb`
 """
-as_binary(temp::TGeomPoint, variant::Integer=0) =
-    LibMEOS.temporal_as_wkb(temp, variant)
+as_binary(temp::TGeomPoint, endian::AbstractString="") =
+    LibMEOS.temporal_as_wkb(temp, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(TGeomPoint, wkb)

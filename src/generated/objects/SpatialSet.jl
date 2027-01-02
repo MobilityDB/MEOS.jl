@@ -34,14 +34,14 @@ as_text(set::SpatialSet, maxdd::Integer=15) =
     LibMEOS.spatialset_as_text(set, maxdd)
 
 """
-    as_ewkb(s, variant)
+    as_ewkb(s, endian)
 
 Return the Extended Well-Known Binary (EWKB) representation of a spatial set
 
 SQL: `asEWKB`; C: `spatialset_as_ewkb`
 """
-as_ewkb(s::SpatialSet, variant::Integer) =
-    LibMEOS.spatialset_as_ewkb(s, variant)
+as_ewkb(s::SpatialSet, endian::AbstractString="") =
+    LibMEOS.spatialset_as_ewkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     as_ewkt(set, maxdd)
@@ -54,14 +54,14 @@ as_ewkt(set::SpatialSet, maxdd::Integer=15) =
     LibMEOS.spatialset_as_ewkt(set, maxdd)
 
 """
-    as_hexewkb(s, variant)
+    as_hexewkb(s, endian)
 
 Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatial set
 
 SQL: `asHexEWKB`; C: `spatialset_as_hexewkb`
 """
-as_hexewkb(s::SpatialSet, variant::Integer) =
-    LibMEOS.spatialset_as_hexewkb(s, variant)
+as_hexewkb(s::SpatialSet, endian::AbstractString="") =
+    LibMEOS.spatialset_as_hexewkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     to_geom(s)

@@ -134,24 +134,24 @@ from_hexwkb(::Type{H3Index}, hexwkb::AbstractString) =
     answered(H3Index, LibMEOS.h3index_from_hexwkb(hexwkb))
 
 """
-    as_binary(cell, variant)
+    as_binary(cell, endian)
 
 Return the Well-Known Binary (WKB) representation of an h3index
 
 SQL: `asBinary`; C: `h3index_as_wkb`
 """
-as_binary(cell::H3Index, variant::Integer=0) =
-    LibMEOS.h3index_as_wkb(cell, variant)
+as_binary(cell::H3Index, endian::AbstractString="") =
+    LibMEOS.h3index_as_wkb(cell, LibMEOS.wkb_variant_from_endian(endian))
 
 """
-    as_hexwkb(cell, variant)
+    as_hexwkb(cell, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of an h3index
 
 SQL: `asHexWKB`; C: `h3index_as_hexwkb`
 """
-as_hexwkb(cell::H3Index, variant::Integer=0) =
-    LibMEOS.h3index_as_hexwkb(cell, variant)
+as_hexwkb(cell::H3Index, endian::AbstractString="") =
+    LibMEOS.h3index_as_hexwkb(cell, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     get_resolution(cell)

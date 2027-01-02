@@ -218,14 +218,14 @@ union(s::QuadbinSet, cell::Quadbin) =
     answered(wrap, LibMEOS.union_set_quadbin(s, cell))
 
 """
-    as_ewkb(s, variant)
+    as_ewkb(s, endian)
 
 Return the Extended Well-Known Binary (EWKB) representation of a spatial set
 
 SQL: `asEWKB`; C: `spatialset_as_ewkb`
 """
-as_ewkb(s::QuadbinSet, variant::Integer) =
-    LibMEOS.spatialset_as_ewkb(s, variant)
+as_ewkb(s::QuadbinSet, endian::AbstractString="") =
+    LibMEOS.spatialset_as_ewkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_ewkb(QuadbinSet, wkb)
@@ -258,14 +258,14 @@ from_ewkt(::Type{QuadbinSet}, str::AbstractString) =
     answered(wrap, LibMEOS.quadbinset_in(str))
 
 """
-    as_hexewkb(s, variant)
+    as_hexewkb(s, endian)
 
 Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatial set
 
 SQL: `asHexEWKB`; C: `spatialset_as_hexewkb`
 """
-as_hexewkb(s::QuadbinSet, variant::Integer) =
-    LibMEOS.spatialset_as_hexewkb(s, variant)
+as_hexewkb(s::QuadbinSet, endian::AbstractString="") =
+    LibMEOS.spatialset_as_hexewkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexewkb(QuadbinSet, hexwkb)
@@ -278,14 +278,14 @@ from_hexewkb(::Type{QuadbinSet}, hexwkb::AbstractString) =
     answered(wrap, LibMEOS.set_from_hexwkb(hexwkb))
 
 """
-    as_hexwkb(s, variant)
+    as_hexwkb(s, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a set
 
 SQL: `asHexWKB`; C: `set_as_hexwkb`
 """
-as_hexwkb(s::QuadbinSet, variant::Integer=0) =
-    LibMEOS.set_as_hexwkb(s, variant)
+as_hexwkb(s::QuadbinSet, endian::AbstractString="") =
+    LibMEOS.set_as_hexwkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(QuadbinSet, hexwkb)
@@ -318,14 +318,14 @@ from_text(::Type{QuadbinSet}, str::AbstractString) =
     answered(wrap, LibMEOS.quadbinset_in(str))
 
 """
-    as_binary(s, variant)
+    as_binary(s, endian)
 
 Return the Well-Known Binary (WKB) representation of a set
 
 SQL: `asBinary`, `bigintset_send`, `cbufferset_send`, `dateset_send`, `floatset_send`, `geogset_send`, `geomset_send`, `h3indexset_send`, `intset_send`, `jsonbset_send`, `npointset_send`, `pcpatchset_send`, `pcpointset_send`, `posechainset_send`, `poseset_send`, `quadbinset_send`, `s2cellset_send`, `textset_send`, `tstzset_send`; C: `set_as_wkb`
 """
-as_binary(s::QuadbinSet, variant::Integer=0) =
-    LibMEOS.set_as_wkb(s, variant)
+as_binary(s::QuadbinSet, endian::AbstractString="") =
+    LibMEOS.set_as_wkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(QuadbinSet, wkb)

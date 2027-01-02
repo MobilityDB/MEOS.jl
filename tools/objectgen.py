@@ -239,6 +239,16 @@ class ObjectLayer:
             return f"LibMEOS.{base}"
         raise SystemExit(f"objectgen: {name}: no class takes an argument of type {canonical}")
 
+    @staticmethod
+    def byte_order(function: dict, name: str) -> bool:
+        """Whether an argument is the output variant of a writer that SQL takes as the
+        text `endian`, which wkb_variant_from_endian reads (classgen.py of PyMEOS)."""
+        return name == "variant" and any("text" in s["args"] for s in function.get("sqlSignatures") or [])
+
+    def spelling(self, function: dict, name: str) -> str:
+        """The name of an argument in Julia."""
+        return "endian" if self.byte_order(function, name) else identifier(name)
+
     def argument_types(self, function: dict, owner: str, entry: dict) -> tuple[dict[str, str], str | None]:
         """The type of each argument of the function of the C layer, and the class the
         method is given first where no argument is a value of it."""
@@ -248,6 +258,7 @@ class ObjectLayer:
         blocks, parts = self.blocks(function)
         names = [n for n in self.visible(function) if n not in parts]
         kinds = {n: "AbstractMatrix" if n in blocks else "AbstractVector" if n in arrays
+                 else "AbstractString" if self.byte_order(function, n)
                  else self.kind(params[n], function["name"]) for n in names}
         operator = entry.get("role") == "operator"
         receiver = entry.get("receiver")
@@ -321,6 +332,9 @@ class ObjectLayer:
             if bare(params[n].replace("*", " ")) == "text":
                 out.append(f"texts({identifier(n)})")
                 continue
+            if self.byte_order(function, n):
+                out.append("LibMEOS.wkb_variant_from_endian(endian)")
+                continue
             out.append(blocks.get(n) or parts.get(n)
                        or (f"Ref({identifier(n)})" if plain and n not in arrays else identifier(n)))
         return ", ".join(out)
@@ -393,6 +407,8 @@ class ObjectLayer:
         out: dict[str, str] = {}
         for n in reversed(kinds):
             value = next(iter(found[n])) if len(found[n]) == 1 else None
+            if self.byte_order(function, n):
+                value = '""'
             if value is None and n in self.format_defaults.get(function["name"], {}):
                 value = self.format_defaults[function["name"]][n]
             if value is None:
@@ -548,7 +564,7 @@ class ObjectLayer:
         except Kept as kept:
             self.gaps.append((owner, name, str(kept)))
             return
-        arguments = [(identifier(n), kind, defaults.get(n)) for n, kind in kinds.items()]
+        arguments = [(self.spelling(function, n), kind, defaults.get(n)) for n, kind in kinds.items()]
         if entry.get("reversed"):
             arguments.reverse()
         self.declare(owner, Method(name, function, arguments, body, static), entry)

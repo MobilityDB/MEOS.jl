@@ -122,7 +122,13 @@ read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
             value = parse(class, "$(BASES[class])@2001-01-01")
             @test from_binary(class, as_binary(value)) == value
             @test from_hexwkb(class, as_hexwkb(value)) == value
+            @test from_binary(class, as_binary(value, "XDR")) == value
         end
+        span = parse(FloatSpanSet, "{[1, 2], [4, 5]}")
+        @test as_hexwkb(span, "XDR") ==
+              "00000E00000002033FF000000000000040000000000000000340100000000000004014000000000000"
+        @test as_hexwkb(span) == as_hexwkb(span, "") && as_binary(span, "ndr") == hex2bytes(as_hexwkb(span, "NDR"))
+        @test_throws MeosInvalidArgValueException as_hexwkb(span, "big")
         number = parse(TInt, "[1@2001-01-01, 3@2001-01-03]")
         @test from_mfjson(TInt, as_mfjson(number)) == number
         span = parse(IntSpan, "[1, 5)")

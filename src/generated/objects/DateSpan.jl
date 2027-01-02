@@ -344,14 +344,14 @@ distance(s::DateSpan, d::Date) =
     LibMEOS.distance_span_date(s, d)
 
 """
-    as_hexwkb(s, variant)
+    as_hexwkb(s, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span
 
 SQL: `asHexWKB`; C: `span_as_hexwkb`
 """
-as_hexwkb(s::DateSpan, variant::Integer=0) =
-    LibMEOS.span_as_hexwkb(s, variant)
+as_hexwkb(s::DateSpan, endian::AbstractString="") =
+    LibMEOS.span_as_hexwkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(DateSpan, hexwkb)
@@ -384,14 +384,14 @@ from_text(::Type{DateSpan}, str::AbstractString) =
     answered(wrap, LibMEOS.datespan_in(str))
 
 """
-    as_binary(s, variant)
+    as_binary(s, endian)
 
 Return the Well-Known Binary (WKB) representation of a span
 
 SQL: `asBinary`, `bigintspan_send`, `datespan_send`, `floatspan_send`, `intspan_send`, `tstzspan_send`; C: `span_as_wkb`
 """
-as_binary(s::DateSpan, variant::Integer=0) =
-    LibMEOS.span_as_wkb(s, variant)
+as_binary(s::DateSpan, endian::AbstractString="") =
+    LibMEOS.span_as_wkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(DateSpan, wkb)

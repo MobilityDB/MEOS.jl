@@ -2636,14 +2636,14 @@ distance(s::TsTzSpan, bbox::STBox) =
     answered(wrap, LibMEOS.distance_tstzspan_stbox(s, bbox))
 
 """
-    as_hexwkb(s, variant)
+    as_hexwkb(s, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span
 
 SQL: `asHexWKB`; C: `span_as_hexwkb`
 """
-as_hexwkb(s::TsTzSpan, variant::Integer=0) =
-    LibMEOS.span_as_hexwkb(s, variant)
+as_hexwkb(s::TsTzSpan, endian::AbstractString="") =
+    LibMEOS.span_as_hexwkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_hexwkb(TsTzSpan, hexwkb)
@@ -2676,14 +2676,14 @@ from_text(::Type{TsTzSpan}, str::AbstractString) =
     answered(wrap, LibMEOS.tstzspan_in(str))
 
 """
-    as_binary(s, variant)
+    as_binary(s, endian)
 
 Return the Well-Known Binary (WKB) representation of a span
 
 SQL: `asBinary`, `bigintspan_send`, `datespan_send`, `floatspan_send`, `intspan_send`, `tstzspan_send`; C: `span_as_wkb`
 """
-as_binary(s::TsTzSpan, variant::Integer=0) =
-    LibMEOS.span_as_wkb(s, variant)
+as_binary(s::TsTzSpan, endian::AbstractString="") =
+    LibMEOS.span_as_wkb(s, LibMEOS.wkb_variant_from_endian(endian))
 
 """
     from_binary(TsTzSpan, wkb)
