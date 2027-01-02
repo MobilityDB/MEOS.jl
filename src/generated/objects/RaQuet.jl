@@ -41,7 +41,7 @@ Return a Raquet tile from its Well-Known Binary (WKB) representation
 SQL: `raquetFromBinary`, `raquet_recv`; C: `raquet_from_wkb`
 """
 from_binary(::Type{RaQuet}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.raquet_from_wkb(wkb))
+    answered(value_of(RaQuet), LibMEOS.raquet_from_wkb(wkb))
 
 """
     from_hexwkb(RaQuet, hexwkb)
@@ -51,7 +51,7 @@ Return a Raquet tile from its ASCII hex-encoded Well-Known Binary (HexWKB) repre
 SQL: `raquetFromHexWKB`; C: `raquet_from_hexwkb`
 """
 from_hexwkb(::Type{RaQuet}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.raquet_from_hexwkb(hexwkb))
+    answered(value_of(RaQuet), LibMEOS.raquet_from_hexwkb(hexwkb))
 
 """
     as_binary(rq, endian)

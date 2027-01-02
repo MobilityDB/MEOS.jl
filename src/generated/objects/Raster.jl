@@ -31,7 +31,7 @@ Return a raster from its Well-Known Binary (WKB) representation
 SQL: `rasterFromBinary`; C: `raster_from_wkb`
 """
 from_binary(::Type{Raster}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.raster_from_wkb(wkb))
+    answered(value_of(Raster), LibMEOS.raster_from_wkb(wkb))
 
 """
     as_coverage_json(rast)
@@ -101,7 +101,7 @@ Return a raster from its ASCII hex-encoded Well-Known Binary (HexWKB) representa
 SQL: `rasterFromHexWKB`; C: `raster_from_hexwkb`
 """
 from_hexwkb(::Type{Raster}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.raster_from_hexwkb(hexwkb))
+    answered(value_of(Raster), LibMEOS.raster_from_hexwkb(hexwkb))
 
 """
     as_binary(rast, endian)

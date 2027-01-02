@@ -31,7 +31,7 @@ Return a geography from its Well-Known Binary (WKB) or Extended Well-Known Binar
 SQL: `geographyFromBinary`, `geographyFromEWKB`; C: `geog_from_ewkb`
 """
 from_ewkb(::Type{Geography}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.geog_from_ewkb(wkb))
+    answered(value_of(Geography), LibMEOS.geog_from_ewkb(wkb))
 
 """
     from_ewkt(Geography, ewkt)
@@ -61,7 +61,7 @@ Return a geography from its ASCII hex-encoded Well-Known Binary (HexWKB) or Exte
 SQL: `geographyFromHexEWKB`, `geographyFromHexWKB`; C: `geog_from_hexewkb`
 """
 from_hexewkb(::Type{Geography}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.geog_from_hexewkb(hexwkb))
+    answered(value_of(Geography), LibMEOS.geog_from_hexewkb(hexwkb))
 
 """
     to_geom(geog)
@@ -131,7 +131,7 @@ Return a geography from its ASCII hex-encoded Well-Known Binary (HexWKB) or Exte
 SQL: `geographyFromHexEWKB`, `geographyFromHexWKB`; C: `geog_from_hexewkb`
 """
 from_hexwkb(::Type{Geography}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.geog_from_hexewkb(hexwkb))
+    answered(value_of(Geography), LibMEOS.geog_from_hexewkb(hexwkb))
 
 """
     as_mfjson(gs, option, maxdd, srs)
@@ -191,7 +191,7 @@ Return a geography from its Well-Known Binary (WKB) or Extended Well-Known Binar
 SQL: `geographyFromBinary`, `geographyFromEWKB`; C: `geog_from_ewkb`
 """
 from_binary(::Type{Geography}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.geog_from_ewkb(wkb))
+    answered(value_of(Geography), LibMEOS.geog_from_ewkb(wkb))
 
 """
     set_union_agg(Geography, values)

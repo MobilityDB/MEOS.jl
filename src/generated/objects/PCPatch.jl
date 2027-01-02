@@ -51,7 +51,7 @@ Return a pcpatch from its ASCII hex-encoded Well-Known Binary (HexWKB) represent
 SQL: `pcpatchFromHexWKB`; C: `pcpatch_from_hexwkb`
 """
 from_hexwkb(::Type{PCPatch}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.pcpatch_from_hexwkb(hexwkb))
+    answered(value_of(PCPatch), LibMEOS.pcpatch_from_hexwkb(hexwkb))
 
 """
     from_binary(PCPatch, wkb)
@@ -61,7 +61,7 @@ Return a pcpatch from its Well-Known Binary (WKB) representation
 SQL: `pcpatchFromBinary`; C: `pcpatch_from_wkb`
 """
 from_binary(::Type{PCPatch}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.pcpatch_from_wkb(wkb))
+    answered(value_of(PCPatch), LibMEOS.pcpatch_from_wkb(wkb))
 
 """
     make(PCPatch, points)

@@ -91,7 +91,7 @@ Return a pose from its Well-Known Binary (WKB) representation
 SQL: `poseFromBinary`, `poseFromEWKB`, `pose_recv`; C: `pose_from_wkb`
 """
 from_binary(::Type{Pose}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.pose_from_wkb(wkb))
+    answered(value_of(Pose), LibMEOS.pose_from_wkb(wkb))
 
 """
     from_hexwkb(Pose, hexwkb)
@@ -101,7 +101,7 @@ Return a pose from its ASCII hex-encoded Well-Known Binary (WKB) representation
 SQL: `poseFromHexEWKB`, `poseFromHexWKB`; C: `pose_from_hexwkb`
 """
 from_hexwkb(::Type{Pose}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.pose_from_hexwkb(hexwkb))
+    answered(value_of(Pose), LibMEOS.pose_from_hexwkb(hexwkb))
 
 """
     from_text(Pose, str)
@@ -687,7 +687,7 @@ Return a pose from its Well-Known Binary (WKB) representation
 SQL: `poseFromBinary`, `poseFromEWKB`, `pose_recv`; C: `pose_from_wkb`
 """
 from_ewkb(::Type{Pose}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.pose_from_wkb(wkb))
+    answered(value_of(Pose), LibMEOS.pose_from_wkb(wkb))
 
 """
     from_ewkt(Pose, str)
@@ -707,7 +707,7 @@ Return a pose from its ASCII hex-encoded Well-Known Binary (WKB) representation
 SQL: `poseFromHexEWKB`, `poseFromHexWKB`; C: `pose_from_hexwkb`
 """
 from_hexewkb(::Type{Pose}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.pose_from_hexwkb(hexwkb))
+    answered(value_of(Pose), LibMEOS.pose_from_hexwkb(hexwkb))
 
 """
     distance(gs, pose)

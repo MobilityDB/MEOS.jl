@@ -51,7 +51,7 @@ Return a temporal box from its ASCII hex-encoded Well-Known Binary (WKB) represe
 SQL: `tboxFromHexWKB`; C: `tbox_from_hexwkb`
 """
 from_hexwkb(::Type{TBox}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.tbox_from_hexwkb(hexwkb))
+    answered(value_of(TBox), LibMEOS.tbox_from_hexwkb(hexwkb))
 
 """
     from_binary(TBox, wkb)
@@ -61,7 +61,7 @@ Return a temporal box from its Well-Known Binary (WKB) representation
 SQL: `tboxFromBinary`, `tbox_recv`; C: `tbox_from_wkb`
 """
 from_binary(::Type{TBox}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.tbox_from_wkb(wkb))
+    answered(value_of(TBox), LibMEOS.tbox_from_wkb(wkb))
 
 """
     copy(bbox)

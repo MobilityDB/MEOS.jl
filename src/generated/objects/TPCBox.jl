@@ -71,7 +71,7 @@ Return a TPCBox from its ASCII hex-encoded Well-Known Binary (HexWKB) representa
 SQL: `tpcboxFromHexEWKB`, `tpcboxFromHexWKB`; C: `tpcbox_from_hexwkb`
 """
 from_hexwkb(::Type{TPCBox}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.tpcbox_from_hexwkb(hexwkb))
+    answered(value_of(TPCBox), LibMEOS.tpcbox_from_hexwkb(hexwkb))
 
 """
     from_binary(TPCBox, wkb)
@@ -81,7 +81,7 @@ Return a TPCBox from its Well-Known Binary (WKB) representation
 SQL: `tpcboxFromBinary`, `tpcboxFromEWKB`, `tpcbox_recv`; C: `tpcbox_from_wkb`
 """
 from_binary(::Type{TPCBox}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.tpcbox_from_wkb(wkb))
+    answered(value_of(TPCBox), LibMEOS.tpcbox_from_wkb(wkb))
 
 """
     as_text(bbox, maxdd)
@@ -1109,7 +1109,7 @@ Return a TPCBox from its Well-Known Binary (WKB) representation
 SQL: `tpcboxFromBinary`, `tpcboxFromEWKB`, `tpcbox_recv`; C: `tpcbox_from_wkb`
 """
 from_ewkb(::Type{TPCBox}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.tpcbox_from_wkb(wkb))
+    answered(value_of(TPCBox), LibMEOS.tpcbox_from_wkb(wkb))
 
 """
     as_ewkt(bbox, maxdd)
@@ -1139,7 +1139,7 @@ Return a TPCBox from its ASCII hex-encoded Well-Known Binary (HexWKB) representa
 SQL: `tpcboxFromHexEWKB`, `tpcboxFromHexWKB`; C: `tpcbox_from_hexwkb`
 """
 from_hexewkb(::Type{TPCBox}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.tpcbox_from_hexwkb(hexwkb))
+    answered(value_of(TPCBox), LibMEOS.tpcbox_from_hexwkb(hexwkb))
 
 """
     from_text(TPCBox, str)

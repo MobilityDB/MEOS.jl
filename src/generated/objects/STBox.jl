@@ -81,7 +81,7 @@ Return a spatiotemporal box from its ASCII hex-encoded Well-Known Binary (WKB) r
 SQL: `stboxFromHexEWKB`, `stboxFromHexWKB`; C: `stbox_from_hexwkb`
 """
 from_hexwkb(::Type{STBox}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.stbox_from_hexwkb(hexwkb))
+    answered(value_of(STBox), LibMEOS.stbox_from_hexwkb(hexwkb))
 
 """
     from_binary(STBox, wkb)
@@ -91,7 +91,7 @@ Return a spatiotemporal box from its Well-Known Binary (WKB) representation
 SQL: `stboxFromBinary`, `stboxFromEWKB`, `stbox_recv`; C: `stbox_from_wkb`
 """
 from_binary(::Type{STBox}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.stbox_from_wkb(wkb))
+    answered(value_of(STBox), LibMEOS.stbox_from_wkb(wkb))
 
 """
     copy(bbox)
@@ -3655,7 +3655,7 @@ Return a spatiotemporal box from its Well-Known Binary (WKB) representation
 SQL: `stboxFromBinary`, `stboxFromEWKB`, `stbox_recv`; C: `stbox_from_wkb`
 """
 from_ewkb(::Type{STBox}, wkb::AbstractVector) =
-    answered(wrap, LibMEOS.stbox_from_wkb(wkb))
+    answered(value_of(STBox), LibMEOS.stbox_from_wkb(wkb))
 
 """
     as_ewkt(bbox, maxdd)
@@ -3685,7 +3685,7 @@ Return a spatiotemporal box from its ASCII hex-encoded Well-Known Binary (WKB) r
 SQL: `stboxFromHexEWKB`, `stboxFromHexWKB`; C: `stbox_from_hexwkb`
 """
 from_hexewkb(::Type{STBox}, hexwkb::AbstractString) =
-    answered(wrap, LibMEOS.stbox_from_hexwkb(hexwkb))
+    answered(value_of(STBox), LibMEOS.stbox_from_hexwkb(hexwkb))
 
 """
     from_text(STBox, str)
