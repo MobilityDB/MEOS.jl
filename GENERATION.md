@@ -14,6 +14,11 @@ method is that of `doc/specs/meos-new-binding.md` of MobilityDB; its steps 1 to 
   `src/generated/objects/`: the types, one file of methods per class, the operators of Julia and
   the readable names. It also writes `docs/predicates.md`, the comparisons and relationships with
   their names, and `test/generated/members.jl`, the gap list.
+- `tools/manualgen.py`, which the first one calls too, writes `test/generated/manual.jl` from the
+  manual of the MobilityDB checkout `MDB_SRC_ROOT` names, the one the catalog is derived from. Each
+  statement of a listing that is one expression becomes the call its SQL signature in the catalog
+  names, beside the answer the manual prints, and `test/manual.jl` runs them all. The head of the
+  file counts the statements left out by reason, and no statement is listed by hand.
 - `tools/refresh-from-master.sh` derives the catalog and libmeos from MobilityDB master with
   MEOS-API's `refresh-binding.sh`, regenerates both layers and runs the tests;
   `tools/refresh.conf` is its last leg. `.github/workflows/meos-surface-refresh.yml` does it

@@ -46,17 +46,23 @@ jobs:
         with:
           version: ${{ matrix.julia }}
 
-      - name: Regenerate both layers from the catalog
+      # The tests run the examples of the manual of the same commit
+      - name: Regenerate both layers and the tests
+        env:
+          MDB_SRC_ROOT: ${{ steps.provision.outputs.mobilitydb-src }}
         run: python3 tools/codegen.py --catalog "${{ steps.provision.outputs.catalog-path }}"
 
       # meos-surface-refresh.yml opens the pull request that brings the committed
-      # files to MobilityDB master, so a difference fails here.
+      # files to MobilityDB master, so a difference fails here. The examples of the manual
+      # are no part of the binding: the tests below run those of MobilityDB master, which the
+      # step above writes, whatever the committed copy holds.
       - name: The committed files are what the catalog declares
         run: |
-          if [ -n "$(git status --porcelain -- src/generated test/generated docs/predicates.md)" ]; then
+          compared=(src/generated test/generated docs/predicates.md ':!test/generated/manual.jl')
+          if [ -n "$(git status --porcelain -- "${compared[@]}")" ]; then
             echo "::error::The generated files are not what the catalog of MobilityDB master declares. Regenerate them: tools/refresh-from-master.sh"
-            git status --short -- src/generated test/generated docs/predicates.md
-            git --no-pager diff --stat -- src/generated test/generated docs/predicates.md
+            git status --short -- "${compared[@]}"
+            git --no-pager diff --stat -- "${compared[@]}"
             exit 1
           fi
 
@@ -86,4 +92,4 @@ jobs:
           fi
           passed=$(awk '$1 == "MEOS.jl" && $2 == "|" { print $3 }' test.log)
           echo "${passed:-0} tests passed"
-          [ "${passed:-0}" -ge 716 ]
+          [ "${passed:-0}" -ge 2900 ]

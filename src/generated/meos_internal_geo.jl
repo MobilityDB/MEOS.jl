@@ -1870,6 +1870,19 @@ function tpoint_linear_restrict_geom(temp, gs, atfunc)
 end
 
 """
+    tpoint_linear_restrict_geom3d(temp, gs, atfunc)
+
+Return a temporal geometric point with linear interpolation restricted to a geometry, both in 3D
+
+C: `Temporal *tpoint_linear_restrict_geom3d(const Temporal *temp, const GSERIALIZED *gs, bool atfunc)`
+"""
+function tpoint_linear_restrict_geom3d(temp, gs, atfunc)
+    answer = @ccall libmeos.tpoint_linear_restrict_geom3d(temp::Ptr{Temporal}, gs::Ptr{GSERIALIZED}, atfunc::Bool)::Ptr{Temporal}
+    check_messages()
+    return answer
+end
+
+"""
     geom_meos_coverage(geom)
 
 Return how far the native implementations cover a geometry
