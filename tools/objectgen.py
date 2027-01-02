@@ -451,6 +451,14 @@ class ObjectLayer:
             out[n] = value
         return out
 
+    def typed(self, sql_type: str, kind: str) -> str:
+        """The kind of an argument for one SQL type: its class, or a vector of its class
+        for an array (#shorter)."""
+        held = self.sql_class.get(sql_type.removesuffix("[]"))
+        if not held:
+            return kind
+        return f"AbstractVector{{<:{held}}}" if sql_type.endswith("[]") else held
+
     def shorter(self, owner: str, method: Method, typed_as: str, kinds: dict[str, str]) -> None:
         """The calls of the SQL signatures that state fewer arguments than the method takes
         (#signatures_of): each is the method, with the value the signature binds or
@@ -481,7 +489,7 @@ class ObjectLayer:
             one = len({rest for rest, _ in stated}) == 1
             typed: dict[tuple, set] = defaultdict(set)
             for rest, types in stated:
-                typed[tuple(kinds[n] if one else self.sql_class.get(types[n], kinds[n]) for n in shown)].add(rest)
+                typed[tuple(kinds[n] if one else self.typed(types[n], kinds[n]) for n in shown)].add(rest)
             for held, rests in typed.items():
                 if len(rests) > 1:
                     continue  # Two SQL names, told apart by the value

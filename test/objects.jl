@@ -288,6 +288,12 @@ read_from_text(class) = hasmethod(from_text, Tuple{Type{class}, String})
         @test string(append_tinstant(parse(TInt, "1@2001-01-01"), int)) ==
               "[1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00]"
         @test as_tsequence(float) isa TFloatSeq
+        # An array of values: the default follows the class of its elements
+        floats = [parse(TFloat, "1@2001-01-01"), parse(TFloat, "3@2001-01-03")]
+        @test make(TSequence, floats) == parse(TFloat, "[1@2001-01-01, 3@2001-01-03]")
+        ints = [parse(TInt, "1@2001-01-01"), parse(TInt, "3@2001-01-03")]
+        @test make(TSequence, ints) == parse(TInt, "[1@2001-01-01, 3@2001-01-03]")
+        @test make(TSequence, floats, "discrete") == parse(TFloat, "{1@2001-01-01, 3@2001-01-03}")
         # The time at a place, and the place alone
         halted = parse(TGeomPoint, "[Point(0 0)@2001-01-01, Point(0 0)@2001-01-03, Point(9 9)@2001-01-04]")
         @test stops(halted, from_text(Interval, "1 day")) == stops(halted, 0.0, from_text(Interval, "1 day"))

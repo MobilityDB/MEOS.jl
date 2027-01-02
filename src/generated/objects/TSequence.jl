@@ -34,6 +34,206 @@ make(::Type{TSequence}, instants::AbstractVector, lower_inc::Bool, upper_inc::Bo
     answered(wrap, LibMEOS.tsequence_make(instants, lower_inc, upper_inc, interp, normalize))
 
 """
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TCBuffer}) =
+    make(TSequence, instants, true, true, "linear", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TGeometry}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TGeography}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TGeomPoint}) =
+    make(TSequence, instants, true, true, "linear", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TGeogPoint}) =
+    make(TSequence, instants, true, true, "linear", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TH3Index}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TJsonb}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TNPoint}) =
+    make(TSequence, instants, true, true, "linear", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TPCPoint}) =
+    make(TSequence, instants, true, true, "linear", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TPCPatch}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TPose}) =
+    make(TSequence, instants, true, true, "linear", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TPoseChain}) =
+    make(TSequence, instants, true, true, "linear", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TQuadbin}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TRGeometry}) =
+    make(TSequence, instants, true, true, "linear", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TS2Cell}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TBool}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TInt}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TBigInt}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TFloat}) =
+    make(TSequence, instants, true, true, "linear", true)
+
+"""
+    make(TSequence, instants)
+
+Return a temporal sequence from an array of temporal instants
+
+SQL: `tbigintSeq`, `tboolSeq`, `tcbufferSeq`, `tfloatSeq`, `tgeogpointSeq`, `tgeographySeq`, `tgeometrySeq`, `tgeompointSeq`, `th3indexSeq`, `tintSeq`, `tjsonbSeq`, `tnpointSeq`, `tpcpatchSeq`, `tpcpointSeq`, `tposeSeq`, `tposechainSeq`, `tquadbinSeq`, `trgeometrySeq`, `ts2cellSeq`, `ttextSeq`; C: `tsequence_make`
+"""
+make(::Type{TSequence}, instants::AbstractVector{<:TText}) =
+    make(TSequence, instants, true, true, "step", true)
+
+"""
     make(TSequence, instants, interp)
 
 Return a temporal sequence from an array of temporal instants
