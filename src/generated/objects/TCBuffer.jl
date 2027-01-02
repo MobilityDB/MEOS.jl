@@ -1492,6 +1492,16 @@ shortest_line(gs::Geometry, temp::TCBuffer) =
     answered(wrap, LibMEOS.shortestline_tcbuffer_geo(temp, gs))
 
 """
+    expand_space(temp, d)
+
+Return a spatiotemporal box with the space bounds expanded/decreased by a double
+
+SQL: `expandSpace`; C: `tspatial_to_stbox`, `stbox_expand_space`
+"""
+expand_space(temp::TCBuffer, d::Real) =
+    answered(wrap, LibMEOS.stbox_expand_space(LibMEOS.tspatial_to_stbox(temp), d))
+
+"""
     extent(TCBuffer, values)
 
 Transition function for temporal extent aggregation of spatiotemporal values

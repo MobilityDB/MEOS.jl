@@ -532,6 +532,664 @@ from_binary(::Type{TQuadbin}, wkb::AbstractVector) =
     answered(value_of(TQuadbin), LibMEOS.temporal_from_wkb(wkb))
 
 """
+    a_contains(gs, temp)
+
+Return 1 if a geometry always contains a temporal geo, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aContains`; C: `tcellindex_cell_to_boundary`, `acontains_geo_tgeo`
+"""
+a_contains(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.acontains_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    a_contains(temp, gs)
+
+Return 1 if a geometry always contains a temporal geo, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aContains`; C: `tcellindex_cell_to_boundary`, `acontains_tgeo_geo`
+"""
+a_contains(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.acontains_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    a_contains(temp1, temp2)
+
+Return 1 if a temporal geometry always contains another one, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aContains`; C: `tcellindex_cell_to_boundary`, `acontains_tgeo_tgeo`
+"""
+a_contains(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.acontains_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    a_covers(gs, temp)
+
+Return 1 if a geometry always covers a temporal geo, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aCovers`; C: `tcellindex_cell_to_boundary`, `acovers_geo_tgeo`
+"""
+a_covers(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.acovers_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    a_covers(temp, gs)
+
+Return 1 if a geometry always covers a temporal geo, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aCovers`; C: `tcellindex_cell_to_boundary`, `acovers_tgeo_geo`
+"""
+a_covers(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.acovers_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    a_covers(temp1, temp2)
+
+Return 1 if a temporal geometry always covers another one, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aCovers`; C: `tcellindex_cell_to_boundary`, `acovers_tgeo_tgeo`
+"""
+a_covers(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.acovers_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    a_disjoint(gs, temp)
+
+Return 1 if a geometry and a temporal geometry are always disjoint, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDisjoint`; C: `tcellindex_cell_to_boundary`, `adisjoint_geo_tgeo`
+"""
+a_disjoint(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.adisjoint_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    a_disjoint(temp, gs)
+
+Return 1 if a temporal geometry and a geometry are always disjoint, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDisjoint`; C: `tcellindex_cell_to_boundary`, `adisjoint_tgeo_geo`
+"""
+a_disjoint(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.adisjoint_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    a_disjoint(temp1, temp2)
+
+Return 1 if the temporal geos are always disjoint, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`a_`: whether it holds at every time.
+
+SQL: `aDisjoint`; C: `tcellindex_cell_to_boundary`, `adisjoint_tgeo_tgeo`
+"""
+a_disjoint(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.adisjoint_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    a_dwithin(gs, temp, dist)
+
+Return 1 if a geometry and a temporal geo are always within a distance, 0 if not, -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDwithin`; C: `tcellindex_cell_to_boundary`, `adwithin_geo_tgeo`
+"""
+a_dwithin(gs::Geometry, temp::TQuadbin, dist::Real) =
+    answered(truth, LibMEOS.adwithin_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp), dist, true))
+
+"""
+    a_dwithin(temp, gs, dist)
+
+Return 1 if a geometry and a temporal geo are always within a distance, 0 if not, -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDwithin`; C: `tcellindex_cell_to_boundary`, `adwithin_tgeo_geo`
+"""
+a_dwithin(temp::TQuadbin, gs::Geometry, dist::Real) =
+    answered(truth, LibMEOS.adwithin_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs, dist, true))
+
+"""
+    a_dwithin(temp1, temp2, dist)
+
+Return 1 if two temporal geos are always within a distance, 0 if not, -1 on error or if they do not intersect on time
+
+`a_`: whether it holds at every time.
+
+SQL: `aDwithin`; C: `tcellindex_cell_to_boundary`, `adwithin_tgeo_tgeo`
+"""
+a_dwithin(temp1::TQuadbin, temp2::TQuadbin, dist::Real) =
+    answered(truth, LibMEOS.adwithin_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2), dist, true))
+
+"""
+    a_intersects(gs, temp)
+
+Return 1 if a geometry and a temporal geometry always intersect, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aIntersects`; C: `tcellindex_cell_to_boundary`, `aintersects_geo_tgeo`
+"""
+a_intersects(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.aintersects_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    a_intersects(temp, gs)
+
+Return 1 if a temporal geometry always intersects a temporal geometry, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aIntersects`; C: `tcellindex_cell_to_boundary`, `aintersects_tgeo_geo`
+"""
+a_intersects(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.aintersects_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    a_intersects(temp1, temp2)
+
+Return 1 if the temporal geos always intersect, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`a_`: whether it holds at every time.
+
+SQL: `aIntersects`; C: `tcellindex_cell_to_boundary`, `aintersects_tgeo_tgeo`
+"""
+a_intersects(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.aintersects_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    a_touches(gs, temp)
+
+Return 1 if a geometry and a temporal geometry always touch, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aTouches`; C: `tcellindex_cell_to_boundary`, `atouches_geo_tgeo`
+"""
+a_touches(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.atouches_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    a_touches(temp, gs)
+
+Return 1 if a temporal geometry always touches a geometry, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aTouches`; C: `tcellindex_cell_to_boundary`, `atouches_tgeo_geo`
+"""
+a_touches(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.atouches_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    a_touches(temp1, temp2)
+
+Return 1 if a temporal geometry always touches another one, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aTouches`; C: `tcellindex_cell_to_boundary`, `atouches_tgeo_tgeo`
+"""
+a_touches(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.atouches_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    e_contains(gs, temp)
+
+Return 1 if a geometry ever contains a temporal geo, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eContains`; C: `tcellindex_cell_to_boundary`, `econtains_geo_tgeo`
+"""
+e_contains(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.econtains_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    e_contains(temp, gs)
+
+Return 1 if a temporal geometry ever contains a geo, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eContains`; C: `tcellindex_cell_to_boundary`, `econtains_tgeo_geo`
+"""
+e_contains(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.econtains_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    e_contains(temp1, temp2)
+
+Return 1 if a temporal geometry ever contains another one, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eContains`; C: `tcellindex_cell_to_boundary`, `econtains_tgeo_tgeo`
+"""
+e_contains(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.econtains_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    e_covers(gs, temp)
+
+Return 1 if a geometry ever covers a temporal geo, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eCovers`; C: `tcellindex_cell_to_boundary`, `ecovers_geo_tgeo`
+"""
+e_covers(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.ecovers_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    e_covers(temp, gs)
+
+Return 1 if a temporal geometry ever covers a geo, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eCovers`; C: `tcellindex_cell_to_boundary`, `ecovers_tgeo_geo`
+"""
+e_covers(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.ecovers_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    e_covers(temp1, temp2)
+
+Return 1 if a temporal geometry ever covers another one, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eCovers`; C: `tcellindex_cell_to_boundary`, `ecovers_tgeo_tgeo`
+"""
+e_covers(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.ecovers_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    e_disjoint(gs, temp)
+
+Return 1 if a geometry and a temporal geometry are ever disjoint, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDisjoint`; C: `tcellindex_cell_to_boundary`, `edisjoint_geo_tgeo`
+"""
+e_disjoint(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.edisjoint_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    e_disjoint(temp, gs)
+
+Return 1 if a temporal geometry and a geometry are ever disjoint, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDisjoint`; C: `tcellindex_cell_to_boundary`, `edisjoint_tgeo_geo`
+"""
+e_disjoint(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.edisjoint_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    e_disjoint(temp1, temp2)
+
+Return 1 if the temporal geos are ever disjoint, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`e_`: whether it holds at some time.
+
+SQL: `eDisjoint`; C: `tcellindex_cell_to_boundary`, `edisjoint_tgeo_tgeo`
+"""
+e_disjoint(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.edisjoint_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    e_touches(gs, temp)
+
+Return 1 if a geometry and a temporal geometry ever touch, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eTouches`; C: `tcellindex_cell_to_boundary`, `etouches_geo_tgeo`
+"""
+e_touches(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.etouches_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    e_touches(temp, gs)
+
+Return 1 if a temporal geometry ever touches a geometry, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eTouches`; C: `tcellindex_cell_to_boundary`, `etouches_tgeo_geo`
+"""
+e_touches(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.etouches_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    e_touches(temp1, temp2)
+
+Return 1 if a temporal geometry ever touches another one, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eTouches`; C: `tcellindex_cell_to_boundary`, `etouches_tgeo_tgeo`
+"""
+e_touches(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.etouches_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    expand_space(temp, d)
+
+Return a spatiotemporal box with the space bounds expanded/decreased by a double
+
+SQL: `expandSpace`; C: `tspatial_to_stbox`, `stbox_expand_space`
+"""
+expand_space(temp::TQuadbin, d::Real) =
+    answered(wrap, LibMEOS.stbox_expand_space(LibMEOS.tspatial_to_stbox(temp), d))
+
+"""
+    t_contains(gs, temp)
+
+Return a temporal Boolean that states whether a geometry contains a temporal geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tContains`; C: `tcellindex_cell_to_boundary`, `tcontains_geo_tgeo`
+"""
+t_contains(gs::Geometry, temp::TQuadbin) =
+    answered(wrap, LibMEOS.tcontains_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    t_contains(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geometry contains a geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tContains`; C: `tcellindex_cell_to_boundary`, `tcontains_tgeo_geo`
+"""
+t_contains(temp::TQuadbin, gs::Geometry) =
+    answered(wrap, LibMEOS.tcontains_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    t_contains(temp1, temp2)
+
+Return a temporal Boolean that states whether a temporal geometry contains another one
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tContains`; C: `tcellindex_cell_to_boundary`, `tcontains_tgeo_tgeo`
+"""
+t_contains(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(wrap, LibMEOS.tcontains_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    t_covers(gs, temp)
+
+Return a temporal Boolean that states whether a geometry covers a temporal geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tCovers`; C: `tcellindex_cell_to_boundary`, `tcovers_geo_tgeo`
+"""
+t_covers(gs::Geometry, temp::TQuadbin) =
+    answered(wrap, LibMEOS.tcovers_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    t_covers(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geometry covers a geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tCovers`; C: `tcellindex_cell_to_boundary`, `tcovers_tgeo_geo`
+"""
+t_covers(temp::TQuadbin, gs::Geometry) =
+    answered(wrap, LibMEOS.tcovers_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    t_covers(temp1, temp2)
+
+Return a temporal Boolean that states whether a spatiotemporal value covers another one
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tCovers`; C: `tcellindex_cell_to_boundary`, `tcovers_tgeo_tgeo`
+"""
+t_covers(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(wrap, LibMEOS.tcovers_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    t_disjoint(gs, temp)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are disjoint
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDisjoint`; C: `tcellindex_cell_to_boundary`, `tdisjoint_geo_tgeo`
+"""
+t_disjoint(gs::Geometry, temp::TQuadbin) =
+    answered(wrap, LibMEOS.tdisjoint_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    t_disjoint(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are disjoint
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDisjoint`; C: `tcellindex_cell_to_boundary`, `tdisjoint_tgeo_geo`
+"""
+t_disjoint(temp::TQuadbin, gs::Geometry) =
+    answered(wrap, LibMEOS.tdisjoint_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    t_disjoint(temp1, temp2)
+
+Return a temporal Boolean that states whether two temporal geos are disjoint
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDisjoint`; C: `tcellindex_cell_to_boundary`, `tdisjoint_tgeo_tgeo`
+"""
+t_disjoint(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(wrap, LibMEOS.tdisjoint_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    t_dwithin(gs, temp, dist)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are within a distance
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDwithin`; C: `tcellindex_cell_to_boundary`, `tdwithin_geo_tgeo`
+"""
+t_dwithin(gs::Geometry, temp::TQuadbin, dist::Real) =
+    answered(wrap, LibMEOS.tdwithin_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp), dist, true))
+
+"""
+    t_dwithin(temp, gs, dist)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are within a distance
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDwithin`; C: `tcellindex_cell_to_boundary`, `tdwithin_tgeo_geo`
+"""
+t_dwithin(temp::TQuadbin, gs::Geometry, dist::Real) =
+    answered(wrap, LibMEOS.tdwithin_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs, dist, true))
+
+"""
+    t_dwithin(temp1, temp2, dist)
+
+Return a temporal Boolean that states whether two temporal geos are within a distance
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDwithin`; C: `tcellindex_cell_to_boundary`, `tdwithin_tgeo_tgeo`
+"""
+t_dwithin(temp1::TQuadbin, temp2::TQuadbin, dist::Real) =
+    answered(wrap, LibMEOS.tdwithin_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2), dist, true))
+
+"""
+    t_intersects(gs, temp)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry intersect
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tIntersects`; C: `tcellindex_cell_to_boundary`, `tintersects_geo_tgeo`
+"""
+t_intersects(gs::Geometry, temp::TQuadbin) =
+    answered(wrap, LibMEOS.tintersects_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    t_intersects(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry intersect
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tIntersects`; C: `tcellindex_cell_to_boundary`, `tintersects_tgeo_geo`
+"""
+t_intersects(temp::TQuadbin, gs::Geometry) =
+    answered(wrap, LibMEOS.tintersects_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    t_intersects(temp1, temp2)
+
+Return a temporal Boolean that states whether two temporal geos intersect
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tIntersects`; C: `tcellindex_cell_to_boundary`, `tintersects_tgeo_tgeo`
+"""
+t_intersects(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(wrap, LibMEOS.tintersects_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    t_touches(gs, temp)
+
+Return a temporal Boolean that states whether a geometry touches a temporal geo
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tTouches`; C: `tcellindex_cell_to_boundary`, `ttouches_geo_tgeo`
+"""
+t_touches(gs::Geometry, temp::TQuadbin) =
+    answered(wrap, LibMEOS.ttouches_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    t_touches(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geo touches a geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tTouches`; C: `tcellindex_cell_to_boundary`, `ttouches_tgeo_geo`
+"""
+t_touches(temp::TQuadbin, gs::Geometry) =
+    answered(wrap, LibMEOS.ttouches_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    t_touches(temp1, temp2)
+
+Return a temporal Boolean that states whether a temporal geometry touches another one
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tTouches`; C: `tcellindex_cell_to_boundary`, `ttouches_tgeo_tgeo`
+"""
+t_touches(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(wrap, LibMEOS.ttouches_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
+    e_dwithin(gs, temp, dist)
+
+Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDwithin`; C: `tcellindex_cell_to_boundary`, `edwithin_geo_tgeo`
+"""
+e_dwithin(gs::Geometry, temp::TQuadbin, dist::Real) =
+    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp), dist, true))
+
+"""
+    e_dwithin(temp, gs, dist)
+
+Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDwithin`; C: `tcellindex_cell_to_boundary`, `edwithin_tgeo_geo`
+"""
+e_dwithin(temp::TQuadbin, gs::Geometry, dist::Real) =
+    answered(truth, LibMEOS.edwithin_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs, dist, true))
+
+"""
+    e_dwithin(temp1, temp2, dist)
+
+Return 1 if two temporal geos are ever within a distance, 0 if not, -1 on error or if they do not intersect on time
+
+`e_`: whether it holds at some time.
+
+SQL: `eDwithin`; C: `tcellindex_cell_to_boundary`, `edwithin_tgeo_tgeo`
+"""
+e_dwithin(temp1::TQuadbin, temp2::TQuadbin, dist::Real) =
+    answered(truth, LibMEOS.edwithin_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2), dist, true))
+
+"""
+    e_intersects(gs, temp)
+
+Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eIntersects`; C: `tcellindex_cell_to_boundary`, `eintersects_geo_tgeo`
+"""
+e_intersects(gs::Geometry, temp::TQuadbin) =
+    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, LibMEOS.tcellindex_cell_to_boundary(temp)))
+
+"""
+    e_intersects(temp, gs)
+
+Return 1 if a temporal geometry ever intersects a temporal geometry, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eIntersects`; C: `tcellindex_cell_to_boundary`, `eintersects_tgeo_geo`
+"""
+e_intersects(temp::TQuadbin, gs::Geometry) =
+    answered(truth, LibMEOS.eintersects_tgeo_geo(LibMEOS.tcellindex_cell_to_boundary(temp), gs))
+
+"""
+    e_intersects(temp1, temp2)
+
+Return 1 if the temporal geos ever intersect, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`e_`: whether it holds at some time.
+
+SQL: `eIntersects`; C: `tcellindex_cell_to_boundary`, `eintersects_tgeo_tgeo`
+"""
+e_intersects(temp1::TQuadbin, temp2::TQuadbin) =
+    answered(truth, LibMEOS.eintersects_tgeo_tgeo(LibMEOS.tcellindex_cell_to_boundary(temp1), LibMEOS.tcellindex_cell_to_boundary(temp2)))
+
+"""
     extent(TQuadbin, values)
 
 Transition function for temporal extent aggregation of spatiotemporal values

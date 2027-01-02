@@ -57,6 +57,9 @@ Julia has no classes, and chooses a method from the types of every argument. So:
 - The default of an argument is the one the SQL signatures state, where they agree and every
   argument after it has one.
 - Rows are a vector of named tuples, with the columns of the SQL signature.
+- A SQL function composed of others, `eIntersects(tpose, geometry)`, is a method that casts the
+  arguments, makes the call and restores the type of the answer, as `compositions` in the catalog
+  states it. It comes before a method of the same types on the function it calls.
 - A text is a string, as in PyMEOS, and an enum with a text pair is given by its text.
 
 MEOS has names that Julia exports for something else: `length`, `values`, `union`, `contains`. They
@@ -115,4 +118,5 @@ They answer the pointer itself, which the caller releases: `meos_array_destroy` 
 
 The object layer answers no pointer, so the first three are in its gap list, with `meos_pc_schema`,
 whose answer MEOS keeps. The list also has the aggregates `setUnion` and `extent` over plain
-integers and floats, which are values of no class: `make(IntSet, values)` is the set of integers.
+integers and floats, which are values of no class: `make(IntSet, values)` is the set of integers;
+and `dumpValues` of a raster, which is one call per band.

@@ -184,6 +184,16 @@ from_binary(::Type{TGeography}, wkb::AbstractVector) =
     answered(value_of(TGeography), LibMEOS.temporal_from_wkb(wkb))
 
 """
+    expand_space(temp, d)
+
+Return a spatiotemporal box with the space bounds expanded/decreased by a double
+
+SQL: `expandSpace`; C: `tspatial_to_stbox`, `stbox_expand_space`
+"""
+expand_space(temp::TGeography, d::Real) =
+    answered(wrap, LibMEOS.stbox_expand_space(LibMEOS.tspatial_to_stbox(temp), d))
+
+"""
     extent(TGeography, values)
 
 Transition function for temporal extent aggregation of spatiotemporal values

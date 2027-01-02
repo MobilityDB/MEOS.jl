@@ -337,6 +337,7 @@ function front end
 function ge end
 function geo_stats end
 function geodetic end
+function geodstbox_zt end
 function geom end
 function geometry_n end
 function get_base_cell_number end
@@ -663,6 +664,9 @@ function start_sequence end
 function start_span end
 function start_timestamptz end
 function start_value end
+function stbox_t end
+function stbox_xt end
+function stbox_zt end
 function stboxes end
 function stddev end
 function stops end

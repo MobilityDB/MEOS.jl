@@ -406,6 +406,26 @@ from_text(::Type{PCPoint}, str::AbstractString) =
     answered(wrap, LibMEOS.pcpoint_hex_in(str))
 
 """
+    make(PCPoint, pcid, values1, values2)
+
+Return a pcpoint from the coordinates of the dimensions of the schema a point cloud identifier names
+
+SQL: `pcpoint`; C: `pcpoint_make`
+"""
+make(::Type{PCPoint}, pcid::Integer, values1::Real, values2::Real) =
+    answered(wrap, LibMEOS.pcpoint_make(pcid, [values1, values2]))
+
+"""
+    make(PCPoint, pcid, values1, values2, values3)
+
+Return a pcpoint from the coordinates of the dimensions of the schema a point cloud identifier names
+
+SQL: `pcpoint`; C: `pcpoint_make`
+"""
+make(::Type{PCPoint}, pcid::Integer, values1::Real, values2::Real, values3::Real) =
+    answered(wrap, LibMEOS.pcpoint_make(pcid, [values1, values2, values3]))
+
+"""
     set_union_agg(PCPoint, values)
 
 Transition function for set union aggregate of pcpoint values

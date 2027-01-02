@@ -1604,54 +1604,6 @@ Return 1 if a geometry and a temporal geo are ever within the given distance, 0 
 
 SQL: `eDwithin`; C: `edwithin_geo_tgeo`
 """
-e_dwithin(gs::Geography, temp::TH3Index, dist::Real, spheroid::Bool=true) =
-    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
-
-"""
-    e_dwithin(gs, temp, dist, spheroid)
-
-Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eDwithin`; C: `edwithin_geo_tgeo`
-"""
-e_dwithin(gs::Geography, temp::TPose, dist::Real, spheroid::Bool=true) =
-    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
-
-"""
-    e_dwithin(gs, temp, dist, spheroid)
-
-Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eDwithin`; C: `edwithin_geo_tgeo`
-"""
-e_dwithin(gs::Geography, temp::TPoseChain, dist::Real, spheroid::Bool=true) =
-    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
-
-"""
-    e_dwithin(gs, temp, dist, spheroid)
-
-Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eDwithin`; C: `edwithin_geo_tgeo`
-"""
-e_dwithin(gs::Geography, temp::TS2Cell, dist::Real, spheroid::Bool=true) =
-    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
-
-"""
-    e_dwithin(gs, temp, dist, spheroid)
-
-Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eDwithin`; C: `edwithin_geo_tgeo`
-"""
 e_dwithin(gs::Geometry, temp::TGeomPoint, dist::Real, spheroid::Bool=true) =
     answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
 
@@ -1665,54 +1617,6 @@ Return 1 if a geometry and a temporal geo are ever within the given distance, 0 
 SQL: `eDwithin`; C: `edwithin_geo_tgeo`
 """
 e_dwithin(gs::Geometry, temp::TGeometry, dist::Real, spheroid::Bool=true) =
-    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
-
-"""
-    e_dwithin(gs, temp, dist, spheroid)
-
-Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eDwithin`; C: `edwithin_geo_tgeo`
-"""
-e_dwithin(gs::Geometry, temp::TNPoint, dist::Real, spheroid::Bool=true) =
-    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
-
-"""
-    e_dwithin(gs, temp, dist, spheroid)
-
-Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eDwithin`; C: `edwithin_geo_tgeo`
-"""
-e_dwithin(gs::Geometry, temp::TPose, dist::Real, spheroid::Bool=true) =
-    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
-
-"""
-    e_dwithin(gs, temp, dist, spheroid)
-
-Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eDwithin`; C: `edwithin_geo_tgeo`
-"""
-e_dwithin(gs::Geometry, temp::TPoseChain, dist::Real, spheroid::Bool=true) =
-    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
-
-"""
-    e_dwithin(gs, temp, dist, spheroid)
-
-Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eDwithin`; C: `edwithin_geo_tgeo`
-"""
-e_dwithin(gs::Geometry, temp::TQuadbin, dist::Real, spheroid::Bool=true) =
     answered(truth, LibMEOS.edwithin_geo_tgeo(gs, temp, dist, spheroid))
 
 """
@@ -1748,54 +1652,6 @@ Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 
 
 SQL: `eIntersects`; C: `eintersects_geo_tgeo`
 """
-e_intersects(gs::Geography, temp::TH3Index) =
-    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
-
-"""
-    e_intersects(gs, temp)
-
-Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eIntersects`; C: `eintersects_geo_tgeo`
-"""
-e_intersects(gs::Geography, temp::TPose) =
-    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
-
-"""
-    e_intersects(gs, temp)
-
-Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eIntersects`; C: `eintersects_geo_tgeo`
-"""
-e_intersects(gs::Geography, temp::TPoseChain) =
-    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
-
-"""
-    e_intersects(gs, temp)
-
-Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eIntersects`; C: `eintersects_geo_tgeo`
-"""
-e_intersects(gs::Geography, temp::TS2Cell) =
-    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
-
-"""
-    e_intersects(gs, temp)
-
-Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eIntersects`; C: `eintersects_geo_tgeo`
-"""
 e_intersects(gs::Geometry, temp::TGeomPoint) =
     answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
 
@@ -1809,54 +1665,6 @@ Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 
 SQL: `eIntersects`; C: `eintersects_geo_tgeo`
 """
 e_intersects(gs::Geometry, temp::TGeometry) =
-    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
-
-"""
-    e_intersects(gs, temp)
-
-Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eIntersects`; C: `eintersects_geo_tgeo`
-"""
-e_intersects(gs::Geometry, temp::TNPoint) =
-    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
-
-"""
-    e_intersects(gs, temp)
-
-Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eIntersects`; C: `eintersects_geo_tgeo`
-"""
-e_intersects(gs::Geometry, temp::TPose) =
-    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
-
-"""
-    e_intersects(gs, temp)
-
-Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eIntersects`; C: `eintersects_geo_tgeo`
-"""
-e_intersects(gs::Geometry, temp::TPoseChain) =
-    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
-
-"""
-    e_intersects(gs, temp)
-
-Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
-
-`e_`: whether it holds at some time.
-
-SQL: `eIntersects`; C: `eintersects_geo_tgeo`
-"""
-e_intersects(gs::Geometry, temp::TQuadbin) =
     answered(truth, LibMEOS.eintersects_geo_tgeo(gs, temp))
 
 """

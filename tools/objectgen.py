@@ -68,6 +68,11 @@ COMPARISONS = {"eq": "=", "lt": "<", "le": "<=", "gt": ">", "ge": ">="}
 # The C types whose values are classes of src/times.jl
 TIMES = {"TimestampTz": "TimestampTz", "DateADT": "Date", "Interval": "Interval"}
 
+# The Julia type of an argument of a SQL type that is no class
+SCALARS = {"boolean": "Bool", "integer": "Integer", "bigint": "Integer", "float": "Real",
+           "double precision": "Real", "text": "AbstractString", "timestamptz": "TimestampTz",
+           "date": "Date", "interval": "Interval"}
+
 INTEGERS = {"int", "int8_t", "int16_t", "int32_t", "int64_t", "uint8_t", "uint16_t", "uint32_t",
             "uint64_t", "size_t", "Oid"}
 
@@ -97,6 +102,9 @@ class Method:
         self.body = body
         self.static = static
         self.prefix = ""
+        self.sql = sorted({s.get("sqlName") or function.get("sqlfn")
+                           for s in function.get("sqlSignatures") or []} - {None})
+        self.calls = [function["name"]]
 
     def signatures(self) -> list[tuple[str, ...]]:
         """The types of the calls the method takes, one per number of arguments."""
@@ -110,10 +118,8 @@ class Method:
             f"{name}::{kind}" + (f"={default}" if default is not None else "")
             for name, kind, default in self.arguments]
         named = ([self.static] if self.static else []) + [name for name, _, _ in self.arguments]
-        sql = sorted({s.get("sqlName") or self.function.get("sqlfn")
-                      for s in self.function.get("sqlSignatures") or []} - {None})
-        stated = "; ".join([*(["SQL: " + ", ".join(f"`{n}`" for n in sql)] if sql else []),
-                            f"C: `{self.function['name']}`"])
+        stated = "; ".join([*(["SQL: " + ", ".join(f"`{n}`" for n in self.sql)] if self.sql else []),
+                            "C: " + ", ".join(f"`{n}`" for n in self.calls)])
         return (docstring(f"    {self.name}({', '.join(named)})", self.function.get("doc", ""), self.prefix, stated)
                 + f"{self.name}({', '.join(spelled)}) =\n    {self.body}\n")
 
@@ -472,7 +478,8 @@ class ObjectLayer:
         the struct does not."""
         return self.types.pointee("struct " + c_type, c_type) != c_type
 
-    def body(self, function: dict, owner: str, name: str, call: str, entry: dict) -> str:
+    def body(self, function: dict, owner: str, name: str, call: str, entry: dict,
+             columns: list[dict] | None = None) -> str:
         """The call, its answer read, and named where the catalog names its fields."""
         answer = read_answer(function, self.types, {p["name"]: "" for p in function["params"]})
         readers = [self.reader(slot, kind, function, i == 0 and slot is function["returnType"])
@@ -488,9 +495,10 @@ class ObjectLayer:
             reading = [r or "identity" for r in readers]
             read = (f"answered({reading[0]}, {call})" if len(reading) == 1
                     else f"answered(({', '.join(reading)}), {call})")
-        columns = [s["columns"] for s in self.signatures_of(function, owner, name) if s.get("columns")]
+        if columns is None:
+            columns = next((s["columns"] for s in self.signatures_of(function, owner, name) if s.get("columns")), None)
         if columns:
-            return self.rows(function, call, columns[0], answer, sources, readers)
+            return self.rows(function, call, columns, answer, sources, readers)
         if entry.get("record"):
             named = {f.get("param", "return"): f["name"] for f in entry["record"]["fields"]}
             return f"record({self.fields([named[s] for s in sources])}, {read})"
@@ -518,6 +526,8 @@ class ObjectLayer:
             elif "element" in column:
                 value += f"[{column['element'] + 1}]"
                 value += f" + {column['offset']}" if column.get("offset") else ""
+            elif "restored" in column:
+                value = column["restored"].format(value)
             elif readers[at]:
                 value = f"answered({readers[at]}, {value})"
             out.append(f"{snake(column['name'])} = {value}")
@@ -632,6 +642,105 @@ class ObjectLayer:
         self.methods[owner].append(method)
         if entry.get("readableName"):
             self.readable[snake(entry["readableName"])] = method.name
+
+    def compositions(self) -> None:
+        """The functions SQL states over the one of another type: the arguments pass through
+        casts, or are values the composition states, and the answer may be the argument at
+        the time of the answer of the call (#_composition_overload of JMEOS)."""
+        for stated in self.catalog.get("compositions") or []:
+            try:
+                self.composition(stated)
+            except Kept as kept:
+                self.gaps.append(("compositions", snake(stated["sqlName"]), str(kept)))
+
+    def composition(self, stated: dict) -> None:
+        """The method of one composition, in the class of the argument it casts."""
+        operands = stated["operands"]
+        if "call" not in stated:
+            # The answer is the one of the last cast
+            *casts, last = operands[0]["casts"]
+            operands = [dict(operands[0], casts=casts, param=self.functions[last]["params"][0]["name"])]
+        function = self.functions[stated.get("call") or last]
+        if any("each" in o for o in operands):
+            raise Kept(f"{function['name']} is called once per element of an argument")
+        names, kinds = self.composed_arguments(stated["args"], operands)
+        given = {o["param"]: self.composed_operand(o, names, function) for o in operands}
+        call = f"LibMEOS.{function['name']}({', '.join(given[n] for n in self.visible(function))})"
+        entry = self.entry_of.get(function["name"], {})
+        cast = next((self.sql_class.get(stated["args"][o["arg"]]) for o in operands if o.get("casts")), None)
+        if entry.get("role") == "constructor":
+            owner = static = self.sql_class[stated["ret"]]
+            name = "make" if stated["sqlName"].lower() == stated["ret"] else snake(stated["sqlName"])
+        else:
+            owner, static = cast, None
+            name = snake(entry["ooName"] if "call" in stated else stated["sqlName"])
+        restore, columns = stated.get("restore"), None
+        steps = []
+        if restore:
+            steps = [restore["time"], restore["at"]]
+            part = "{}" if stated.get("columns") else "part"
+            restored = (f"answered(wrap, LibMEOS.{restore['at']}({names[restore['of']]}, "
+                        f"LibMEOS.{restore['time']}({part})))")
+        if stated.get("columns"):
+            columns = self.composed_columns(stated, function)
+            if restore:
+                columns = [dict(c, restored=restored) if c["name"] == restore["column"] else c for c in columns]
+            body = self.body(function, owner, name, call, {}, columns)
+        elif restore:
+            body = f"answered(part -> {restored},\n             {call})"
+        else:
+            body = self.body(function, owner, name, call, {}, [])
+        defaults: dict[int, str] = {}
+        for i in reversed(range(len(names))):
+            text = stated["argDefaults"][i]
+            value = self.literal(text, stated["args"][i], kinds[i]) if text is not None else None
+            if value is None:
+                break
+            defaults[i] = value
+        arguments = [(names[i], kinds[i], defaults.get(i)) for i in range(len(names))]
+        method = Method(name, function, arguments, body, static)
+        method.sql = [stated["sqlName"]]
+        method.calls = [*dict.fromkeys(c for o in operands for c in o.get("casts", [])), function["name"], *steps]
+        self.declare(owner, method, {})
+
+    def composed_arguments(self, sql_types: list[str], operands: list[dict]) -> tuple[list[str], list[str]]:
+        """The name and the type of each argument: the name of the parameter of its first
+        cast, or of the call where two arguments have the same one."""
+        names: dict[bool, list[str]] = {}
+        for cast in (True, False):
+            named = {}
+            for o in operands:
+                for k, i in enumerate(o.get("gather", []), 1):
+                    named[i] = f"{identifier(o['param'])}{k}"
+                if "arg" in o:
+                    first = self.functions[o["casts"][0]]["params"][0]["name"] if cast and o.get("casts") else o["param"]
+                    named.setdefault(o["arg"], identifier(first))
+            names[cast] = [named[i] for i in range(len(sql_types))]
+        kinds = [self.spelled(self.sql_class[t]) if t in self.sql_class else SCALARS[t] for t in sql_types]
+        return names[len(set(names[True])) == len(sql_types)], kinds
+
+    def composed_operand(self, operand: dict, names: list[str], function: dict) -> str:
+        """The expression of one argument of the call of the C layer (#given)."""
+        slot = next(p for p in function["params"] if p["name"] == operand["param"])
+        if "value" in operand:
+            return self.bound(operand["value"], "Nothing")
+        if "gather" in operand:
+            return f"[{', '.join(names[i] for i in operand['gather'])}]"
+        value = names[operand["arg"]]
+        for cast in operand.get("casts", []):
+            value = f"LibMEOS.{cast}({value})"
+        return f"texts({value})" if bare(slot["canonical"].replace("*", " ")) == "text" else value
+
+    @staticmethod
+    def composed_columns(stated: dict, function: dict) -> list[dict]:
+        """The columns of the rows of a composition, each read where the signature of the
+        call (#rows) reads the one of its name, or the one the composition restores."""
+        restore = stated.get("restore") or {}
+        called = {restore["from"] if c["name"] == restore.get("column") else c["name"]: c["name"]
+                  for c in stated["columns"]}
+        columns = next(s["columns"] for s in function["sqlSignatures"]
+                       if [c["name"] for c in s.get("columns") or []] == list(called))
+        return [dict(c, name=called[c["name"]]) for c in columns]
 
     def aggregates(self) -> None:
         """The aggregates over the values of a class, each a method given the class and
@@ -827,6 +936,10 @@ class ObjectLayer:
         self.aggregated: set[tuple[str, str]] = set()
         self.operators: dict[tuple, str] = {}
         order = sorted(self.parent, key=lambda n: (self.depth(n), n)) + list(SUFFIX)
+        self.entry_of = {entry["function"]: entry for owner in order for entry in self.entries(owner)}
+        # A composition takes the calls of its types before the function it calls does
+        self.compositions()
+        composed, self.methods = self.methods, defaultdict(list)
         for owner in order:
             for entry in self.entries(owner):
                 self.add(owner, entry)
@@ -838,6 +951,8 @@ class ObjectLayer:
             if not any((method.name, s) in self.taken for s in method.signatures()):
                 self.declare(owner, method, entry)
         self.check(order)
+        for owner, methods in composed.items():
+            self.methods[owner] += methods
         self.aggregates()
         protocols = self.gen_protocols()
         names = sorted({m.name for methods in self.methods.values() for m in methods})

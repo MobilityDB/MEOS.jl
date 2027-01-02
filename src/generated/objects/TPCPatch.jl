@@ -564,6 +564,462 @@ from_binary(::Type{TPCPatch}, wkb::AbstractVector) =
     answered(value_of(TPCPatch), LibMEOS.temporal_from_wkb(wkb))
 
 """
+    a_contains(gs, temp)
+
+Return 1 if a geometry always contains a temporal geo, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aContains`; C: `tpcpatch_to_tgeometry`, `acontains_geo_tgeo`
+"""
+a_contains(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.acontains_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    a_covers(gs, temp)
+
+Return 1 if a geometry always covers a temporal geo, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aCovers`; C: `tpcpatch_to_tgeometry`, `acovers_geo_tgeo`
+"""
+a_covers(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.acovers_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    a_disjoint(gs, temp)
+
+Return 1 if a geometry and a temporal geometry are always disjoint, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDisjoint`; C: `tpcpatch_to_tgeometry`, `adisjoint_geo_tgeo`
+"""
+a_disjoint(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.adisjoint_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    a_disjoint(temp, gs)
+
+Return 1 if a temporal geometry and a geometry are always disjoint, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDisjoint`; C: `tpcpatch_to_tgeometry`, `adisjoint_tgeo_geo`
+"""
+a_disjoint(temp::TPCPatch, gs::Geometry) =
+    answered(truth, LibMEOS.adisjoint_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs))
+
+"""
+    a_disjoint(temp1, temp2)
+
+Return 1 if the temporal geos are always disjoint, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`a_`: whether it holds at every time.
+
+SQL: `aDisjoint`; C: `tpcpatch_to_tgeometry`, `adisjoint_tgeo_tgeo`
+"""
+a_disjoint(temp1::TPCPatch, temp2::TPCPatch) =
+    answered(truth, LibMEOS.adisjoint_tgeo_tgeo(LibMEOS.tpcpatch_to_tgeometry(temp1), LibMEOS.tpcpatch_to_tgeometry(temp2)))
+
+"""
+    a_dwithin(gs, temp, dist)
+
+Return 1 if a geometry and a temporal geo are always within a distance, 0 if not, -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDwithin`; C: `tpcpatch_to_tgeometry`, `adwithin_geo_tgeo`
+"""
+a_dwithin(gs::Geometry, temp::TPCPatch, dist::Real) =
+    answered(truth, LibMEOS.adwithin_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp), dist, true))
+
+"""
+    a_dwithin(temp, gs, dist)
+
+Return 1 if a geometry and a temporal geo are always within a distance, 0 if not, -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDwithin`; C: `tpcpatch_to_tgeometry`, `adwithin_tgeo_geo`
+"""
+a_dwithin(temp::TPCPatch, gs::Geometry, dist::Real) =
+    answered(truth, LibMEOS.adwithin_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs, dist, true))
+
+"""
+    a_dwithin(temp1, temp2, dist)
+
+Return 1 if two temporal geos are always within a distance, 0 if not, -1 on error or if they do not intersect on time
+
+`a_`: whether it holds at every time.
+
+SQL: `aDwithin`; C: `tpcpatch_to_tgeometry`, `adwithin_tgeo_tgeo`
+"""
+a_dwithin(temp1::TPCPatch, temp2::TPCPatch, dist::Real) =
+    answered(truth, LibMEOS.adwithin_tgeo_tgeo(LibMEOS.tpcpatch_to_tgeometry(temp1), LibMEOS.tpcpatch_to_tgeometry(temp2), dist, true))
+
+"""
+    a_intersects(gs, temp)
+
+Return 1 if a geometry and a temporal geometry always intersect, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aIntersects`; C: `tpcpatch_to_tgeometry`, `aintersects_geo_tgeo`
+"""
+a_intersects(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.aintersects_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    a_intersects(temp, gs)
+
+Return 1 if a temporal geometry always intersects a temporal geometry, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aIntersects`; C: `tpcpatch_to_tgeometry`, `aintersects_tgeo_geo`
+"""
+a_intersects(temp::TPCPatch, gs::Geometry) =
+    answered(truth, LibMEOS.aintersects_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs))
+
+"""
+    a_intersects(temp1, temp2)
+
+Return 1 if the temporal geos always intersect, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`a_`: whether it holds at every time.
+
+SQL: `aIntersects`; C: `tpcpatch_to_tgeometry`, `aintersects_tgeo_tgeo`
+"""
+a_intersects(temp1::TPCPatch, temp2::TPCPatch) =
+    answered(truth, LibMEOS.aintersects_tgeo_tgeo(LibMEOS.tpcpatch_to_tgeometry(temp1), LibMEOS.tpcpatch_to_tgeometry(temp2)))
+
+"""
+    a_touches(gs, temp)
+
+Return 1 if a geometry and a temporal geometry always touch, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aTouches`; C: `tpcpatch_to_tgeometry`, `atouches_geo_tgeo`
+"""
+a_touches(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.atouches_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    a_touches(temp, gs)
+
+Return 1 if a temporal geometry always touches a geometry, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aTouches`; C: `tpcpatch_to_tgeometry`, `atouches_tgeo_geo`
+"""
+a_touches(temp::TPCPatch, gs::Geometry) =
+    answered(truth, LibMEOS.atouches_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs))
+
+"""
+    e_contains(gs, temp)
+
+Return 1 if a geometry ever contains a temporal geo, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eContains`; C: `tpcpatch_to_tgeometry`, `econtains_geo_tgeo`
+"""
+e_contains(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.econtains_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    e_covers(gs, temp)
+
+Return 1 if a geometry ever covers a temporal geo, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eCovers`; C: `tpcpatch_to_tgeometry`, `ecovers_geo_tgeo`
+"""
+e_covers(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.ecovers_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    e_disjoint(gs, temp)
+
+Return 1 if a geometry and a temporal geometry are ever disjoint, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDisjoint`; C: `tpcpatch_to_tgeometry`, `edisjoint_geo_tgeo`
+"""
+e_disjoint(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.edisjoint_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    e_disjoint(temp, gs)
+
+Return 1 if a temporal geometry and a geometry are ever disjoint, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDisjoint`; C: `tpcpatch_to_tgeometry`, `edisjoint_tgeo_geo`
+"""
+e_disjoint(temp::TPCPatch, gs::Geometry) =
+    answered(truth, LibMEOS.edisjoint_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs))
+
+"""
+    e_disjoint(temp1, temp2)
+
+Return 1 if the temporal geos are ever disjoint, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`e_`: whether it holds at some time.
+
+SQL: `eDisjoint`; C: `tpcpatch_to_tgeometry`, `edisjoint_tgeo_tgeo`
+"""
+e_disjoint(temp1::TPCPatch, temp2::TPCPatch) =
+    answered(truth, LibMEOS.edisjoint_tgeo_tgeo(LibMEOS.tpcpatch_to_tgeometry(temp1), LibMEOS.tpcpatch_to_tgeometry(temp2)))
+
+"""
+    e_dwithin(gs, temp, dist)
+
+Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDwithin`; C: `tpcpatch_to_tgeometry`, `edwithin_geo_tgeo`
+"""
+e_dwithin(gs::Geometry, temp::TPCPatch, dist::Real) =
+    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp), dist, true))
+
+"""
+    e_dwithin(temp, gs, dist)
+
+Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDwithin`; C: `tpcpatch_to_tgeometry`, `edwithin_tgeo_geo`
+"""
+e_dwithin(temp::TPCPatch, gs::Geometry, dist::Real) =
+    answered(truth, LibMEOS.edwithin_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs, dist, true))
+
+"""
+    e_dwithin(temp1, temp2, dist)
+
+Return 1 if two temporal geos are ever within a distance, 0 if not, -1 on error or if they do not intersect on time
+
+`e_`: whether it holds at some time.
+
+SQL: `eDwithin`; C: `tpcpatch_to_tgeometry`, `edwithin_tgeo_tgeo`
+"""
+e_dwithin(temp1::TPCPatch, temp2::TPCPatch, dist::Real) =
+    answered(truth, LibMEOS.edwithin_tgeo_tgeo(LibMEOS.tpcpatch_to_tgeometry(temp1), LibMEOS.tpcpatch_to_tgeometry(temp2), dist, true))
+
+"""
+    e_intersects(gs, temp)
+
+Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eIntersects`; C: `tpcpatch_to_tgeometry`, `eintersects_geo_tgeo`
+"""
+e_intersects(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    e_intersects(temp1, temp2)
+
+Return 1 if the temporal geos ever intersect, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`e_`: whether it holds at some time.
+
+SQL: `eIntersects`; C: `tpcpatch_to_tgeometry`, `eintersects_tgeo_tgeo`
+"""
+e_intersects(temp1::TPCPatch, temp2::TPCPatch) =
+    answered(truth, LibMEOS.eintersects_tgeo_tgeo(LibMEOS.tpcpatch_to_tgeometry(temp1), LibMEOS.tpcpatch_to_tgeometry(temp2)))
+
+"""
+    e_touches(gs, temp)
+
+Return 1 if a geometry and a temporal geometry ever touch, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eTouches`; C: `tpcpatch_to_tgeometry`, `etouches_geo_tgeo`
+"""
+e_touches(gs::Geometry, temp::TPCPatch) =
+    answered(truth, LibMEOS.etouches_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    e_touches(temp, gs)
+
+Return 1 if a temporal geometry ever touches a geometry, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eTouches`; C: `tpcpatch_to_tgeometry`, `etouches_tgeo_geo`
+"""
+e_touches(temp::TPCPatch, gs::Geometry) =
+    answered(truth, LibMEOS.etouches_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs))
+
+"""
+    t_contains(gs, temp)
+
+Return a temporal Boolean that states whether a geometry contains a temporal geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tContains`; C: `tpcpatch_to_tgeometry`, `tcontains_geo_tgeo`
+"""
+t_contains(gs::Geometry, temp::TPCPatch) =
+    answered(wrap, LibMEOS.tcontains_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    t_covers(gs, temp)
+
+Return a temporal Boolean that states whether a geometry covers a temporal geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tCovers`; C: `tpcpatch_to_tgeometry`, `tcovers_geo_tgeo`
+"""
+t_covers(gs::Geometry, temp::TPCPatch) =
+    answered(wrap, LibMEOS.tcovers_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    t_disjoint(gs, temp)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are disjoint
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDisjoint`; C: `tpcpatch_to_tgeometry`, `tdisjoint_geo_tgeo`
+"""
+t_disjoint(gs::Geometry, temp::TPCPatch) =
+    answered(wrap, LibMEOS.tdisjoint_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    t_disjoint(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are disjoint
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDisjoint`; C: `tpcpatch_to_tgeometry`, `tdisjoint_tgeo_geo`
+"""
+t_disjoint(temp::TPCPatch, gs::Geometry) =
+    answered(wrap, LibMEOS.tdisjoint_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs))
+
+"""
+    t_disjoint(temp1, temp2)
+
+Return a temporal Boolean that states whether two temporal geos are disjoint
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDisjoint`; C: `tpcpatch_to_tgeometry`, `tdisjoint_tgeo_tgeo`
+"""
+t_disjoint(temp1::TPCPatch, temp2::TPCPatch) =
+    answered(wrap, LibMEOS.tdisjoint_tgeo_tgeo(LibMEOS.tpcpatch_to_tgeometry(temp1), LibMEOS.tpcpatch_to_tgeometry(temp2)))
+
+"""
+    t_dwithin(gs, temp, dist)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are within a distance
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDwithin`; C: `tpcpatch_to_tgeometry`, `tdwithin_geo_tgeo`
+"""
+t_dwithin(gs::Geometry, temp::TPCPatch, dist::Real) =
+    answered(wrap, LibMEOS.tdwithin_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp), dist, true))
+
+"""
+    t_dwithin(temp, gs, dist)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are within a distance
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDwithin`; C: `tpcpatch_to_tgeometry`, `tdwithin_tgeo_geo`
+"""
+t_dwithin(temp::TPCPatch, gs::Geometry, dist::Real) =
+    answered(wrap, LibMEOS.tdwithin_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs, dist, true))
+
+"""
+    t_dwithin(temp1, temp2, dist)
+
+Return a temporal Boolean that states whether two temporal geos are within a distance
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDwithin`; C: `tpcpatch_to_tgeometry`, `tdwithin_tgeo_tgeo`
+"""
+t_dwithin(temp1::TPCPatch, temp2::TPCPatch, dist::Real) =
+    answered(wrap, LibMEOS.tdwithin_tgeo_tgeo(LibMEOS.tpcpatch_to_tgeometry(temp1), LibMEOS.tpcpatch_to_tgeometry(temp2), dist, true))
+
+"""
+    t_intersects(gs, temp)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry intersect
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tIntersects`; C: `tpcpatch_to_tgeometry`, `tintersects_geo_tgeo`
+"""
+t_intersects(gs::Geometry, temp::TPCPatch) =
+    answered(wrap, LibMEOS.tintersects_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    t_intersects(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry intersect
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tIntersects`; C: `tpcpatch_to_tgeometry`, `tintersects_tgeo_geo`
+"""
+t_intersects(temp::TPCPatch, gs::Geometry) =
+    answered(wrap, LibMEOS.tintersects_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs))
+
+"""
+    t_intersects(temp1, temp2)
+
+Return a temporal Boolean that states whether two temporal geos intersect
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tIntersects`; C: `tpcpatch_to_tgeometry`, `tintersects_tgeo_tgeo`
+"""
+t_intersects(temp1::TPCPatch, temp2::TPCPatch) =
+    answered(wrap, LibMEOS.tintersects_tgeo_tgeo(LibMEOS.tpcpatch_to_tgeometry(temp1), LibMEOS.tpcpatch_to_tgeometry(temp2)))
+
+"""
+    t_touches(gs, temp)
+
+Return a temporal Boolean that states whether a geometry touches a temporal geo
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tTouches`; C: `tpcpatch_to_tgeometry`, `ttouches_geo_tgeo`
+"""
+t_touches(gs::Geometry, temp::TPCPatch) =
+    answered(wrap, LibMEOS.ttouches_geo_tgeo(gs, LibMEOS.tpcpatch_to_tgeometry(temp)))
+
+"""
+    t_touches(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geo touches a geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tTouches`; C: `tpcpatch_to_tgeometry`, `ttouches_tgeo_geo`
+"""
+t_touches(temp::TPCPatch, gs::Geometry) =
+    answered(wrap, LibMEOS.ttouches_tgeo_geo(LibMEOS.tpcpatch_to_tgeometry(temp), gs))
+
+"""
     extent(TPCPatch, values)
 
 Transition function for temporal extent aggregate of temporal point clouds

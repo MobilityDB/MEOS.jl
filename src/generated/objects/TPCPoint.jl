@@ -532,6 +532,676 @@ nad(gs::Geometry, temp::TPCPoint) =
     LibMEOS.nad_tpcpoint_geo(temp, gs)
 
 """
+    a_contains(gs, temp)
+
+Return 1 if a geometry always contains a temporal geo, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aContains`; C: `tpcpoint_to_tgeompoint`, `acontains_geo_tgeo`
+"""
+a_contains(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.acontains_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    a_covers(gs, temp)
+
+Return 1 if a geometry always covers a temporal geo, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aCovers`; C: `tpcpoint_to_tgeompoint`, `acovers_geo_tgeo`
+"""
+a_covers(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.acovers_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    a_disjoint(gs, temp)
+
+Return 1 if a geometry and a temporal geometry are always disjoint, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDisjoint`; C: `tpcpoint_to_tgeompoint`, `adisjoint_geo_tgeo`
+"""
+a_disjoint(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.adisjoint_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    a_disjoint(temp, gs)
+
+Return 1 if a temporal geometry and a geometry are always disjoint, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDisjoint`; C: `tpcpoint_to_tgeompoint`, `adisjoint_tgeo_geo`
+"""
+a_disjoint(temp::TPCPoint, gs::Geometry) =
+    answered(truth, LibMEOS.adisjoint_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs))
+
+"""
+    a_disjoint(temp1, temp2)
+
+Return 1 if the temporal geos are always disjoint, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`a_`: whether it holds at every time.
+
+SQL: `aDisjoint`; C: `tpcpoint_to_tgeompoint`, `adisjoint_tgeo_tgeo`
+"""
+a_disjoint(temp1::TPCPoint, temp2::TPCPoint) =
+    answered(truth, LibMEOS.adisjoint_tgeo_tgeo(LibMEOS.tpcpoint_to_tgeompoint(temp1), LibMEOS.tpcpoint_to_tgeompoint(temp2)))
+
+"""
+    a_dwithin(gs, temp, dist)
+
+Return 1 if a geometry and a temporal geo are always within a distance, 0 if not, -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDwithin`; C: `tpcpoint_to_tgeompoint`, `adwithin_geo_tgeo`
+"""
+a_dwithin(gs::Geometry, temp::TPCPoint, dist::Real) =
+    answered(truth, LibMEOS.adwithin_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp), dist, true))
+
+"""
+    a_dwithin(temp, gs, dist)
+
+Return 1 if a geometry and a temporal geo are always within a distance, 0 if not, -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aDwithin`; C: `tpcpoint_to_tgeompoint`, `adwithin_tgeo_geo`
+"""
+a_dwithin(temp::TPCPoint, gs::Geometry, dist::Real) =
+    answered(truth, LibMEOS.adwithin_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs, dist, true))
+
+"""
+    a_dwithin(temp1, temp2, dist)
+
+Return 1 if two temporal geos are always within a distance, 0 if not, -1 on error or if they do not intersect on time
+
+`a_`: whether it holds at every time.
+
+SQL: `aDwithin`; C: `tpcpoint_to_tgeompoint`, `adwithin_tgeo_tgeo`
+"""
+a_dwithin(temp1::TPCPoint, temp2::TPCPoint, dist::Real) =
+    answered(truth, LibMEOS.adwithin_tgeo_tgeo(LibMEOS.tpcpoint_to_tgeompoint(temp1), LibMEOS.tpcpoint_to_tgeompoint(temp2), dist, true))
+
+"""
+    a_intersects(gs, temp)
+
+Return 1 if a geometry and a temporal geometry always intersect, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aIntersects`; C: `tpcpoint_to_tgeompoint`, `aintersects_geo_tgeo`
+"""
+a_intersects(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.aintersects_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    a_intersects(temp, gs)
+
+Return 1 if a temporal geometry always intersects a temporal geometry, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aIntersects`; C: `tpcpoint_to_tgeompoint`, `aintersects_tgeo_geo`
+"""
+a_intersects(temp::TPCPoint, gs::Geometry) =
+    answered(truth, LibMEOS.aintersects_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs))
+
+"""
+    a_intersects(temp1, temp2)
+
+Return 1 if the temporal geos always intersect, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`a_`: whether it holds at every time.
+
+SQL: `aIntersects`; C: `tpcpoint_to_tgeompoint`, `aintersects_tgeo_tgeo`
+"""
+a_intersects(temp1::TPCPoint, temp2::TPCPoint) =
+    answered(truth, LibMEOS.aintersects_tgeo_tgeo(LibMEOS.tpcpoint_to_tgeompoint(temp1), LibMEOS.tpcpoint_to_tgeompoint(temp2)))
+
+"""
+    a_touches(gs, temp)
+
+Return 1 if a geometry and a temporal point always touch, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aTouches`; C: `tpcpoint_to_tgeompoint`, `atouches_geo_tpoint`
+"""
+a_touches(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.atouches_geo_tpoint(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    a_touches(temp, gs)
+
+Return 1 if a temporal point always touches a geometry, 0 if not, and -1 on error
+
+`a_`: whether it holds at every time.
+
+SQL: `aTouches`; C: `tpcpoint_to_tgeompoint`, `atouches_tpoint_geo`
+"""
+a_touches(temp::TPCPoint, gs::Geometry) =
+    answered(truth, LibMEOS.atouches_tpoint_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs))
+
+"""
+    e_contains(gs, temp)
+
+Return 1 if a geometry ever contains a temporal geo, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eContains`; C: `tpcpoint_to_tgeompoint`, `econtains_geo_tgeo`
+"""
+e_contains(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.econtains_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    e_covers(gs, temp)
+
+Return 1 if a geometry ever covers a temporal geo, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eCovers`; C: `tpcpoint_to_tgeompoint`, `ecovers_geo_tgeo`
+"""
+e_covers(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.ecovers_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    e_disjoint(gs, temp)
+
+Return 1 if a geometry and a temporal geometry are ever disjoint, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDisjoint`; C: `tpcpoint_to_tgeompoint`, `edisjoint_geo_tgeo`
+"""
+e_disjoint(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.edisjoint_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    e_disjoint(temp, gs)
+
+Return 1 if a temporal geometry and a geometry are ever disjoint, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDisjoint`; C: `tpcpoint_to_tgeompoint`, `edisjoint_tgeo_geo`
+"""
+e_disjoint(temp::TPCPoint, gs::Geometry) =
+    answered(truth, LibMEOS.edisjoint_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs))
+
+"""
+    e_disjoint(temp1, temp2)
+
+Return 1 if the temporal geos are ever disjoint, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`e_`: whether it holds at some time.
+
+SQL: `eDisjoint`; C: `tpcpoint_to_tgeompoint`, `edisjoint_tgeo_tgeo`
+"""
+e_disjoint(temp1::TPCPoint, temp2::TPCPoint) =
+    answered(truth, LibMEOS.edisjoint_tgeo_tgeo(LibMEOS.tpcpoint_to_tgeompoint(temp1), LibMEOS.tpcpoint_to_tgeompoint(temp2)))
+
+"""
+    e_dwithin(gs, temp, dist)
+
+Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDwithin`; C: `tpcpoint_to_tgeompoint`, `edwithin_geo_tgeo`
+"""
+e_dwithin(gs::Geometry, temp::TPCPoint, dist::Real) =
+    answered(truth, LibMEOS.edwithin_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp), dist, true))
+
+"""
+    e_dwithin(temp, gs, dist)
+
+Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eDwithin`; C: `tpcpoint_to_tgeompoint`, `edwithin_tgeo_geo`
+"""
+e_dwithin(temp::TPCPoint, gs::Geometry, dist::Real) =
+    answered(truth, LibMEOS.edwithin_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs, dist, true))
+
+"""
+    e_dwithin(temp1, temp2, dist)
+
+Return 1 if two temporal geos are ever within a distance, 0 if not, -1 on error or if they do not intersect on time
+
+`e_`: whether it holds at some time.
+
+SQL: `eDwithin`; C: `tpcpoint_to_tgeompoint`, `edwithin_tgeo_tgeo`
+"""
+e_dwithin(temp1::TPCPoint, temp2::TPCPoint, dist::Real) =
+    answered(truth, LibMEOS.edwithin_tgeo_tgeo(LibMEOS.tpcpoint_to_tgeompoint(temp1), LibMEOS.tpcpoint_to_tgeompoint(temp2), dist, true))
+
+"""
+    e_intersects(gs, temp)
+
+Return 1 if a geometry and a temporal geometry ever intersect, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eIntersects`; C: `tpcpoint_to_tgeompoint`, `eintersects_geo_tgeo`
+"""
+e_intersects(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.eintersects_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    e_intersects(temp1, temp2)
+
+Return 1 if the temporal geos ever intersect, 0 if not, and -1 on error or if the temporal geos do not intersect in time
+
+`e_`: whether it holds at some time.
+
+SQL: `eIntersects`; C: `tpcpoint_to_tgeompoint`, `eintersects_tgeo_tgeo`
+"""
+e_intersects(temp1::TPCPoint, temp2::TPCPoint) =
+    answered(truth, LibMEOS.eintersects_tgeo_tgeo(LibMEOS.tpcpoint_to_tgeompoint(temp1), LibMEOS.tpcpoint_to_tgeompoint(temp2)))
+
+"""
+    e_touches(gs, temp)
+
+Return 1 if a geometry and a temporal point ever touch, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eTouches`; C: `tpcpoint_to_tgeompoint`, `etouches_geo_tpoint`
+"""
+e_touches(gs::Geometry, temp::TPCPoint) =
+    answered(truth, LibMEOS.etouches_geo_tpoint(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    e_touches(temp, gs)
+
+Return 1 if a temporal point ever touches a geometry, 0 if not, and -1 on error
+
+`e_`: whether it holds at some time.
+
+SQL: `eTouches`; C: `tpcpoint_to_tgeompoint`, `etouches_tpoint_geo`
+"""
+e_touches(temp::TPCPoint, gs::Geometry) =
+    answered(truth, LibMEOS.etouches_tpoint_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs))
+
+"""
+    nai(gs, temp)
+
+Return the nearest approach instant between a temporal geo and a geometry/geography
+
+SQL: `nearestApproachInstant`; C: `tpcpoint_to_tgeompoint`, `nai_tgeo_geo`, `tinstant_timestamptz`, `temporal_at_timestamptz`
+"""
+nai(gs::Geometry, temp::TPCPoint) =
+    answered(part -> answered(wrap, LibMEOS.temporal_at_timestamptz(temp, LibMEOS.tinstant_timestamptz(part))),
+             LibMEOS.nai_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs, true))
+
+"""
+    nai(temp, gs)
+
+Return the nearest approach instant between a temporal geo and a geometry/geography
+
+SQL: `nearestApproachInstant`; C: `tpcpoint_to_tgeompoint`, `nai_tgeo_geo`, `tinstant_timestamptz`, `temporal_at_timestamptz`
+"""
+nai(temp::TPCPoint, gs::Geometry) =
+    answered(part -> answered(wrap, LibMEOS.temporal_at_timestamptz(temp, LibMEOS.tinstant_timestamptz(part))),
+             LibMEOS.nai_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs, true))
+
+"""
+    shortest_line(gs, temp)
+
+Return the line connecting the nearest approach point between a temporal geo and a geometry/geography
+
+SQL: `shortestLine`; C: `tpcpoint_to_tgeompoint`, `shortestline_tgeo_geo`
+"""
+shortest_line(gs::Geometry, temp::TPCPoint) =
+    answered(wrap, LibMEOS.shortestline_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs, true))
+
+"""
+    shortest_line(temp, gs)
+
+Return the line connecting the nearest approach point between a temporal geo and a geometry/geography
+
+SQL: `shortestLine`; C: `tpcpoint_to_tgeompoint`, `shortestline_tgeo_geo`
+"""
+shortest_line(temp::TPCPoint, gs::Geometry) =
+    answered(wrap, LibMEOS.shortestline_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs, true))
+
+"""
+    space_boxes(temp, xsize, ysize, zsize, sorigin, bitmatrix, border_inc)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_boxes`
+"""
+space_boxes(temp::TPCPoint, xsize::Real, ysize::Real, zsize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), bitmatrix::Bool=true, border_inc::Bool=true) =
+    answered(wrap, LibMEOS.tgeo_space_boxes(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, ysize, zsize, sorigin, bitmatrix, border_inc))
+
+"""
+    space_boxes(temp, xsize, sorigin, bitmatrix, border_inc)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_boxes`
+"""
+space_boxes(temp::TPCPoint, xsize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), bitmatrix::Bool=true, border_inc::Bool=true) =
+    answered(wrap, LibMEOS.tgeo_space_boxes(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, 0, 0, sorigin, bitmatrix, border_inc))
+
+"""
+    space_boxes(temp, xsize, ysize, sorigin, bitmatrix, border_inc)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a space grid
+
+SQL: `spaceBoxes`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_boxes`
+"""
+space_boxes(temp::TPCPoint, xsize::Real, ysize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), bitmatrix::Bool=true, border_inc::Bool=true) =
+    answered(wrap, LibMEOS.tgeo_space_boxes(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, ysize, 0, sorigin, bitmatrix, border_inc))
+
+"""
+    space_split(temp, xsize, ysize, zsize, sorigin, bitmatrix, border_inc)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_split`, `temporal_time`, `temporal_at_tstzspanset`
+"""
+space_split(temp::TPCPoint, xsize::Real, ysize::Real, zsize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), bitmatrix::Bool=true, border_inc::Bool=true) =
+    rows(LibMEOS.tgeo_space_split(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, ysize, zsize, sorigin, bitmatrix, border_inc)) do i, item1, item2
+        (point = answered(wrap, item2), tpcpoint = answered(wrap, LibMEOS.temporal_at_tstzspanset(temp, LibMEOS.temporal_time(item1))))
+    end
+
+"""
+    space_split(temp, xsize, sorigin, bitmatrix, border_inc)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_split`, `temporal_time`, `temporal_at_tstzspanset`
+"""
+space_split(temp::TPCPoint, xsize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), bitmatrix::Bool=true, border_inc::Bool=true) =
+    rows(LibMEOS.tgeo_space_split(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, 0, 0, sorigin, bitmatrix, border_inc)) do i, item1, item2
+        (point = answered(wrap, item2), tpcpoint = answered(wrap, LibMEOS.temporal_at_tstzspanset(temp, LibMEOS.temporal_time(item1))))
+    end
+
+"""
+    space_split(temp, xsize, ysize, sorigin, bitmatrix, border_inc)
+
+Return the fragments a temporal geo split according to a space and possibly a time grid
+
+SQL: `spaceSplit`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_split`, `temporal_time`, `temporal_at_tstzspanset`
+"""
+space_split(temp::TPCPoint, xsize::Real, ysize::Real, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), bitmatrix::Bool=true, border_inc::Bool=true) =
+    rows(LibMEOS.tgeo_space_split(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, ysize, 0, sorigin, bitmatrix, border_inc)) do i, item1, item2
+        (point = answered(wrap, item2), tpcpoint = answered(wrap, LibMEOS.temporal_at_tstzspanset(temp, LibMEOS.temporal_time(item1))))
+    end
+
+"""
+    space_time_boxes(temp, xsize, ysize, zsize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TPCPoint, xsize::Real, ysize::Real, zsize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), bitmatrix::Bool=true, border_inc::Bool=true, zone::AbstractString="UTC") =
+    answered(wrap, LibMEOS.tgeo_space_time_boxes(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, ysize, zsize, duration, sorigin, torigin, bitmatrix, border_inc, texts(zone)))
+
+"""
+    space_time_boxes(temp, xsize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TPCPoint, xsize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), bitmatrix::Bool=true, border_inc::Bool=true, zone::AbstractString="UTC") =
+    answered(wrap, LibMEOS.tgeo_space_time_boxes(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, 0, 0, duration, sorigin, torigin, bitmatrix, border_inc, texts(zone)))
+
+"""
+    space_time_boxes(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid
+
+SQL: `spaceTimeBoxes`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_time_boxes`
+"""
+space_time_boxes(temp::TPCPoint, xsize::Real, ysize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), bitmatrix::Bool=true, border_inc::Bool=true, zone::AbstractString="UTC") =
+    answered(wrap, LibMEOS.tgeo_space_time_boxes(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, border_inc, texts(zone)))
+
+"""
+    space_time_split(temp, xsize, ysize, zsize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_time_split`, `temporal_time`, `temporal_at_tstzspanset`
+"""
+space_time_split(temp::TPCPoint, xsize::Real, ysize::Real, zsize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), bitmatrix::Bool=true, border_inc::Bool=true, zone::AbstractString="UTC") =
+    rows(LibMEOS.tgeo_space_time_split(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, ysize, zsize, duration, sorigin, torigin, bitmatrix, border_inc, texts(zone))) do i, item1, item2, item3
+        (point = answered(wrap, item2), time = answered(TimestampTz, item3), tpcpoint = answered(wrap, LibMEOS.temporal_at_tstzspanset(temp, LibMEOS.temporal_time(item1))))
+    end
+
+"""
+    space_time_split(temp, xsize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_time_split`, `temporal_time`, `temporal_at_tstzspanset`
+"""
+space_time_split(temp::TPCPoint, xsize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), bitmatrix::Bool=true, border_inc::Bool=true, zone::AbstractString="UTC") =
+    rows(LibMEOS.tgeo_space_time_split(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, 0, 0, duration, sorigin, torigin, bitmatrix, border_inc, texts(zone))) do i, item1, item2, item3
+        (point = answered(wrap, item2), time = answered(TimestampTz, item3), tpcpoint = answered(wrap, LibMEOS.temporal_at_tstzspanset(temp, LibMEOS.temporal_time(item1))))
+    end
+
+"""
+    space_time_split(temp, xsize, ysize, duration, sorigin, torigin, bitmatrix, border_inc, zone)
+
+Return the fragments a temporal geo split according to a space and a time grid
+
+SQL: `spaceTimeSplit`; C: `tpcpoint_to_tgeompoint`, `tgeo_space_time_split`, `temporal_time`, `temporal_at_tstzspanset`
+"""
+space_time_split(temp::TPCPoint, xsize::Real, ysize::Real, duration::Interval, sorigin::Geometry=from_text(Geometry, "Point(0 0 0)"), torigin::TimestampTz=from_text(TimestampTz, "-infinity"), bitmatrix::Bool=true, border_inc::Bool=true, zone::AbstractString="UTC") =
+    rows(LibMEOS.tgeo_space_time_split(LibMEOS.tpcpoint_to_tgeompoint(temp), xsize, ysize, 0, duration, sorigin, torigin, bitmatrix, border_inc, texts(zone))) do i, item1, item2, item3
+        (point = answered(wrap, item2), time = answered(TimestampTz, item3), tpcpoint = answered(wrap, LibMEOS.temporal_at_tstzspanset(temp, LibMEOS.temporal_time(item1))))
+    end
+
+"""
+    t_contains(gs, temp)
+
+Return a temporal Boolean that states whether a geometry contains a temporal geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tContains`; C: `tpcpoint_to_tgeompoint`, `tcontains_geo_tgeo`
+"""
+t_contains(gs::Geometry, temp::TPCPoint) =
+    answered(wrap, LibMEOS.tcontains_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    t_covers(gs, temp)
+
+Return a temporal Boolean that states whether a geometry covers a temporal geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tCovers`; C: `tpcpoint_to_tgeompoint`, `tcovers_geo_tgeo`
+"""
+t_covers(gs::Geometry, temp::TPCPoint) =
+    answered(wrap, LibMEOS.tcovers_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    t_disjoint(gs, temp)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are disjoint
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDisjoint`; C: `tpcpoint_to_tgeompoint`, `tdisjoint_geo_tgeo`
+"""
+t_disjoint(gs::Geometry, temp::TPCPoint) =
+    answered(wrap, LibMEOS.tdisjoint_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    t_disjoint(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are disjoint
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDisjoint`; C: `tpcpoint_to_tgeompoint`, `tdisjoint_tgeo_geo`
+"""
+t_disjoint(temp::TPCPoint, gs::Geometry) =
+    answered(wrap, LibMEOS.tdisjoint_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs))
+
+"""
+    t_disjoint(temp1, temp2)
+
+Return a temporal Boolean that states whether two temporal geos are disjoint
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDisjoint`; C: `tpcpoint_to_tgeompoint`, `tdisjoint_tgeo_tgeo`
+"""
+t_disjoint(temp1::TPCPoint, temp2::TPCPoint) =
+    answered(wrap, LibMEOS.tdisjoint_tgeo_tgeo(LibMEOS.tpcpoint_to_tgeompoint(temp1), LibMEOS.tpcpoint_to_tgeompoint(temp2)))
+
+"""
+    t_distance(gs, temp)
+
+Return the temporal distance between a temporal geo and a geometry/geography
+
+SQL: `tDistance`; C: `tpcpoint_to_tgeompoint`, `tdistance_tgeo_geo`
+"""
+t_distance(gs::Geometry, temp::TPCPoint) =
+    answered(wrap, LibMEOS.tdistance_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs, true))
+
+"""
+    t_distance(temp, gs)
+
+Return the temporal distance between a temporal geo and a geometry/geography
+
+SQL: `tDistance`; C: `tpcpoint_to_tgeompoint`, `tdistance_tgeo_geo`
+"""
+t_distance(temp::TPCPoint, gs::Geometry) =
+    answered(wrap, LibMEOS.tdistance_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs, true))
+
+"""
+    t_dwithin(gs, temp, dist)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are within a distance
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDwithin`; C: `tpcpoint_to_tgeompoint`, `tdwithin_geo_tgeo`
+"""
+t_dwithin(gs::Geometry, temp::TPCPoint, dist::Real) =
+    answered(wrap, LibMEOS.tdwithin_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp), dist, true))
+
+"""
+    t_dwithin(temp, gs, dist)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry are within a distance
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDwithin`; C: `tpcpoint_to_tgeompoint`, `tdwithin_tgeo_geo`
+"""
+t_dwithin(temp::TPCPoint, gs::Geometry, dist::Real) =
+    answered(wrap, LibMEOS.tdwithin_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs, dist, true))
+
+"""
+    t_dwithin(temp1, temp2, dist)
+
+Return a temporal Boolean that states whether two temporal geos are within a distance
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tDwithin`; C: `tpcpoint_to_tgeompoint`, `tdwithin_tgeo_tgeo`
+"""
+t_dwithin(temp1::TPCPoint, temp2::TPCPoint, dist::Real) =
+    answered(wrap, LibMEOS.tdwithin_tgeo_tgeo(LibMEOS.tpcpoint_to_tgeompoint(temp1), LibMEOS.tpcpoint_to_tgeompoint(temp2), dist, true))
+
+"""
+    time_boxes(temp, duration, torigin, bitmatrix, border_inc, zone)
+
+Return the spatiotemporal boxes of a temporal geo split with respect to a time grid
+
+SQL: `timeBoxes`; C: `tpcpoint_to_tgeompoint`, `tgeo_time_boxes`
+"""
+time_boxes(temp::TPCPoint, duration::Interval, torigin::TimestampTz=from_text(TimestampTz, "-infinity"), bitmatrix::Bool=true, border_inc::Bool=true, zone::AbstractString="UTC") =
+    answered(wrap, LibMEOS.tgeo_time_boxes(LibMEOS.tpcpoint_to_tgeompoint(temp), duration, torigin, bitmatrix, border_inc, texts(zone)))
+
+"""
+    t_intersects(gs, temp)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry intersect
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tIntersects`; C: `tpcpoint_to_tgeompoint`, `tintersects_geo_tgeo`
+"""
+t_intersects(gs::Geometry, temp::TPCPoint) =
+    answered(wrap, LibMEOS.tintersects_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    t_intersects(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geo and a geometry intersect
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tIntersects`; C: `tpcpoint_to_tgeompoint`, `tintersects_tgeo_geo`
+"""
+t_intersects(temp::TPCPoint, gs::Geometry) =
+    answered(wrap, LibMEOS.tintersects_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs))
+
+"""
+    t_intersects(temp1, temp2)
+
+Return a temporal Boolean that states whether two temporal geos intersect
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tIntersects`; C: `tpcpoint_to_tgeompoint`, `tintersects_tgeo_tgeo`
+"""
+t_intersects(temp1::TPCPoint, temp2::TPCPoint) =
+    answered(wrap, LibMEOS.tintersects_tgeo_tgeo(LibMEOS.tpcpoint_to_tgeompoint(temp1), LibMEOS.tpcpoint_to_tgeompoint(temp2)))
+
+"""
+    trajectory(temp, unary_union)
+
+Return the trajectory of a temporal point
+
+SQL: `trajectory`; C: `tpcpoint_to_tgeompoint`, `tpoint_trajectory`
+"""
+trajectory(temp::TPCPoint, unary_union::Bool=false) =
+    answered(wrap, LibMEOS.tpoint_trajectory(LibMEOS.tpcpoint_to_tgeompoint(temp), unary_union))
+
+"""
+    t_touches(gs, temp)
+
+Return a temporal Boolean that states whether a geometry touches a temporal geo
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tTouches`; C: `tpcpoint_to_tgeompoint`, `ttouches_geo_tgeo`
+"""
+t_touches(gs::Geometry, temp::TPCPoint) =
+    answered(wrap, LibMEOS.ttouches_geo_tgeo(gs, LibMEOS.tpcpoint_to_tgeompoint(temp)))
+
+"""
+    t_touches(temp, gs)
+
+Return a temporal Boolean that states whether a temporal geo touches a geometry
+
+`t_`: the answer at each time, a temporal Boolean.
+
+SQL: `tTouches`; C: `tpcpoint_to_tgeompoint`, `ttouches_tgeo_geo`
+"""
+t_touches(temp::TPCPoint, gs::Geometry) =
+    answered(wrap, LibMEOS.ttouches_tgeo_geo(LibMEOS.tpcpoint_to_tgeompoint(temp), gs))
+
+"""
     extent(TPCPoint, values)
 
 Transition function for temporal extent aggregate of temporal point clouds
