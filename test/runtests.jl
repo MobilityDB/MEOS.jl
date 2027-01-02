@@ -228,4 +228,5 @@ end
     end
 
     include("objects.jl")
+    include("hosts.jl")
 end

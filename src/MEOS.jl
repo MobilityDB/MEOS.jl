@@ -43,6 +43,8 @@ C name.
 """
 module MEOS
 
+import Dates
+
 include("LibMEOS.jl")
 
 # The functions are declared first, so that a name of Base, `values`, is the one of MEOS
@@ -54,6 +56,7 @@ abstract type Object end
 
 include("generated/objects/classes.jl")
 include("times.jl")
+include("hosts.jl")
 include("objects.jl")
 include("generated/objects/wraps.jl")
 include("generated/objects/methods.jl")
@@ -61,8 +64,9 @@ include("generated/objects/protocols.jl")
 include("generated/objects/readable.jl")
 include("generated/objects/exports.jl")
 
+# A name that Base or Dates exports stays a name of the module, so a program may use them all
 for name in EXPORTS
-    Base.isexported(Base, name) || @eval export $name
+    Base.isexported(Base, name) || Base.isexported(Dates, name) || @eval export $name
 end
 
 # The exceptions of the C layer are those of the object layer

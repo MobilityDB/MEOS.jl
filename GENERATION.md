@@ -3,7 +3,7 @@
 MEOS.jl is a projection of the MEOS-API catalog (`meos-idl.json`), derived from MobilityDB
 master. This document states the rule every MobilityDB binding follows, as MobilityDB's
 `doc/contributing/generation/BINDINGS.md` writes it, and how MEOS.jl meets each part of it. The
-method is that of `doc/specs/meos-new-binding.md` of MobilityDB; its steps 1 to 5 are done.
+method is that of `doc/specs/meos-new-binding.md` of MobilityDB; its steps 1 to 6 are done.
 
 ## The generator
 
@@ -70,7 +70,10 @@ the `length` of a set or a span set, its number of elements, are methods of thos
 turns what MEOS reports into exceptions and log records, `src/memory.jl`, which holds the values
 MEOS answers and releases them, `src/objects.jl`, which passes a value of the object layer to the C
 layer and reads one back, and `src/times.jl`, the `timestamptz`, `date` and `interval` of MEOS, which
-the object model leaves to the host.
+the object model leaves to the host. `src/hosts.jl` converts them from and to those of Dates, by the
+functions section 5 of `doc/specs/meos-bindings-algebra.md` of MobilityDB gives, and the tests hold
+its tables. No other method takes a time of Julia. The `timestamp`, `time` and `timetz` of MEOS have no
+type here, since no method of the object model takes one.
 
 ## What MEOS reports
 
