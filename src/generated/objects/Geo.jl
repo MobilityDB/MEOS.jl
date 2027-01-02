@@ -804,6 +804,36 @@ as_text_array(::Type{Geo}, geoarr::AbstractVector, maxdd::Integer=15) =
     LibMEOS.geoarr_as_text(geoarr, maxdd)
 
 """
+    line_interpolate_point(gs, distance_fraction, repeat, spheroid)
+
+Interpolate one or several points from a line
+
+SQL: `lineInterpolatePoint`; C: `line_interpolate_point`
+"""
+line_interpolate_point(gs::Geo, distance_fraction::Real, repeat::Bool=false, spheroid::Bool=true) =
+    answered(wrap, LibMEOS.line_interpolate_point(gs, distance_fraction, repeat, spheroid))
+
+"""
+    line_locate_point(gs1, gs2, spheroid)
+
+Locate a point into a line
+
+SQL: `lineLocatePoint`; C: `line_locate_point`
+"""
+line_locate_point(gs1::Geo, gs2::Geo, spheroid::Bool=true) =
+    LibMEOS.line_locate_point(gs1, gs2, spheroid)
+
+"""
+    line_substring(gs, origin, to, spheroid)
+
+Return a subline from a line
+
+SQL: `lineSubstring`; C: `line_substring`
+"""
+line_substring(gs::Geo, origin::Real, to::Real, spheroid::Bool=true) =
+    answered(wrap, LibMEOS.line_substring(gs, origin, to, spheroid))
+
+"""
     contained(gs, s)
 
 Return true if a geometry/geography is contained in a set

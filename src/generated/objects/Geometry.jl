@@ -224,6 +224,16 @@ from_cbufferarr(::Type{Geometry}, cbarr::AbstractVector) =
     answered(wrap, LibMEOS.cbufferarr_to_geom(cbarr))
 
 """
+    point_n(geom, n)
+
+Return the n-th point of a line
+
+SQL: `pointN`; C: `line_point_n`
+"""
+point_n(geom::Geometry, n::Integer) =
+    answered(wrap, LibMEOS.line_point_n(geom, n))
+
+"""
     a_touches(gs, temp)
 
 Return 1 if a geometry and a temporal geometry always touch, 0 if not, and -1 on error

@@ -340,6 +340,18 @@ class Translator:
                         return self.call(method, passed), plain_type(signature["ret"])
         raise Untranslated("a function that is no method")
 
+    def answers(self, method, function: dict, answered: str | None) -> bool:
+        """Whether a method called on a class is the one for the class a signature answers:
+        that class or one below it, else one above it, else any the function has."""
+        def near(static: str | None) -> int:
+            if static in self.layer.below(answered):
+                return 2
+            return int(static in self.layer.parent and answered in self.layer.below(static))
+
+        if not method.static or method.static in ("Any", "TInstant", "TSequence", "TSequenceSet") or not answered:
+            return True
+        return near(method.static) == max(near(m.static) for m in self.methods[function["name"]])
+
     def variadic(self, candidates: list, arguments: list[tuple[str, str]], name: str) -> tuple[str, str]:
         """The call of a function that takes its last arguments as one array."""
         for first in range(len(arguments)):
@@ -352,8 +364,9 @@ class Translator:
 
     def passed(self, method, function: dict, signature: dict, given: list[str]) -> list[str] | None:
         """The arguments of a method for those of a signature: in the order of C, with the
-        values the signature binds, and the defaults before the last of them. None where the
-        method takes other arguments."""
+        values the signature binds, those it states for an argument that is given or left to
+        NULL, and the defaults before the last of them. None where the method takes other
+        arguments."""
         shape = function.get("shape") or {}
         kinds = {n.removeprefix('var"').rstrip('"'): (kind, default) for n, kind, default in method.arguments}
         bound = {**(shape.get("boundArgs") or {}), **(signature.get("boundArgs") or {})}
@@ -364,16 +377,18 @@ class Translator:
                 or not self.takes(method, [t for _, t in sorted(
                     (list(kinds).index(n), t) for n, t in zip(order[:len(given)], signature["args"]))]):
             return None
-        if method.static and method.static != "Any":
-            answered = self.layer.sql_class.get(signature["ret"])
-            if answered and method.static not in {*self.layer.below(answered), "TInstant", "TSequence", "TSequenceSet"}:
-                return None
+        if not self.answers(method, function, self.layer.sql_class.get(signature["ret"])):
+            return None
         values = dict(zip(order, given))
         for name, value in bound.items():
             if name in kinds:
                 stated = self.layer.bound(str(value), kinds[name][0])
                 if stated != kinds[name][1]:
                     values[name] = stated
+        for stated, present in (("nullDefaultBinds", False), ("presentBinds", True)):
+            for at, binds in (signature.get(stated) or {}).items():
+                if (int(at) < len(given) and given[int(at)] != "nothing") == present:
+                    values |= {n: self.layer.bound(v, kinds[n][0]) for n, v in binds.items() if n in kinds}
         # What the method states no default for comes from the signature
         for name, sql_type, default in zip(order, signature["args"], signature.get("argDefaults") or []):
             if name in kinds and name not in values and kinds[name][1] is None and default is not None:

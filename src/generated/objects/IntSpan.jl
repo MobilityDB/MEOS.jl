@@ -364,6 +364,186 @@ nad(s::IntSpan, bbox::TBox) =
     LibMEOS.nad_intspan_tbox(s, bbox)
 
 """
+    adjacent(s, bbox)
+
+Return true if the box of a number span and a temporal box are adjacent
+
+SQL: `tboxAdjacent`; C: `adjacent_numspan_tbox`
+"""
+adjacent(s::IntSpan, bbox::TBox) =
+    LibMEOS.adjacent_numspan_tbox(s, bbox)
+
+"""
+    contained(s, bbox)
+
+Return true if the box of a number span is contained in a temporal box
+
+SQL: `tboxContained`; C: `contained_numspan_tbox`
+"""
+contained(s::IntSpan, bbox::TBox) =
+    LibMEOS.contained_numspan_tbox(s, bbox)
+
+"""
+    contains(s, bbox)
+
+Return true if the box of a number span contains a temporal box
+
+SQL: `tboxContains`; C: `contains_numspan_tbox`
+"""
+contains(s::IntSpan, bbox::TBox) =
+    LibMEOS.contains_numspan_tbox(s, bbox)
+
+"""
+    overlaps(s, bbox)
+
+Return true if the box of a number span and a temporal box overlap
+
+SQL: `tboxOverlaps`; C: `overlaps_numspan_tbox`
+"""
+overlaps(s::IntSpan, bbox::TBox) =
+    LibMEOS.overlaps_numspan_tbox(s, bbox)
+
+"""
+    same(s, bbox)
+
+Return true if the box of a number span and a temporal box are equal in the common dimensions
+
+SQL: `tboxSame`; C: `same_numspan_tbox`
+"""
+same(s::IntSpan, bbox::TBox) =
+    LibMEOS.same_numspan_tbox(s, bbox)
+
+"""
+    left(s, bbox)
+
+Return true if the box of a number span is to the left of a temporal box
+
+SQL: `tboxLeft`; C: `left_numspan_tbox`
+"""
+left(s::IntSpan, bbox::TBox) =
+    LibMEOS.left_numspan_tbox(s, bbox)
+
+"""
+    overleft(s, bbox)
+
+Return true if the box of a number span does not extend to the right of a temporal box
+
+SQL: `tboxOverleft`; C: `overleft_numspan_tbox`
+"""
+overleft(s::IntSpan, bbox::TBox) =
+    LibMEOS.overleft_numspan_tbox(s, bbox)
+
+"""
+    overright(s, bbox)
+
+Return true if the box of a number span does not extend to the left of a temporal box
+
+SQL: `tboxOverright`; C: `overright_numspan_tbox`
+"""
+overright(s::IntSpan, bbox::TBox) =
+    LibMEOS.overright_numspan_tbox(s, bbox)
+
+"""
+    right(s, bbox)
+
+Return true if the box of a number span is to the right of a temporal box
+
+SQL: `tboxRight`; C: `right_numspan_tbox`
+"""
+right(s::IntSpan, bbox::TBox) =
+    LibMEOS.right_numspan_tbox(s, bbox)
+
+"""
+    adjacent(s, temp)
+
+Return true if a number span and the value span of a temporal number are adjacent
+
+SQL: `tboxAdjacent`; C: `adjacent_numspan_tnumber`
+"""
+adjacent(s::IntSpan, temp::TInt) =
+    LibMEOS.adjacent_numspan_tnumber(s, temp)
+
+"""
+    contained(s, temp)
+
+Return true if a number span is contained in the value span of a temporal number
+
+SQL: `tboxContained`; C: `contained_numspan_tnumber`
+"""
+contained(s::IntSpan, temp::TInt) =
+    LibMEOS.contained_numspan_tnumber(s, temp)
+
+"""
+    contains(s, temp)
+
+Return true if a number span contains the value span of a temporal number
+
+SQL: `tboxContains`; C: `contains_numspan_tnumber`
+"""
+contains(s::IntSpan, temp::TInt) =
+    LibMEOS.contains_numspan_tnumber(s, temp)
+
+"""
+    overlaps(s, temp)
+
+Return true if a number span and the value span of a temporal number overlap
+
+SQL: `tboxOverlaps`; C: `overlaps_numspan_tnumber`
+"""
+overlaps(s::IntSpan, temp::TInt) =
+    LibMEOS.overlaps_numspan_tnumber(s, temp)
+
+"""
+    same(s, temp)
+
+Return true if a number span and the value span of a temporal number are equal
+
+SQL: `tboxSame`; C: `same_numspan_tnumber`
+"""
+same(s::IntSpan, temp::TInt) =
+    LibMEOS.same_numspan_tnumber(s, temp)
+
+"""
+    left(s, temp)
+
+Return true if a number span is to the left of a temporal number
+
+SQL: `tboxLeft`; C: `left_numspan_tnumber`
+"""
+left(s::IntSpan, temp::TInt) =
+    LibMEOS.left_numspan_tnumber(s, temp)
+
+"""
+    overleft(s, temp)
+
+Return true if a number span does not extend to the right of a temporal number
+
+SQL: `tboxOverleft`; C: `overleft_numspan_tnumber`
+"""
+overleft(s::IntSpan, temp::TInt) =
+    LibMEOS.overleft_numspan_tnumber(s, temp)
+
+"""
+    overright(s, temp)
+
+Return true if a number span does not extend to the left of a temporal number
+
+SQL: `tboxOverright`; C: `overright_numspan_tnumber`
+"""
+overright(s::IntSpan, temp::TInt) =
+    LibMEOS.overright_numspan_tnumber(s, temp)
+
+"""
+    right(s, temp)
+
+Return true if a number span is to the right of a temporal number
+
+SQL: `tboxRight`; C: `right_numspan_tnumber`
+"""
+right(s::IntSpan, temp::TInt) =
+    LibMEOS.right_numspan_tnumber(s, temp)
+
+"""
     as_hexwkb(s, endian)
 
 Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span

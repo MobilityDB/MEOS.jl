@@ -196,6 +196,56 @@ to_tjsonb(temp::TText) =
     answered(wrap, LibMEOS.ttext_to_tjsonb(temp))
 
 """
+    tjson_array_element(temp, idx, null_handle)
+
+Extract an array element from a temporal JSON value
+
+SQL: `tjsonArrayElement`; C: `tjson_array_element`
+"""
+tjson_array_element(temp::TText, idx::Integer, null_handle::Union{AbstractString, LibMEOS.nullHandleType}="use_json_null") =
+    answered(wrap, LibMEOS.tjson_array_element(temp, idx, null_handle))
+
+"""
+    tjson_array_length(temp)
+
+Return the length of a temporal JSON array
+
+SQL: `tjsonArrayLength`; C: `tjson_array_length`
+"""
+tjson_array_length(temp::TText) =
+    answered(wrap, LibMEOS.tjson_array_length(temp))
+
+"""
+    tjson_extract_path(temp, path_elems, null_handle)
+
+Extract an item specified by a path from a temporal JSON value
+
+SQL: `tjsonExtractPath`; C: `tjson_extract_path`
+"""
+tjson_extract_path(temp::TText, path_elems::AbstractVector, null_handle::Union{AbstractString, LibMEOS.nullHandleType}="use_json_null") =
+    answered(wrap, LibMEOS.tjson_extract_path(temp, texts(path_elems), null_handle))
+
+"""
+    tjson_object_field(temp, key, null_handle)
+
+Extract a JSON object field with the given key from a temporal JSON value
+
+SQL: `tjsonObjectField`; C: `tjson_object_field`
+"""
+tjson_object_field(temp::TText, key::AbstractString, null_handle::Union{AbstractString, LibMEOS.nullHandleType}="use_json_null") =
+    answered(wrap, LibMEOS.tjson_object_field(temp, texts(key), null_handle))
+
+"""
+    tjson_strip_nulls(temp, strip_in_arrays)
+
+Return a temporal JSON value without nulls
+
+SQL: `tjsonStripNulls`; C: `tjson_strip_nulls`
+"""
+tjson_strip_nulls(temp::TText, strip_in_arrays::Bool=false) =
+    answered(wrap, LibMEOS.tjson_strip_nulls(temp, strip_in_arrays))
+
+"""
     a_equal(temp, txt)
 
 Return true if a temporal text is always equal to a text

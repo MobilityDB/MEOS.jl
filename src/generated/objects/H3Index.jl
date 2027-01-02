@@ -234,6 +234,106 @@ to_stbox(cell::H3Index) =
     answered(wrap, LibMEOS.h3index_to_stbox(cell))
 
 """
+    is_valid_cell(cell)
+
+Static h3index type and its Datum wrappers
+
+SQL: `isValidCell`; C: `h3_is_valid_cell`
+"""
+is_valid_cell(cell::H3Index) =
+    LibMEOS.h3_is_valid_cell(cell)
+
+"""
+    is_valid_directed_edge(edge)
+
+Return true if an h3index is a valid H3 directed edge
+
+SQL: `isValidDirectedEdge`; C: `h3_is_valid_directed_edge`
+"""
+is_valid_directed_edge(edge::H3Index) =
+    LibMEOS.h3_is_valid_directed_edge(edge)
+
+"""
+    is_valid_vertex(vertex)
+
+Return true if an h3index is a valid H3 vertex
+
+SQL: `isValidVertex`; C: `h3_is_valid_vertex`
+"""
+is_valid_vertex(vertex::H3Index) =
+    LibMEOS.h3_is_valid_vertex(vertex)
+
+"""
+    grid_disk(origin, k)
+
+Return the set of H3 cells within grid distance k of an origin cell
+
+SQL: `gridDisk`; C: `h3_grid_disk`
+"""
+grid_disk(origin::H3Index, k::Integer) =
+    answered(wrap, LibMEOS.h3_grid_disk(origin, k))
+
+"""
+    cell_to_children(origin, resolution)
+
+Return the set of children of an H3 cell at a finer resolution
+
+SQL: `cellToChildren`; C: `h3_cell_to_children`
+"""
+cell_to_children(origin::H3Index, resolution::Integer) =
+    answered(wrap, LibMEOS.h3_cell_to_children(origin, resolution))
+
+"""
+    h3_grid_ring(origin, k)
+
+Return the set of H3 cells at exactly grid distance k from an origin cell
+
+SQL: `h3GridRing`; C: `h3_grid_ring`
+"""
+h3_grid_ring(origin::H3Index, k::Integer) =
+    answered(wrap, LibMEOS.h3_grid_ring(origin, k))
+
+"""
+    h3_grid_path_cells(start, var\"end\")
+
+Return the set of H3 cells on the path from a start to an end cell
+
+SQL: `h3GridPathCells`; C: `h3_grid_path_cells`
+"""
+h3_grid_path_cells(start::H3Index, var"end"::H3Index) =
+    answered(wrap, LibMEOS.h3_grid_path_cells(start, var"end"))
+
+"""
+    h3_origin_to_directed_edges(origin)
+
+Return the set of directed edges originating from an H3 cell
+
+SQL: `h3OriginToDirectedEdges`; C: `h3_origin_to_directed_edges`
+"""
+h3_origin_to_directed_edges(origin::H3Index) =
+    answered(wrap, LibMEOS.h3_origin_to_directed_edges(origin))
+
+"""
+    h3_cell_to_vertexes(cell)
+
+Return the set of vertexes of an H3 cell
+
+SQL: `h3CellToVertexes`; C: `h3_cell_to_vertexes`
+"""
+h3_cell_to_vertexes(cell::H3Index) =
+    answered(wrap, LibMEOS.h3_cell_to_vertexes(cell))
+
+"""
+    h3_get_icosahedron_faces(cell)
+
+Return the set of icosahedron face indexes intersected by an H3 cell
+
+SQL: `h3GetIcosahedronFaces`; C: `h3_get_icosahedron_faces`
+"""
+h3_get_icosahedron_faces(cell::H3Index) =
+    answered(wrap, LibMEOS.h3_get_icosahedron_faces(cell))
+
+"""
     as_text(cell)
 
 Format an H3Index as its canonical hex string
